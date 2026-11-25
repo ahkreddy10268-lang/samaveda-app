@@ -8,7 +8,7 @@ import 'package:hemanthreddy/features/courses/data/course_catalog.dart';
 import 'package:hemanthreddy/features/courses/domain/course.dart';
 import 'package:hemanthreddy/features/courses/presentation/course_detail_screen.dart';
 import 'package:hemanthreddy/features/courses/presentation/courses_screen.dart';
-import 'package:hemanthreddy/features/guest/widgets/demo_cta.dart';
+import 'package:hemanthreddy/features/booking/presentation/book_demo_screen.dart';
 import 'package:hemanthreddy/features/guest_home/presentation/widgets/course_card.dart';
 
 import '../../helpers/first_run.dart';

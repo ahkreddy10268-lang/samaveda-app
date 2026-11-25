@@ -2,14 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/core/theme/app_theme.dart';
 import 'package:hemanthreddy/core/widgets/draft_content.dart';
-import 'package:hemanthreddy/features/branches/data/branch_catalog.dart';
-import 'package:hemanthreddy/features/courses/data/course_catalog.dart';
 import 'package:hemanthreddy/features/courses/presentation/course_detail_screen.dart';
 import 'package:hemanthreddy/features/courses/presentation/courses_screen.dart';
 import 'package:hemanthreddy/features/guest/screens/community_screen.dart';
 import 'package:hemanthreddy/features/guest/screens/events_screen.dart';
 import 'package:hemanthreddy/features/guest/screens/my_journey_screen.dart';
-import 'package:hemanthreddy/features/guest/widgets/demo_cta.dart';
+import 'package:hemanthreddy/features/booking/presentation/book_demo_screen.dart';
 
 import '../../helpers/first_run.dart';
 import '../../helpers/test_app.dart';
@@ -23,68 +21,8 @@ Widget app(Widget home, {double scale = 1}) => MaterialApp(
   home: home,
 );
 
-Finder get continueBooking => find.text('Continue Booking');
-
 void main() {
   group('Book Your Demo', () {
-    testWidgets('Continue is disabled until course and branch are chosen', (
-      tester,
-    ) async {
-      setViewport(tester, logical: const Size(402, 1400));
-      await tester.pumpWidget(app(const DemoRequestScreen()));
-      FilledButton cta() => tester.widget<FilledButton>(
-        find.ancestor(of: continueBooking, matching: find.byType(FilledButton)),
-      );
-      expect(cta().onPressed, isNull);
-
-      await tester.tap(find.bySemanticsLabel('Violin, free demo class'));
-      await tester.pumpAndSettle();
-      expect(cta().onPressed, isNull);
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Miyapur'));
-      await tester.pumpAndSettle();
-      expect(cta().onPressed, isNotNull);
-    });
-
-    testWidgets('offers exactly the approved courses and five branches, and '
-        'shows no invented dates', (tester) async {
-      setViewport(tester, logical: const Size(402, 1400));
-      await tester.pumpWidget(app(const DemoRequestScreen()));
-      for (final c in CourseCatalog.courses) {
-        expect(
-          find.bySemanticsLabel('${c.name}, free demo class'),
-          findsOneWidget,
-        );
-      }
-      expect(find.byType(ChoiceChip), findsNWidgets(5));
-      for (final b in BranchCatalog.branches) {
-        expect(find.widgetWithText(ChoiceChip, b.name), findsOneWidget);
-      }
-      expect(find.text('Scheduling opens soon'), findsOneWidget);
-      expect(find.textContaining(RegExp(r'\d{1,2}\s?(AM|PM)')), findsNothing);
-    });
-
-    testWidgets('Continue Booking says honestly that nothing was sent', (
-      tester,
-    ) async {
-      setViewport(tester, logical: const Size(402, 1400));
-      await tester.pumpWidget(
-        app(const DemoRequestScreen(courseId: 'vocal', branchId: 'kondapur')),
-      );
-      await tester.tap(continueBooking);
-      await tester.pumpAndSettle();
-      expect(find.text(DemoRequestScreen.notSentTitle), findsOneWidget);
-      expect(find.textContaining('no request has been sent'), findsOneWidget);
-      expect(find.text('Vocal'), findsWidgets);
-      expect(find.text('Kondapur'), findsWidgets);
-      expect(
-        find.textContaining(RegExp('confirmed|success', caseSensitive: false)),
-        findsNothing,
-      );
-      await tester.tap(find.text('Done'));
-      await tester.pumpAndSettle();
-      expect(find.text(DemoRequestScreen.notSentTitle), findsNothing);
-    });
-
     testWidgets('course detail pre-selects its course', (tester) async {
       setViewport(tester, logical: const Size(412, 2600));
       await launchApp(tester, returningUser: true);

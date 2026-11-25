@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/theme/app_theme.dart';
 import '../core/theme/app_tokens.dart';
 import '../features/guest/guest_shell.dart';
-import '../features/guest/widgets/demo_cta.dart';
+import '../features/booking/presentation/book_demo_screen.dart';
 import '../features/guest_home/data/guest_home_content_source.dart';
 import '../features/onboarding/data/onboarding_store.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';

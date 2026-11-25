@@ -11,7 +11,7 @@ import 'package:hemanthreddy/features/branches/domain/branch.dart';
 import 'package:hemanthreddy/features/branches/presentation/branch_detail_screen.dart';
 import 'package:hemanthreddy/features/branches/presentation/branches_screen.dart';
 import 'package:hemanthreddy/features/courses/presentation/course_detail_screen.dart';
-import 'package:hemanthreddy/features/guest/widgets/demo_cta.dart';
+import 'package:hemanthreddy/features/booking/presentation/book_demo_screen.dart';
 import 'package:hemanthreddy/features/guest_home/presentation/widgets/course_card.dart';
 
 import '../../helpers/first_run.dart';

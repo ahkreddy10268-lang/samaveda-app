@@ -4,7 +4,7 @@ import 'package:hemanthreddy/app/samaveda_app.dart';
 import 'package:hemanthreddy/core/content/media_ref.dart';
 import 'package:hemanthreddy/core/theme/app_theme.dart';
 import 'package:hemanthreddy/features/guest/guest_shell.dart';
-import 'package:hemanthreddy/features/guest/widgets/demo_cta.dart';
+import 'package:hemanthreddy/features/booking/presentation/book_demo_screen.dart';
 import 'package:hemanthreddy/features/onboarding/data/onboarding_content.dart';
 import 'package:hemanthreddy/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:hemanthreddy/features/onboarding/presentation/splash_screen.dart';
