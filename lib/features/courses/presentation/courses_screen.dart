@@ -5,6 +5,7 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/draft_content.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/replaceable_image.dart';
+import '../../branches/data/branch_catalog.dart';
 import '../data/course_catalog.dart';
 import '../domain/course.dart';
 
@@ -16,10 +17,14 @@ class CoursesScreen extends StatefulWidget {
   const CoursesScreen({
     super.key,
     required this.onCourseSelected,
+    this.onBranchesSelected,
     this.courses = CourseCatalog.courses,
   });
 
   final ValueChanged<Course> onCourseSelected;
+
+  /// Opens Our Branches; the entry card is hidden when null.
+  final VoidCallback? onBranchesSelected;
   final List<Course> courses;
 
   @override
@@ -106,7 +111,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
               AppSpace.l,
               AppSpace.s,
               AppSpace.l,
-              AppSpace.xxl,
+              AppSpace.xl,
             ),
             sliver: SliverList.separated(
               itemCount: visible.length,
@@ -124,7 +129,100 @@ class _CoursesScreenState extends State<CoursesScreen> {
               ),
             ),
           ),
+        if (widget.onBranchesSelected case final VoidCallback open
+            when visible.isNotEmpty)
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.l,
+              0,
+              AppSpace.l,
+              AppSpace.xxl,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: AppSize.contentMaxWidth,
+                  ),
+                  child: _BranchesEntry(onTap: open),
+                ),
+              ),
+            ),
+          ),
       ],
+    );
+  }
+}
+
+/// PROPOSED (not in Figma): entry to Our Branches. Figma places the branch
+/// listing under the Courses tab but gives it no entry point. Built from the
+/// Guest Home feature-row pattern: 40 pt disc icon, title, confirmed names.
+class _BranchesEntry extends StatelessWidget {
+  const _BranchesEntry({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme text = Theme.of(context).textTheme;
+    return Semantics(
+      button: true,
+      label: 'Our Branches',
+      excludeSemantics: true,
+      child: Material(
+        color: scheme.surfaceContainer,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: AppTokens.of(context).cardBorder),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpace.xl),
+            child: Row(
+              children: <Widget>[
+                Container(
+                  width: AppSize.featureDisc,
+                  height: AppSize.featureDisc,
+                  decoration: BoxDecoration(
+                    color: scheme.primary,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.location_on_outlined,
+                    size: AppSize.featureIcon + 2,
+                    color: AppTokens.of(context).iconOnBrand,
+                  ),
+                ),
+                const SizedBox(width: AppSpace.l),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        'Our Branches',
+                        style: text.titleLarge?.copyWith(fontSize: 20),
+                      ),
+                      const SizedBox(height: AppSpace.xs),
+                      Text(
+                        [for (final b in BranchCatalog.branches) b.name]
+                            .join(' · '),
+                        style: text.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: AppSpace.s),
+                Icon(Icons.chevron_right_rounded, color: scheme.primary),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

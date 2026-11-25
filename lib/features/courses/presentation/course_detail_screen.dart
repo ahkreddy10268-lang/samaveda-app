@@ -2,8 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/draft_content.dart';
-import '../../../core/widgets/pill_button.dart';
-import '../../../core/widgets/replaceable_image.dart';
+import '../../../core/widgets/detail_scaffold.dart';
 import '../domain/course.dart';
 
 /// Course detail (Figma `screen-course-detail`, `-violin`, `-keyboard`).
@@ -28,178 +27,42 @@ class CourseDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
     final CourseDraft? draft = course.draft;
-    return Column(
-      children: <Widget>[
-        Expanded(
-          child: CustomScrollView(
-            slivers: <Widget>[
-              SliverToBoxAdapter(
-                child: _Hero(course: course, onBack: onBack),
-              ),
-              if (draft != null)
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpace.l,
-                    AppSpace.xxl,
-                    AppSpace.l,
-                    AppSpace.x3l,
-                  ),
-                  sliver: SliverToBoxAdapter(
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          maxWidth: AppSize.contentMaxWidth,
-                        ),
-                        child: DraftContent(child: _DraftBody(draft: draft)),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
+    return DetailScaffold(
+      ctaLabel: bookDemoLabel,
+      onCta: onBookDemo,
+      slivers: <Widget>[
+        // Figma `course-hero`: 260 pt, gold course label.
+        SliverToBoxAdapter(
+          child: DetailHero(
+            media: course.heroImage,
+            title: course.name,
+            label: course.name,
+            height: 260,
+            backTooltip: 'Back',
+            onBack: onBack,
           ),
         ),
-        // Figma `sticky-cta`: 1 px sand divider, 16 pt padding.
-        DecoratedBox(
-          decoration: BoxDecoration(
-            color: scheme.surface,
-            border: Border(top: BorderSide(color: scheme.surfaceContainer)),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpace.l),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: AppSize.contentMaxWidth,
-                ),
-                child: PillButton.filled(
-                  label: bookDemoLabel,
-                  onPressed: onBookDemo,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Figma `course-hero`: 260 pt image under a 40 % maroon scrim, back button,
-/// gold label and title.
-class _Hero extends StatelessWidget {
-  const _Hero({required this.course, required this.onBack});
-
-  final Course course;
-  final VoidCallback onBack;
-
-  @override
-  Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    final AppTokens tokens = AppTokens.of(context);
-    final TextTheme text = Theme.of(context).textTheme;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 260),
-      child: Stack(
-        children: <Widget>[
-          Positioned.fill(child: ReplaceableImage(media: course.heroImage)),
-          Positioned.fill(
-            child: ColoredBox(color: scheme.primary.withValues(alpha: 0.4)),
-          ),
-          Padding(
+        if (draft != null)
+          SliverPadding(
             padding: const EdgeInsets.fromLTRB(
-              AppSpace.xs,
-              AppSpace.xs,
               AppSpace.l,
+              AppSpace.xxl,
               AppSpace.l,
+              AppSpace.x3l,
             ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 260 - AppSpace.xl),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: <Widget>[
-                  // Figma's 36 pt translucent square inside a 48 dp target.
-                  Tooltip(
-                    message: 'Back to courses',
-                    child: Semantics(
-                      button: true,
-                      label: 'Back to courses',
-                      excludeSemantics: true,
-                      child: InkResponse(
-                        onTap: onBack,
-                        radius: 24,
-                        child: SizedBox.square(
-                          dimension: 48,
-                          child: Center(
-                            child: Container(
-                              width: 36,
-                              height: 36,
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(
-                                  AppRadius.lg,
-                                ),
-                              ),
-                              child: Icon(
-                                Icons.chevron_left_rounded,
-                                color: tokens.onHero,
-                                size: 20,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+            sliver: SliverToBoxAdapter(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: AppSize.contentMaxWidth,
                   ),
-                  const SizedBox(height: AppSpace.x5l),
-                  Padding(
-                    padding: const EdgeInsets.only(left: AppSpace.m),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        ExcludeSemantics(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpace.m,
-                              vertical: AppSpace.xs,
-                            ),
-                            decoration: BoxDecoration(
-                              // Figma gold #B8860B gives white text 3.25:1;
-                              // the approved darker gold gives 5.3:1.
-                              color: tokens.ctaBackground,
-                              borderRadius: BorderRadius.circular(AppRadius.md),
-                            ),
-                            child: Text(
-                              course.name.toUpperCase(),
-                              style: text.labelSmall?.copyWith(
-                                color: tokens.ctaForeground,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 1,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: AppSpace.xs),
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            course.name,
-                            style: text.displaySmall?.copyWith(
-                              color: tokens.onHero,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                  child: DraftContent(child: _DraftBody(draft: draft)),
+                ),
               ),
             ),
           ),
-        ],
-      ),
+      ],
     );
   }
 }

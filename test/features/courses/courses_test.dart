@@ -177,7 +177,7 @@ void main() {
       ) async {
         await openCoursesTab(tester);
         await tapListingCard(tester, course.name);
-        await tester.tap(find.byTooltip('Back to courses'));
+        await tester.tap(find.byTooltip('Back'));
         await tester.pumpAndSettle();
         expect(detail, findsNothing);
         expect(listingCards, findsNWidgets(3));
@@ -284,7 +284,7 @@ void main() {
             await tester.pumpAndSettle();
             expect(tester.takeException(), isNull, reason: c.name);
             expect(
-              tester.getSize(find.byTooltip('Back to courses')).shortestSide,
+              tester.getSize(find.byTooltip('Back')).shortestSide,
               greaterThanOrEqualTo(48),
             );
           }
