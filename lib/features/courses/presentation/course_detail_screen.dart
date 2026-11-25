@@ -3,20 +3,30 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/draft_content.dart';
 import '../../../core/widgets/detail_scaffold.dart';
+import '../../../core/widgets/section_header.dart';
+import '../../branches/data/branch_catalog.dart';
+import '../../branches/domain/branch.dart';
+import '../../branches/presentation/widgets/branch_list.dart';
+import '../data/course_catalog.dart';
 import '../domain/course.dart';
+import 'widgets/course_carousel.dart';
 
 /// Course detail (Figma `screen-course-detail`, `-violin`, `-keyboard`).
 ///
-/// Approved in every build: hero image slot, course name, back, and the
-/// sticky "Book a Free Demo Class" CTA. Overview, outcomes, structure and
-/// class facts are unverified Figma copy, shown only in review builds inside
-/// a [DraftContent] frame.
+/// Always shown: hero, the academy's branches, the other courses and the
+/// sticky "Book a Free Demo Class". Overview, outcomes, structure and class
+/// facts are Figma copy gated on [CourseDraft.verified]: once verified they
+/// render normally; until then only content-review builds show them, inside
+/// a Draft frame. Branches are listed as the academy's locations, not as
+/// places that teach this course (per-branch courses are unverified).
 class CourseDetailScreen extends StatelessWidget {
   const CourseDetailScreen({
     super.key,
     required this.course,
     required this.onBack,
     required this.onBookDemo,
+    this.onCourseSelected,
+    this.onBranchSelected,
   });
 
   static const String bookDemoLabel = 'Book a Free Demo Class';
@@ -24,44 +34,79 @@ class CourseDetailScreen extends StatelessWidget {
   final Course course;
   final VoidCallback onBack;
   final VoidCallback onBookDemo;
+  final ValueChanged<Course>? onCourseSelected;
+  final ValueChanged<Branch>? onBranchSelected;
 
   @override
   Widget build(BuildContext context) {
     final CourseDraft? draft = course.draft;
+    final ValueChanged<Course>? openCourse = onCourseSelected;
+    final ValueChanged<Branch>? openBranch = onBranchSelected;
+    Widget padded(Widget child) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.l),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppSize.contentMaxWidth),
+          // Full width so headings and rows start at the left margin.
+          child: SizedBox(width: double.infinity, child: child),
+        ),
+      ),
+    );
+
     return DetailScaffold(
       ctaLabel: bookDemoLabel,
       onCta: onBookDemo,
       slivers: <Widget>[
-        // Figma `course-hero`: 260 pt, gold course label.
+        // Figma `course-hero`: 260 pt, gold label.
         SliverToBoxAdapter(
           child: DetailHero(
             media: course.heroImage,
             title: course.name,
-            label: course.name,
+            label: 'Course',
             height: 260,
             backTooltip: 'Back',
             onBack: onBack,
           ),
         ),
-        if (draft != null)
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpace.l,
-              AppSpace.xxl,
-              AppSpace.l,
-              AppSpace.x3l,
-            ),
-            sliver: SliverToBoxAdapter(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: AppSize.contentMaxWidth,
+        SliverList.list(
+          children: <Widget>[
+            if (draft != null &&
+                DraftContent.visible(context, verified: draft.verified))
+              padded(
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpace.xxl),
+                  child: DraftContent(
+                    verified: draft.verified,
+                    child: _DraftBody(draft: draft),
                   ),
-                  child: DraftContent(child: _DraftBody(draft: draft)),
                 ),
               ),
-            ),
-          ),
+            if (openBranch != null) ...<Widget>[
+              const SizedBox(height: AppSpace.xxl),
+              padded(const SectionHeader(title: 'Our branches')),
+              const SizedBox(height: AppSpace.m),
+              padded(
+                BranchList(
+                  branches: BranchCatalog.branches,
+                  onBranchSelected: openBranch,
+                ),
+              ),
+            ],
+            if (openCourse != null) ...<Widget>[
+              const SizedBox(height: AppSpace.xxl),
+              padded(const SectionHeader(title: 'Explore other courses')),
+              const SizedBox(height: AppSpace.l),
+              CourseCarousel(
+                courses: <Course>[
+                  for (final Course c in CourseCatalog.courses)
+                    if (c.id != course.id) c,
+                ],
+                onCourseSelected: openCourse,
+              ),
+            ],
+            const SizedBox(height: AppSpace.xxl),
+          ],
+        ),
       ],
     );
   }

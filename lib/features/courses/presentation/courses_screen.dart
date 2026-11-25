@@ -409,9 +409,16 @@ class CourseListCard extends StatelessWidget {
                       course.name,
                       style: text.titleLarge?.copyWith(fontSize: 20),
                     ),
-                    if (draft != null) ...<Widget>[
+                    if (draft != null &&
+                        DraftContent.visible(
+                          context,
+                          verified: draft.verified,
+                        )) ...<Widget>[
                       const SizedBox(height: AppSpace.m),
-                      DraftContent(child: _CardDraft(draft: draft)),
+                      DraftContent(
+                        verified: draft.verified,
+                        child: _CardDraft(draft: draft),
+                      ),
                     ],
                     const SizedBox(height: AppSpace.m),
                     Align(

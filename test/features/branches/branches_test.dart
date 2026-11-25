@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/core/content/media_ref.dart';
+import 'package:hemanthreddy/core/content/pending.dart';
 import 'package:hemanthreddy/core/theme/app_theme.dart';
 import 'package:hemanthreddy/core/widgets/app_bottom_nav.dart';
+import 'package:hemanthreddy/core/widgets/brand_backdrop.dart';
 import 'package:hemanthreddy/core/widgets/draft_content.dart';
 import 'package:hemanthreddy/features/branches/data/branch_catalog.dart';
 import 'package:hemanthreddy/features/branches/domain/branch.dart';
@@ -10,26 +12,30 @@ import 'package:hemanthreddy/features/branches/presentation/branch_detail_screen
 import 'package:hemanthreddy/features/branches/presentation/branches_screen.dart';
 import 'package:hemanthreddy/features/courses/presentation/course_detail_screen.dart';
 import 'package:hemanthreddy/features/guest/widgets/demo_cta.dart';
+import 'package:hemanthreddy/features/guest_home/presentation/widgets/course_card.dart';
 
 import '../../helpers/first_run.dart';
 import '../../helpers/test_app.dart';
 
 const List<Branch> branches = BranchCatalog.branches;
+final Branch gachibowli = branches.first;
 
 Finder get branchCards => find.byType(BranchCard);
 Finder get listing => find.byType(BranchesScreen);
 Finder get detail => find.byType(BranchDetailScreen);
 Finder get entry => find.bySemanticsLabel('Our Branches');
+Finder get draftLabel => find.text(DraftContent.label.toUpperCase());
 
 Future<void> back(WidgetTester tester) async {
   expect(await tester.binding.handlePopRoute(), isTrue);
   await tester.pumpAndSettle();
 }
 
-/// Real app → Courses tab → Our Branches. Tall viewport so every lazily
-/// built card exists; phone sizes are covered by the Layout group.
+/// Real app (client presentation policy) → Courses → Our Branches. Tall
+/// viewport so every lazily built card exists; phone sizes are covered by
+/// the Layout group.
 Future<void> openBranches(WidgetTester tester) async {
-  setViewport(tester, logical: const Size(412, 2600));
+  setViewport(tester, logical: const Size(412, 3000));
   await launchApp(tester, returningUser: true);
   await tester.tap(find.text('Courses'));
   await tester.pumpAndSettle();
@@ -39,13 +45,26 @@ Future<void> openBranches(WidgetTester tester) async {
 }
 
 Future<void> openBranch(WidgetTester tester, Branch b) async {
-  await tester.tap(find.bySemanticsLabel(b.title));
+  final Finder card = find.descendant(
+    of: listing,
+    matching: find.bySemanticsLabel(b.title),
+  );
+  await tester.ensureVisible(card);
+  await tester.tap(card);
   await tester.pumpAndSettle();
 }
 
+Widget detailFor(Branch b) => BranchDetailScreen(
+  branch: b,
+  onBack: () {},
+  onBookDemo: () {},
+  onCourseSelected: (_) {},
+  onBranchSelected: (_) {},
+);
+
 Widget screen(
   Widget child, {
-  ContentPolicy policy = ContentPolicy.review,
+  ContentPolicy policy = ContentPolicy.presentation,
   double scale = 1,
 }) => ContentPolicyScope(
   policy: policy,
@@ -60,8 +79,21 @@ Widget screen(
   ),
 );
 
+/// Every unverified string a branch carries.
+List<String> unverified(Branch b) => <String>[
+  for (final Pending<String>? p in <Pending<String>?>[
+    b.shortAddress,
+    b.fullAddress,
+    b.phone,
+    b.weekdayHours,
+    b.sundayNote,
+  ])
+    if (p != null && !p.verified) p.value,
+];
+
 void main() {
-  test('exactly the five confirmed branches, in the owner\'s order', () {
+  test('exactly the five confirmed branches, in the owner\'s order, with '
+      'nothing verified or photographed yet', () {
     expect(branches.map((Branch b) => b.name), <String>[
       'Gachibowli',
       'Kondapur',
@@ -71,30 +103,77 @@ void main() {
     ]);
     for (final Branch b in branches) {
       expect(BranchCatalog.byId(b.id), same(b));
-      for (final String id in b.draft?.coursesOffered ?? <String>[]) {
+      expect(b.photo, isNull, reason: 'no AI stand-in photos');
+      expect(unverified(b), isNotEmpty);
+      for (final String id in b.coursesOffered?.value ?? <String>[]) {
         expect(<String>['vocal', 'violin', 'keyboard'], contains(id));
       }
     }
   });
 
-  group('Listing', () {
-    testWidgets('Course Directory entry opens all five branch cards', (
+  group('Client presentation', () {
+    testWidgets('listing: five brand-visual cards, no draft, no addresses', (
       tester,
     ) async {
       await openBranches(tester);
       expect(find.text('Our Branches'), findsOneWidget);
-      expect(branchCards, findsNWidgets(5));
       expect(
         tester
             .widgetList<BranchCard>(branchCards)
             .map((BranchCard c) => c.branch.name),
         branches.map((Branch b) => b.name),
       );
-      expect(find.byType(AppBottomNav), findsOneWidget);
-      // Figma's course counts contradict the three approved courses.
+      expect(find.byType(BrandBackdrop), findsNWidgets(5));
+      expect(draftLabel, findsNothing);
+      for (final Branch b in branches) {
+        for (final String s in unverified(b)) {
+          expect(find.text(s), findsNothing, reason: s);
+        }
+      }
       expect(find.textContaining('Courses Available'), findsNothing);
+      expect(find.byType(AppBottomNav), findsOneWidget);
     });
 
+    for (final Branch b in branches) {
+      testWidgets('${b.name}: complete detail with no unverified details', (
+        tester,
+      ) async {
+        await openBranches(tester);
+        await openBranch(tester, b);
+        expect(tester.widget<BranchDetailScreen>(detail).branch.id, b.id);
+        expect(
+          find.descendant(of: detail, matching: find.text(b.title)),
+          findsOneWidget,
+        );
+        expect(draftLabel, findsNothing);
+        for (final String s in unverified(b)) {
+          expect(find.text(s), findsNothing, reason: s);
+        }
+        expect(find.textContaining('Google Maps'), findsNothing);
+        expect(find.textContaining('Phone'), findsNothing);
+        expect(find.text('Visit the branch'), findsNothing);
+        // Academy-wide courses, not "courses at this branch".
+        expect(find.text('Explore our courses'), findsOneWidget);
+        expect(find.textContaining('Courses at'), findsNothing);
+        expect(
+          find.descendant(of: detail, matching: find.byType(CourseCard)),
+          findsNWidgets(3),
+        );
+        // The other four branches, not this one.
+        expect(find.text('Other branches'), findsOneWidget);
+        for (final Branch o in branches) {
+          expect(
+            find.descendant(of: detail, matching: find.text(o.title)),
+            findsOneWidget,
+            reason: o.id == b.id ? 'hero title' : 'other-branch row',
+          );
+        }
+        expect(find.text(BranchDetailScreen.bookDemoLabel), findsOneWidget);
+      });
+    }
+  });
+
+  group('Navigation', () {
     testWidgets('back button and Android Back return to the Directory', (
       tester,
     ) async {
@@ -111,145 +190,59 @@ void main() {
       expect(find.text('Course Directory'), findsOneWidget);
     });
 
-    testWidgets('entry is hidden when a search has no results', (tester) async {
-      setViewport(tester, logical: const Size(412, 2600));
-      await launchApp(tester, returningUser: true);
-      await tester.tap(find.text('Courses'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'zzz');
-      await tester.pumpAndSettle();
-      expect(entry, findsNothing);
-    });
-
-    testWidgets('release listing shows names only, no draft addresses', (
-      tester,
-    ) async {
-      setViewport(tester, logical: const Size(402, 2600));
-      await tester.pumpWidget(
-        screen(
-          BranchesScreen(onBranchSelected: (_) {}, onBack: () {}),
-          policy: ContentPolicy.release,
-        ),
-      );
-      for (final Branch b in branches) {
-        expect(find.text(b.title), findsOneWidget);
-        expect(find.text(b.draft!.shortAddress), findsNothing);
-      }
-      expect(find.text(DraftContent.label.toUpperCase()), findsNothing);
-      expect(find.byType(Image), findsNothing);
-    });
-  });
-
-  group('Detail', () {
     for (final Branch b in branches) {
-      testWidgets('${b.name}: opens, books a demo, and Back returns', (
-        tester,
-      ) async {
+      testWidgets('${b.name}: booking opens with the branch pre-selected; '
+          'hero back returns to the listing', (tester) async {
         await openBranches(tester);
         await openBranch(tester, b);
-        expect(tester.widget<BranchDetailScreen>(detail).branch.id, b.id);
-        expect(
-          find.descendant(of: detail, matching: find.text(b.title)),
-          findsOneWidget,
-        );
-        expect(find.byType(AppBottomNav), findsOneWidget);
-
         await tester.tap(find.text(BranchDetailScreen.bookDemoLabel));
         await tester.pumpAndSettle();
-        expect(find.byType(DemoRequestScreen), findsOneWidget);
+        expect(
+          tester
+              .widget<DemoRequestScreen>(find.byType(DemoRequestScreen))
+              .branchId,
+          b.id,
+        );
         await back(tester);
-        expect(find.byType(DemoRequestScreen), findsNothing);
         expect(detail, findsOneWidget);
 
-        await back(tester);
-        expect(detail, findsNothing);
-        expect(branchCards, findsNWidgets(5));
-      });
-
-      testWidgets('${b.name}: hero back button returns to the listing', (
-        tester,
-      ) async {
-        await openBranches(tester);
-        await openBranch(tester, b);
-        await tester.tap(find.byTooltip('Back to branches'));
+        await tester.tap(
+          find.descendant(of: detail, matching: find.byTooltip('Back')),
+        );
         await tester.pumpAndSettle();
         expect(detail, findsNothing);
         expect(listing, findsOneWidget);
       });
-
-      testWidgets('${b.name}: release detail has no draft copy', (
-        tester,
-      ) async {
-        setViewport(tester, logical: const Size(402, 874));
-        await tester.pumpWidget(
-          screen(
-            BranchDetailScreen(
-              branch: b,
-              onBack: () {},
-              onBookDemo: () {},
-              onCourseSelected: (_) {},
-            ),
-            policy: ContentPolicy.release,
-          ),
-        );
-        final BranchDraft d = b.draft!;
-        for (final String? s in <String?>[
-          d.shortAddress,
-          d.fullAddress,
-          d.weekdayHours,
-          d.sundayNote,
-        ]) {
-          if (s != null) expect(find.text(s), findsNothing, reason: s);
-        }
-        expect(find.textContaining('Phone'), findsNothing);
-        expect(find.text('Location & Details'), findsNothing);
-        expect(find.text(b.title), findsOneWidget);
-        expect(find.text(BranchDetailScreen.bookDemoLabel), findsOneWidget);
-      });
     }
 
-    testWidgets('Gachibowli review detail: draft details, approved course '
-        'chips only, maps disabled, phone not a link', (tester) async {
-      setViewport(tester, logical: const Size(402, 2000));
-      await tester.pumpWidget(
-        screen(
-          BranchDetailScreen(
-            branch: branches.first,
-            onBack: () {},
-            onBookDemo: () {},
-            onCourseSelected: (_) {},
-          ),
+    testWidgets('course card → course → other branch → Back walks the whole '
+        'stack to Home', (tester) async {
+      await openBranches(tester);
+      await openBranch(tester, gachibowli);
+      await tester.tap(
+        find.descendant(
+          of: detail,
+          matching: find.bySemanticsLabel('Violin course'),
         ),
       );
-      final BranchDraft d = branches.first.draft!;
-      expect(find.text(d.fullAddress!), findsOneWidget);
-      expect(find.text('Phone: ${d.phone}'), findsOneWidget);
-      expect(find.text(DraftContent.label.toUpperCase()), findsOneWidget);
-      expect(find.text('Saraswati Veena'), findsNothing);
-      expect(find.byType(ActionChip), findsNWidgets(3));
-      final FilledButton maps = tester.widget<FilledButton>(
-        find.widgetWithText(FilledButton, 'Open in Google Maps'),
-      );
-      expect(maps.onPressed, isNull);
-    });
-
-    testWidgets('course chip opens the course; Back walks the whole stack '
-        'to Home', (tester) async {
-      await openBranches(tester);
-      await openBranch(tester, branches.first);
-      await tester.tap(find.widgetWithText(ActionChip, 'Violin'));
       await tester.pumpAndSettle();
-      expect(
-        tester
-            .widget<CourseDetailScreen>(find.byType(CourseDetailScreen))
-            .course
-            .id,
-        'violin',
-      );
+      final Finder course = find.byType(CourseDetailScreen);
+      expect(tester.widget<CourseDetailScreen>(course).course.id, 'violin');
 
-      await back(tester); // → branch detail
+      final Finder kondapur = find.descendant(
+        of: course,
+        matching: find.bySemanticsLabel('Kondapur Branch'),
+      );
+      await tester.ensureVisible(kondapur);
+      await tester.tap(kondapur);
+      await tester.pumpAndSettle();
+      expect(tester.widget<BranchDetailScreen>(detail).branch.id, 'kondapur');
+
+      await back(tester); // → Violin
+      expect(tester.widget<CourseDetailScreen>(course).course.id, 'violin');
+      await back(tester); // → Gachibowli
       expect(tester.widget<BranchDetailScreen>(detail).branch.id, 'gachibowli');
-      await back(tester); // → branch listing
+      await back(tester); // → listing
       expect(listing, findsOneWidget);
       await back(tester); // → Course Directory
       expect(find.text('Course Directory'), findsOneWidget);
@@ -267,6 +260,56 @@ void main() {
       expect(listing, findsNothing);
       expect(find.text('Course Directory'), findsOneWidget);
     });
+
+    testWidgets('entry is hidden when a search has no results', (tester) async {
+      setViewport(tester, logical: const Size(412, 3000));
+      await launchApp(tester, returningUser: true);
+      await tester.tap(find.text('Courses'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'zzz');
+      await tester.pumpAndSettle();
+      expect(entry, findsNothing);
+    });
+  });
+
+  group('Verification flags', () {
+    testWidgets('review builds frame unverified details as Draft', (
+      tester,
+    ) async {
+      setViewport(tester, logical: const Size(402, 2400));
+      await tester.pumpWidget(
+        screen(detailFor(gachibowli), policy: ContentPolicy.review),
+      );
+      expect(find.text(gachibowli.fullAddress!.value), findsOneWidget);
+      expect(find.text(gachibowli.phone!.value), findsOneWidget);
+      expect(draftLabel, findsWidgets);
+      expect(find.textContaining('Google Maps'), findsNothing);
+      expect(find.textContaining('Veena'), findsNothing);
+    });
+
+    testWidgets('verified details render as normal content in every build', (
+      tester,
+    ) async {
+      const Branch verified = Branch(
+        id: 'gachibowli',
+        name: 'Gachibowli',
+        fullAddress: Pending('Verified address line', verified: true),
+        weekdayHours: Pending('Verified hours line', verified: true),
+        phone: Pending('Unverified phone'),
+        coursesOffered: Pending(<String>['vocal'], verified: true),
+      );
+      setViewport(tester, logical: const Size(402, 2400));
+      await tester.pumpWidget(
+        screen(detailFor(verified), policy: ContentPolicy.release),
+      );
+      expect(find.text('Visit the branch'), findsOneWidget);
+      expect(find.text('Verified address line'), findsOneWidget);
+      expect(find.text('Verified hours line'), findsOneWidget);
+      expect(find.text('Unverified phone'), findsNothing);
+      expect(draftLabel, findsNothing);
+      expect(find.text('Courses at Gachibowli'), findsOneWidget);
+      expect(find.byType(CourseCard), findsOneWidget);
+    });
   });
 
   group('Layout', () {
@@ -280,33 +323,36 @@ void main() {
           tester,
         ) async {
           setViewport(tester, logical: size.value);
-          await tester.pumpWidget(
-            screen(
-              BranchesScreen(onBranchSelected: (_) {}, onBack: () {}),
-              scale: scale,
-            ),
-          );
-          await tester.pumpAndSettle();
-          expect(tester.takeException(), isNull, reason: 'listing');
-          expect(
-            tester.getSize(find.byTooltip('Back to courses')).shortestSide,
-            greaterThanOrEqualTo(48),
-          );
-
-          for (final Branch b in branches) {
+          for (final ContentPolicy policy in <ContentPolicy>[
+            ContentPolicy.presentation,
+            ContentPolicy.review,
+          ]) {
             await tester.pumpWidget(
               screen(
-                BranchDetailScreen(
-                  branch: b,
-                  onBack: () {},
-                  onBookDemo: () {},
-                  onCourseSelected: (_) {},
-                ),
+                BranchesScreen(onBranchSelected: (_) {}, onBack: () {}),
+                policy: policy,
                 scale: scale,
               ),
             );
             await tester.pumpAndSettle();
-            expect(tester.takeException(), isNull, reason: b.name);
+            expect(tester.takeException(), isNull, reason: 'listing');
+            expect(
+              tester.getSize(find.byTooltip('Back to courses')).shortestSide,
+              greaterThanOrEqualTo(48),
+            );
+            for (final Branch b in branches) {
+              await tester.pumpWidget(
+                screen(detailFor(b), policy: policy, scale: scale),
+              );
+              await tester.pumpAndSettle();
+              expect(tester.takeException(), isNull, reason: b.name);
+              await tester.drag(
+                find.byType(CustomScrollView),
+                const Offset(0, -3000),
+              );
+              await tester.pumpAndSettle();
+              expect(tester.takeException(), isNull, reason: '${b.name} end');
+            }
           }
         });
       }

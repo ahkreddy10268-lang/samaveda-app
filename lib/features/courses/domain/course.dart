@@ -38,7 +38,12 @@ class CourseDraft {
     required this.outcomes,
     required this.modules,
     required this.facts,
+    this.verified = false,
   });
+
+  /// Set true once the academy confirms this copy; it then renders as
+  /// normal content in every build.
+  final bool verified;
 
   final String heroLabel;
   final String title;

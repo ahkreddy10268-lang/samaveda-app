@@ -138,7 +138,11 @@ class _PageBody extends StatelessWidget {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints box) {
         // Figma: 420 pt hero in a ~730 pt page; scale down on short screens.
-        final double heroHeight = math.min(420, box.maxHeight * 0.575);
+        // Without the (unverified) body copy the photo takes the freed space
+        // so the page stays balanced.
+        final double heroHeight = showBody
+            ? math.min(420, box.maxHeight * 0.575)
+            : math.min(500, box.maxHeight * 0.68);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -165,34 +169,40 @@ class _PageBody extends StatelessWidget {
                     constraints: const BoxConstraints(
                       maxWidth: AppSize.contentMaxWidth,
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(
-                          page.eyebrow.toUpperCase(),
-                          semanticsLabel: page.eyebrow,
-                          style: text.labelSmall?.copyWith(color: tokens.link),
-                        ),
-                        SizedBox(height: compact ? AppSpace.m : AppSpace.l),
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            page.title,
-                            style: text.displaySmall?.copyWith(
-                              color: scheme.primary,
-                              fontSize: compact ? 28 : 32,
-                              height: compact ? 36 / 28 : 38 / 32,
+                    // Full width: short titles stay on the left margin.
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            page.eyebrow.toUpperCase(),
+                            semanticsLabel: page.eyebrow,
+                            style: text.labelSmall?.copyWith(
+                              color: tokens.link,
                             ),
                           ),
-                        ),
-                        if (showBody) ...<Widget>[
                           SizedBox(height: compact ? AppSpace.m : AppSpace.l),
-                          Text(
-                            page.body,
-                            style: text.bodyMedium?.copyWith(height: 22 / 14),
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              page.title,
+                              style: text.displaySmall?.copyWith(
+                                color: scheme.primary,
+                                fontSize: compact ? 28 : 32,
+                                height: compact ? 36 / 28 : 38 / 32,
+                              ),
+                            ),
                           ),
+                          if (showBody) ...<Widget>[
+                            SizedBox(height: compact ? AppSpace.m : AppSpace.l),
+                            Text(
+                              page.body,
+                              style: text.bodyMedium?.copyWith(height: 22 / 14),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),

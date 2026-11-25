@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/content/pending.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/brand_backdrop.dart';
 import '../../../core/widgets/detail_scaffold.dart';
 import '../../../core/widgets/draft_content.dart';
 import '../../../core/widgets/replaceable_image.dart';
@@ -9,9 +11,9 @@ import '../domain/branch.dart';
 
 /// Our Branches (Figma `screen-branch-listing`, node 12652:21372).
 ///
-/// The back button is the Figma `screen-gallery` pattern; the listing frame
-/// has none because Figma shows it as a tab root, but here it is reached
-/// from the Course Directory.
+/// Back button: Figma `screen-gallery` pattern (the listing is reached from
+/// the Course Directory). Cards show the branch's approved photo, or the
+/// brand backdrop until one exists.
 class BranchesScreen extends StatelessWidget {
   const BranchesScreen({
     super.key,
@@ -93,6 +95,7 @@ class BranchesScreen extends StatelessWidget {
                 ),
                 child: BranchCard(
                   branch: branches[i],
+                  seed: i,
                   onTap: () => onBranchSelected(branches[i]),
                 ),
               ),
@@ -104,18 +107,26 @@ class BranchesScreen extends StatelessWidget {
   }
 }
 
-/// Figma branch `card`: 130 pt photo, name, address, "View Details".
+/// Figma branch `card`: 130 pt visual, name, address, "View Details".
 class BranchCard extends StatelessWidget {
-  const BranchCard({super.key, required this.branch, required this.onTap});
+  const BranchCard({
+    super.key,
+    required this.branch,
+    required this.onTap,
+    this.seed = 0,
+  });
 
   final Branch branch;
   final VoidCallback onTap;
+
+  /// Varies the brand backdrop between neighbouring cards.
+  final int seed;
 
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme text = Theme.of(context).textTheme;
-    final BranchDraft? draft = branch.draft;
+    final Pending<String>? address = branch.shortAddress;
     return Semantics(
       button: true,
       label: branch.title,
@@ -133,7 +144,7 @@ class BranchCard extends StatelessWidget {
             children: <Widget>[
               SizedBox(
                 height: 130,
-                child: ReplaceableImage(media: branch.image),
+                child: BranchVisual(branch: branch, seed: seed),
               ),
               Padding(
                 padding: const EdgeInsets.all(AppSpace.l),
@@ -146,10 +157,15 @@ class BranchCard extends StatelessWidget {
                         style: text.titleLarge?.copyWith(fontSize: 20),
                       ),
                     ),
-                    if (draft != null) ...<Widget>[
+                    if (address != null &&
+                        DraftContent.visible(
+                          context,
+                          verified: address.verified,
+                        )) ...<Widget>[
                       const SizedBox(height: AppSpace.s),
                       DraftContent(
-                        child: Text(draft.shortAddress, style: text.bodySmall),
+                        verified: address.verified,
+                        child: Text(address.value, style: text.bodySmall),
                       ),
                     ],
                     const SizedBox(height: AppSpace.m),
@@ -181,6 +197,42 @@ class BranchCard extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The branch's approved photo, or the brand backdrop with a gold pin.
+class BranchVisual extends StatelessWidget {
+  const BranchVisual({super.key, required this.branch, this.seed = 0});
+
+  final Branch branch;
+  final int seed;
+
+  @override
+  Widget build(BuildContext context) {
+    if (branch.photo case final photo?) return ReplaceableImage(media: photo);
+    final AppTokens tokens = AppTokens.of(context);
+    return BrandBackdrop(
+      seed: seed,
+      child: Align(
+        alignment: Alignment.bottomLeft,
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpace.l),
+          child: Container(
+            width: AppSize.featureDisc,
+            height: AppSize.featureDisc,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: tokens.iconOnBrand),
+            ),
+            child: Icon(
+              Icons.location_on_outlined,
+              size: AppSize.featureIcon,
+              color: tokens.iconOnBrand,
+            ),
           ),
         ),
       ),

@@ -66,8 +66,15 @@ void replayOnboarding(BuildContext context) {
   );
 }
 
-void openDemoBooking(NavigatorState nav) => nav.push(
-  MaterialPageRoute<void>(builder: (_) => const DemoRequestScreen()),
+/// Opens Book Your Demo, pre-selecting a course or branch when known.
+void openDemoBooking(
+  NavigatorState nav, {
+  String? courseId,
+  String? branchId,
+}) => nav.push(
+  MaterialPageRoute<void>(
+    builder: (_) => DemoRequestScreen(courseId: courseId, branchId: branchId),
+  ),
 );
 
 /// Cross-fade between top-level stages; instant under reduced motion.

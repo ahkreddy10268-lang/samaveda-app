@@ -1,47 +1,149 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../theme/app_theme.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/brand_button.dart';
+import '../../../core/widgets/brand_page.dart';
+import '../../../core/widgets/pill_button.dart';
 
+/// My Journey for guests (Figma `screen-my-journey`, node 12652:22343).
+///
+/// Kept from Figma: title, welcome card and its CTA. Left out until
+/// verified: "What Saamaveda Offers You" claims, FAQ answers and WhatsApp.
+/// Sign-in has no backend yet, so it explains that honestly.
 class MyJourneyScreen extends StatelessWidget {
-  const MyJourneyScreen({super.key, this.onViewIntroduction});
+  const MyJourneyScreen({super.key, this.onBookDemo, this.onViewIntroduction});
+
+  final VoidCallback? onBookDemo;
 
   /// Replays the onboarding introduction.
   final VoidCallback? onViewIntroduction;
 
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('My Journey')),
-    body: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.route_outlined, size: 58, color: AppColors.maroon),
-          const SizedBox(height: 18),
-          Text(
-            'Your musical journey starts here',
-            style: Theme.of(context).textTheme.titleLarge,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 10),
-          const Text(
-            'Personal learning progress becomes available through the appropriate student account.',
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 24),
-          OutlinedButton(
-            onPressed: () {},
-            child: const Text('Sign in / Register'),
-          ),
-          if (onViewIntroduction != null) ...[
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: onViewIntroduction,
-              child: const Text('View introduction'),
+  static const String signInLabel = 'Sign in / Register';
+  static const String signInSoonTitle = 'Accounts open soon';
+
+  void _signIn(BuildContext context) => showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    backgroundColor: Theme.of(context).colorScheme.surface,
+    builder: (BuildContext context) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpace.xxl,
+          0,
+          AppSpace.xxl,
+          AppSpace.xxl,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Semantics(
+              header: true,
+              child: Text(
+                signInSoonTitle,
+                style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.primary,
+                  fontSize: 24,
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpace.s),
+            Text(
+              "Student and family sign-in isn't available in this version "
+              'of the app yet.',
+              style: Theme.of(context).textTheme.bodyMedium,
+            ),
+            const SizedBox(height: AppSpace.xl),
+            PillButton.filled(
+              label: 'OK',
+              onPressed: () => Navigator.of(context).pop(),
             ),
           ],
-        ],
+        ),
       ),
     ),
   );
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme text = Theme.of(context).textTheme;
+    final AppTokens tokens = AppTokens.of(context);
+    final VoidCallback? intro = onViewIntroduction;
+    return BrandPage(
+      title: 'My Journey',
+      subtitle: 'Welcome to SaMaVeDa Music Academy',
+      children: <Widget>[
+        const SizedBox(height: AppSpace.xxl),
+        // Figma welcome card: maroon, 24 pt radius, gold CTA.
+        Container(
+          padding: const EdgeInsets.all(AppSpace.xl),
+          decoration: BoxDecoration(
+            color: scheme.primary,
+            borderRadius: BorderRadius.circular(AppRadius.xl),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Semantics(
+                header: true,
+                child: Text(
+                  'Welcome, Music Explorer',
+                  style: text.displaySmall?.copyWith(
+                    color: tokens.onHero,
+                    fontSize: 24,
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppSpace.l),
+              BrandButton(
+                label: 'Book a Free Demo Class',
+                onPressed: onBookDemo,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpace.xxl),
+        Container(
+          padding: const EdgeInsets.all(AppSpace.xl),
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainer,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(color: tokens.cardBorder),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text('Already a student?', style: text.titleLarge),
+              const SizedBox(height: AppSpace.xs),
+              Text(
+                'Sign in to follow your learning, practice and Musical '
+                'Growth.',
+                style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+              ),
+              const SizedBox(height: AppSpace.l),
+              PillButton.outlined(
+                label: signInLabel,
+                onPressed: () => _signIn(context),
+              ),
+            ],
+          ),
+        ),
+        if (intro != null) ...<Widget>[
+          const SizedBox(height: AppSpace.l),
+          Center(
+            child: TextButton(
+              onPressed: intro,
+              style: TextButton.styleFrom(
+                foregroundColor: tokens.link,
+                minimumSize: const Size(48, 48),
+                textStyle: text.labelLarge,
+              ),
+              child: const Text('View introduction'),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
 }

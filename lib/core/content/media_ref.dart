@@ -23,29 +23,54 @@ class MediaRef {
 }
 
 /// What a build may show while content is still being verified.
+///
+/// | policy        | unapproved images | unverified copy (framed "Draft") |
+/// |---------------|-------------------|----------------------------------|
+/// | presentation  | shown             | hidden                           |
+/// | review        | shown             | shown                            |
+/// | release       | placeholders      | hidden                           |
+///
+/// Debug and profile builds present to the client; internal content review
+/// is opt-in with `--dart-define=CONTENT_REVIEW=true`; store builds
+/// (release mode) never show unapproved material.
 @immutable
 class ContentPolicy {
-  const ContentPolicy({required this.showReferenceImagery});
+  const ContentPolicy({
+    required this.showReferenceImagery,
+    required this.showPendingCopy,
+  });
 
-  /// Release: approved assets only.
-  static const ContentPolicy release = ContentPolicy(
-    showReferenceImagery: false,
+  /// Client demonstrations: finished-looking screens, no draft content.
+  static const ContentPolicy presentation = ContentPolicy(
+    showReferenceImagery: true,
+    showPendingCopy: false,
   );
 
-  /// Design review: Figma reference imagery is shown so the screen can be
-  /// compared with the design. Never used for a store build.
-  static const ContentPolicy review = ContentPolicy(showReferenceImagery: true);
+  /// Internal design/content review: unverified Figma copy is shown inside
+  /// a clearly marked Draft frame. Never shown to clients.
+  static const ContentPolicy review = ContentPolicy(
+    showReferenceImagery: true,
+    showPendingCopy: true,
+  );
 
-  /// Debug builds review against Figma; profile/release builds do not.
-  static const ContentPolicy platformDefault = kReleaseMode || kProfileMode
+  /// Store build: approved assets and verified copy only.
+  static const ContentPolicy release = ContentPolicy(
+    showReferenceImagery: false,
+    showPendingCopy: false,
+  );
+
+  static const bool _reviewRequested = bool.fromEnvironment('CONTENT_REVIEW');
+
+  static const ContentPolicy platformDefault = kReleaseMode
       ? release
-      : review;
+      : _reviewRequested
+      ? review
+      : presentation;
 
   final bool showReferenceImagery;
 
-  /// Figma copy awaiting owner verification follows the same rule as
-  /// reference imagery: shown for design review, hidden in release.
-  bool get showPendingCopy => showReferenceImagery;
+  /// Whether unverified copy renders (always inside a Draft frame).
+  final bool showPendingCopy;
 
   bool allows(MediaRef media) =>
       media.approvedForRelease || showReferenceImagery;
@@ -69,5 +94,6 @@ class ContentPolicyScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(ContentPolicyScope oldWidget) =>
-      policy.showReferenceImagery != oldWidget.policy.showReferenceImagery;
+      policy.showReferenceImagery != oldWidget.policy.showReferenceImagery ||
+      policy.showPendingCopy != oldWidget.policy.showPendingCopy;
 }

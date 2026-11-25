@@ -129,7 +129,7 @@ void main() {
           policy: ContentPolicy.release,
         ),
       );
-      expect(find.byType(DraftContent), findsWidgets);
+      expect(find.byType(DraftContent), findsNothing);
       expect(find.text(DraftContent.label.toUpperCase()), findsNothing);
       for (final Course c in courses) {
         expect(find.text(c.draft!.title), findsNothing);

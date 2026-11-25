@@ -1,21 +1,25 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/content/pending.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/brand_backdrop.dart';
 import '../../../core/widgets/detail_scaffold.dart';
 import '../../../core/widgets/draft_content.dart';
-import '../../../core/widgets/replaceable_image.dart';
+import '../../../core/widgets/section_header.dart';
 import '../../courses/data/course_catalog.dart';
 import '../../courses/domain/course.dart';
+import '../../courses/presentation/widgets/course_carousel.dart';
 import '../data/branch_catalog.dart';
 import '../domain/branch.dart';
+import 'widgets/branch_list.dart';
 
 /// Branch detail (Figma `screen-branch-detail`, node 12652:21451).
 ///
-/// Every build: hero (the branch's own photo slot), name, back and the
-/// sticky "Book a Free Demo Class" CTA. Location, phone, hours and courses
-/// are unverified Figma copy, shown only in review builds. The phone is not
-/// dialable and "Open in Google Maps" stays disabled until the address is
-/// verified.
+/// Always shown: hero, academy courses, the other branches and the sticky
+/// "Book a Free Demo Class". Address, phone, hours and the courses taught at
+/// this branch appear once their [Pending] flag is verified; until then only
+/// content-review builds show them, inside a Draft frame. Google Maps is not
+/// linked until an address is verified.
 class BranchDetailScreen extends StatelessWidget {
   const BranchDetailScreen({
     super.key,
@@ -23,6 +27,7 @@ class BranchDetailScreen extends StatelessWidget {
     required this.onBack,
     required this.onBookDemo,
     required this.onCourseSelected,
+    required this.onBranchSelected,
   });
 
   static const String bookDemoLabel = 'Book a Free Demo Class';
@@ -31,161 +36,208 @@ class BranchDetailScreen extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback onBookDemo;
   final ValueChanged<Course> onCourseSelected;
+  final ValueChanged<Branch> onBranchSelected;
 
   @override
   Widget build(BuildContext context) {
-    final BranchDraft? draft = branch.draft;
+    final TextTheme text = Theme.of(context).textTheme;
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final Pending<List<String>>? offered = branch.coursesOffered;
+    final bool branchCourses = offered != null && offered.verified;
+    final List<Course> courses = branchCourses
+        ? <Course>[
+            for (final String id in offered.value) ?CourseCatalog.byId(id),
+          ]
+        : CourseCatalog.courses;
+    final List<Branch> others = <Branch>[
+      for (final Branch b in BranchCatalog.branches)
+        if (b.id != branch.id) b,
+    ];
+
+    Widget padded(Widget child) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.l),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: AppSize.contentMaxWidth),
+          // Full width so headings and rows start at the left margin.
+          child: SizedBox(width: double.infinity, child: child),
+        ),
+      ),
+    );
+
     return DetailScaffold(
       ctaLabel: bookDemoLabel,
       onCta: onBookDemo,
       slivers: <Widget>[
-        // Figma `branch-hero`: 220 pt, title only.
+        // Figma `branch-hero`: 220 pt. Brand backdrop until a real photo is
+        // approved.
         SliverToBoxAdapter(
           child: DetailHero(
-            media: branch.image,
+            media: branch.photo,
+            backdrop: branch.photo == null
+                ? BrandBackdrop(
+                    seed: BranchCatalog.indexOf(branch),
+                    alignment: const Alignment(0.9, -0.3),
+                    mandalaScale: 1.5,
+                  )
+                : null,
+            label: 'Branch',
             title: branch.title,
             height: 220,
-            backTooltip: 'Back to branches',
+            backTooltip: 'Back',
             onBack: onBack,
           ),
         ),
-        if (draft != null)
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpace.l,
-              AppSpace.l,
-              AppSpace.l,
-              AppSpace.xxl,
-            ),
-            sliver: SliverToBoxAdapter(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: AppSize.contentMaxWidth,
-                  ),
-                  child: DraftContent(
-                    child: _DraftBody(
-                      draft: draft,
-                      onCourseSelected: onCourseSelected,
-                    ),
-                  ),
-                ),
+        SliverList.list(
+          children: <Widget>[
+            _VisitDetails(branch: branch, padded: padded),
+            const SizedBox(height: AppSpace.xxl),
+            padded(
+              SectionHeader(
+                title: branchCourses
+                    ? 'Courses at ${branch.name}'
+                    : 'Explore our courses',
               ),
             ),
-          ),
-      ],
-    );
-  }
-}
-
-class _DraftBody extends StatelessWidget {
-  const _DraftBody({required this.draft, required this.onCourseSelected});
-
-  final BranchDraft draft;
-  final ValueChanged<Course> onCourseSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    final TextTheme text = Theme.of(context).textTheme;
-    final String? phone = draft.phone;
-    final String? hours = draft.weekdayHours;
-    final String? sunday = draft.sundayNote;
-    final List<Course> courses = <Course>[
-      for (final String id in draft.coursesOffered)
-        if (CourseCatalog.byId(id) case final Course c) c,
-    ];
-    Widget heading(String label) => Semantics(
-      header: true,
-      child: Text(label, style: text.titleLarge?.copyWith(fontSize: 20)),
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        heading('Location & Details'),
-        const SizedBox(height: AppSpace.s),
-        Text(draft.fullAddress ?? draft.shortAddress, style: text.bodyMedium),
-        if (phone != null) ...<Widget>[
-          const SizedBox(height: AppSpace.s),
-          Row(
-            children: <Widget>[
-              Icon(Icons.phone_outlined, size: 16, color: scheme.secondary),
-              const SizedBox(width: AppSpace.s),
-              Flexible(
-                child: Text(
-                  'Phone: $phone',
+            if (!branchCourses) ...<Widget>[
+              const SizedBox(height: AppSpace.xs),
+              padded(
+                Text(
+                  'Courses offered across SaMaVeDa Music Academy.',
                   style: text.bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
               ),
             ],
-          ),
-        ],
-        const SizedBox(height: AppSpace.xl),
-        // Figma `map-placeholder`: 130 pt illustrated map with a centred
-        // pill (disabled until the address is verified).
-        SizedBox(
-          height: 130,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            child: Stack(
-              fit: StackFit.expand,
-              children: <Widget>[
-                const ReplaceableImage(media: BranchCatalog.mapIllustration),
-                Center(
-                  child: FilledButton(
-                    onPressed: null,
-                    style: FilledButton.styleFrom(
-                      disabledBackgroundColor: scheme.primary.withValues(
-                        alpha: 0.7,
-                      ),
-                      disabledForegroundColor: scheme.onPrimary,
-                      textStyle: text.labelLarge,
-                    ),
-                    child: const Text('Open in Google Maps'),
-                  ),
-                ),
-              ],
+            const SizedBox(height: AppSpace.l),
+            CourseCarousel(
+              courses: courses,
+              onCourseSelected: onCourseSelected,
             ),
+            if (offered != null && !offered.verified)
+              padded(
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpace.l),
+                  child: _OfferedDraft(ids: offered.value),
+                ),
+              ),
+            const SizedBox(height: AppSpace.x3l),
+            padded(const SectionHeader(title: 'Other branches')),
+            const SizedBox(height: AppSpace.m),
+            padded(
+              BranchList(branches: others, onBranchSelected: onBranchSelected),
+            ),
+            const SizedBox(height: AppSpace.xxl),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Location, phone and hours — each shown only when verified (or framed as
+/// Draft in content-review builds). Collapses entirely when none apply.
+class _VisitDetails extends StatelessWidget {
+  const _VisitDetails({required this.branch, required this.padded});
+
+  final Branch branch;
+  final Widget Function(Widget) padded;
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme text = Theme.of(context).textTheme;
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final List<Widget> rows = <Widget>[];
+
+    void add(Pending<String>? field, Widget Function(String) build) {
+      if (field == null) return;
+      if (!DraftContent.visible(context, verified: field.verified)) return;
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.only(top: AppSpace.s),
+          child: DraftContent(
+            verified: field.verified,
+            child: build(field.value),
           ),
         ),
-        if (hours != null) ...<Widget>[
-          const SizedBox(height: AppSpace.xl),
-          heading('Academy Hours'),
-          const SizedBox(height: AppSpace.s),
-          Text(hours, style: text.bodyMedium),
-          if (sunday != null) ...<Widget>[
-            const SizedBox(height: AppSpace.s),
-            Text(
-              sunday,
-              style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-            ),
+      );
+    }
+
+    add(
+      branch.fullAddress ?? branch.shortAddress,
+      (String v) => _IconLine(icon: Icons.location_on_outlined, text: v),
+    );
+    add(
+      branch.phone,
+      (String v) => _IconLine(icon: Icons.phone_outlined, text: v),
+    );
+    add(
+      branch.weekdayHours,
+      (String v) => _IconLine(icon: Icons.schedule_outlined, text: v),
+    );
+    add(
+      branch.sundayNote,
+      (String v) => Text(
+        v,
+        style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+      ),
+    );
+
+    if (rows.isEmpty) return const SizedBox(height: AppSpace.s);
+    return padded(
+      Padding(
+        padding: const EdgeInsets.only(top: AppSpace.xxl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            const SectionHeader(title: 'Visit the branch'),
+            ...rows,
           ],
-        ],
-        if (courses.isNotEmpty) ...<Widget>[
-          const SizedBox(height: AppSpace.xl),
-          heading('Courses Offered Here'),
-          const SizedBox(height: AppSpace.s),
-          Wrap(
-            spacing: AppSpace.s,
-            runSpacing: AppSpace.s,
-            children: <Widget>[
-              for (final Course c in courses)
-                ActionChip(
-                  label: Text(c.name),
-                  tooltip: 'Open ${c.name} course',
-                  onPressed: () => onCourseSelected(c),
-                  backgroundColor: scheme.surfaceContainer,
-                  side: BorderSide.none,
-                  shape: const StadiumBorder(),
-                  labelStyle: text.labelMedium?.copyWith(color: scheme.primary),
-                ),
-            ],
-          ),
-        ],
+        ),
+      ),
+    );
+  }
+}
+
+class _IconLine extends StatelessWidget {
+  const _IconLine({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Icon(icon, size: 18, color: Theme.of(context).colorScheme.secondary),
+        const SizedBox(width: AppSpace.s),
+        Expanded(
+          child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
+        ),
       ],
+    );
+  }
+}
+
+/// Review builds only: Figma's per-branch course list, awaiting
+/// verification.
+class _OfferedDraft extends StatelessWidget {
+  const _OfferedDraft({required this.ids});
+
+  final List<String> ids;
+
+  @override
+  Widget build(BuildContext context) {
+    final String names = <String>[
+      for (final String id in ids) ?CourseCatalog.byId(id)?.name,
+    ].join(', ');
+    return DraftContent(
+      child: Text(
+        'Courses taught at this branch: $names',
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
     );
   }
 }

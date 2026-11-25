@@ -3,12 +3,19 @@ import 'package:material_ui/material_ui.dart';
 import '../content/media_ref.dart';
 import '../theme/app_tokens.dart';
 
-/// Unverified Figma content, clearly marked for development review.
+/// Content gated on verification.
 ///
-/// Review builds: [child] inside a red frame labelled "DRAFT · NOT
-/// VERIFIED". Release builds: nothing at all, so draft copy can never ship.
+/// [verified]: [child] renders as normal content in every build.
+/// Unverified: only content-review builds render it, inside a red frame
+/// labelled "DRAFT · NOT VERIFIED"; client and store builds render nothing.
 class DraftContent extends StatelessWidget {
-  const DraftContent({super.key, required this.child});
+  const DraftContent({super.key, required this.child, this.verified = false});
+
+  /// True when [policy] would render unverified content at all.
+  static bool visible(BuildContext context, {bool verified = false}) =>
+      verified || ContentPolicyScope.of(context).showPendingCopy;
+
+  final bool verified;
 
   static const String label = 'Draft · not verified';
 
@@ -16,6 +23,7 @@ class DraftContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (verified) return child;
     if (!ContentPolicyScope.of(context).showPendingCopy) {
       return const SizedBox.shrink();
     }

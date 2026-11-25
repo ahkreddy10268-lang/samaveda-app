@@ -66,7 +66,11 @@ void main() {
       for (int i = 0; i < pages.length; i++) {
         expect(find.text(pages[i].eyebrow.toUpperCase()), findsOneWidget);
         expect(find.text(pages[i].title), findsOneWidget);
-        expect(find.text(pages[i].body), findsOneWidget, reason: 'review');
+        expect(
+          find.text(pages[i].body),
+          findsNothing,
+          reason: 'client builds hide unverified body copy',
+        );
         expect(find.bySemanticsLabel('Page ${i + 1} of 3'), findsOneWidget);
         expect(skip, findsOneWidget);
         if (i < pages.length - 1) {
@@ -97,6 +101,21 @@ void main() {
         find.byKey(const ValueKey<String>('image-placeholder')),
         findsWidgets,
       );
+    });
+
+    testWidgets('content-review builds show the body copy', (tester) async {
+      setViewport(tester, logical: const Size(412, 915));
+      await tester.pumpWidget(
+        ContentPolicyScope(
+          policy: ContentPolicy.review,
+          child: MaterialApp(
+            theme: AppTheme.light(),
+            home: OnboardingScreen(onFinished: (_, _) {}),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text(pages[0].body), findsOneWidget);
     });
 
     testWidgets('swiping also changes page', (tester) async {

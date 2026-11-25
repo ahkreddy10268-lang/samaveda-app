@@ -73,13 +73,19 @@ class _GuestTabsState extends State<GuestTabs> {
     if (_stack.isEmpty) _selectedIndex = _returnTab;
   });
 
-  void _bookDemo() => openDemoBooking(Navigator.of(context));
+  void _bookDemo({String? courseId, String? branchId}) => openDemoBooking(
+    Navigator.of(context),
+    courseId: courseId,
+    branchId: branchId,
+  );
 
   Widget _page(_CoursesPage page) => switch (page) {
     _CoursePage(:final Course course) => CourseDetailScreen(
       course: course,
       onBack: _pop,
-      onBookDemo: _bookDemo,
+      onBookDemo: () => _bookDemo(courseId: course.id),
+      onCourseSelected: (c) => _openCourse(c.id, from: _coursesTab),
+      onBranchSelected: (b) => _push(_BranchPage(b), from: _coursesTab),
     ),
     _BranchesPage() => BranchesScreen(
       onBack: _pop,
@@ -88,8 +94,9 @@ class _GuestTabsState extends State<GuestTabs> {
     _BranchPage(:final Branch branch) => BranchDetailScreen(
       branch: branch,
       onBack: _pop,
-      onBookDemo: _bookDemo,
+      onBookDemo: () => _bookDemo(branchId: branch.id),
       onCourseSelected: (c) => _openCourse(c.id, from: _coursesTab),
+      onBranchSelected: (b) => _push(_BranchPage(b), from: _coursesTab),
     ),
   };
 
@@ -111,7 +118,7 @@ class _GuestTabsState extends State<GuestTabs> {
           children: <Widget>[
             GuestHomeScreen(
               content: GuestHomeContentSource.approved,
-              onBookDemo: _bookDemo,
+              onBookDemo: () => _bookDemo(),
               onViewAllCourses: () => _select(_coursesTab),
               onCourseSelected: (c) => _openCourse(c.id, from: _homeTab),
             ),
@@ -132,9 +139,10 @@ class _GuestTabsState extends State<GuestTabs> {
                   ),
               ],
             ),
-            const EventsScreen(),
-            const CommunityScreen(),
+            EventsScreen(onBookDemo: () => _bookDemo()),
+            CommunityScreen(onBookDemo: () => _bookDemo()),
             MyJourneyScreen(
+              onBookDemo: () => _bookDemo(),
               onViewIntroduction: () => replayOnboarding(context),
             ),
           ],

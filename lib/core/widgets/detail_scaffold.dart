@@ -17,7 +17,9 @@ class DetailScaffold extends StatelessWidget {
 
   final List<Widget> slivers;
   final String ctaLabel;
-  final VoidCallback onCta;
+
+  /// Null disables the CTA (e.g. until required choices are made).
+  final VoidCallback? onCta;
 
   @override
   Widget build(BuildContext context) {
@@ -47,12 +49,14 @@ class DetailScaffold extends StatelessWidget {
   }
 }
 
-/// Figma `course-hero` / `branch-hero`: photo under a 40 % maroon scrim,
-/// back button top-left, optional gold [label] and a white title.
+/// Figma `course-hero` / `branch-hero`: photo under a 40 % maroon scrim
+/// (or a [backdrop] where no approved photo exists), back button top-left,
+/// optional gold [label] and a white title.
 class DetailHero extends StatelessWidget {
   const DetailHero({
     super.key,
-    required this.media,
+    this.media,
+    this.backdrop,
     required this.title,
     required this.height,
     required this.backTooltip,
@@ -60,7 +64,10 @@ class DetailHero extends StatelessWidget {
     this.label,
   });
 
-  final MediaRef media;
+  final MediaRef? media;
+
+  /// Replaces photo and scrim, e.g. the brand backdrop.
+  final Widget? backdrop;
   final String title;
   final String? label;
   final double height;
@@ -77,10 +84,14 @@ class DetailHero extends StatelessWidget {
       constraints: BoxConstraints(minHeight: height),
       child: Stack(
         children: <Widget>[
-          Positioned.fill(child: ReplaceableImage(media: media)),
-          Positioned.fill(
-            child: ColoredBox(color: scheme.primary.withValues(alpha: 0.4)),
-          ),
+          if (backdrop case final Widget b)
+            Positioned.fill(child: b)
+          else ...<Widget>[
+            Positioned.fill(child: ReplaceableImage(media: media)),
+            Positioned.fill(
+              child: ColoredBox(color: scheme.primary.withValues(alpha: 0.4)),
+            ),
+          ],
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpace.xs,
