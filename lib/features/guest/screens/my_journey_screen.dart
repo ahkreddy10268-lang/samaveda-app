@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/brand_button.dart';
 import '../../../core/widgets/brand_page.dart';
+import '../../../core/widgets/nav_row.dart';
+import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/pill_button.dart';
 
 /// My Journey for guests (Figma `screen-my-journey`, node 12652:22343).
@@ -11,9 +13,22 @@ import '../../../core/widgets/pill_button.dart';
 /// verified: "What Saamaveda Offers You" claims, FAQ answers and WhatsApp.
 /// Sign-in has no backend yet, so it explains that honestly.
 class MyJourneyScreen extends StatelessWidget {
-  const MyJourneyScreen({super.key, this.onBookDemo, this.onViewIntroduction});
+  const MyJourneyScreen({
+    super.key,
+    this.onBookDemo,
+    this.onViewIntroduction,
+    this.onAbout,
+    this.onLearning,
+    this.onSchedule,
+  });
 
   final VoidCallback? onBookDemo;
+
+  /// Explore rows; each hidden when null. Learning and Schedule open the
+  /// guest restriction screens.
+  final VoidCallback? onAbout;
+  final VoidCallback? onLearning;
+  final VoidCallback? onSchedule;
 
   /// Replays the onboarding introduction.
   final VoidCallback? onViewIntroduction;
@@ -129,6 +144,36 @@ class MyJourneyScreen extends StatelessWidget {
             ],
           ),
         ),
+        if (onAbout != null ||
+            onLearning != null ||
+            onSchedule != null) ...<Widget>[
+          const SizedBox(height: AppSpace.xxl),
+          const SectionHeader(title: 'Explore'),
+          const SizedBox(height: AppSpace.m),
+          if (onAbout case final VoidCallback open)
+            NavRow(
+              icon: Icons.account_balance_outlined,
+              title: 'About SaMaVeDa',
+              subtitle: 'Our courses and branches',
+              onTap: open,
+            ),
+          if (onLearning case final VoidCallback open)
+            NavRow(
+              icon: Icons.menu_book_outlined,
+              title: 'Learning',
+              subtitle: 'For enrolled students',
+              locked: true,
+              onTap: open,
+            ),
+          if (onSchedule case final VoidCallback open)
+            NavRow(
+              icon: Icons.event_note_outlined,
+              title: 'Class Schedule',
+              subtitle: 'For enrolled students',
+              locked: true,
+              onTap: open,
+            ),
+        ],
         if (intro != null) ...<Widget>[
           const SizedBox(height: AppSpace.l),
           Center(

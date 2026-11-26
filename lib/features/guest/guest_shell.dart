@@ -15,6 +15,8 @@ import '../community/presentation/community_screen.dart';
 import '../events/domain/academy_event.dart';
 import '../events/presentation/event_detail_screen.dart';
 import '../events/presentation/events_screen.dart';
+import '../about/presentation/about_screen.dart';
+import 'screens/locked_feature_screen.dart';
 import 'screens/my_journey_screen.dart';
 
 /// Guest tab state: owns the selected tab and routes Guest Home actions.
@@ -44,6 +46,10 @@ class _BranchPage extends _TabPage {
   final Branch branch;
 }
 
+class _AboutPage extends _TabPage {
+  const _AboutPage();
+}
+
 class _EventPage extends _TabPage {
   const _EventPage(this.event);
   final AcademyEvent event;
@@ -54,6 +60,7 @@ class _GuestTabsState extends State<GuestTabs> {
   static const int _coursesTab = 1;
   static const int _eventsTab = 2;
   static const int _communityTab = 3;
+  static const int _journeyTab = 4;
   int _selectedIndex = _homeTab;
 
   /// Pages open above each tab's root, and the tab Back returns to once a
@@ -61,6 +68,7 @@ class _GuestTabsState extends State<GuestTabs> {
   final Map<int, List<_TabPage>> _stacks = <int, List<_TabPage>>{
     _coursesTab: <_TabPage>[],
     _eventsTab: <_TabPage>[],
+    _journeyTab: <_TabPage>[],
   };
   final Map<int, int> _returnTab = <int, int>{};
 
@@ -94,6 +102,20 @@ class _GuestTabsState extends State<GuestTabs> {
   void _openEvent(AcademyEvent e, {required int from}) =>
       _push(_EventPage(e), tab: _eventsTab, from: from);
 
+  /// Guests cannot open Learning or Scheduling: explain and redirect.
+  void _openLocked(LockedFeature feature) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (BuildContext routeContext) => LockedFeatureScreen(
+        feature: feature,
+        onBookDemo: () => _bookDemo(),
+        onExploreCourses: () {
+          Navigator.of(routeContext).pop();
+          _select(_coursesTab);
+        },
+      ),
+    ),
+  );
+
   void _pop() => setState(() {
     final List<_TabPage> stack = _stacks[_selectedIndex]!;
     stack.removeLast();
@@ -126,6 +148,12 @@ class _GuestTabsState extends State<GuestTabs> {
       onBookDemo: () => _bookDemo(branchId: branch.id),
       onCourseSelected: (c) => _openCourse(c.id, from: _coursesTab),
       onBranchSelected: (b) => _openBranch(b, from: _coursesTab),
+    ),
+    _AboutPage() => AboutScreen(
+      onBack: _pop,
+      onBookDemo: () => _bookDemo(),
+      onCourseSelected: (c) => _openCourse(c.id, from: _journeyTab),
+      onBranchSelected: (b) => _openBranch(b, from: _journeyTab),
     ),
     _EventPage(:final AcademyEvent event) => EventDetailScreen(
       event: event,
@@ -195,9 +223,19 @@ class _GuestTabsState extends State<GuestTabs> {
               onEventSelected: (e) => _openEvent(e, from: _communityTab),
               onViewEvents: () => _select(_eventsTab),
             ),
-            MyJourneyScreen(
-              onBookDemo: () => _bookDemo(),
-              onViewIntroduction: () => replayOnboarding(context),
+            _tab(
+              _journeyTab,
+              MyJourneyScreen(
+                onBookDemo: () => _bookDemo(),
+                onViewIntroduction: () => replayOnboarding(context),
+                onAbout: () => _push(
+                  const _AboutPage(),
+                  tab: _journeyTab,
+                  from: _journeyTab,
+                ),
+                onLearning: () => _openLocked(LockedFeature.learning),
+                onSchedule: () => _openLocked(LockedFeature.schedule),
+              ),
             ),
           ],
         ),

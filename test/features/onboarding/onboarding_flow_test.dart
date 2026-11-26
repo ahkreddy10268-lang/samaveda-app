@@ -217,7 +217,7 @@ void main() {
     testWidgets('My Journey › View introduction replays it, Skip returns', (
       tester,
     ) async {
-      setViewport(tester, logical: const Size(412, 915));
+      setViewport(tester, logical: const Size(412, 2000));
       await launchApp(tester, returningUser: true);
       await tester.tap(find.text('Journey'));
       await tester.pumpAndSettle();
