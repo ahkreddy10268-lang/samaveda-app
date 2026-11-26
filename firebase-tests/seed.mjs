@@ -14,6 +14,7 @@ async function staff(uid, email, displayName, role, branches) {
   await auth.createUser({ uid, email, displayName, password: 'Test-Only-2026!' });
   await auth.setCustomUserClaims(uid, { role, branches });
   await db.doc(`users/${uid}`).set({ role, email, displayName, branches, status: 'active' });
+  await db.doc(`disabledAccounts/${uid}`).delete(); // re-seeding re-enables
 }
 
 await staff('owner', 'owner@samaveda.test', 'Test Owner', 'admin', []);
@@ -41,12 +42,16 @@ await student('stu-veer', 'Veer', 'Testchild', 'kondapur', ['violin', 'keyboard'
 await student('stu-meera', 'Meera', 'Sample', 'miyapur', ['keyboard'], []);
 await guardian('gd-lakshmi', 'Lakshmi Testparent', '+919800000101', ['stu-asha', 'stu-veer'], ['gachibowli', 'kondapur']);
 await guardian('gd-ravi', 'Ravi Testparent', '+919800000102', ['stu-asha'], ['gachibowli']);
+// Invited but not linked to any child: must see no family records.
+await guardian('gd-nolink', 'Nolink Testparent', '+919800000103', [], []);
 await link('stu-asha', 'gd-lakshmi', 'gachibowli', 'mother');
 await link('stu-veer', 'gd-lakshmi', 'kondapur', 'mother');
 await link('stu-asha', 'gd-ravi', 'gachibowli', 'father');
 await db.doc('demoRequests/enq-1').set({
   courseId: 'violin', branchId: 'gachibowli', bookingFor: 'myChild', contactName: 'Priya Sample',
   learnerFirstName: 'Diya', mobile: '9800000201', status: 'new', synthetic: true, createdAt: new Date(),
+  reference: 'SMV-SEEDAA',
 });
+await db.doc('demoReferences/SMV-SEEDAA').set({ requestId: 'enq-1', createdAt: new Date() });
 console.log('Seeded synthetic data. Staff password: Test-Only-2026!');
 void now;

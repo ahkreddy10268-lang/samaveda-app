@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +12,7 @@ import '../../admin/presentation/admin_shell.dart';
 import '../../guardian/presentation/guardian_home.dart';
 import '../data/identity_service.dart';
 import '../domain/session.dart';
+import 'sign_in_screens.dart';
 
 /// Gives guest screens access to sign-in when a backend is configured.
 class IdentityScope extends InheritedWidget {
@@ -45,67 +48,122 @@ class SessionGate extends StatefulWidget {
   State<SessionGate> createState() => _SessionGateState();
 }
 
-class _SessionGateState extends State<SessionGate> {
-  late final Stream<Session> _sessions = widget.service.sessions();
+class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
   late final AcademyRepository _repo = widget.repository ?? AcademyRepository();
+  late final StreamSubscription<Session> _sub;
+  Session _session = const SessionLoading();
+
+  /// The account whose pages may be open; cleared when access ends.
+  String? _activeUid;
 
   @override
-  Widget build(BuildContext context) => IdentityScope(
-    service: widget.service,
-    child: StreamBuilder<Session>(
-      stream: _sessions,
-      builder: (BuildContext context, AsyncSnapshot<Session> snap) {
-        final Session session = snap.data ?? const SessionLoading();
-        final VoidCallback signOut = widget.service.signOut;
-        return switch (session) {
-          SessionLoading() => const _Loading(),
-          SignedOut() => widget.guest,
-          ActiveSession(role: AppRole.admin || AppRole.staff) => AdminShell(
-            session: session,
-            repository: _repo,
-            service: widget.service,
-          ),
-          ActiveSession(role: AppRole.guardian) => GuardianHome(
-            session: session,
-            repository: _repo,
-            onSignOut: signOut,
-          ),
-          ActiveSession(:final AppRole role) => AccountStatusScreen(
-            icon: Icons.construction_outlined,
-            title: 'Welcome to SaMaVeDa',
-            message: role == AppRole.teacher
-                ? 'Your Teacher workspace is being prepared. The academy will '
-                      'let you know when it opens.'
-                : 'Your student space is being prepared. The academy will let '
-                      'you know when it opens.',
-            onSignOut: signOut,
-          ),
-          UnapprovedSession(:final String identifier) => AccountStatusScreen(
-            icon: Icons.person_search_outlined,
-            title: "This account isn't linked yet",
-            message:
-                '$identifier is not registered with the academy. Please ask '
-                'the academy to add it, then sign in again.',
-            onSignOut: signOut,
-          ),
-          DisabledSession() => AccountStatusScreen(
-            icon: Icons.block_outlined,
-            title: 'Account disabled',
-            message:
-                'This account has been disabled. Please contact the academy.',
-            onSignOut: signOut,
-          ),
-          ExpiredSession() => AccountStatusScreen(
-            icon: Icons.lock_clock_outlined,
-            title: 'Session expired',
-            message: 'For your security, please sign in again.',
-            onSignOut: signOut,
-            signOutLabel: 'Sign in again',
-          ),
-        };
-      },
-    ),
-  );
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _sub = widget.service.sessions().listen(_show);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _sub.cancel();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _session is ActiveSession) {
+      widget.service.recheck();
+    }
+  }
+
+  void _show(Session s) {
+    if (!mounted) return;
+    if (s is SessionLoading) return setState(() => _session = s);
+    final String? uid = s is ActiveSession ? s.uid : null;
+    // Signed out, disabled, expired or another account: close every page
+    // opened under the old session so none of it stays reachable.
+    if (_activeUid != null && uid != _activeUid) {
+      Navigator.of(context).popUntil((Route<dynamic> r) => r.isFirst);
+    }
+    _activeUid = uid;
+    setState(() => _session = s);
+  }
+
+  /// Disabled/expired: the account is already signed out; show the guest app.
+  void _leave() {
+    widget.service.signOut();
+    _show(const SignedOut());
+  }
+
+  void _signInAgain() {
+    _leave();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SignInScreen(service: widget.service),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Session session = _session;
+    final VoidCallback signOut = widget.service.signOut;
+    return IdentityScope(
+      service: widget.service,
+      child: Builder(
+        builder: (BuildContext context) {
+          return switch (session) {
+            SessionLoading() => const _Loading(),
+            SignedOut() => widget.guest,
+            ActiveSession(role: AppRole.admin || AppRole.staff) => AdminShell(
+              session: session,
+              repository: _repo,
+              service: widget.service,
+            ),
+            ActiveSession(role: AppRole.guardian) => GuardianHome(
+              session: session,
+              repository: _repo,
+              onSignOut: signOut,
+            ),
+            ActiveSession(:final AppRole role) => AccountStatusScreen(
+              icon: Icons.construction_outlined,
+              title: 'Welcome to SaMaVeDa',
+              message: role == AppRole.teacher
+                  ? 'Your Teacher workspace is being prepared. The academy will '
+                        'let you know when it opens.'
+                  : 'Your student space is being prepared. The academy will let '
+                        'you know when it opens.',
+              onSignOut: signOut,
+            ),
+            UnapprovedSession(:final String identifier) => AccountStatusScreen(
+              icon: Icons.person_search_outlined,
+              title: "This account isn't linked yet",
+              message:
+                  '$identifier is not registered with the academy. Please ask '
+                  'the academy to add it, then sign in again.',
+              onSignOut: signOut,
+            ),
+            DisabledSession() => AccountStatusScreen(
+              icon: Icons.block_outlined,
+              title: 'Account disabled',
+              message:
+                  'This account has been disabled. Please contact the academy.',
+              onSignOut: _leave,
+              signOutLabel: 'OK',
+            ),
+            ExpiredSession() => AccountStatusScreen(
+              icon: Icons.lock_clock_outlined,
+              title: 'Session expired',
+              message: 'For your security, please sign in again.',
+              onSignOut: _signInAgain,
+              signOutLabel: 'Sign in again',
+            ),
+          };
+        },
+      ),
+    );
+  }
 }
 
 class _Loading extends StatelessWidget {

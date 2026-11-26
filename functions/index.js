@@ -12,6 +12,8 @@ const admin = require('firebase-admin');
 admin.initializeApp();
 const db = admin.firestore();
 const { FieldValue } = require('firebase-admin/firestore');
+const { createDemoRequest, ReferenceExhausted } = require('./reference');
+const { inviteDelivery } = require('./invite');
 
 const EMULATOR = process.env.FUNCTIONS_EMULATOR === 'true';
 
@@ -132,15 +134,16 @@ exports.inviteStaff = onCall(opts, async (req) => {
     role, displayName, email: mail, branches, status: 'invited',
     invitedBy: caller.uid, invitedAt: FieldValue.serverTimestamp(),
   }, { merge: true });
+  // Never written to Firestore, logs or audit: only returned (local tests).
+  const { delivery, link } = await inviteDelivery(process.env,
+    () => admin.auth().generatePasswordResetLink(mail));
   const invite = await db.collection('invitations').add({
-    uid: user.uid, email: mail, role, branches, status: 'sent',
+    uid: user.uid, email: mail, role, branches,
+    status: delivery === 'pending' ? 'pending_delivery' : 'local_test_link',
     createdBy: caller.uid, createdAt: FieldValue.serverTimestamp(),
   });
   await audit(null, caller, 'staff.invited', 'user', user.uid, { role, branches });
-  // The set-password link. In production it is emailed (decision pending);
-  // it is returned only to the emulator for testing.
-  const link = await admin.auth().generatePasswordResetLink(mail);
-  return { uid: user.uid, invitationId: invite.id, link: EMULATOR ? link : null };
+  return { uid: user.uid, invitationId: invite.id, delivery, link };
 });
 
 /** Admin disables or re-enables any account (not their own). */
@@ -151,6 +154,9 @@ exports.setAccountDisabled = onCall(opts, async (req) => {
   if (uid === caller.uid) fail('failed-precondition', 'You cannot disable your own account.');
   await admin.auth().updateUser(uid, { disabled });
   if (disabled) await admin.auth().revokeRefreshTokens(uid);
+  // Rules check this marker, so reads stop before the old ID token expires.
+  const marker = db.collection('disabledAccounts').doc(uid);
+  await (disabled ? marker.set({ at: FieldValue.serverTimestamp(), by: caller.uid }) : marker.delete());
   await db.collection('users').doc(uid).set(
     { status: disabled ? 'disabled' : 'active' }, { merge: true });
   await audit(null, caller, disabled ? 'account.disabled' : 'account.enabled', 'user', uid);
@@ -325,15 +331,17 @@ exports.createAdmission = onCall(opts, async (req) => {
     fail('not-found', 'Student not found.');
   }
   let label = null;
+  let reference = null;
   if (demoRequestId) {
     const r = await db.collection('demoRequests').doc(demoRequestId).get();
     if (!r.exists) fail('not-found', 'Enquiry not found.');
     label = r.data().learnerFirstName || r.data().contactName;
+    reference = r.data().reference || null;
     await r.ref.update({ status: 'in_admission' });
   }
   const status = studentId ? 'applied' : 'enquiry';
   const ref = await db.collection('admissions').add({
-    studentId, demoRequestId, label, courseId, branchId, status,
+    studentId, demoRequestId, reference, label, courseId, branchId, status,
     history: [{ status, by: caller.uid, at: new Date().toISOString() }],
     createdBy: caller.uid,
     createdAt: FieldValue.serverTimestamp(),
@@ -400,8 +408,16 @@ exports.submitDemoRequest = onCall(opts, async (req) => {
   const recent = await db.collection('demoRequests')
     .where('mobile', '==', mobile).where('createdAt', '>', since).limit(1).get();
   if (!recent.empty) fail('resource-exhausted', 'A request was just sent for this number.');
-  const ref = await db.collection('demoRequests').add(record);
-  await audit(null, null, 'demoRequest.created', 'demoRequest', ref.id, { branchId: record.branchId });
-  return { reference: ref.id };
+  let created;
+  try {
+    created = await createDemoRequest(db, record);
+  } catch (e) {
+    if (e instanceof ReferenceExhausted) fail('unavailable', 'Please try again.');
+    throw e;
+  }
+  await audit(null, null, 'demoRequest.created', 'demoRequest', created.id,
+    { branchId: record.branchId, reference: created.reference });
+  // Only the friendly reference leaves the server; the document id stays internal.
+  return { reference: created.reference };
 });
 

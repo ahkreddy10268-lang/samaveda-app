@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/backend/backend.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/brand_page.dart';
 import '../../../core/widgets/form_page.dart';
@@ -26,6 +28,7 @@ class StaffTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     floatingActionButton: FloatingActionButton.extended(
+      heroTag: null,
       onPressed: () => openPage(context, InviteStaffForm(ctx: ctx)),
       icon: const Icon(Icons.person_add_alt),
       label: const Text('Invite staff'),
@@ -87,9 +90,17 @@ class StaffTab extends StatelessWidget {
 }
 
 class InviteStaffForm extends StatefulWidget {
-  const InviteStaffForm({super.key, required this.ctx});
+  const InviteStaffForm({
+    super.key,
+    required this.ctx,
+    this.showTestLink = !kReleaseMode && Backend.mode == BackendMode.emulator,
+  });
 
   final AdminContext ctx;
+
+  /// Only local emulator builds may display the set-password link; every
+  /// other build ignores any link and shows the pending-delivery state.
+  final bool showTestLink;
 
   @override
   State<InviteStaffForm> createState() => _InviteStaffFormState();
@@ -137,13 +148,31 @@ class _InviteStaffFormState extends State<InviteStaffForm> {
         role: _role,
         branchIds: _role == 'admin' ? const <String>[] : _branches.toList(),
       ),
-      success: 'Invitation created.',
+      success: 'Invitation saved.',
     );
     if (!mounted) return;
     setState(() => _busy = false);
     if (!ok) return;
-    final String? invite = link;
-    if (invite != null) {
+    final String? invite = widget.showTestLink ? link : null;
+    if (invite == null) {
+      await showDialog<void>(
+        context: context,
+        builder: (BuildContext c) => AlertDialog(
+          title: const Text('Invitation saved, not sent'),
+          content: Text(
+            "Email delivery isn't set up yet, so no invitation email was "
+            'sent. ${_name.text.trim()} can sign in once the academy '
+            'delivers their set-password invitation.',
+          ),
+          actions: <Widget>[
+            FilledButton(
+              onPressed: () => Navigator.pop(c),
+              child: const Text('OK'),
+            ),
+          ],
+        ),
+      );
+    } else {
       await showDialog<void>(
         context: context,
         builder: (BuildContext c) => AlertDialog(
@@ -173,7 +202,9 @@ class _InviteStaffFormState extends State<InviteStaffForm> {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     return FormPage(
       title: 'Invite staff',
-      subtitle: 'They set their own password from the invitation link.',
+      subtitle: widget.showTestLink
+          ? 'Local test: the set-password link is shown here.'
+          : "Saved as pending: invitation emails aren't set up yet.",
       ctaLabel: 'Send invitation',
       busyLabel: 'Inviting…',
       busy: _busy,

@@ -9,7 +9,12 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function signedIn() { return request.auth != null; }
+    // A disabled account's ID token stays valid for up to an hour, so
+    // setAccountDisabled also writes this marker: it blocks every read now.
+    function signedIn() {
+      return request.auth != null
+        && !exists(/databases/$(database)/documents/disabledAccounts/$(request.auth.uid));
+    }
     function claim(name, fallback) {
       return signedIn() ? request.auth.token.get(name, fallback) : fallback;
     }

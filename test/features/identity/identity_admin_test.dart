@@ -7,6 +7,7 @@ import 'package:hemanthreddy/features/admin/data/academy_records.dart';
 import 'package:hemanthreddy/features/admin/data/academy_repository.dart';
 import 'package:hemanthreddy/features/admin/presentation/admin_people.dart';
 import 'package:hemanthreddy/features/admin/presentation/admin_shell.dart';
+import 'package:hemanthreddy/features/admin/presentation/admin_staff.dart';
 import 'package:hemanthreddy/features/guardian/presentation/guardian_home.dart';
 import 'package:hemanthreddy/features/identity/data/identity_service.dart';
 import 'package:hemanthreddy/features/identity/domain/session.dart';
@@ -56,6 +57,8 @@ class FakeIdentity implements IdentityService {
       calls.add('reauth $password');
   @override
   Future<void> signOut() async => calls.add('signOut');
+  @override
+  Future<void> recheck() async => calls.add('recheck');
 }
 
 class FakeRepo implements AcademyRepository {
@@ -142,7 +145,7 @@ class FakeRepo implements AcademyRepository {
     required String displayName,
     required String role,
     required List<String> branchIds,
-  }) => _write('invite $email $role', null);
+  }) => _write('invite $email $role', 'https://x.test/reset?oobCode=SECRET123');
   @override
   Future<void> setDisabled(String uid, {required bool disabled}) =>
       _write('disable $uid', null);
@@ -256,6 +259,82 @@ void main() {
         expect(identity.calls, contains('signOut'));
       });
     }
+  });
+
+  group('Session loss', () {
+    late FakeIdentity identity;
+    setUp(() => identity = FakeIdentity());
+
+    Future<void> signedInWithOpenPage(WidgetTester tester) async {
+      setViewport(tester, logical: const Size(412, 2000));
+      await tester.pumpWidget(
+        app(
+          SessionGate(
+            service: identity,
+            repository: FakeRepo(),
+            guest: const Text('GUEST APP'),
+          ),
+        ),
+      );
+      identity.controller.add(admin);
+      await tester.pumpAndSettle();
+      tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .push(
+            MaterialPageRoute<void>(
+              builder: (_) => const Scaffold(body: Text('STUDENT RECORD')),
+            ),
+          );
+      await tester.pumpAndSettle();
+      expect(find.text('STUDENT RECORD'), findsOneWidget);
+    }
+
+    testWidgets('sign-out closes pages opened while signed in', (tester) async {
+      await signedInWithOpenPage(tester);
+      identity.controller.add(const SignedOut());
+      await tester.pumpAndSettle();
+      expect(find.text('STUDENT RECORD'), findsNothing);
+      expect(find.text('GUEST APP'), findsOneWidget);
+      // Nothing left to go back to.
+      expect(
+        tester.state<NavigatorState>(find.byType(Navigator)).canPop(),
+        isFalse,
+      );
+    });
+
+    testWidgets('disabled: closes open pages, OK returns to the guest app', (
+      tester,
+    ) async {
+      await signedInWithOpenPage(tester);
+      identity.controller.add(const DisabledSession());
+      await tester.pumpAndSettle();
+      expect(find.text('STUDENT RECORD'), findsNothing);
+      expect(find.text('Account disabled'), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(find.text('GUEST APP'), findsOneWidget);
+    });
+
+    testWidgets('expired: Sign in again opens sign-in over the guest app', (
+      tester,
+    ) async {
+      await signedInWithOpenPage(tester);
+      identity.controller.add(const ExpiredSession());
+      await tester.pumpAndSettle();
+      expect(find.text('Session expired'), findsOneWidget);
+      await tester.tap(find.text('Sign in again'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SignInScreen), findsOneWidget);
+    });
+
+    testWidgets('returning to the app re-checks an active session', (
+      tester,
+    ) async {
+      await signedInWithOpenPage(tester);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      expect(identity.calls, contains('recheck'));
+    });
   });
 
   group('Sign-in', () {
@@ -374,6 +453,74 @@ void main() {
       await tester.tap(find.text('Create student'));
       await tester.pumpAndSettle();
       expect(repo.calls, <String>['student Asha Test gachibowli violin']);
+    });
+
+    for (final bool localTest in <bool>[false, true]) {
+      testWidgets(
+        localTest
+            ? 'invite: local test build shows the set-password link'
+            : 'invite: production never shows the link, says not sent',
+        (tester) async {
+          setViewport(tester, logical: const Size(412, 1600));
+          final FakeRepo repo = FakeRepo();
+          await tester.pumpWidget(
+            app(
+              Builder(
+                builder: (BuildContext context) => TextButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => InviteStaffForm(
+                        ctx: AdminContext(
+                          session: admin,
+                          repository: repo,
+                          identity: FakeIdentity(),
+                        ),
+                        showTestLink: localTest,
+                      ),
+                    ),
+                  ),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          );
+          await tester.tap(find.text('open'));
+          await tester.pumpAndSettle();
+          await tester.enterText(find.byType(TextFormField).at(0), 'Kavya T');
+          await tester.enterText(
+            find.byType(TextFormField).at(1),
+            'kavya@samaveda.test',
+          );
+          await tester.tap(find.text('Kondapur'));
+          await tester.tap(find.text('Send invitation'));
+          await tester.pumpAndSettle();
+          expect(repo.calls, contains('invite kavya@samaveda.test teacher'));
+          if (localTest) {
+            expect(find.text('Set-password link'), findsOneWidget);
+          } else {
+            expect(find.text('Invitation saved, not sent'), findsOneWidget);
+            expect(
+              find.textContaining('no invitation email was sent'),
+              findsOneWidget,
+            );
+            expect(find.text('Set-password link'), findsNothing);
+            expect(find.text('Copy link'), findsNothing);
+            expect(find.textContaining('oobCode'), findsNothing);
+          }
+        },
+      );
+    }
+
+    test('invitation link is off by default outside emulator builds', () {
+      // Tests run without BACKEND=emulator, like a production build.
+      final InviteStaffForm form = InviteStaffForm(
+        ctx: AdminContext(
+          session: admin,
+          repository: FakeRepo(),
+          identity: FakeIdentity(),
+        ),
+      );
+      expect(form.showTestLink, isFalse);
     });
 
     testWidgets('guardian form normalises the mobile number', (tester) async {

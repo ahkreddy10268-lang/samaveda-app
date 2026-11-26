@@ -39,6 +39,8 @@ reason given) · **Next** (role batches).
 | (no design) Our Branches entry card | — | `courses_screen.dart` (`_BranchesEntry`) | Built, proposed addition |
 
 Not in Figma at all: login, registration, OTP, language selection.
+Demo booking confirmation now shows a server-made reference (`SMV-XXXXXX`).
+QA evidence: `docs/qa/backend-foundation-qa.md`.
 
 ## Identity and Admin (no Figma screens; built from the shared design system)
 
@@ -47,9 +49,10 @@ Not in Figma at all: login, registration, OTP, language selection.
 | Sign-in chooser (parent / staff) | `identity/presentation/sign_in_screens.dart` | Built, verified on Pixel 8 (emulator backend) |
 | Parent phone + OTP | `sign_in_screens.dart` (`PhoneSignInScreen`) | Built, verified |
 | Staff email sign-in, set/reset password | `sign_in_screens.dart` (`StaffSignInScreen`) | Built, verified |
-| Not linked / disabled / expired states | `session_gate.dart` (`AccountStatusScreen`) | Built; "not linked" verified |
+| Not linked / disabled / expired states | `session_gate.dart` (`AccountStatusScreen`) | Built, all three verified on Pixel 8 (QA closure) |
 | My Family (guardian home) | `guardian/presentation/guardian_home.dart` | Built, verified; Hub and consent are placeholders |
-| Admin shell: Home, Admissions, People, Staff, More | `admin/presentation/admin_*.dart` | Built, verified (uses Figma admin tab-bar 12125:197) |
+| Admin shell: Home, Admissions, People, Staff, More | `admin/presentation/admin_*.dart` | Built, verified (uses Figma admin tab-bar 12125:197); enquiries and admissions show the booking reference |
+| Invite staff: pending-delivery state | `admin_staff.dart` | Built; production state widget-tested only (emulator build shows the test link) |
 | Teacher, student homes | — | Not built: blocked on class and assignment data |
 
 ## Other roles (to map in their batches)

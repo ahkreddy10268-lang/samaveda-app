@@ -132,6 +132,7 @@ class AdmissionRecord {
     this.label,
     this.studentId,
     this.demoRequestId,
+    this.reference,
     this.history = const <(String, String?, String)>[],
   });
 
@@ -143,6 +144,7 @@ class AdmissionRecord {
     label: d['label'] as String?,
     studentId: d['studentId'] as String?,
     demoRequestId: d['demoRequestId'] as String?,
+    reference: d['reference'] as String?,
     history: <(String, String?, String)>[
       for (final Object? h in d['history'] as List? ?? const [])
         if (h is Map)
@@ -161,6 +163,9 @@ class AdmissionRecord {
 
   /// Enquiry name when no student record exists yet.
   final String? label;
+
+  /// Booking reference of the demo request it came from.
+  final String? reference;
   final String? studentId;
   final String? demoRequestId;
 
@@ -178,6 +183,7 @@ class EnquiryRecord {
     required this.branchId,
     required this.status,
     this.learnerFirstName,
+    this.reference,
   });
 
   factory EnquiryRecord.fromJson(String id, Json d) => EnquiryRecord(
@@ -188,6 +194,7 @@ class EnquiryRecord {
     branchId: d['branchId'] as String? ?? '',
     status: d['status'] as String? ?? 'new',
     learnerFirstName: d['learnerFirstName'] as String?,
+    reference: d['reference'] as String?,
   );
 
   final String id;
@@ -197,6 +204,9 @@ class EnquiryRecord {
   final String branchId;
   final String status;
   final String? learnerFirstName;
+
+  /// Friendly booking reference made by the server (e.g. SMV-7KQ2MX).
+  final String? reference;
 }
 
 @immutable

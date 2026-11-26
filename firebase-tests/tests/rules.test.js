@@ -118,3 +118,32 @@ describe('role escalation', () => {
   test('unknown collections are closed', () =>
     assertFails(getDoc(doc(as('ad1', { role: 'admin' }), 'secrets/x'))));
 });
+
+describe('disabled accounts (token still valid)', () => {
+  const disable = (uid) => env.withSecurityRulesDisabled((ctx) =>
+    setDoc(doc(ctx.firestore(), 'disabledAccounts', uid), { at: new Date() }));
+
+  test('admin loses all reads once disabled', async () => {
+    const a = as('adm', { role: 'admin' });
+    await assertSucceeds(getDoc(doc(a, 'students/s1')));
+    await disable('adm');
+    for (const path of ['students/s1', 'guardians/g1', 'admissions/a1', 'auditLogs/l1', 'users/adm']) {
+      await assertFails(getDoc(doc(a, path)));
+    }
+  });
+
+  test('guardian loses their own child once disabled', async () => {
+    const g = as('pg1', { role: 'guardian', guardianId: 'g1' });
+    await assertSucceeds(getDoc(doc(g, 'students/s1')));
+    await disable('pg1');
+    await assertFails(getDoc(doc(g, 'students/s1')));
+    await assertFails(getDoc(doc(g, 'guardians/g1')));
+  });
+
+  test('nobody can read or write the markers', async () => {
+    await disable('someone');
+    await assertFails(getDoc(doc(as('adm2', { role: 'admin' }), 'disabledAccounts/someone')));
+    await assertFails(setDoc(doc(as('x', { role: 'admin' }), 'disabledAccounts', 'x'), {}));
+    await assertFails(getDoc(doc(as('x2', { role: 'admin' }), 'demoReferences/SMV-AAAAAA')));
+  });
+});

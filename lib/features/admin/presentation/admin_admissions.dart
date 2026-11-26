@@ -43,6 +43,7 @@ class _AdmissionsTabState extends State<AdmissionsTab> {
                       ? e.contactName
                       : '${e.learnerFirstName} (parent: ${e.contactName})',
                   subtitle:
+                      '${e.reference == null ? '' : '${e.reference} · '}'
                       '${courseName(e.courseId)} · ${branchName(e.branchId)} · +91 ${e.mobile}',
                   chip: TextButton(
                     onPressed: () => _startFromEnquiry(context, ctx, e),
@@ -162,7 +163,9 @@ class AdmissionDetail extends StatelessWidget {
       final TextTheme text = Theme.of(context).textTheme;
       return AdminPage(
         title: a.label ?? 'Admission',
-        subtitle: '${courseName(a.courseId)} · ${branchName(a.branchId)}',
+        subtitle:
+            '${courseName(a.courseId)} · ${branchName(a.branchId)}'
+            '${a.reference == null ? '' : ' · Booking ${a.reference}'}',
         children: <Widget>[
           const SizedBox(height: AppSpace.l),
           Row(

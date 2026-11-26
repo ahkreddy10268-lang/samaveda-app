@@ -44,6 +44,7 @@ class _PeopleTabState extends State<PeopleTab> {
     final AdminContext ctx = widget.ctx;
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: null,
         onPressed: () => openPage(
           context,
           _guardians ? GuardianForm(ctx: ctx) : StudentForm(ctx: ctx),

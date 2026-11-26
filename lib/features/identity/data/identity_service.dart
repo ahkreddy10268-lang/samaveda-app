@@ -20,6 +20,10 @@ abstract interface class IdentityService {
   /// Step-up before privileged admin actions (email accounts).
   Future<void> reauthenticate(String password);
   Future<void> signOut();
+
+  /// Re-checks the signed-in account with the server (app resumed), so a
+  /// disabled or revoked account loses access instead of using a cached token.
+  Future<void> recheck();
 }
 
 /// Firebase Authentication + the `claimGuardianAccess` function.
@@ -29,16 +33,36 @@ class FirebaseIdentityService implements IdentityService {
 
   final FirebaseAuth _auth;
 
+  /// Accounts confirmed with the server since launch.
+  final Set<String> _confirmed = <String>{};
+
+  /// Why the account was signed out (shown instead of the guest app) until
+  /// the next sign-in or an explicit sign-out. Sticky because the platform
+  /// SDK may emit its own sign-out before we know the reason.
+  Session? _endedBecause;
+  final StreamController<Session> _ended =
+      StreamController<Session>.broadcast();
+
   @override
-  Stream<Session> sessions() async* {
-    yield const SessionLoading();
-    await for (final User? user in _auth.idTokenChanges()) {
-      yield await _resolve(user);
-    }
+  Stream<Session> sessions() {
+    final StreamController<Session> out = StreamController<Session>();
+    out.add(const SessionLoading());
+    final List<StreamSubscription<Session>> subs =
+        <StreamSubscription<Session>>[
+          _auth.idTokenChanges().asyncMap(_resolve).listen(out.add),
+          _ended.stream.listen(out.add),
+        ];
+    out.onCancel = () => Future.wait(subs.map((s) => s.cancel()));
+    return out.stream;
   }
 
   Future<Session> _resolve(User? user) async {
-    if (user == null) return const SignedOut();
+    if (user == null) return _endedBecause ?? const SignedOut();
+    _endedBecause = null;
+    if (!_confirmed.contains(user.uid)) {
+      final Session? problem = await _confirm(user);
+      if (problem != null) return problem;
+    }
     try {
       final IdTokenResult token = await user.getIdTokenResult();
       final Map<String, dynamic> claims = token.claims ?? <String, dynamic>{};
@@ -123,7 +147,38 @@ class FirebaseIdentityService implements IdentityService {
   });
 
   @override
-  Future<void> signOut() => _auth.signOut();
+  Future<void> signOut() {
+    _endedBecause = null;
+    return _auth.signOut();
+  }
+
+  @override
+  Future<void> recheck() async {
+    final User? user = _auth.currentUser;
+    if (user == null) return;
+    _confirmed.remove(user.uid);
+    await _confirm(user);
+  }
+
+  /// Forces a token refresh (the cached token stays valid for up to an hour
+  /// after an account is disabled or its sessions revoked). On rejection,
+  /// signs out and remembers why; offline keeps the cached session.
+  Future<Session?> _confirm(User user) async {
+    try {
+      await user.getIdToken(true);
+      _confirmed.add(user.uid);
+      return null;
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'network-request-failed') return null;
+      final Session ended = e.code == 'user-disabled'
+          ? const DisabledSession()
+          : const ExpiredSession();
+      _endedBecause = ended;
+      _ended.add(ended);
+      await _auth.signOut();
+      return const SessionLoading();
+    }
+  }
 
   Future<void> _guard(Future<void> Function() run) async {
     try {

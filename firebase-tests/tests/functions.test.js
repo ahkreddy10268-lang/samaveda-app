@@ -59,9 +59,19 @@ describe('staff invitations and roles', () => {
     const u = await auth.getUser(r.uid);
     assert.deepEqual(u.customClaims, { role: 'teacher', branches: ['kondapur'] });
     assert.equal((await db.doc(`users/${r.uid}`).get()).data().status, 'invited');
-    assert.ok(r.link.includes('oobCode'), 'set-password link returned in emulator');
+    assert.ok(r.link.includes('oobCode'), 'set-password link returned in local tests');
+    assert.equal(r.delivery, 'test-link');
     const logs = await db.collection('auditLogs').where('action', '==', 'staff.invited').get();
     assert.ok(logs.size >= 1);
+    // The secret is only in the response: never stored in records or audit.
+    const code = new URL(r.link).searchParams.get('oobCode');
+    const stored = JSON.stringify([
+      (await db.doc(`invitations/${r.invitationId}`).get()).data(),
+      (await db.doc(`users/${r.uid}`).get()).data(),
+      logs.docs.map((d) => d.data()),
+    ]);
+    assert.ok(!stored.includes(code) && !stored.includes('oobCode'));
+    assert.equal((await db.doc(`invitations/${r.invitationId}`).get()).data().status, 'local_test_link');
   });
 
   test('staff, guardians and guests cannot invite', async () => {
@@ -205,12 +215,20 @@ describe('records, linking and guardian access', () => {
         courseId: 'vocal', branchId: 'gachibowli', bookingFor: 'myChild',
         contactName: 'Parent One', learnerFirstName: 'Asha', mobile: '9800000101', synthetic: true,
       };
-      const { reference } = await submit(req);
+      const { reference, ...rest } = await submit(req);
+      // Friendly, server-made, no personal data; the document id stays internal.
+      assert.match(reference, /^SMV-[A-HJ-NP-Z2-9]{6}$/);
+      assert.deepEqual(rest, {});
+      const found = await db.collection('demoRequests').where('reference', '==', reference).get();
+      assert.equal(found.size, 1);
+      const requestId = found.docs[0].id;
+      assert.notEqual(requestId, reference);
+      assert.equal((await db.doc(`demoReferences/${reference}`).get()).data().requestId, requestId);
       await rejects(submit(req), 'resource-exhausted');
       await rejects(submit({ ...req, synthetic: undefined, mobile: '9800000199' }), 'failed-precondition');
 
       const { admissionId, status } = await staffC.call('createAdmission', {
-        demoRequestId: reference, courseId: 'vocal', branchId: 'gachibowli',
+        demoRequestId: requestId, courseId: 'vocal', branchId: 'gachibowli',
       });
       assert.equal(status, 'enquiry');
       await rejects(staffC.call('updateAdmissionStatus', { admissionId, status: 'admitted' }),
@@ -221,7 +239,10 @@ describe('records, linking and guardian access', () => {
       const a = (await db.doc(`admissions/${admissionId}`).get()).data();
       assert.equal(a.status, 'admitted');
       assert.equal(a.history.length, 4);
-      assert.equal((await db.doc(`demoRequests/${reference}`).get()).data().status, 'in_admission');
+      assert.equal(a.reference, reference);
+      const after = (await db.doc(`demoRequests/${requestId}`).get()).data();
+      assert.equal(after.status, 'in_admission');
+      assert.equal(after.reference, reference); // stable
       await deleteApp(guest);
     });
 
@@ -246,12 +267,42 @@ describe('records, linking and guardian access', () => {
 describe('account status and sessions', () => {
   test('a disabled account is refused by every privileged function', async () => {
     const t = await client('staff2', { claims: { role: 'staff', branches: ['miyapur'] } });
+    const { studentId } = await adminC.call('createStudent', {
+      firstName: 'Mira', lastName: 'Test', branchId: 'miyapur', courseIds: ['vocal'], synthetic: true,
+    });
+    const record = doc(t.fs, 'students', studentId);
+    await getDoc(record);
     await adminC.call('setAccountDisabled', { uid: 'staff2', disabled: true });
     await rejects(t.call('createStudent', {
       firstName: 'Syn', lastName: 'Thetic', branchId: 'miyapur', courseIds: ['vocal'], synthetic: true,
     }), 'permission-denied', /account-disabled/);
+    // Same, still-unexpired ID token: reads are blocked too.
+    await assert.rejects(getDoc(record), /permission/i);
     await adminC.call('setAccountDisabled', { uid: 'staff2', disabled: false });
+    await getDoc(record);
     await deleteApp(t.app);
+  });
+
+  test('admin actions need a sign-in from the last hour', async () => {
+    // Unsigned token with an old auth_time: the emulator accepts these.
+    const call = async (authTime) => {
+      const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+      const now = Math.floor(Date.now() / 1000);
+      const token = `${b64({ alg: 'none', typ: 'JWT' })}.${b64({
+        iss: `https://securetoken.google.com/${PROJECT}`, aud: PROJECT, sub: 'admin1', user_id: 'admin1',
+        iat: now, exp: now + 3600, auth_time: authTime, role: 'admin', firebase: { sign_in_provider: 'password' },
+      })}.`;
+      const r = await fetch(`http://127.0.0.1:5001/${PROJECT}/asia-south1/setAccountDisabled`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ data: { uid: 'admin1', disabled: true } }),
+      });
+      return (await r.json()).error?.message;
+    };
+    const now = Math.floor(Date.now() / 1000);
+    assert.equal(await call(now - 2 * 3600), 'reauth-required');
+    // Recent sign-in gets past the freshness check (then refuses self-disable).
+    assert.equal(await call(now - 60), 'You cannot disable your own account.');
   });
 
   test('admins cannot disable themselves', async () => {
