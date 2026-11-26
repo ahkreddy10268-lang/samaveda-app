@@ -41,3 +41,9 @@ app.*.map.json
 
 # Golden test failure output
 **/failures/
+
+# Firebase
+node_modules/
+.firebase/
+*-debug.log
+firebase-export-*/
