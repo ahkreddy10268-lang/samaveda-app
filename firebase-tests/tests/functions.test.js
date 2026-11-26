@@ -128,6 +128,16 @@ describe('records, linking and guardian access', () => {
     }), 'invalid-argument');
   });
 
+  test('branch staff can read a guardian they created before any link', async () => {
+    const { guardianId } = await staffC.call('createGuardian', {
+      displayName: 'Staff Made', phone: '+919800000150', synthetic: true,
+    });
+    const g = (await db.doc(`guardians/${guardianId}`).get()).data();
+    assert.deepEqual(g.branchIds, ['gachibowli']);
+    const snap = await getDoc(doc(staffC.fs, 'guardians', guardianId));
+    assert.equal(snap.data().displayName, 'Staff Made');
+  });
+
   test('one guardian, two children; one child, two guardians', async () => {
     await adminC.call('linkGuardian', { studentId: ids.s1, guardianId: ids.g1, relationship: 'mother' });
     await adminC.call('linkGuardian', { studentId: ids.s2, guardianId: ids.g1, relationship: 'mother' });

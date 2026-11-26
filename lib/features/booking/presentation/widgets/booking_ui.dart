@@ -1,15 +1,12 @@
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/theme/app_theme.dart';
 import '../../../../core/theme/app_tokens.dart';
-import '../../../../core/widgets/detail_scaffold.dart';
+import '../../../../core/widgets/form_page.dart';
 
 /// Booking steps shown in the progress row.
 const List<String> bookingSteps = <String>['Class', 'Details', 'Review'];
 
-/// One booking step: back button, Cormorant title, subtitle, progress row,
-/// scrolling [children] above a sticky primary CTA.
+/// One booking step: [FormPage] with the booking progress row.
 class BookingPage extends StatelessWidget {
   const BookingPage({
     super.key,
@@ -26,81 +23,20 @@ class BookingPage extends StatelessWidget {
   final String title;
   final String subtitle;
   final String ctaLabel;
-
-  /// Null disables the CTA.
   final VoidCallback? onCta;
   final List<Widget> children;
-
-  /// Shows progress on the CTA and blocks a second tap.
   final bool busy;
 
   @override
-  Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    final TextTheme text = Theme.of(context).textTheme;
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: AppTheme.systemBars,
-      child: Scaffold(
-        body: SafeArea(
-          child: DetailScaffold(
-            ctaLabel: busy ? 'Sending…' : ctaLabel,
-            onCta: busy ? null : onCta,
-            slivers: <Widget>[
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpace.s,
-                  AppSpace.s,
-                  AppSpace.l,
-                  AppSpace.xxl,
-                ),
-                sliver: SliverToBoxAdapter(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      BackSquareButton(
-                        tooltip: 'Back',
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        background: scheme.surfaceContainer,
-                        iconColor: scheme.primary,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(left: AppSpace.s),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: <Widget>[
-                            Semantics(
-                              header: true,
-                              child: Text(
-                                title,
-                                style: text.displaySmall?.copyWith(
-                                  color: scheme.primary,
-                                  height: null,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: AppSpace.xs),
-                            Text(
-                              subtitle,
-                              style: text.bodySmall?.copyWith(
-                                color: scheme.onSurfaceVariant,
-                              ),
-                            ),
-                            const SizedBox(height: AppSpace.l),
-                            BookingProgress(current: step),
-                            ...children,
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => FormPage(
+    title: title,
+    subtitle: subtitle,
+    ctaLabel: ctaLabel,
+    onCta: onCta,
+    busy: busy,
+    header: BookingProgress(current: step),
+    children: children,
+  );
 }
 
 /// Figma stepper: done = maroon disc with gold check, current = gold disc

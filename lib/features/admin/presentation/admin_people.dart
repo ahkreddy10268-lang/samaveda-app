@@ -1,0 +1,668 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/brand_page.dart';
+import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/pill_button.dart';
+import '../../../core/widgets/section_header.dart';
+import '../../booking/domain/contact_validation.dart';
+import '../../courses/data/course_catalog.dart';
+import '../../courses/domain/course.dart';
+import '../data/academy_records.dart';
+import 'admin_admissions.dart';
+import 'admin_common.dart';
+import 'admin_shell.dart';
+
+const List<String> relationships = <String>[
+  'mother',
+  'father',
+  'guardian',
+  'other',
+];
+
+String _cap(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
+/// Students and guardians: search, lists, details, creation and linking.
+class PeopleTab extends StatefulWidget {
+  const PeopleTab({super.key, required this.ctx});
+
+  final AdminContext ctx;
+
+  @override
+  State<PeopleTab> createState() => _PeopleTabState();
+}
+
+class _PeopleTabState extends State<PeopleTab> {
+  bool _guardians = false;
+  String _query = '';
+
+  bool _matches(String s) => s.toLowerCase().contains(_query.toLowerCase());
+
+  @override
+  Widget build(BuildContext context) {
+    final AdminContext ctx = widget.ctx;
+    return Scaffold(
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => openPage(
+          context,
+          _guardians ? GuardianForm(ctx: ctx) : StudentForm(ctx: ctx),
+        ),
+        icon: const Icon(Icons.add),
+        label: Text(_guardians ? 'Add guardian' : 'Add student'),
+      ),
+      body: BrandPage(
+        title: 'People',
+        subtitle: 'Students and their guardians',
+        children: <Widget>[
+          const SizedBox(height: AppSpace.l),
+          SegmentedButton<bool>(
+            segments: const <ButtonSegment<bool>>[
+              ButtonSegment<bool>(value: false, label: Text('Students')),
+              ButtonSegment<bool>(value: true, label: Text('Guardians')),
+            ],
+            selected: <bool>{_guardians},
+            showSelectedIcon: false,
+            onSelectionChanged: (Set<bool> v) =>
+                setState(() => _guardians = v.single),
+          ),
+          const SizedBox(height: AppSpace.m),
+          TextField(
+            decoration: brandInputDecoration(
+              context,
+              _guardians ? 'Search name or phone' : 'Search name',
+            ).copyWith(prefixIcon: const Icon(Icons.search)),
+            onChanged: (String v) => setState(() => _query = v.trim()),
+          ),
+          const SizedBox(height: AppSpace.m),
+          if (_guardians)
+            RecordStream<GuardianRecord>(
+              stream: ctx.repository.guardians(ctx.session),
+              empty: 'No guardians yet.',
+              builder: (BuildContext context, List<GuardianRecord> all) => Column(
+                children: <Widget>[
+                  for (final GuardianRecord g in all)
+                    if (_matches(g.displayName) || g.phone.contains(_query))
+                      RecordTile(
+                        title: g.displayName,
+                        subtitle:
+                            '${g.phone} · ${g.studentIds.length} '
+                            '${g.studentIds.length == 1 ? 'child' : 'children'}',
+                        chip: StatusChip(
+                          _cap(g.status),
+                          strong: g.status == 'active',
+                        ),
+                        onTap: () => openPage(
+                          context,
+                          GuardianDetail(ctx: ctx, guardianId: g.id),
+                        ),
+                      ),
+                ],
+              ),
+            )
+          else
+            RecordStream<StudentRecord>(
+              stream: ctx.repository.students(ctx.session),
+              empty: 'No students yet.',
+              builder: (BuildContext context, List<StudentRecord> all) => Column(
+                children: <Widget>[
+                  for (final StudentRecord s
+                      in all..sort((a, b) => a.lastName.compareTo(b.lastName)))
+                    if (_matches(s.fullName))
+                      RecordTile(
+                        title: s.fullName,
+                        subtitle:
+                            '${branchName(s.branchId)} · ${s.courseIds.map(courseName).join(', ')}',
+                        chip: s.guardianIds.isEmpty
+                            ? const StatusChip('No guardian')
+                            : null,
+                        onTap: () => openPage(
+                          context,
+                          StudentDetail(ctx: ctx, studentId: s.id),
+                        ),
+                      ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 80),
+        ],
+      ),
+    );
+  }
+}
+
+// --------------------------------------------------------------- student
+
+class StudentDetail extends StatelessWidget {
+  const StudentDetail({super.key, required this.ctx, required this.studentId});
+
+  final AdminContext ctx;
+  final String studentId;
+
+  @override
+  Widget build(BuildContext context) {
+    final Stream<StudentRecord?> student = ctx.repository
+        .students(ctx.session)
+        .map(
+          (List<StudentRecord> all) =>
+              all.where((StudentRecord s) => s.id == studentId).firstOrNull,
+        );
+    return StreamBuilder<StudentRecord?>(
+      stream: student,
+      builder: (BuildContext context, AsyncSnapshot<StudentRecord?> snap) {
+        final StudentRecord? s = snap.data;
+        if (s == null) {
+          return const AdminPage(
+            title: 'Student',
+            children: <Widget>[
+              Padding(
+                padding: EdgeInsets.all(AppSpace.xxl),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+            ],
+          );
+        }
+        return AdminPage(
+          title: s.fullName,
+          subtitle:
+              '${branchName(s.branchId)} · ${s.courseIds.map(courseName).join(', ')}'
+              '${s.synthetic ? ' · Test record' : ''}',
+          children: <Widget>[
+            const SizedBox(height: AppSpace.xxl),
+            const SectionHeader(title: 'Guardians'),
+            const SizedBox(height: AppSpace.s),
+            _GuardiansOf(ctx: ctx, student: s),
+            const SizedBox(height: AppSpace.m),
+            PillButton.outlined(
+              label: 'Link a guardian',
+              onPressed: () => _linkGuardian(context, ctx, s),
+            ),
+            const SizedBox(height: AppSpace.xxl),
+            const SectionHeader(title: 'Admission'),
+            const SizedBox(height: AppSpace.s),
+            PillButton.filled(
+              label: 'Start an admission',
+              onPressed: () => startAdmissionForStudent(context, ctx, s),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _GuardiansOf extends StatelessWidget {
+  const _GuardiansOf({required this.ctx, required this.student});
+
+  final AdminContext ctx;
+  final StudentRecord student;
+
+  @override
+  Widget build(BuildContext context) => RecordStream<GuardianLink>(
+    stream: ctx.repository.linksForStudent(ctx.session, student.id),
+    empty: 'No guardian linked yet. Admission needs at least one.',
+    builder: (BuildContext context, List<GuardianLink> links) =>
+        StreamBuilder<List<GuardianRecord>>(
+          stream: ctx.repository.guardians(ctx.session),
+          builder: (BuildContext context, AsyncSnapshot<List<GuardianRecord>> g) {
+            final Map<String, GuardianRecord> byId = <String, GuardianRecord>{
+              for (final GuardianRecord r in g.data ?? const <GuardianRecord>[])
+                r.id: r,
+            };
+            return Column(
+              children: <Widget>[
+                for (final GuardianLink l in links)
+                  RecordTile(
+                    title: byId[l.guardianId]?.displayName ?? 'Guardian',
+                    subtitle:
+                        '${_cap(l.relationship)} · ${byId[l.guardianId]?.phone ?? ''}',
+                    chip: IconButton(
+                      tooltip: 'Unlink',
+                      icon: Icon(
+                        Icons.link_off,
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                      onPressed: () async {
+                        final bool ok = await confirm(
+                          context,
+                          title: 'Unlink guardian?',
+                          message:
+                              '${byId[l.guardianId]?.displayName ?? 'This guardian'} will no '
+                              'longer see ${student.firstName}\'s records.',
+                          action: 'Unlink',
+                          destructive: true,
+                        );
+                        if (ok && context.mounted) {
+                          await runPrivileged(
+                            context,
+                            ctx.identity,
+                            () => ctx.repository.unlinkGuardian(
+                              student.id,
+                              l.guardianId,
+                            ),
+                            success: 'Guardian unlinked.',
+                          );
+                        }
+                      },
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
+  );
+}
+
+Future<void> _linkGuardian(
+  BuildContext context,
+  AdminContext ctx,
+  StudentRecord s,
+) async {
+  final List<GuardianRecord> all = await ctx.repository
+      .guardians(ctx.session)
+      .first;
+  if (!context.mounted) return;
+  final List<GuardianRecord> options = all
+      .where((GuardianRecord g) => !s.guardianIds.contains(g.id))
+      .toList();
+  if (options.isEmpty) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('No other guardians yet. Add a guardian first.'),
+      ),
+    );
+    return;
+  }
+  String guardianId = options.first.id;
+  String relationship = relationships.first;
+  final bool? ok = await showDialog<bool>(
+    context: context,
+    builder: (BuildContext ctxDialog) => StatefulBuilder(
+      builder: (BuildContext c, StateSetter setState) => AlertDialog(
+        title: Text('Link a guardian to ${s.firstName}'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            DropdownButtonFormField<String>(
+              initialValue: guardianId,
+              isExpanded: true,
+              decoration: brandInputDecoration(c, 'Guardian'),
+              items: <DropdownMenuItem<String>>[
+                for (final GuardianRecord g in options)
+                  DropdownMenuItem<String>(
+                    value: g.id,
+                    child: Text('${g.displayName} · ${g.phone}'),
+                  ),
+              ],
+              onChanged: (String? v) =>
+                  setState(() => guardianId = v ?? guardianId),
+            ),
+            const SizedBox(height: AppSpace.l),
+            DropdownButtonFormField<String>(
+              initialValue: relationship,
+              decoration: brandInputDecoration(c, 'Relationship'),
+              items: <DropdownMenuItem<String>>[
+                for (final String r in relationships)
+                  DropdownMenuItem<String>(value: r, child: Text(_cap(r))),
+              ],
+              onChanged: (String? v) =>
+                  setState(() => relationship = v ?? relationship),
+            ),
+            const SizedBox(height: AppSpace.m),
+            const Text(
+              'Confirm you have verified this person is the student\'s '
+              'guardian before linking.',
+            ),
+          ],
+        ),
+        actions: <Widget>[
+          TextButton(
+            onPressed: () => Navigator.pop(ctxDialog, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctxDialog, true),
+            child: const Text('Verify & link'),
+          ),
+        ],
+      ),
+    ),
+  );
+  if (ok == true && context.mounted) {
+    await runPrivileged(
+      context,
+      ctx.identity,
+      () => ctx.repository.linkGuardian(s.id, guardianId, relationship),
+      success: 'Guardian linked.',
+    );
+  }
+}
+
+// -------------------------------------------------------------- guardian
+
+class GuardianDetail extends StatelessWidget {
+  const GuardianDetail({
+    super.key,
+    required this.ctx,
+    required this.guardianId,
+  });
+
+  final AdminContext ctx;
+  final String guardianId;
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<List<GuardianRecord>>(
+    stream: ctx.repository.guardians(ctx.session),
+    builder: (BuildContext context, AsyncSnapshot<List<GuardianRecord>> snap) {
+      final GuardianRecord? g = snap.data
+          ?.where((GuardianRecord r) => r.id == guardianId)
+          .firstOrNull;
+      if (g == null) {
+        return const AdminPage(
+          title: 'Guardian',
+          children: <Widget>[
+            Padding(
+              padding: EdgeInsets.all(AppSpace.xxl),
+              child: Center(child: CircularProgressIndicator()),
+            ),
+          ],
+        );
+      }
+      return AdminPage(
+        title: g.displayName,
+        subtitle:
+            '${g.phone}${g.email == null ? '' : ' · ${g.email}'}'
+            '${g.synthetic ? ' · Test record' : ''}',
+        children: <Widget>[
+          const SizedBox(height: AppSpace.l),
+          Row(
+            children: <Widget>[
+              StatusChip(_cap(g.status), strong: g.status == 'active'),
+              const SizedBox(width: AppSpace.s),
+              Expanded(
+                child: Text(
+                  g.status == 'invited'
+                      ? 'Can sign in with this mobile number to claim access.'
+                      : 'Signed in and linked.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpace.xxl),
+          const SectionHeader(title: 'Children'),
+          const SizedBox(height: AppSpace.s),
+          RecordStream<StudentRecord>(
+            stream: ctx.repository
+                .students(ctx.session)
+                .map(
+                  (List<StudentRecord> all) => all
+                      .where((StudentRecord s) => g.studentIds.contains(s.id))
+                      .toList(),
+                ),
+            empty: 'No children linked. Link from a student record.',
+            builder: (BuildContext context, List<StudentRecord> kids) => Column(
+              children: <Widget>[
+                for (final StudentRecord s in kids)
+                  RecordTile(
+                    title: s.fullName,
+                    subtitle: branchName(s.branchId),
+                    onTap: () => openPage(
+                      context,
+                      StudentDetail(ctx: ctx, studentId: s.id),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+// ----------------------------------------------------------------- forms
+
+class StudentForm extends StatefulWidget {
+  const StudentForm({super.key, required this.ctx});
+
+  final AdminContext ctx;
+
+  @override
+  State<StudentForm> createState() => _StudentFormState();
+}
+
+class _StudentFormState extends State<StudentForm> {
+  final GlobalKey<FormState> _form = GlobalKey<FormState>();
+  final TextEditingController _first = TextEditingController();
+  final TextEditingController _last = TextEditingController();
+  late String? _branch = branchesFor(widget.ctx.session).firstOrNull;
+  final Set<String> _courses = <String>{};
+  bool _busy = false;
+  bool _tried = false;
+
+  @override
+  void dispose() {
+    _first.dispose();
+    _last.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    setState(() => _tried = true);
+    if (!_form.currentState!.validate() ||
+        _branch == null ||
+        _courses.isEmpty) {
+      return;
+    }
+    setState(() => _busy = true);
+    final bool ok = await runPrivileged(
+      context,
+      widget.ctx.identity,
+      () => widget.ctx.repository.createStudent(
+        firstName: _first.text.trim(),
+        lastName: _last.text.trim(),
+        branchId: _branch!,
+        courseIds: _courses.toList(),
+      ),
+      success: 'Student record created.',
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (ok) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return FormPage(
+      title: 'Add a student',
+      subtitle: 'Creates a student record. Sign-in access is separate.',
+      ctaLabel: 'Create student',
+      busyLabel: 'Saving…',
+      busy: _busy,
+      onCta: _save,
+      children: <Widget>[
+        const SizedBox(height: AppSpace.l),
+        const SyntheticDataBanner(),
+        const SizedBox(height: AppSpace.l),
+        Form(
+          key: _form,
+          autovalidateMode: _tried
+              ? AutovalidateMode.onUserInteraction
+              : AutovalidateMode.disabled,
+          child: Column(
+            children: <Widget>[
+              TextFormField(
+                controller: _first,
+                decoration: brandInputDecoration(context, 'First name'),
+                textCapitalization: TextCapitalization.words,
+                validator: (String? v) =>
+                    ContactValidation.name(v, field: 'a first name'),
+              ),
+              const SizedBox(height: AppSpace.l),
+              TextFormField(
+                controller: _last,
+                decoration: brandInputDecoration(context, 'Last name'),
+                textCapitalization: TextCapitalization.words,
+                validator: (String? v) =>
+                    ContactValidation.name(v, field: 'a last name'),
+              ),
+            ],
+          ),
+        ),
+        _Label('Branch'),
+        Wrap(
+          spacing: AppSpace.s,
+          runSpacing: AppSpace.s,
+          children: <Widget>[
+            for (final String b in branchesFor(widget.ctx.session))
+              ChoiceChip(
+                label: Text(branchName(b)),
+                selected: _branch == b,
+                onSelected: (_) => setState(() => _branch = b),
+              ),
+          ],
+        ),
+        _Label('Courses'),
+        Wrap(
+          spacing: AppSpace.s,
+          runSpacing: AppSpace.s,
+          children: <Widget>[
+            for (final Course c in CourseCatalog.courses)
+              FilterChip(
+                label: Text(c.name),
+                selected: _courses.contains(c.id),
+                onSelected: (bool on) => setState(
+                  () => on ? _courses.add(c.id) : _courses.remove(c.id),
+                ),
+              ),
+          ],
+        ),
+        if (_tried && _courses.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpace.s),
+            child: Text(
+              'Choose at least one course',
+              style: TextStyle(color: scheme.error, fontSize: 12),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class GuardianForm extends StatefulWidget {
+  const GuardianForm({super.key, required this.ctx});
+
+  final AdminContext ctx;
+
+  @override
+  State<GuardianForm> createState() => _GuardianFormState();
+}
+
+class _GuardianFormState extends State<GuardianForm> {
+  final GlobalKey<FormState> _form = GlobalKey<FormState>();
+  final TextEditingController _name = TextEditingController();
+  final TextEditingController _phone = TextEditingController();
+  final TextEditingController _email = TextEditingController();
+  bool _busy = false;
+  bool _tried = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _phone.dispose();
+    _email.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    setState(() => _tried = true);
+    if (!_form.currentState!.validate()) return;
+    setState(() => _busy = true);
+    final String email = _email.text.trim();
+    final bool ok = await runPrivileged(
+      context,
+      widget.ctx.identity,
+      () => widget.ctx.repository.createGuardian(
+        displayName: _name.text.trim(),
+        phoneE164: '+91${ContactValidation.normaliseMobile(_phone.text)}',
+        email: email.isEmpty ? null : email,
+      ),
+      success: 'Guardian added. They can now sign in with this number.',
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (ok) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) => FormPage(
+    title: 'Add a guardian',
+    subtitle: 'The guardian signs in with this mobile number to claim access.',
+    ctaLabel: 'Add guardian',
+    busyLabel: 'Saving…',
+    busy: _busy,
+    onCta: _save,
+    children: <Widget>[
+      const SizedBox(height: AppSpace.l),
+      const SyntheticDataBanner(),
+      const SizedBox(height: AppSpace.l),
+      Form(
+        key: _form,
+        autovalidateMode: _tried
+            ? AutovalidateMode.onUserInteraction
+            : AutovalidateMode.disabled,
+        child: Column(
+          children: <Widget>[
+            TextFormField(
+              controller: _name,
+              decoration: brandInputDecoration(context, 'Full name'),
+              textCapitalization: TextCapitalization.words,
+              validator: (String? v) =>
+                  ContactValidation.name(v, field: 'a name'),
+            ),
+            const SizedBox(height: AppSpace.l),
+            TextFormField(
+              controller: _phone,
+              decoration: brandInputDecoration(
+                context,
+                'Mobile number',
+              ).copyWith(prefixText: '+91 '),
+              keyboardType: TextInputType.phone,
+              inputFormatters: <TextInputFormatter>[
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9 ]')),
+                LengthLimitingTextInputFormatter(12),
+              ],
+              validator: ContactValidation.mobile,
+            ),
+            const SizedBox(height: AppSpace.l),
+            TextFormField(
+              controller: _email,
+              decoration: brandInputDecoration(context, 'Email (optional)'),
+              keyboardType: TextInputType.emailAddress,
+              validator: (String? v) =>
+                  (v ?? '').trim().isEmpty ||
+                      RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(v!.trim())
+                  ? null
+                  : 'Enter a valid email address',
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+class _Label extends StatelessWidget {
+  const _Label(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: AppSpace.xl, bottom: AppSpace.s),
+    child: Text(text, style: Theme.of(context).textTheme.titleMedium),
+  );
+}

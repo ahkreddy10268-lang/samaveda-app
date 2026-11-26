@@ -40,6 +40,18 @@ reason given) · **Next** (role batches).
 
 Not in Figma at all: login, registration, OTP, language selection.
 
+## Identity and Admin (no Figma screens; built from the shared design system)
+
+| Screen | Flutter | Status |
+|---|---|---|
+| Sign-in chooser (parent / staff) | `identity/presentation/sign_in_screens.dart` | Built, verified on Pixel 8 (emulator backend) |
+| Parent phone + OTP | `sign_in_screens.dart` (`PhoneSignInScreen`) | Built, verified |
+| Staff email sign-in, set/reset password | `sign_in_screens.dart` (`StaffSignInScreen`) | Built, verified |
+| Not linked / disabled / expired states | `session_gate.dart` (`AccountStatusScreen`) | Built; "not linked" verified |
+| My Family (guardian home) | `guardian/presentation/guardian_home.dart` | Built, verified; Hub and consent are placeholders |
+| Admin shell: Home, Admissions, People, Staff, More | `admin/presentation/admin_*.dart` | Built, verified (uses Figma admin tab-bar 12125:197) |
+| Teacher, student homes | — | Not built: blocked on class and assignment data |
+
 ## Other roles (to map in their batches)
 
 `final User flow screens` 12103:6492 (discover, profile, attendance,
@@ -52,9 +64,14 @@ certificates, achievements, notifications, child-profile, assignments) ·
 
 ## Blocking decisions (owner)
 
-1. Backend + authentication (Firebase recommended; nothing configured).
-2. Privacy policy, terms and consent wording (needed before any submission).
-3. Verified content: addresses, phones, hours, per-branch courses, course
+1. Real Firebase project (Blaze for Functions), `flutterfire configure`,
+   App Check providers. Everything currently runs on local emulators only.
+2. Privacy policy, terms, guardian consent wording and data retention; until
+   then only synthetic records (server-enforced) and consent capture is refused.
+3. Invitation email delivery (staff) and admin MFA (Identity Platform).
+4. Age at which a student may sign in independently.
+5. Teacher-to-student assignment and class/batch data.
+6. Verified content: addresses, phones, hours, per-branch courses, course
    copy, events, testimonials (with consent), faculty, About facts.
-4. Image approval and provenance (all current photos are Figma/AI).
-5. Event registration and demo scheduling rules.
+7. Image approval and provenance (all current photos are Figma/AI).
+8. Event registration and demo scheduling rules.

@@ -1,0 +1,274 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/brand_page.dart';
+import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/pill_button.dart';
+import '../../branches/data/branch_catalog.dart';
+import '../../branches/domain/branch.dart';
+import '../data/academy_records.dart';
+import 'admin_common.dart';
+import 'admin_shell.dart';
+
+const Map<String, String> staffRoles = <String, String>{
+  'teacher': 'Teacher',
+  'staff': 'Branch staff',
+  'admin': 'Admin',
+};
+
+/// Admin only: staff accounts, invitations, roles and access.
+class StaffTab extends StatelessWidget {
+  const StaffTab({super.key, required this.ctx});
+
+  final AdminContext ctx;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    floatingActionButton: FloatingActionButton.extended(
+      onPressed: () => openPage(context, InviteStaffForm(ctx: ctx)),
+      icon: const Icon(Icons.person_add_alt),
+      label: const Text('Invite staff'),
+    ),
+    body: BrandPage(
+      title: 'Staff',
+      subtitle: 'Teachers, branch staff and admins',
+      children: <Widget>[
+        const SizedBox(height: AppSpace.l),
+        RecordStream<StaffRecord>(
+          stream: ctx.repository.staff(),
+          empty: 'No staff yet. Invite your first team member.',
+          builder: (BuildContext context, List<StaffRecord> list) => Column(
+            children: <Widget>[
+              for (final StaffRecord s in list)
+                RecordTile(
+                  title: s.displayName,
+                  subtitle:
+                      '${staffRoles[s.role] ?? s.role} · ${s.email}'
+                      '${s.branches.isEmpty ? '' : ' · ${s.branches.map(branchName).join(', ')}'}',
+                  chip: StatusChip(
+                    s.status[0].toUpperCase() + s.status.substring(1),
+                    strong: s.status == 'active',
+                  ),
+                  onTap: s.uid == ctx.session.uid
+                      ? null
+                      : () => _manage(context, s),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 80),
+      ],
+    ),
+  );
+
+  Future<void> _manage(BuildContext context, StaffRecord s) async {
+    final bool disable = s.status != 'disabled';
+    final bool ok = await confirm(
+      context,
+      title: disable
+          ? 'Disable ${s.displayName}?'
+          : 'Re-enable ${s.displayName}?',
+      message: disable
+          ? 'They will be signed out and unable to sign in until re-enabled.'
+          : 'They will be able to sign in again.',
+      action: disable ? 'Disable' : 'Re-enable',
+      destructive: disable,
+    );
+    if (ok && context.mounted) {
+      await runPrivileged(
+        context,
+        ctx.identity,
+        () => ctx.repository.setDisabled(s.uid, disabled: disable),
+        success: disable ? 'Account disabled.' : 'Account re-enabled.',
+      );
+    }
+  }
+}
+
+class InviteStaffForm extends StatefulWidget {
+  const InviteStaffForm({super.key, required this.ctx});
+
+  final AdminContext ctx;
+
+  @override
+  State<InviteStaffForm> createState() => _InviteStaffFormState();
+}
+
+class _InviteStaffFormState extends State<InviteStaffForm> {
+  final GlobalKey<FormState> _form = GlobalKey<FormState>();
+  final TextEditingController _name = TextEditingController();
+  final TextEditingController _email = TextEditingController();
+  String _role = 'teacher';
+  final Set<String> _branches = <String>{};
+  bool _busy = false;
+  bool _tried = false;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _email.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    setState(() => _tried = true);
+    final bool needsBranch = _role != 'admin';
+    if (!_form.currentState!.validate() || (needsBranch && _branches.isEmpty)) {
+      return;
+    }
+    if (_role == 'admin') {
+      final bool ok = await confirm(
+        context,
+        title: 'Invite an admin?',
+        message: 'Admins can see all academy records and manage every account.',
+        action: 'Invite admin',
+      );
+      if (!ok || !mounted) return;
+    }
+    setState(() => _busy = true);
+    String? link;
+    final bool ok = await runPrivileged(
+      context,
+      widget.ctx.identity,
+      () async => link = await widget.ctx.repository.inviteStaff(
+        email: _email.text.trim(),
+        displayName: _name.text.trim(),
+        role: _role,
+        branchIds: _role == 'admin' ? const <String>[] : _branches.toList(),
+      ),
+      success: 'Invitation created.',
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (!ok) return;
+    final String? invite = link;
+    if (invite != null) {
+      await showDialog<void>(
+        context: context,
+        builder: (BuildContext c) => AlertDialog(
+          title: const Text('Set-password link'),
+          content: const Text(
+            'Local test environment: email delivery is not connected, so the '
+            'link is shown here instead of being emailed.',
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Clipboard.setData(ClipboardData(text: invite)),
+              child: const Text('Copy link'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(c),
+              child: const Text('Done'),
+            ),
+          ],
+        ),
+      );
+    }
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return FormPage(
+      title: 'Invite staff',
+      subtitle: 'They set their own password from the invitation link.',
+      ctaLabel: 'Send invitation',
+      busyLabel: 'Inviting…',
+      busy: _busy,
+      onCta: _send,
+      children: <Widget>[
+        const SizedBox(height: AppSpace.xl),
+        Form(
+          key: _form,
+          autovalidateMode: _tried
+              ? AutovalidateMode.onUserInteraction
+              : AutovalidateMode.disabled,
+          child: Column(
+            children: <Widget>[
+              TextFormField(
+                controller: _name,
+                decoration: brandInputDecoration(context, 'Full name'),
+                textCapitalization: TextCapitalization.words,
+                validator: (String? v) =>
+                    (v ?? '').trim().length < 2 ? 'Enter a name' : null,
+              ),
+              const SizedBox(height: AppSpace.l),
+              TextFormField(
+                controller: _email,
+                decoration: brandInputDecoration(context, 'Work email'),
+                keyboardType: TextInputType.emailAddress,
+                validator: (String? v) =>
+                    RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
+                        .hasMatch((v ?? '').trim())
+                    ? null
+                    : 'Enter a valid email address',
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: AppSpace.xl, bottom: AppSpace.s),
+          child: Text('Role', style: Theme.of(context).textTheme.titleMedium),
+        ),
+        SegmentedButton<String>(
+          segments: <ButtonSegment<String>>[
+            for (final MapEntry<String, String> r in staffRoles.entries)
+              ButtonSegment<String>(value: r.key, label: Text(r.value)),
+          ],
+          selected: <String>{_role},
+          showSelectedIcon: false,
+          onSelectionChanged: (Set<String> v) =>
+              setState(() => _role = v.single),
+        ),
+        if (_role != 'admin') ...<Widget>[
+          Padding(
+            padding: const EdgeInsets.only(
+              top: AppSpace.xl,
+              bottom: AppSpace.s,
+            ),
+            child: Text(
+              'Branches',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+          Wrap(
+            spacing: AppSpace.s,
+            runSpacing: AppSpace.s,
+            children: <Widget>[
+              for (final Branch b in BranchCatalog.branches)
+                FilterChip(
+                  label: Text(b.name),
+                  selected: _branches.contains(b.id),
+                  onSelected: (bool on) => setState(
+                    () => on ? _branches.add(b.id) : _branches.remove(b.id),
+                  ),
+                ),
+            ],
+          ),
+          if (_tried && _branches.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpace.s),
+              child: Text(
+                'Choose at least one branch',
+                style: TextStyle(color: scheme.error, fontSize: 12),
+              ),
+            ),
+        ] else
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpace.m),
+            child: Text(
+              'Admins have access to all branches.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+        const SizedBox(height: AppSpace.l),
+        PillButton.outlined(
+          label: 'Cancel',
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+      ],
+    );
+  }
+}

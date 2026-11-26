@@ -34,6 +34,27 @@ abstract final class AppTheme {
       textTheme: AppTypography.textTheme(scheme),
       extensions: const <ThemeExtension<dynamic>>[AppTokens.light],
       splashFactory: InkSparkle.splashFactory,
+      // Choice/filter chips: sand, selected maroon (Course Directory chips).
+      chipTheme: ChipThemeData(
+        backgroundColor: scheme.surfaceContainer,
+        selectedColor: scheme.primary,
+        side: BorderSide.none,
+        shape: const StadiumBorder(),
+        showCheckmark: false,
+        labelStyle: AppTypography.textTheme(scheme).labelMedium
+            ?.copyWith(color: scheme.primary),
+        secondaryLabelStyle: AppTypography.textTheme(scheme).labelMedium
+            ?.copyWith(color: scheme.onPrimary),
+      ),
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          selectedBackgroundColor: scheme.primary,
+          selectedForegroundColor: scheme.onPrimary,
+          foregroundColor: scheme.primary,
+          backgroundColor: scheme.surfaceContainer,
+          side: BorderSide(color: scheme.surfaceContainer),
+        ),
+      ),
     );
   }
 

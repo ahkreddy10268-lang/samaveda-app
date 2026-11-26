@@ -5,6 +5,9 @@ import '../../../core/widgets/brand_button.dart';
 import '../../../core/widgets/brand_page.dart';
 import '../../../core/widgets/nav_row.dart';
 import '../../../core/widgets/section_header.dart';
+import '../../identity/data/identity_service.dart';
+import '../../identity/presentation/session_gate.dart';
+import '../../identity/presentation/sign_in_screens.dart';
 import '../../../core/widgets/pill_button.dart';
 
 /// My Journey for guests (Figma `screen-my-journey`, node 12652:22343).
@@ -139,7 +142,16 @@ class MyJourneyScreen extends StatelessWidget {
               const SizedBox(height: AppSpace.l),
               PillButton.outlined(
                 label: signInLabel,
-                onPressed: () => _signIn(context),
+                onPressed: () {
+                  final IdentityService? identity = IdentityScope.of(context);
+                  identity == null
+                      ? _signIn(context)
+                      : Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => SignInScreen(service: identity),
+                          ),
+                        );
+                },
               ),
             ],
           ),

@@ -6,10 +6,14 @@ import '../theme/app_typography.dart';
 
 @immutable
 class AppNavDestination {
-  const AppNavDestination({required this.label, required this.iconAsset});
+  const AppNavDestination({required this.label, this.iconAsset, this.icon})
+    : assert(iconAsset != null || icon != null);
 
   final String label;
-  final String iconAsset;
+
+  /// Figma SVG icon; or a Material [icon] where no Figma asset exists.
+  final String? iconAsset;
+  final IconData? icon;
 }
 
 /// Guest tab bar (Figma `nav-bar` component instance).
@@ -128,13 +132,20 @@ class _NavItem extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
-                  SvgPicture.asset(
-                    destination.iconAsset,
-                    width: AppSize.navIcon,
-                    height: AppSize.navIcon,
-                    colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
-                    excludeFromSemantics: true,
-                  ),
+                  if (destination.iconAsset case final String asset)
+                    SvgPicture.asset(
+                      asset,
+                      width: AppSize.navIcon,
+                      height: AppSize.navIcon,
+                      colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
+                      excludeFromSemantics: true,
+                    )
+                  else
+                    Icon(
+                      destination.icon,
+                      size: AppSize.navIcon,
+                      color: iconColor,
+                    ),
                   const SizedBox(height: AppSpace.xs),
                   Text(
                     destination.label,

@@ -1,0 +1,215 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
+import 'package:flutter/foundation.dart';
+
+import '../../../core/backend/backend.dart';
+import '../../identity/domain/session.dart';
+import 'academy_records.dart';
+
+/// A refused or failed backend action, with a message safe to show.
+class AcademyFailure implements Exception {
+  const AcademyFailure(this.message, {this.code});
+  final String message;
+  final String? code;
+
+  /// The server wants a fresh sign-in before this privileged action.
+  bool get needsReauth => message == 'reauth-required';
+
+  @override
+  String toString() => message;
+}
+
+/// Academy records for administrative and family screens.
+///
+/// Reads are Firestore queries the security rules allow for the session's
+/// role; every write is a Cloud Function that re-checks the caller.
+class AcademyRepository {
+  AcademyRepository({
+    FirebaseFirestore? firestore,
+    FirebaseFunctions? functions,
+  }) : _db = firestore ?? FirebaseFirestore.instance,
+       _fn = functions ?? Backend.functions;
+
+  final FirebaseFirestore _db;
+  final FirebaseFunctions _fn;
+
+  /// Admins see everything; branch staff only their branches.
+  Query<Json> _scoped(
+    String collection,
+    ActiveSession s, {
+    String field = 'branchId',
+  }) {
+    final Query<Json> q = _db.collection(collection);
+    return s.role == AppRole.admin ? q : q.where(field, whereIn: s.branches);
+  }
+
+  Stream<List<T>> _list<T>(Query<Json> q, T Function(String, Json) map) =>
+      q.snapshots().map(
+        (QuerySnapshot<Json> s) => <T>[
+          for (final QueryDocumentSnapshot<Json> d in s.docs)
+            map(d.id, d.data()),
+        ],
+      );
+
+  // ------------------------------------------------------------------ reads
+
+  Stream<List<StudentRecord>> students(ActiveSession s) =>
+      _list(_scoped('students', s), StudentRecord.fromJson);
+
+  Stream<List<GuardianRecord>> guardians(ActiveSession s) => _list(
+    s.role == AppRole.admin
+        ? _db.collection('guardians')
+        : _db
+              .collection('guardians')
+              .where('branchIds', arrayContainsAny: s.branches),
+    GuardianRecord.fromJson,
+  );
+
+  Stream<List<GuardianLink>> linksForStudent(
+    ActiveSession s,
+    String studentId,
+  ) => _list(
+    _scoped('guardianLinks', s).where('studentId', isEqualTo: studentId),
+    (_, Json d) => GuardianLink.fromJson(d),
+  );
+
+  Stream<List<AdmissionRecord>> admissions(ActiveSession s) =>
+      _list(_scoped('admissions', s), AdmissionRecord.fromJson);
+
+  Stream<List<EnquiryRecord>> enquiries(ActiveSession s) => _list(
+    _scoped('demoRequests', s).where('status', isEqualTo: 'new'),
+    EnquiryRecord.fromJson,
+  );
+
+  Stream<List<StaffRecord>> staff() => _list(
+    _db
+        .collection('users')
+        .where('role', whereIn: <String>['admin', 'staff', 'teacher']),
+    StaffRecord.fromJson,
+  );
+
+  Stream<List<AuditEntry>> audit() => _list(
+    _db.collection('auditLogs').orderBy('at', descending: true).limit(50),
+    (_, Json d) => AuditEntry.fromJson(d),
+  );
+
+  /// A guardian's linked children (rules allow only these).
+  Stream<List<StudentRecord>> childrenOf(String guardianId) => _list(
+    _db.collection('students').where('guardianIds', arrayContains: guardianId),
+    StudentRecord.fromJson,
+  );
+
+  // ----------------------------------------------------------------- writes
+
+  Future<Json> _call(String name, Json data) async {
+    try {
+      final HttpsCallableResult<dynamic> r = await _fn
+          .httpsCallable(name)
+          .call(data);
+      return Map<String, dynamic>.from(
+        r.data as Map? ?? const <String, dynamic>{},
+      );
+    } on FirebaseFunctionsException catch (e) {
+      debugPrint('[$name] ${e.code}: ${e.message}');
+      throw AcademyFailure(e.message ?? 'Something went wrong.', code: e.code);
+    } catch (e) {
+      debugPrint('[$name] $e');
+      throw const AcademyFailure(
+        "Couldn't reach the academy server. Try again.",
+      );
+    }
+  }
+
+  /// Until approved consent exists the server accepts synthetic records
+  /// only; the app says so on every form.
+  static const bool syntheticOnly = true;
+
+  Future<String> createStudent({
+    required String firstName,
+    required String lastName,
+    required String branchId,
+    required List<String> courseIds,
+  }) async =>
+      (await _call('createStudent', <String, dynamic>{
+            'firstName': firstName,
+            'lastName': lastName,
+            'branchId': branchId,
+            'courseIds': courseIds,
+            'synthetic': syntheticOnly,
+          }))['studentId']
+          as String;
+
+  Future<String> createGuardian({
+    required String displayName,
+    required String phoneE164,
+    String? email,
+  }) async =>
+      (await _call('createGuardian', <String, dynamic>{
+            'displayName': displayName,
+            'phone': phoneE164,
+            'email': ?email,
+            'synthetic': syntheticOnly,
+          }))['guardianId']
+          as String;
+
+  Future<void> linkGuardian(
+    String studentId,
+    String guardianId,
+    String relationship,
+  ) => _call('linkGuardian', <String, dynamic>{
+    'studentId': studentId,
+    'guardianId': guardianId,
+    'relationship': relationship,
+  });
+
+  Future<void> unlinkGuardian(String studentId, String guardianId) => _call(
+    'unlinkGuardian',
+    <String, dynamic>{'studentId': studentId, 'guardianId': guardianId},
+  );
+
+  Future<String> createAdmission({
+    required String courseId,
+    required String branchId,
+    String? studentId,
+    String? demoRequestId,
+  }) async =>
+      (await _call('createAdmission', <String, dynamic>{
+            'courseId': courseId,
+            'branchId': branchId,
+            'studentId': ?studentId,
+            'demoRequestId': ?demoRequestId,
+          }))['admissionId']
+          as String;
+
+  Future<void> moveAdmission(
+    String admissionId,
+    AdmissionStatus status, {
+    String? note,
+    String? studentId,
+  }) => _call('updateAdmissionStatus', <String, dynamic>{
+    'admissionId': admissionId,
+    'status': status.wire,
+    'note': ?note,
+    'studentId': ?studentId,
+  });
+
+  /// Returns the set-password link (emulator only; production emails it).
+  Future<String?> inviteStaff({
+    required String email,
+    required String displayName,
+    required String role,
+    required List<String> branchIds,
+  }) async =>
+      (await _call('inviteStaff', <String, dynamic>{
+            'email': email,
+            'displayName': displayName,
+            'role': role,
+            'branchIds': branchIds,
+          }))['link']
+          as String?;
+
+  Future<void> setDisabled(String uid, {required bool disabled}) => _call(
+    'setAccountDisabled',
+    <String, dynamic>{'uid': uid, 'disabled': disabled},
+  );
+}

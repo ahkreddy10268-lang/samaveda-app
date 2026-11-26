@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/form_page.dart';
 import '../../branches/domain/branch.dart';
 import '../../courses/domain/course.dart';
 import '../data/demo_request_repository.dart';
@@ -69,25 +70,8 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
     );
   }
 
-  InputDecoration _decoration(String label, {String? hint}) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    final OutlineInputBorder border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      borderSide: BorderSide(color: scheme.outline),
-    );
-    return InputDecoration(
-      labelText: label,
-      hintText: hint,
-      filled: true,
-      fillColor: Colors.white,
-      border: border,
-      enabledBorder: border,
-      focusedBorder: border.copyWith(
-        borderSide: BorderSide(color: scheme.primary, width: 1.5),
-      ),
-      errorBorder: border.copyWith(borderSide: BorderSide(color: scheme.error)),
-    );
-  }
+  InputDecoration _decoration(String label, {String? hint}) =>
+      brandInputDecoration(context, label, hint: hint);
 
   @override
   Widget build(BuildContext context) {

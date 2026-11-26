@@ -170,7 +170,9 @@ exports.createGuardian = onCall(opts, async (req) => {
     status: 'invited',
     uid: null,
     studentIds: [],
-    branchIds: [],
+    // Staff-created guardians stay visible to that staff's branches until
+    // linked; linking then derives branches from the children.
+    branchIds: caller.role === 'staff' ? caller.branches : [],
     synthetic: d.synthetic === true,
     createdBy: caller.uid,
     createdAt: FieldValue.serverTimestamp(),
