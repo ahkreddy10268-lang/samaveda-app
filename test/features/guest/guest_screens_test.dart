@@ -4,8 +4,8 @@ import 'package:hemanthreddy/core/theme/app_theme.dart';
 import 'package:hemanthreddy/core/widgets/draft_content.dart';
 import 'package:hemanthreddy/features/courses/presentation/course_detail_screen.dart';
 import 'package:hemanthreddy/features/courses/presentation/courses_screen.dart';
-import 'package:hemanthreddy/features/guest/screens/community_screen.dart';
-import 'package:hemanthreddy/features/guest/screens/events_screen.dart';
+import 'package:hemanthreddy/features/community/presentation/community_screen.dart';
+import 'package:hemanthreddy/features/events/presentation/events_screen.dart';
 import 'package:hemanthreddy/features/guest/screens/my_journey_screen.dart';
 import 'package:hemanthreddy/features/booking/presentation/book_demo_screen.dart';
 
@@ -51,6 +51,7 @@ void main() {
         CommunityScreen(onBookDemo: () => booked++),
       ]) {
         await tester.pumpWidget(app(Scaffold(body: s)));
+        await tester.pumpAndSettle();
         expect(find.byType(AppBar), findsNothing);
         await tester.tap(find.text('Book a Free Demo Class'));
         await tester.pumpAndSettle();

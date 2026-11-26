@@ -11,8 +11,10 @@ import '../branches/domain/branch.dart';
 import '../branches/presentation/branch_detail_screen.dart';
 import '../branches/presentation/branches_screen.dart';
 import '../guest_home/presentation/guest_home_screen.dart';
-import 'screens/community_screen.dart';
-import 'screens/events_screen.dart';
+import '../community/presentation/community_screen.dart';
+import '../events/domain/academy_event.dart';
+import '../events/presentation/event_detail_screen.dart';
+import '../events/presentation/events_screen.dart';
 import 'screens/my_journey_screen.dart';
 
 /// Guest tab state: owns the selected tab and routes Guest Home actions.
@@ -23,54 +25,81 @@ class GuestTabs extends StatefulWidget {
   State<GuestTabs> createState() => _GuestTabsState();
 }
 
-/// One page pushed above the Course Directory inside the Courses tab.
-sealed class _CoursesPage {
-  const _CoursesPage();
+/// A page pushed above a tab's root screen (Courses or Events tab).
+sealed class _TabPage {
+  const _TabPage();
 }
 
-class _CoursePage extends _CoursesPage {
+class _CoursePage extends _TabPage {
   const _CoursePage(this.course);
   final Course course;
 }
 
-class _BranchesPage extends _CoursesPage {
+class _BranchesPage extends _TabPage {
   const _BranchesPage();
 }
 
-class _BranchPage extends _CoursesPage {
+class _BranchPage extends _TabPage {
   const _BranchPage(this.branch);
   final Branch branch;
+}
+
+class _EventPage extends _TabPage {
+  const _EventPage(this.event);
+  final AcademyEvent event;
 }
 
 class _GuestTabsState extends State<GuestTabs> {
   static const int _homeTab = 0;
   static const int _coursesTab = 1;
+  static const int _eventsTab = 2;
+  static const int _communityTab = 3;
   int _selectedIndex = _homeTab;
 
-  /// Pages open above the Course Directory, and the tab Back returns to
-  /// once they are all closed (Home when a course was opened from Home).
-  final List<_CoursesPage> _stack = <_CoursesPage>[];
-  int _returnTab = _coursesTab;
+  /// Pages open above each tab's root, and the tab Back returns to once a
+  /// tab's pages are all closed (e.g. Community after an event opened there).
+  final Map<int, List<_TabPage>> _stacks = <int, List<_TabPage>>{
+    _coursesTab: <_TabPage>[],
+    _eventsTab: <_TabPage>[],
+  };
+  final Map<int, int> _returnTab = <int, int>{};
+
+  List<_TabPage> get _current => _stacks[_selectedIndex] ?? const <_TabPage>[];
 
   void _select(int index) => setState(() {
     _selectedIndex = index;
-    _stack.clear();
+    for (final List<_TabPage> s in _stacks.values) {
+      s.clear();
+    }
   });
 
-  void _push(_CoursesPage page, {required int from}) => setState(() {
-    if (_stack.isEmpty) _returnTab = from;
-    _stack.add(page);
-    _selectedIndex = _coursesTab;
-  });
+  void _push(_TabPage page, {required int tab, required int from}) =>
+      setState(() {
+        final List<_TabPage> stack = _stacks[tab]!;
+        if (stack.isEmpty) _returnTab[tab] = from;
+        stack.add(page);
+        _selectedIndex = tab;
+      });
 
   void _openCourse(String id, {required int from}) {
     final Course? course = CourseCatalog.byId(id);
-    if (course != null) _push(_CoursePage(course), from: from);
+    if (course != null) {
+      _push(_CoursePage(course), tab: _coursesTab, from: from);
+    }
   }
 
+  void _openBranch(Branch b, {required int from}) =>
+      _push(_BranchPage(b), tab: _coursesTab, from: from);
+
+  void _openEvent(AcademyEvent e, {required int from}) =>
+      _push(_EventPage(e), tab: _eventsTab, from: from);
+
   void _pop() => setState(() {
-    _stack.removeLast();
-    if (_stack.isEmpty) _selectedIndex = _returnTab;
+    final List<_TabPage> stack = _stacks[_selectedIndex]!;
+    stack.removeLast();
+    if (stack.isEmpty) {
+      _selectedIndex = _returnTab[_selectedIndex] ?? _selectedIndex;
+    }
   });
 
   void _bookDemo({String? courseId, String? branchId}) => openDemoBooking(
@@ -79,36 +108,57 @@ class _GuestTabsState extends State<GuestTabs> {
     branchId: branchId,
   );
 
-  Widget _page(_CoursesPage page) => switch (page) {
+  Widget _page(_TabPage page) => switch (page) {
     _CoursePage(:final Course course) => CourseDetailScreen(
       course: course,
       onBack: _pop,
       onBookDemo: () => _bookDemo(courseId: course.id),
       onCourseSelected: (c) => _openCourse(c.id, from: _coursesTab),
-      onBranchSelected: (b) => _push(_BranchPage(b), from: _coursesTab),
+      onBranchSelected: (b) => _openBranch(b, from: _coursesTab),
     ),
     _BranchesPage() => BranchesScreen(
       onBack: _pop,
-      onBranchSelected: (b) => _push(_BranchPage(b), from: _coursesTab),
+      onBranchSelected: (b) => _openBranch(b, from: _coursesTab),
     ),
     _BranchPage(:final Branch branch) => BranchDetailScreen(
       branch: branch,
       onBack: _pop,
       onBookDemo: () => _bookDemo(branchId: branch.id),
       onCourseSelected: (c) => _openCourse(c.id, from: _coursesTab),
-      onBranchSelected: (b) => _push(_BranchPage(b), from: _coursesTab),
+      onBranchSelected: (b) => _openBranch(b, from: _coursesTab),
+    ),
+    _EventPage(:final AcademyEvent event) => EventDetailScreen(
+      event: event,
+      onBack: _pop,
+      onBookDemo: () => _bookDemo(branchId: event.branchId),
+      onCourseSelected: (c) => _openCourse(c.id, from: _eventsTab),
+      onBranchSelected: (b) => _openBranch(b, from: _eventsTab),
     ),
   };
 
+  /// A tab's root with its pushed pages; all stay mounted so scroll
+  /// positions and search text survive Back.
+  Widget _tab(int tab, Widget root) {
+    final List<_TabPage> stack = _stacks[tab]!;
+    return IndexedStack(
+      index: stack.length,
+      children: <Widget>[
+        root,
+        for (final _TabPage p in stack)
+          KeyedSubtree(key: ObjectKey(p), child: _page(p)),
+      ],
+    );
+  }
+
   @override
-  // Android Back: pops the Courses tab stack (to where it was opened from);
-  // other tabs → Home; Home exits the app.
+  // Android Back: pops the current tab's pages (returning to the tab they
+  // were opened from); other tabs → Home; Home exits the app.
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: _selectedIndex == _homeTab && _stack.isEmpty,
+      canPop: _selectedIndex == _homeTab && _current.isEmpty,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
-        _stack.isNotEmpty ? _pop() : _select(_homeTab);
+        _current.isNotEmpty ? _pop() : _select(_homeTab);
       },
       child: GuestShell(
         selectedIndex: _selectedIndex,
@@ -122,25 +172,29 @@ class _GuestTabsState extends State<GuestTabs> {
               onViewAllCourses: () => _select(_coursesTab),
               onCourseSelected: (c) => _openCourse(c.id, from: _homeTab),
             ),
-            // Every page in the stack stays mounted, so search text and
-            // scroll positions survive Back.
-            IndexedStack(
-              index: _stack.length,
-              children: <Widget>[
-                CoursesScreen(
-                  onCourseSelected: (c) => _openCourse(c.id, from: _coursesTab),
-                  onBranchesSelected: () =>
-                      _push(const _BranchesPage(), from: _coursesTab),
+            _tab(
+              _coursesTab,
+              CoursesScreen(
+                onCourseSelected: (c) => _openCourse(c.id, from: _coursesTab),
+                onBranchesSelected: () => _push(
+                  const _BranchesPage(),
+                  tab: _coursesTab,
+                  from: _coursesTab,
                 ),
-                for (int i = 0; i < _stack.length; i++)
-                  KeyedSubtree(
-                    key: ObjectKey(_stack[i]),
-                    child: _page(_stack[i]),
-                  ),
-              ],
+              ),
             ),
-            EventsScreen(onBookDemo: () => _bookDemo()),
-            CommunityScreen(onBookDemo: () => _bookDemo()),
+            _tab(
+              _eventsTab,
+              EventsScreen(
+                onBookDemo: () => _bookDemo(),
+                onEventSelected: (e) => _openEvent(e, from: _eventsTab),
+              ),
+            ),
+            CommunityScreen(
+              onBookDemo: () => _bookDemo(),
+              onEventSelected: (e) => _openEvent(e, from: _communityTab),
+              onViewEvents: () => _select(_eventsTab),
+            ),
             MyJourneyScreen(
               onBookDemo: () => _bookDemo(),
               onViewIntroduction: () => replayOnboarding(context),
