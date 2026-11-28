@@ -1,0 +1,57 @@
+// Seeds the local emulators with SYNTHETIC records for manual testing.
+// Usage (emulators running): node seed.mjs
+import admin from 'firebase-admin';
+
+process.env.FIRESTORE_EMULATOR_HOST ??= '127.0.0.1:8080';
+process.env.FIREBASE_AUTH_EMULATOR_HOST ??= '127.0.0.1:9099';
+admin.initializeApp({ projectId: 'demo-samaveda' });
+const auth = admin.auth();
+const db = admin.firestore();
+const now = admin.firestore.FieldValue?.serverTimestamp?.() ?? new Date();
+
+async function staff(uid, email, displayName, role, branches) {
+  try { await auth.deleteUser(uid); } catch {}
+  await auth.createUser({ uid, email, displayName, password: 'Test-Only-2026!' });
+  await auth.setCustomUserClaims(uid, { role, branches });
+  await db.doc(`users/${uid}`).set({ role, email, displayName, branches, status: 'active' });
+  await db.doc(`disabledAccounts/${uid}`).delete(); // re-seeding re-enables
+}
+
+await staff('owner', 'owner@samaveda.test', 'Test Owner', 'admin', []);
+await staff('frontdesk', 'gachibowli.staff@samaveda.test', 'Test Front Desk', 'staff', ['gachibowli']);
+await staff('teacher', 'teacher@samaveda.test', 'Test Teacher', 'teacher', ['kondapur']);
+
+const student = (id, firstName, lastName, branchId, courseIds, guardianIds) =>
+  db.doc(`students/${id}`).set({
+    firstName, lastName, branchId, courseIds, guardianIds, teacherUids: [],
+    authUid: null, status: 'active', synthetic: true, createdAt: new Date(),
+  });
+const guardian = (id, displayName, phone, studentIds, branchIds) =>
+  db.doc(`guardians/${id}`).set({
+    displayName, phone, email: null, status: 'invited', uid: null,
+    studentIds, branchIds, synthetic: true, createdAt: new Date(),
+  });
+const link = (s, g, branchId, relationship) =>
+  db.doc(`guardianLinks/${s}_${g}`).set({
+    studentId: s, guardianId: g, branchId, relationship,
+    verifiedBy: 'owner', verifiedAt: new Date(), consent: null,
+  });
+
+await student('stu-asha', 'Asha', 'Testchild', 'gachibowli', ['vocal'], ['gd-lakshmi', 'gd-ravi']);
+await student('stu-veer', 'Veer', 'Testchild', 'kondapur', ['violin', 'keyboard'], ['gd-lakshmi']);
+await student('stu-meera', 'Meera', 'Sample', 'miyapur', ['keyboard'], []);
+await guardian('gd-lakshmi', 'Lakshmi Testparent', '+919800000101', ['stu-asha', 'stu-veer'], ['gachibowli', 'kondapur']);
+await guardian('gd-ravi', 'Ravi Testparent', '+919800000102', ['stu-asha'], ['gachibowli']);
+// Invited but not linked to any child: must see no family records.
+await guardian('gd-nolink', 'Nolink Testparent', '+919800000103', [], []);
+await link('stu-asha', 'gd-lakshmi', 'gachibowli', 'mother');
+await link('stu-veer', 'gd-lakshmi', 'kondapur', 'mother');
+await link('stu-asha', 'gd-ravi', 'gachibowli', 'father');
+await db.doc('demoRequests/enq-1').set({
+  courseId: 'violin', branchId: 'gachibowli', bookingFor: 'myChild', contactName: 'Priya Sample',
+  learnerFirstName: 'Diya', mobile: '9800000201', status: 'new', synthetic: true, createdAt: new Date(),
+  reference: 'SMV-SEEDAA',
+});
+await db.doc('demoReferences/SMV-SEEDAA').set({ requestId: 'enq-1', createdAt: new Date() });
+console.log('Seeded synthetic data. Staff password: Test-Only-2026!');
+void now;

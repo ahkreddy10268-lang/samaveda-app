@@ -1,30 +1,73 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:hemanthreddy/features/booking/presentation/book_demo_screen.dart';
+import 'package:hemanthreddy/features/guest_home/presentation/guest_home_screen.dart';
 
-import 'package:hemanthreddy/main.dart';
+import 'helpers/first_run.dart';
+import 'helpers/test_app.dart';
+
+/// Guest Home's own vertical list (its sections build lazily).
+Finder get homeScroll => find
+    .descendant(
+      of: find.byType(GuestHomeScreen),
+      matching: find.byType(Scrollable),
+    )
+    .first;
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('Guest Home wires tabs and demo booking', (
+    WidgetTester tester,
+  ) async {
+    tester.view.physicalSize = const Size(1206, 2622);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await launchApp(tester, returningUser: true);
+    expect(officialNameLabel, findsOneWidget);
+    expect(find.text('SaMaVeDa Music Academy'), findsNothing);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    // Core Disciplines' "Curriculum" link opens the Course Directory.
+    await tester.scrollUntilVisible(
+      find.text('Curriculum'),
+      300,
+      scrollable: homeScroll,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Curriculum'));
+    await tester.pumpAndSettle();
+    expect(find.text('Course Directory'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text('Home'));
+    await tester.pumpAndSettle();
+    // Home keeps its scroll position; bring the hero CTA back into view.
+    await tester.scrollUntilVisible(
+      find.text(GuestHomeScreen.heroTitle),
+      -300,
+      scrollable: homeScroll,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Book a Free Demo Class').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(DemoRequestScreen), findsOneWidget);
+  });
+
+  testWidgets('Android Back on a non-Home tab returns to Home', (tester) async {
+    tester.view.physicalSize = const Size(1206, 2622);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    await launchApp(tester, returningUser: true);
+    await tester.tap(find.text('Events'));
+    await tester.pumpAndSettle();
+
+    final popped = await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(popped, isTrue, reason: 'Back was handled, app did not exit');
+    // The shell's tab stack (each tab also stacks its own pages).
+    expect(
+      tester.widget<IndexedStack>(find.byType(IndexedStack).first).index,
+      0,
+    );
   });
 }

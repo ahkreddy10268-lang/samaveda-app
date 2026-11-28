@@ -1,0 +1,242 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/brand_page.dart';
+import '../../admin/data/academy_repository.dart';
+import '../../admin/presentation/admin_shell.dart';
+import '../../student/presentation/student_home.dart';
+import '../../teacher/presentation/teacher_home.dart';
+import '../../guardian/presentation/guardian_home.dart';
+import '../data/identity_service.dart';
+import '../domain/session.dart';
+import 'sign_in_screens.dart';
+
+/// Gives guest screens access to sign-in when a backend is configured.
+class IdentityScope extends InheritedWidget {
+  const IdentityScope({super.key, required this.service, required super.child});
+
+  final IdentityService service;
+
+  static IdentityService? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<IdentityScope>()?.service;
+
+  @override
+  bool updateShouldNotify(IdentityScope oldWidget) =>
+      service != oldWidget.service;
+}
+
+/// App root once a backend exists: signed out → the Guest app; signed in →
+/// the home for the account's role; problem states → explained clearly.
+class SessionGate extends StatefulWidget {
+  const SessionGate({
+    super.key,
+    required this.service,
+    required this.guest,
+    this.repository,
+    this.welcome,
+  });
+
+  final IdentityService service;
+  final Widget guest;
+
+  /// First run only: shown instead of [guest] while signed out, until the
+  /// person signs in or chooses to explore as a guest.
+  final Widget Function(VoidCallback onGuest)? welcome;
+
+  /// Defaults to the Firestore repository.
+  final AcademyRepository? repository;
+
+  @override
+  State<SessionGate> createState() => _SessionGateState();
+}
+
+class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
+  late final AcademyRepository _repo = widget.repository ?? AcademyRepository();
+  late final StreamSubscription<Session> _sub;
+  Session _session = const SessionLoading();
+  late bool _showWelcome = widget.welcome != null;
+
+  /// The account whose pages may be open; cleared when access ends.
+  String? _activeUid;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _sub = widget.service.sessions().listen(_show);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _sub.cancel();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _session is ActiveSession) {
+      widget.service.recheck();
+    }
+  }
+
+  void _show(Session s) {
+    if (!mounted) return;
+    if (s is SessionLoading) return setState(() => _session = s);
+    final String? uid = s is ActiveSession ? s.uid : null;
+    // Signed out, disabled, expired or another account: close every page
+    // opened under the old session so none of it stays reachable.
+    if (_activeUid != null && uid != _activeUid) {
+      Navigator.of(context).popUntil((Route<dynamic> r) => r.isFirst);
+    }
+    _activeUid = uid;
+    setState(() {
+      _session = s;
+      // After any sign-in, a later sign-out lands on Guest Home.
+      if (s is ActiveSession) _showWelcome = false;
+    });
+  }
+
+  /// Disabled/expired: the account is already signed out; show the guest app.
+  void _leave() {
+    widget.service.signOut();
+    _show(const SignedOut());
+  }
+
+  void _signInAgain() {
+    _leave();
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SignInScreen(service: widget.service),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Session session = _session;
+    final VoidCallback signOut = widget.service.signOut;
+    return IdentityScope(
+      service: widget.service,
+      child: Builder(
+        builder: (BuildContext context) {
+          return switch (session) {
+            SessionLoading() => const _Loading(),
+            SignedOut() => switch (widget.welcome) {
+              final Widget Function(VoidCallback) w when _showWelcome => w(
+                () => setState(() => _showWelcome = false),
+              ),
+              _ => widget.guest,
+            },
+            ActiveSession(role: AppRole.admin || AppRole.staff) => AdminShell(
+              session: session,
+              repository: _repo,
+              service: widget.service,
+            ),
+            ActiveSession(role: AppRole.guardian) => GuardianHome(
+              session: session,
+              repository: _repo,
+              onSignOut: signOut,
+            ),
+            ActiveSession(role: AppRole.teacher) => TeacherHome(
+              session: session,
+              onSignOut: signOut,
+            ),
+            ActiveSession(role: AppRole.student) => StudentHome(
+              session: session,
+              onSignOut: signOut,
+            ),
+            UnapprovedSession(:final String identifier) => AccountStatusScreen(
+              icon: Icons.person_search_outlined,
+              title: "This account isn't linked yet",
+              message:
+                  '$identifier is not registered with the academy. Please ask '
+                  'the academy to add it, then sign in again.',
+              onSignOut: signOut,
+            ),
+            DisabledSession() => AccountStatusScreen(
+              icon: Icons.block_outlined,
+              title: 'Account disabled',
+              message:
+                  'This account has been disabled. Please contact the academy.',
+              onSignOut: _leave,
+              signOutLabel: 'OK',
+            ),
+            ExpiredSession() => AccountStatusScreen(
+              icon: Icons.lock_clock_outlined,
+              title: 'Session expired',
+              message: 'For your security, please sign in again.',
+              onSignOut: _signInAgain,
+              signOutLabel: 'Sign in again',
+            ),
+          };
+        },
+      ),
+    );
+  }
+}
+
+class _Loading extends StatelessWidget {
+  const _Loading();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: Center(
+      child: Semantics(
+        label: 'Loading your account',
+        child: CircularProgressIndicator(
+          color: Theme.of(context).colorScheme.primary,
+        ),
+      ),
+    ),
+  );
+}
+
+/// Full-screen account state with a single way out.
+class AccountStatusScreen extends StatelessWidget {
+  const AccountStatusScreen({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.message,
+    required this.onSignOut,
+    this.signOutLabel = 'Sign out',
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
+  final VoidCallback onSignOut;
+  final String signOutLabel;
+
+  @override
+  Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
+    value: AppTheme.systemBars,
+    child: Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(AppSpace.xxl),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: AppSize.contentMaxWidth,
+              ),
+              // One full-width card that owns its action (D33).
+              child: BrandEmptyState(
+                icon: icon,
+                title: title,
+                message: message,
+                actionLabel: signOutLabel,
+                onAction: onSignOut,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}

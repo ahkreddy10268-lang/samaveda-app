@@ -1,0 +1,200 @@
+import '../../identity/data/preview_identity_service.dart';
+import '../../identity/domain/session.dart';
+import 'academy_records.dart';
+import 'academy_repository.dart';
+
+/// Read-only synthetic records for local preview mode. Never touches
+/// Firestore or Cloud Functions; every write is refused, so nothing in
+/// preview can look like it succeeded.
+class PreviewAcademyRepository implements AcademyRepository {
+  const PreviewAcademyRepository();
+
+  static const AcademyFailure readOnly = AcademyFailure(
+    'Preview mode: changes are not saved.',
+    code: 'preview-read-only',
+  );
+
+  static const String _g = PreviewIdentityService.guardianId;
+
+  static const List<StudentRecord> _students = <StudentRecord>[
+    StudentRecord(
+      id: 'pv-asha',
+      firstName: 'Asha',
+      lastName: 'Testchild',
+      branchId: 'gachibowli',
+      courseIds: <String>['vocal'],
+      guardianIds: <String>[_g],
+      synthetic: true,
+    ),
+    StudentRecord(
+      id: 'pv-veer',
+      firstName: 'Veer',
+      lastName: 'Testchild',
+      branchId: 'kondapur',
+      courseIds: <String>['violin', 'keyboard'],
+      guardianIds: <String>[_g],
+      synthetic: true,
+    ),
+    StudentRecord(
+      id: 'pv-meera',
+      firstName: 'Meera',
+      lastName: 'Sample',
+      branchId: 'miyapur',
+      courseIds: <String>['keyboard'],
+      synthetic: true,
+    ),
+  ];
+
+  static List<T> _scoped<T>(
+    ActiveSession s,
+    List<T> all,
+    String Function(T) branch,
+  ) => s.role == AppRole.admin
+      // A modifiable copy: screens sort what they receive, like Firestore's.
+      ? List<T>.of(all)
+      : all.where((T r) => s.branches.contains(branch(r))).toList();
+
+  @override
+  Stream<List<StudentRecord>> students(ActiveSession s) =>
+      Stream.value(_scoped(s, _students, (StudentRecord r) => r.branchId));
+
+  @override
+  Stream<List<StudentRecord>> childrenOf(String guardianId) => Stream.value(
+    _students
+        .where((StudentRecord r) => r.guardianIds.contains(guardianId))
+        .toList(),
+  );
+
+  @override
+  Stream<List<GuardianRecord>> guardians(ActiveSession s) =>
+      Stream.value(<GuardianRecord>[
+        GuardianRecord(
+          id: _g,
+          displayName: 'Preview Testparent',
+          phone: '+910000000000',
+          status: 'active',
+          studentIds: <String>['pv-asha', 'pv-veer'],
+          synthetic: true,
+        ),
+      ]);
+
+  @override
+  Stream<List<GuardianLink>> linksForStudent(ActiveSession s, String id) =>
+      linksOfGuardian(_g).map(
+        (List<GuardianLink> l) =>
+            l.where((GuardianLink x) => x.studentId == id).toList(),
+      );
+
+  @override
+  Stream<List<GuardianLink>> linksOfGuardian(String guardianId) => Stream.value(
+    guardianId != _g
+        ? const <GuardianLink>[]
+        : const <GuardianLink>[
+            GuardianLink(
+              studentId: 'pv-asha',
+              guardianId: _g,
+              relationship: 'mother',
+            ),
+            GuardianLink(
+              studentId: 'pv-veer',
+              guardianId: _g,
+              relationship: 'mother',
+            ),
+          ],
+  );
+
+  @override
+  Stream<List<AdmissionRecord>> admissions(ActiveSession s) =>
+      Stream.value(const <AdmissionRecord>[]);
+
+  @override
+  Stream<List<EnquiryRecord>> enquiries(ActiveSession s) => Stream.value(
+    _scoped(s, const <EnquiryRecord>[
+      EnquiryRecord(
+        id: 'pv-enquiry',
+        contactName: 'Preview Sample',
+        mobile: '0000000000',
+        courseId: 'violin',
+        branchId: 'gachibowli',
+        status: 'new',
+        learnerFirstName: 'Diya',
+        reference: 'SMV-PREVW1',
+      ),
+    ], (EnquiryRecord r) => r.branchId),
+  );
+
+  @override
+  Stream<List<StaffRecord>> staff() => Stream.value(<StaffRecord>[
+    StaffRecord(
+      uid: 'preview-admin',
+      displayName: 'Preview Owner',
+      email: 'owner@preview.test',
+      role: 'admin',
+      status: 'active',
+    ),
+    StaffRecord(
+      uid: 'preview-teacher',
+      displayName: 'Preview Teacher',
+      email: 'teacher@preview.test',
+      role: 'teacher',
+      status: 'invited',
+      branches: <String>['kondapur'],
+    ),
+  ]);
+
+  @override
+  Stream<List<AuditEntry>> audit() => Stream.value(const <AuditEntry>[]);
+
+  // ------------------------------------------------- writes: always refused
+
+  @override
+  Future<String> createStudent({
+    required String firstName,
+    required String lastName,
+    required String branchId,
+    required List<String> courseIds,
+  }) => Future<String>.error(readOnly);
+
+  @override
+  Future<String> createGuardian({
+    required String displayName,
+    required String phoneE164,
+    String? email,
+  }) => Future<String>.error(readOnly);
+
+  @override
+  Future<void> linkGuardian(String s, String g, String r) =>
+      Future<void>.error(readOnly);
+
+  @override
+  Future<void> unlinkGuardian(String s, String g) =>
+      Future<void>.error(readOnly);
+
+  @override
+  Future<String> createAdmission({
+    required String courseId,
+    required String branchId,
+    String? studentId,
+    String? demoRequestId,
+  }) => Future<String>.error(readOnly);
+
+  @override
+  Future<void> moveAdmission(
+    String id,
+    AdmissionStatus status, {
+    String? note,
+    String? studentId,
+  }) => Future<void>.error(readOnly);
+
+  @override
+  Future<String?> inviteStaff({
+    required String email,
+    required String displayName,
+    required String role,
+    required List<String> branchIds,
+  }) => Future<String?>.error(readOnly);
+
+  @override
+  Future<void> setDisabled(String uid, {required bool disabled}) =>
+      Future<void>.error(readOnly);
+}

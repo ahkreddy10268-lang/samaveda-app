@@ -1,0 +1,440 @@
+'use strict';
+
+// SaMaVeDa backend: every privileged write goes through these callables.
+// The Admin SDK bypasses Firestore Security Rules, so EACH function checks
+// authentication, role, account status, branch scope and input itself, and
+// writes an audit record.
+
+const { onCall, HttpsError } = require('firebase-functions/v2/https');
+const { setGlobalOptions } = require('firebase-functions/v2');
+const admin = require('firebase-admin');
+
+admin.initializeApp();
+const db = admin.firestore();
+const { FieldValue } = require('firebase-admin/firestore');
+const { createDemoRequest, ReferenceExhausted } = require('./reference');
+const { inviteDelivery } = require('./invite');
+
+const EMULATOR = process.env.FUNCTIONS_EMULATOR === 'true';
+
+// Real people's data stays off until the academy approves privacy and
+// consent wording: until then every record must be flagged synthetic.
+const LIVE_PERSONAL_DATA = process.env.LIVE_PERSONAL_DATA === 'true';
+
+// Consent versions the academy has approved. Empty: consent capture is
+// disabled until legally approved text exists.
+const APPROVED_CONSENT_VERSIONS = [];
+
+setGlobalOptions({ region: 'asia-south1', maxInstances: 10 });
+const opts = { enforceAppCheck: !EMULATOR };
+
+const COURSES = ['vocal', 'violin', 'keyboard'];
+const BRANCHES = ['gachibowli', 'kondapur', 'nallagandla', 'miyapur', 'madinaguda'];
+const STAFF_ROLES = ['admin', 'staff', 'teacher'];
+const PREFERRED_TIMES = ['morning', 'afternoon', 'evening'];
+const PREFERRED_DAYS_AHEAD = 60;
+const RELATIONSHIPS = ['mother', 'father', 'guardian', 'other'];
+const ADMISSION_FLOW = {
+  enquiry: ['demo_scheduled', 'applied', 'closed'],
+  demo_scheduled: ['applied', 'closed'],
+  applied: ['admitted', 'closed'],
+  admitted: [],
+  closed: ['enquiry'],
+};
+const ADMIN_FRESH_SECONDS = 60 * 60;
+
+// ---------------------------------------------------------------- helpers
+
+const fail = (code, message) => { throw new HttpsError(code, message); };
+
+/** Verifies the caller and returns { uid, role, branches }. */
+async function requireCaller(req, roles, { fresh = false } = {}) {
+  if (!req.auth) fail('unauthenticated', 'Sign in first.');
+  const token = req.auth.token;
+  const role = token.role || '';
+  if (!roles.includes(role)) fail('permission-denied', 'Not allowed for your role.');
+  const user = await admin.auth().getUser(req.auth.uid);
+  if (user.disabled) fail('permission-denied', 'account-disabled');
+  if (fresh && role === 'admin') {
+    const age = Date.now() / 1000 - (token.auth_time || 0);
+    if (age > ADMIN_FRESH_SECONDS) fail('failed-precondition', 'reauth-required');
+  }
+  return { uid: req.auth.uid, role, branches: token.branches || [] };
+}
+
+function requireBranch(caller, branchId) {
+  if (caller.role === 'admin') return;
+  if (!caller.branches.includes(branchId)) {
+    fail('permission-denied', 'Outside your branches.');
+  }
+}
+
+function text(v, name, { min = 1, max = 80, pattern } = {}) {
+  if (typeof v !== 'string') fail('invalid-argument', `${name} is required.`);
+  const s = v.trim();
+  if (s.length < min || s.length > max) fail('invalid-argument', `${name} length is invalid.`);
+  if (pattern && !pattern.test(s)) fail('invalid-argument', `${name} is invalid.`);
+  return s;
+}
+
+const NAME = /^[\p{L} .'-]+$/u;
+const name = (v, field) => text(v, field, { min: 2, max: 60, pattern: NAME });
+
+function oneOf(v, list, field) {
+  if (!list.includes(v)) fail('invalid-argument', `${field} is invalid.`);
+  return v;
+}
+
+/** Indian mobile in E.164 (+91 then 10 digits starting 6–9). */
+const phone = (v) => text(v, 'phone', { min: 13, max: 13, pattern: /^\+91[6-9]\d{9}$/ });
+const email = (v) => text(v, 'email', { min: 5, max: 120, pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/ }).toLowerCase();
+
+/** A YYYY-MM-DD date from yesterday (time zones) to 60 days ahead. */
+function preferredDate(v) {
+  const s = text(v, 'preferredDate', { min: 10, max: 10, pattern: /^\d{4}-\d{2}-\d{2}$/ });
+  const day = Date.parse(`${s}T00:00:00Z`);
+  const today = Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate());
+  if (Number.isNaN(day) || new Date(day).toISOString().slice(0, 10) !== s
+      || day < today - 86400000 || day > today + PREFERRED_DAYS_AHEAD * 86400000) {
+    fail('invalid-argument', 'Choose a date within the next two months.');
+  }
+  return s;
+}
+
+function requireSynthetic(data) {
+  if (!LIVE_PERSONAL_DATA && data.synthetic !== true) {
+    fail('failed-precondition', 'live-data-disabled');
+  }
+}
+
+function audit(tx, caller, action, targetType, targetId, details = {}) {
+  const ref = db.collection('auditLogs').doc();
+  const entry = {
+    actorUid: caller ? caller.uid : null,
+    actorRole: caller ? caller.role : 'public',
+    action,
+    targetType,
+    targetId,
+    details,
+    at: FieldValue.serverTimestamp(),
+  };
+  return tx ? tx.set(ref, entry) : ref.set(entry);
+}
+
+// ------------------------------------------------------------- staff accounts
+
+/** Admin invites a teacher, staff member or another admin by email. */
+exports.inviteStaff = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['admin'], { fresh: true });
+  const d = req.data || {};
+  const role = oneOf(d.role, STAFF_ROLES, 'role');
+  const mail = email(d.email);
+  const displayName = name(d.displayName, 'name');
+  const branches = role === 'admin' ? [] : (Array.isArray(d.branchIds) ? d.branchIds : []);
+  if (role !== 'admin' && branches.length === 0) fail('invalid-argument', 'Choose at least one branch.');
+  branches.forEach((b) => oneOf(b, BRANCHES, 'branch'));
+
+  let user;
+  try {
+    user = await admin.auth().getUserByEmail(mail);
+    const existing = user.customClaims && user.customClaims.role;
+    if (existing && existing !== role) fail('already-exists', 'This email already has another role.');
+  } catch (e) {
+    if (e instanceof HttpsError) throw e;
+    user = await admin.auth().createUser({ email: mail, displayName, emailVerified: false });
+  }
+  await admin.auth().setCustomUserClaims(user.uid, { role, branches });
+  await db.collection('users').doc(user.uid).set({
+    role, displayName, email: mail, branches, status: 'invited',
+    invitedBy: caller.uid, invitedAt: FieldValue.serverTimestamp(),
+  }, { merge: true });
+  // Never written to Firestore, logs or audit: only returned (local tests).
+  const { delivery, link } = await inviteDelivery(process.env,
+    () => admin.auth().generatePasswordResetLink(mail));
+  const invite = await db.collection('invitations').add({
+    uid: user.uid, email: mail, role, branches,
+    status: delivery === 'pending' ? 'pending_delivery' : 'local_test_link',
+    createdBy: caller.uid, createdAt: FieldValue.serverTimestamp(),
+  });
+  await audit(null, caller, 'staff.invited', 'user', user.uid, { role, branches });
+  return { uid: user.uid, invitationId: invite.id, delivery, link };
+});
+
+/** Admin disables or re-enables any account (not their own). */
+exports.setAccountDisabled = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['admin'], { fresh: true });
+  const uid = text(req.data && req.data.uid, 'uid', { max: 128 });
+  const disabled = req.data.disabled === true;
+  if (uid === caller.uid) fail('failed-precondition', 'You cannot disable your own account.');
+  await admin.auth().updateUser(uid, { disabled });
+  if (disabled) await admin.auth().revokeRefreshTokens(uid);
+  // Rules check this marker, so reads stop before the old ID token expires.
+  const marker = db.collection('disabledAccounts').doc(uid);
+  await (disabled ? marker.set({ at: FieldValue.serverTimestamp(), by: caller.uid }) : marker.delete());
+  await db.collection('users').doc(uid).set(
+    { status: disabled ? 'disabled' : 'active' }, { merge: true });
+  await audit(null, caller, disabled ? 'account.disabled' : 'account.enabled', 'user', uid);
+  return { uid, disabled };
+});
+
+// ------------------------------------------------------- students & guardians
+
+exports.createGuardian = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['admin', 'staff'], { fresh: true });
+  const d = req.data || {};
+  requireSynthetic(d);
+  const record = {
+    displayName: name(d.displayName, 'name'),
+    phone: phone(d.phone),
+    email: d.email ? email(d.email) : null,
+    status: 'invited',
+    uid: null,
+    studentIds: [],
+    // Staff-created guardians stay visible to that staff's branches until
+    // linked; linking then derives branches from the children.
+    branchIds: caller.role === 'staff' ? caller.branches : [],
+    synthetic: d.synthetic === true,
+    createdBy: caller.uid,
+    createdAt: FieldValue.serverTimestamp(),
+  };
+  const dupe = await db.collection('guardians').where('phone', '==', record.phone).limit(1).get();
+  if (!dupe.empty) fail('already-exists', 'A guardian with this phone already exists.');
+  const ref = db.collection('guardians').doc();
+  await ref.set(record);
+  await audit(null, caller, 'guardian.created', 'guardian', ref.id);
+  return { guardianId: ref.id };
+});
+
+exports.createStudent = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['admin', 'staff'], { fresh: true });
+  const d = req.data || {};
+  requireSynthetic(d);
+  const branchId = oneOf(d.branchId, BRANCHES, 'branch');
+  requireBranch(caller, branchId);
+  const courseIds = Array.isArray(d.courseIds) ? d.courseIds : [];
+  if (courseIds.length === 0) fail('invalid-argument', 'Choose at least one course.');
+  courseIds.forEach((c) => oneOf(c, COURSES, 'course'));
+  const ref = db.collection('students').doc();
+  await ref.set({
+    firstName: name(d.firstName, 'first name'),
+    lastName: name(d.lastName, 'last name'),
+    branchId,
+    courseIds: [...new Set(courseIds)],
+    guardianIds: [],
+    teacherUids: [],
+    authUid: null,
+    status: 'active',
+    synthetic: d.synthetic === true,
+    createdBy: caller.uid,
+    createdAt: FieldValue.serverTimestamp(),
+  });
+  await audit(null, caller, 'student.created', 'student', ref.id, { branchId });
+  return { studentId: ref.id };
+});
+
+/** Links a guardian to a student (many-to-many) with the relationship. */
+exports.linkGuardian = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['admin', 'staff'], { fresh: true });
+  const d = req.data || {};
+  const studentId = text(d.studentId, 'studentId', { max: 64 });
+  const guardianId = text(d.guardianId, 'guardianId', { max: 64 });
+  const relationship = oneOf(d.relationship, RELATIONSHIPS, 'relationship');
+  return db.runTransaction(async (tx) => {
+    const sRef = db.collection('students').doc(studentId);
+    const gRef = db.collection('guardians').doc(guardianId);
+    const [s, g] = await Promise.all([tx.get(sRef), tx.get(gRef)]);
+    if (!s.exists || !g.exists) fail('not-found', 'Student or guardian not found.');
+    requireBranch(caller, s.data().branchId);
+    if (s.data().guardianIds.includes(guardianId)) fail('already-exists', 'Already linked.');
+    tx.update(sRef, { guardianIds: FieldValue.arrayUnion(guardianId) });
+    tx.update(gRef, {
+      studentIds: FieldValue.arrayUnion(studentId),
+      branchIds: FieldValue.arrayUnion(s.data().branchId),
+    });
+    tx.set(db.collection('guardianLinks').doc(`${studentId}_${guardianId}`), {
+      studentId, guardianId, branchId: s.data().branchId, relationship,
+      verifiedBy: caller.uid, verifiedAt: FieldValue.serverTimestamp(),
+      consent: null,
+    });
+    audit(tx, caller, 'guardian.linked', 'student', studentId, { guardianId, relationship });
+    return { linked: true };
+  });
+});
+
+exports.unlinkGuardian = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['admin', 'staff'], { fresh: true });
+  const d = req.data || {};
+  const studentId = text(d.studentId, 'studentId', { max: 64 });
+  const guardianId = text(d.guardianId, 'guardianId', { max: 64 });
+  return db.runTransaction(async (tx) => {
+    const sRef = db.collection('students').doc(studentId);
+    const gRef = db.collection('guardians').doc(guardianId);
+    const [s, g] = await Promise.all([tx.get(sRef), tx.get(gRef)]);
+    if (!s.exists || !g.exists) fail('not-found', 'Student or guardian not found.');
+    requireBranch(caller, s.data().branchId);
+    const remaining = g.data().studentIds.filter((id) => id !== studentId);
+    const others = await Promise.all(remaining.map((id) => tx.get(db.collection('students').doc(id))));
+    tx.update(sRef, { guardianIds: FieldValue.arrayRemove(guardianId) });
+    tx.update(gRef, {
+      studentIds: remaining,
+      branchIds: [...new Set(others.filter((o) => o.exists).map((o) => o.data().branchId))],
+    });
+    tx.delete(db.collection('guardianLinks').doc(`${studentId}_${guardianId}`));
+    audit(tx, caller, 'guardian.unlinked', 'student', studentId, { guardianId });
+    return { unlinked: true };
+  });
+});
+
+/**
+ * First phone sign-in: a guardian the academy invited claims access. The
+ * phone number comes from the verified ID token, never from the client.
+ */
+exports.claimGuardianAccess = onCall(opts, async (req) => {
+  if (!req.auth) fail('unauthenticated', 'Sign in first.');
+  const token = req.auth.token;
+  const phoneNumber = token.phone_number;
+  if (!phoneNumber) fail('failed-precondition', 'Sign in with your phone number.');
+  if (token.role && token.role !== 'guardian') fail('failed-precondition', 'This account has another role.');
+  const user = await admin.auth().getUser(req.auth.uid);
+  if (user.disabled) fail('permission-denied', 'account-disabled');
+  const found = await db.collection('guardians').where('phone', '==', phoneNumber).limit(1).get();
+  if (found.empty) fail('not-found', 'not-invited');
+  const g = found.docs[0];
+  if (g.data().status === 'disabled') fail('permission-denied', 'account-disabled');
+  if (g.data().uid && g.data().uid !== req.auth.uid) fail('already-exists', 'Already claimed.');
+  await admin.auth().setCustomUserClaims(req.auth.uid, { role: 'guardian', guardianId: g.id });
+  await g.ref.update({ uid: req.auth.uid, status: 'active', activatedAt: FieldValue.serverTimestamp() });
+  await db.collection('users').doc(req.auth.uid).set({
+    role: 'guardian', guardianId: g.id, phone: phoneNumber, status: 'active',
+  }, { merge: true });
+  await audit(null, { uid: req.auth.uid, role: 'guardian' }, 'guardian.activated', 'guardian', g.id);
+  return { guardianId: g.id };
+});
+
+/** Consent capture: refuses until the academy approves a consent version. */
+exports.recordGuardianConsent = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['guardian']);
+  const d = req.data || {};
+  const version = text(d.version, 'version', { max: 40 });
+  if (!APPROVED_CONSENT_VERSIONS.includes(version)) fail('failed-precondition', 'consent-not-configured');
+  const studentId = text(d.studentId, 'studentId', { max: 64 });
+  const guardianId = req.auth.token.guardianId;
+  const link = await db.collection('guardianLinks').doc(`${studentId}_${guardianId}`).get();
+  if (!link.exists) fail('permission-denied', 'Not linked to this student.');
+  const ref = await db.collection('consents').add({
+    guardianId, studentId, version, relationship: link.data().relationship,
+    acceptedBy: caller.uid, acceptedAt: FieldValue.serverTimestamp(),
+  });
+  await link.ref.update({ consent: { version, consentId: ref.id } });
+  await audit(null, caller, 'consent.recorded', 'student', studentId, { version });
+  return { consentId: ref.id };
+});
+
+// ---------------------------------------------------------------- admissions
+
+exports.createAdmission = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['admin', 'staff'], { fresh: true });
+  const d = req.data || {};
+  const branchId = oneOf(d.branchId, BRANCHES, 'branch');
+  requireBranch(caller, branchId);
+  const courseId = oneOf(d.courseId, COURSES, 'course');
+  const studentId = d.studentId ? text(d.studentId, 'studentId', { max: 64 }) : null;
+  const demoRequestId = d.demoRequestId ? text(d.demoRequestId, 'demoRequestId', { max: 64 }) : null;
+  if (!studentId && !demoRequestId) fail('invalid-argument', 'Link a student or an enquiry.');
+  if (studentId && !(await db.collection('students').doc(studentId).get()).exists) {
+    fail('not-found', 'Student not found.');
+  }
+  let label = null;
+  let reference = null;
+  if (demoRequestId) {
+    const r = await db.collection('demoRequests').doc(demoRequestId).get();
+    if (!r.exists) fail('not-found', 'Enquiry not found.');
+    label = r.data().learnerFirstName || r.data().contactName;
+    reference = r.data().reference || null;
+    await r.ref.update({ status: 'in_admission' });
+  }
+  const status = studentId ? 'applied' : 'enquiry';
+  const ref = await db.collection('admissions').add({
+    studentId, demoRequestId, reference, label, courseId, branchId, status,
+    history: [{ status, by: caller.uid, at: new Date().toISOString() }],
+    createdBy: caller.uid,
+    createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
+  });
+  await audit(null, caller, 'admission.created', 'admission', ref.id, { status, branchId });
+  return { admissionId: ref.id, status };
+});
+
+exports.updateAdmissionStatus = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['admin', 'staff'], { fresh: true });
+  const d = req.data || {};
+  const admissionId = text(d.admissionId, 'admissionId', { max: 64 });
+  const next = oneOf(d.status, Object.keys(ADMISSION_FLOW), 'status');
+  const note = d.note ? text(d.note, 'note', { max: 280 }) : null;
+  const studentId = d.studentId ? text(d.studentId, 'studentId', { max: 64 }) : null;
+  return db.runTransaction(async (tx) => {
+    const ref = db.collection('admissions').doc(admissionId);
+    const a = await tx.get(ref);
+    if (!a.exists) fail('not-found', 'Admission not found.');
+    requireBranch(caller, a.data().branchId);
+    const current = a.data().status;
+    if (!ADMISSION_FLOW[current].includes(next)) {
+      fail('failed-precondition', `Cannot move from ${current} to ${next}.`);
+    }
+    const linkedStudent = studentId || a.data().studentId;
+    if (next === 'admitted') {
+      if (!linkedStudent) fail('failed-precondition', 'Create or link the student record first.');
+      const s = await tx.get(db.collection('students').doc(linkedStudent));
+      if (!s.exists) fail('not-found', 'Student not found.');
+      if (s.data().guardianIds.length === 0) fail('failed-precondition', 'Link at least one guardian first.');
+    }
+    tx.update(ref, {
+      status: next,
+      studentId: linkedStudent,
+      history: FieldValue.arrayUnion({ status: next, note, by: caller.uid, at: new Date().toISOString() }),
+      updatedAt: FieldValue.serverTimestamp(),
+    });
+    audit(tx, caller, 'admission.status', 'admission', admissionId, { from: current, to: next });
+    return { status: next };
+  });
+});
+
+// ------------------------------------------------------------- public guests
+
+/** Guest demo request. App Check enforced in production; rate-limited. */
+exports.submitDemoRequest = onCall(opts, async (req) => {
+  const d = req.data || {};
+  requireSynthetic(d);
+  const bookingFor = oneOf(d.bookingFor, ['myself', 'myChild'], 'bookingFor');
+  const mobile = text(d.mobile, 'mobile', { min: 10, max: 10, pattern: /^[6-9]\d{9}$/ });
+  const record = {
+    courseId: oneOf(d.courseId, COURSES, 'course'),
+    branchId: oneOf(d.branchId, BRANCHES, 'branch'),
+    bookingFor,
+    contactName: name(d.contactName, 'name'),
+    mobile,
+    learnerFirstName: bookingFor === 'myChild' ? name(d.learnerFirstName, 'child name') : null,
+    // A preference only; the academy confirms the actual slot.
+    preferredDate: d.preferredDate == null ? null : preferredDate(d.preferredDate),
+    preferredTime: d.preferredTime == null ? null : oneOf(d.preferredTime, PREFERRED_TIMES, 'preferredTime'),
+    status: 'new',
+    synthetic: d.synthetic === true,
+    createdAt: FieldValue.serverTimestamp(),
+  };
+  const since = new Date(Date.now() - 10 * 60 * 1000);
+  const recent = await db.collection('demoRequests')
+    .where('mobile', '==', mobile).where('createdAt', '>', since).limit(1).get();
+  if (!recent.empty) fail('resource-exhausted', 'A request was just sent for this number.');
+  let created;
+  try {
+    created = await createDemoRequest(db, record);
+  } catch (e) {
+    if (e instanceof ReferenceExhausted) fail('unavailable', 'Please try again.');
+    throw e;
+  }
+  await audit(null, null, 'demoRequest.created', 'demoRequest', created.id,
+    { branchId: record.branchId, reference: created.reference });
+  // Only the friendly reference leaves the server; the document id stays internal.
+  return { reference: created.reference };
+});
+

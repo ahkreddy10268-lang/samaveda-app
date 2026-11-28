@@ -1,0 +1,91 @@
+rules_version = '2';
+
+// SaMaVeDa access control.
+//
+// Roles come only from server-set custom claims (role, branches,
+// guardianId, studentId); clients can never set them. ALL client writes are
+// denied: every change goes through Cloud Functions, which verify the
+// caller and write an audit record. Reads are role- and record-scoped.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // A disabled account's ID token stays valid for up to an hour, so
+    // setAccountDisabled also writes this marker: it blocks every read now.
+    function signedIn() {
+      return request.auth != null
+        && !exists(/databases/$(database)/documents/disabledAccounts/$(request.auth.uid));
+    }
+    function claim(name, fallback) {
+      return signedIn() ? request.auth.token.get(name, fallback) : fallback;
+    }
+    function role() { return claim('role', ''); }
+    function isAdmin() { return role() == 'admin'; }
+    function isStaff() { return role() == 'staff'; }
+    function isTeacher() { return role() == 'teacher'; }
+    function isGuardian() { return role() == 'guardian'; }
+    function isStudent() { return role() == 'student'; }
+    function inBranch(branchId) { return branchId in claim('branches', []); }
+    function myGuardianId() { return claim('guardianId', '__none__'); }
+
+    // Own profile only; admins see all. Profiles are written by functions.
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow write: if false;
+    }
+
+    match /students/{studentId} {
+      allow read: if isAdmin()
+        || (isStaff() && inBranch(resource.data.branchId))
+        || (isTeacher() && request.auth.uid in resource.data.get('teacherUids', []))
+        || (isGuardian() && myGuardianId() in resource.data.guardianIds)
+        || (isStudent() && claim('studentId', '') == studentId);
+      allow write: if false;
+    }
+
+    // Guardians hold contact details: staff see only guardians of students
+    // in their branches.
+    match /guardians/{guardianId} {
+      allow read: if isAdmin()
+        || (isStaff() && resource.data.branchIds.hasAny(claim('branches', [])))
+        || (isGuardian() && myGuardianId() == guardianId);
+      allow write: if false;
+    }
+
+    match /guardianLinks/{linkId} {
+      allow read: if isAdmin()
+        || (isStaff() && inBranch(resource.data.branchId))
+        || (isGuardian() && myGuardianId() == resource.data.guardianId);
+      allow write: if false;
+    }
+
+    match /admissions/{admissionId} {
+      allow read: if isAdmin() || (isStaff() && inBranch(resource.data.branchId));
+      allow write: if false;
+    }
+
+    match /demoRequests/{requestId} {
+      allow read: if isAdmin() || (isStaff() && inBranch(resource.data.branchId));
+      allow write: if false;
+    }
+
+    match /consents/{consentId} {
+      allow read: if isAdmin()
+        || (isGuardian() && myGuardianId() == resource.data.guardianId);
+      allow write: if false;
+    }
+
+    match /invitations/{invitationId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
