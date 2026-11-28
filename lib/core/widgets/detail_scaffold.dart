@@ -13,7 +13,11 @@ class DetailScaffold extends StatelessWidget {
     required this.slivers,
     required this.ctaLabel,
     required this.onCta,
+    this.demoCta = false,
   });
+
+  /// Renders the CTA as the gold demo pill (D27).
+  final bool demoCta;
 
   final List<Widget> slivers;
   final String ctaLabel;
@@ -39,7 +43,9 @@ class DetailScaffold extends StatelessWidget {
                 constraints: const BoxConstraints(
                   maxWidth: AppSize.contentMaxWidth,
                 ),
-                child: PillButton.filled(label: ctaLabel, onPressed: onCta),
+                child: demoCta
+                    ? PillButton.cta(label: ctaLabel, onPressed: onCta)
+                    : PillButton.filled(label: ctaLabel, onPressed: onCta),
               ),
             ),
           ),
@@ -108,8 +114,9 @@ class DetailHero extends StatelessWidget {
                   BackSquareButton(
                     tooltip: backTooltip,
                     onPressed: onBack,
-                    background: Colors.white.withValues(alpha: 0.2),
-                    iconColor: tokens.onHero,
+                    // Sand fill reads on any photo or backdrop (review V-7).
+                    background: Theme.of(context).colorScheme.surfaceContainer,
+                    iconColor: Theme.of(context).colorScheme.primary,
                     icon: Icons.chevron_left_rounded,
                   ),
                   const SizedBox(height: AppSpace.x5l),

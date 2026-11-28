@@ -19,12 +19,16 @@ class EventsScreen extends StatefulWidget {
     super.key,
     this.onBookDemo,
     this.onEventSelected,
+    this.onViewBranches,
     this.repository = const BundledEventRepository(),
     this.today,
   });
 
   final VoidCallback? onBookDemo;
   final ValueChanged<AcademyEvent>? onEventSelected;
+
+  /// Empty state: a way to the branches, where events happen.
+  final VoidCallback? onViewBranches;
   final EventRepository repository;
 
   /// Defaults to now; injectable for tests.
@@ -65,6 +69,11 @@ class _EventsScreenState extends State<EventsScreen> {
             ? null
             : 'Book a Free Demo Class',
         onAction: widget.onBookDemo,
+        demoAction: true,
+        secondaryLabel: widget.onViewBranches == null
+            ? null
+            : 'See our branches',
+        onSecondary: widget.onViewBranches,
       );
     }
     final DateTime today = widget.today ?? DateTime.now();

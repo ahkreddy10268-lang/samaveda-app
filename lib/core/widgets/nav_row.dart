@@ -36,8 +36,7 @@ class NavRow extends StatelessWidget {
         child: Material(
           color: scheme.surfaceContainer,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-            side: BorderSide(color: tokens.cardBorder),
+            borderRadius: BorderRadius.circular(AppRadius.lg + 4),
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
@@ -45,7 +44,7 @@ class NavRow extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: AppSpace.l,
-                vertical: AppSpace.m,
+                vertical: AppSpace.l,
               ),
               child: Row(
                 children: <Widget>[
@@ -53,13 +52,13 @@ class NavRow extends StatelessWidget {
                     width: AppSize.featureDisc,
                     height: AppSize.featureDisc,
                     decoration: BoxDecoration(
-                      color: scheme.primary,
-                      shape: BoxShape.circle,
+                      color: scheme.surfaceContainerHigh,
+                      borderRadius: BorderRadius.circular(AppRadius.md),
                     ),
                     child: Icon(
                       icon,
-                      size: AppSize.featureIcon,
-                      color: tokens.iconOnBrand,
+                      size: AppSize.featureIcon + 2,
+                      color: scheme.primary,
                     ),
                   ),
                   const SizedBox(width: AppSpace.l),
@@ -80,7 +79,7 @@ class NavRow extends StatelessWidget {
                   ),
                   Icon(
                     locked ? Icons.lock_outline : Icons.chevron_right_rounded,
-                    color: locked ? scheme.secondary : scheme.primary,
+                    color: locked ? tokens.link : scheme.primary,
                   ),
                 ],
               ),

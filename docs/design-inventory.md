@@ -50,10 +50,10 @@ QA evidence: `docs/qa/backend-foundation-qa.md`.
 | Parent phone + OTP | `sign_in_screens.dart` (`PhoneSignInScreen`) | Built, verified |
 | Staff email sign-in, set/reset password | `sign_in_screens.dart` (`StaffSignInScreen`) | Built, verified |
 | Not linked / disabled / expired states | `session_gate.dart` (`AccountStatusScreen`) | Built, all three verified on Pixel 8 (QA closure) |
-| My Family (guardian home) | `guardian/presentation/guardian_home.dart` | Built, verified; Hub and consent are placeholders |
+| Family shell: My Family, Child profile, Hub, Discover, Account | `guardian/presentation/` | Built, verified on Pixel 8 (batch P1, `docs/qa/guardian-batch-qa.md`); Hub, practice, schedule and consent capture are pending states |
 | Admin shell: Home, Admissions, People, Staff, More | `admin/presentation/admin_*.dart` | Built, verified (uses Figma admin tab-bar 12125:197); enquiries and admissions show the booking reference |
 | Invite staff: pending-delivery state | `admin_staff.dart` | Built; production state widget-tested only (emulator build shows the test link) |
-| Teacher, student homes | — | Not built: blocked on class and assignment data |
+| Teacher, student homes | `teacher/presentation/teacher_home.dart`, `student/presentation/student_home.dart` | Built with pending states (no class or assignment data yet); see `docs/product/home-screen-redesign.md` |
 
 ## Other roles (to map in their batches)
 
@@ -78,3 +78,17 @@ certificates, achievements, notifications, child-profile, assignments) ·
    copy, events, testimonials (with consent), faculty, About facts.
 7. Image approval and provenance (all current photos are Figma/AI).
 8. Event registration and demo scheduling rules.
+
+## 2026-11-27 — Complete Guest pass
+
+- New Figma frames on `12717:1542`: Guest Home as built (`12727:1542`), My Journey (`12727:1696`). Earlier in the day: Courses, Course detail, Events, Community, About, Event detail, Admin ×3.
+- Shared: `HomeHeroCard`, `HomeTonalButton`, `HomeCard`, `HomeIconTile`, `SummaryStrip`, `RecordTile` (initial and tags).
+
+## Guest restoration status (2026-11-28)
+
+Guest page `12215:14251`: 35 frames in sections 01–10.
+
+- **Built to the frame or with honest pending content:** 32 (the faculty screens show an honest unavailable state).
+- **Blocked:** 3 (Veena course, event registration success, and enrollment preview, which shows a fee).
+
+Full table: `docs/product/guest-journey-audit.md`.

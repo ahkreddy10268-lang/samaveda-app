@@ -147,14 +147,21 @@ class _NavItem extends StatelessWidget {
                       color: iconColor,
                     ),
                   const SizedBox(height: AppSpace.xs),
-                  Text(
-                    destination.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: AppTypography.navLabel.copyWith(
-                      color: labelColor,
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  // Labels grow to 1.2× at most and wrap rather than end in
+                  // "…" (design decision D31).
+                  MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: 1.2,
+                    child: Text(
+                      destination.label,
+                      maxLines: 2,
+                      softWrap: true,
+                      textAlign: TextAlign.center,
+                      style: AppTypography.navLabel.copyWith(
+                        color: labelColor,
+                        fontWeight: selected
+                            ? FontWeight.w600
+                            : FontWeight.w500,
+                      ),
                     ),
                   ),
                 ],

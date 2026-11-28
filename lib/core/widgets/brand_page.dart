@@ -65,7 +65,11 @@ class BrandEmptyState extends StatelessWidget {
     this.onAction,
     this.secondaryLabel,
     this.onSecondary,
+    this.demoAction = false,
   });
+
+  /// The action is the guest demo CTA: gold pill (D27).
+  final bool demoAction;
 
   final IconData icon;
   final String title;
@@ -84,6 +88,9 @@ class BrandEmptyState extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: AppSpace.xxl),
       child: Container(
+        // Full width everywhere, so a card never hugs its text while the
+        // actions around it span the screen (review V-14).
+        width: double.infinity,
         padding: const EdgeInsets.fromLTRB(
           AppSpace.xl,
           AppSpace.x3l,
@@ -117,8 +124,12 @@ class BrandEmptyState extends StatelessWidget {
               FilledButton(
                 onPressed: onAction,
                 style: FilledButton.styleFrom(
-                  backgroundColor: scheme.primary,
-                  foregroundColor: scheme.onPrimary,
+                  backgroundColor: demoAction
+                      ? AppTokens.of(context).ctaBackground
+                      : scheme.primary,
+                  foregroundColor: demoAction
+                      ? AppTokens.of(context).ctaForeground
+                      : scheme.onPrimary,
                   minimumSize: const Size(48, 48),
                   padding: const EdgeInsets.symmetric(horizontal: AppSpace.xxl),
                   shape: const StadiumBorder(),

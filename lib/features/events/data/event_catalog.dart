@@ -1,3 +1,4 @@
+import '../../../core/content/media_ref.dart';
 import '../../../core/content/pending.dart';
 import '../domain/academy_event.dart';
 
@@ -16,6 +17,10 @@ abstract final class EventCatalog {
     AcademyEvent(
       id: 'figma-thyagaraja-aradhana',
       title: 'Thyagaraja Aradhana Festival',
+      image: MediaRef(
+        assetPath: 'assets/reference/figma/event_aradhana.jpg',
+        semanticLabel: '',
+      ),
       category: EventCategory.festival,
       date: Pending((2024, 12, 24)),
       time: Pending('6:00 PM onwards'),

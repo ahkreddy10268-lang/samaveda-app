@@ -50,11 +50,31 @@ abstract final class AppSize {
   static const double facultyCardWidth = 140;
   static const double facultyPortrait = 90;
   static const double logoMark = 28;
+
+  /// Height of the full logo (wide wood-plank mark) in headers.
+  static const double logoWide = 52;
   static const double accentLineWidth = 24;
   static const double accentLineHeight = 2;
 
   /// Content is centred and capped on tablets so line lengths stay readable.
   static const double contentMaxWidth = 600;
+}
+
+/// Fills from the role Home redesign that [ColorScheme] has no slot for.
+abstract final class AppFills {
+  /// The maroon hero card (Figma "SaMaVeDa — … Home" frames).
+  static const LinearGradient hero = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: <Color>[AppPalette.maroon600, AppPalette.maroon800],
+  );
+
+  static const List<BoxShadow> heroShadow = <BoxShadow>[
+    BoxShadow(color: Color(0x2E4C0316), blurRadius: 24, offset: Offset(0, 10)),
+  ];
+
+  /// Gold eyebrow text on the maroon hero.
+  static const Color heroEyebrow = AppPalette.gold300;
 }
 
 /// Brand roles that [ColorScheme] has no slot for.
@@ -74,9 +94,24 @@ class AppTokens extends ThemeExtension<AppTokens> {
     required this.imageSlot,
   });
 
-  static const AppTokens light = AppTokens(
+  /// Original Guest Experience tokens (D73): gold CTA with white text.
+  static const AppTokens guest = AppTokens(
     ctaBackground: AppPalette.gold700,
     ctaForeground: AppPalette.white,
+    accentLine: AppPalette.gold500,
+    onHero: AppPalette.ivory50,
+    heroScrim: AppPalette.heroScrim,
+    link: AppPalette.gold700,
+    iconOnBrand: AppPalette.gold500,
+    navIconInactive: AppPalette.neutral500,
+    navLabelInactive: AppPalette.neutral600,
+    cardBorder: AppPalette.white,
+    imageSlot: AppPalette.imageSlot,
+  );
+
+  static const AppTokens light = AppTokens(
+    ctaBackground: AppPalette.gold300,
+    ctaForeground: AppPalette.maroon500,
     accentLine: AppPalette.gold500,
     onHero: AppPalette.ivory50,
     heroScrim: AppPalette.heroScrim,

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hemanthreddy/features/guest_home/presentation/guest_home_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/core/content/media_ref.dart';
 import 'package:hemanthreddy/core/theme/app_theme.dart';
@@ -9,7 +10,6 @@ import 'package:hemanthreddy/features/courses/domain/course.dart';
 import 'package:hemanthreddy/features/courses/presentation/course_detail_screen.dart';
 import 'package:hemanthreddy/features/courses/presentation/courses_screen.dart';
 import 'package:hemanthreddy/features/booking/presentation/book_demo_screen.dart';
-import 'package:hemanthreddy/features/guest_home/presentation/widgets/course_card.dart';
 
 import '../../helpers/first_run.dart';
 import '../../helpers/test_app.dart';
@@ -130,7 +130,7 @@ void main() {
         ),
       );
       expect(find.byType(DraftContent), findsNothing);
-      expect(find.text(DraftContent.label.toUpperCase()), findsNothing);
+      expect(find.text('DRAFT · NOT VERIFIED'), findsNothing);
       for (final Course c in courses) {
         expect(find.text(c.draft!.title), findsNothing);
         expect(find.text(c.draft!.duration), findsNothing);
@@ -139,14 +139,13 @@ void main() {
       expect(find.byType(Image), findsNothing);
     });
 
-    testWidgets('review builds mark Figma copy as draft', (tester) async {
+    testWidgets('review builds show Figma copy without a badge', (
+      tester,
+    ) async {
       setViewport(tester, logical: const Size(402, 874));
       await tester.pumpWidget(screen(CoursesScreen(onCourseSelected: (_) {})));
       expect(find.text(courses.first.draft!.title), findsOneWidget);
-      expect(
-        find.text(DraftContent.label.toUpperCase()),
-        findsAtLeastNWidgets(1),
-      );
+      expect(find.text('DRAFT · NOT VERIFIED'), findsNothing); // D76: no badge
     });
   });
 
@@ -231,14 +230,37 @@ void main() {
     ) async {
       setViewport(tester, logical: const Size(412, 915));
       await launchApp(tester, returningUser: true);
-      await tester.tap(find.widgetWithText(CourseCard, 'Violin'));
+      // Core Disciplines card's Explore button.
+      await tester.scrollUntilVisible(
+        find.text('Explore Violin'),
+        300,
+        scrollable: find
+            .descendant(
+              of: find.byType(GuestHomeScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Explore Violin'));
       await tester.pumpAndSettle();
       expect(tester.widget<CourseDetailScreen>(detail).course.id, 'violin');
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(detail, findsNothing);
-      expect(find.text('Where Tradition Meets Excellence'), findsOneWidget);
+      // Home keeps its scroll position; its hero is above.
+      await tester.scrollUntilVisible(
+        find.text(GuestHomeScreen.heroTitle),
+        -300,
+        scrollable: find
+            .descendant(
+              of: find.byType(GuestHomeScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(find.text(GuestHomeScreen.heroTitle), findsOneWidget);
     });
 
     testWidgets('Courses tab while a course is open returns to the listing', (

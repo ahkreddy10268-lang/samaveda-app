@@ -2,7 +2,10 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:hemanthreddy/core/platform/external_links.dart';
 import 'package:hemanthreddy/core/theme/app_theme.dart';
+import 'package:hemanthreddy/features/booking/data/last_request_store.dart';
+import 'package:hemanthreddy/features/booking/presentation/your_request_screen.dart';
 import 'package:hemanthreddy/features/booking/data/demo_request_repository.dart';
 import 'package:hemanthreddy/features/booking/domain/contact_validation.dart';
 import 'package:hemanthreddy/features/booking/domain/demo_request.dart';
@@ -10,6 +13,7 @@ import 'package:hemanthreddy/features/booking/presentation/book_demo_screen.dart
 import 'package:hemanthreddy/features/booking/presentation/booking_details_screen.dart';
 import 'package:hemanthreddy/features/booking/presentation/booking_result_screen.dart';
 import 'package:hemanthreddy/features/booking/presentation/booking_review_screen.dart';
+import 'package:hemanthreddy/features/booking/presentation/widgets/booking_ui.dart';
 import 'package:hemanthreddy/features/branches/data/branch_catalog.dart';
 import 'package:hemanthreddy/features/courses/data/course_catalog.dart';
 
@@ -85,12 +89,43 @@ Future<void> tapText(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 
+/// Tomorrow, the first preferred day offered.
+DateTime tomorrow() {
+  final DateTime n = DateTime.now();
+  return DateTime(n.year, n.month, n.day).add(const Duration(days: 1));
+}
+
+/// Picks tomorrow and Evening as the preference.
+Future<void> chooseSchedule(WidgetTester tester) async {
+  final Finder field = find.bySemanticsLabel('Choose a preferred date');
+  await tester.ensureVisible(field);
+  await tester.pumpAndSettle();
+  await tester.tap(field);
+  await tester.pumpAndSettle();
+  // The picker opens on tomorrow, the first day it allows.
+  await tester.tap(
+    find.descendant(
+      of: find.byType(Dialog),
+      matching: find.text('${tomorrow().day}'),
+    ),
+  );
+  await tester.tap(find.text('OK'));
+  await tester.pumpAndSettle();
+  await tester.ensureVisible(find.bySemanticsLabel('Evening'));
+  await tester.pumpAndSettle();
+  await tester.tap(find.bySemanticsLabel('Evening'));
+  await tester.pumpAndSettle();
+}
+
+const String continueLabel = 'Continue Booking';
+
 Future<void> chooseClass(WidgetTester tester) async {
   await tester.tap(find.bySemanticsLabel('Violin, free demo class'));
   await tester.pump();
   await tester.tap(find.widgetWithText(ChoiceChip, 'Miyapur'));
   await tester.pumpAndSettle();
-  await tapText(tester, 'Continue');
+  await chooseSchedule(tester);
+  await tapText(tester, continueLabel);
 }
 
 Future<void> type(WidgetTester tester, String label, String value) async {
@@ -155,9 +190,8 @@ void main() {
   });
 
   group('Step 1 — class', () {
-    testWidgets('only the approved courses and five branches; no dates', (
-      tester,
-    ) async {
+    testWidgets('only the approved courses and five branches; the date and '
+        'time are a preference, never clock slots', (tester) async {
       await open(tester, bookingApp());
       for (final c in CourseCatalog.courses) {
         expect(
@@ -169,20 +203,28 @@ void main() {
       for (final b in BranchCatalog.branches) {
         expect(find.widgetWithText(ChoiceChip, b.name), findsOneWidget);
       }
-      expect(find.text('Scheduling opens soon'), findsOneWidget);
+      expect(find.text('A preference, not a booked slot'), findsOneWidget);
+      for (final String t in <String>['Morning', 'Afternoon', 'Evening']) {
+        expect(find.bySemanticsLabel(t), findsOneWidget);
+      }
+      expect(find.bySemanticsLabel('Choose a preferred date'), findsOneWidget);
       expect(find.textContaining(RegExp(r'\d{1,2}\s?(AM|PM)')), findsNothing);
-      expect(find.bySemanticsLabel('Step 1 of 3: Class'), findsOneWidget);
+      expect(find.bySemanticsLabel('Step 1 of 5: Course'), findsOneWidget);
     });
 
-    testWidgets('Continue waits for course and branch', (tester) async {
+    testWidgets('Continue waits for course, branch, date and time', (
+      tester,
+    ) async {
       await open(tester, bookingApp());
-      expect(cta(tester, 'Continue').onPressed, isNull);
+      expect(cta(tester, continueLabel).onPressed, isNull);
       await tester.tap(find.bySemanticsLabel('Vocal, free demo class'));
       await tester.pumpAndSettle();
-      expect(cta(tester, 'Continue').onPressed, isNull);
+      expect(cta(tester, continueLabel).onPressed, isNull);
       await tester.tap(find.widgetWithText(ChoiceChip, 'Kondapur'));
       await tester.pumpAndSettle();
-      expect(cta(tester, 'Continue').onPressed, isNotNull);
+      expect(cta(tester, continueLabel).onPressed, isNull);
+      await chooseSchedule(tester);
+      expect(cta(tester, continueLabel).onPressed, isNotNull);
     });
 
     testWidgets('pre-selected course and branch are kept', (tester) async {
@@ -195,8 +237,9 @@ void main() {
           branchId: 'kondapur',
         ),
       );
-      expect(cta(tester, 'Continue').onPressed, isNotNull);
-      await tapText(tester, 'Continue');
+      expect(cta(tester, continueLabel).onPressed, isNull);
+      await chooseSchedule(tester);
+      await tapText(tester, continueLabel);
       await fillDetails(tester);
       await tapText(tester, BookingReviewScreen.sendLabel);
       expect(repo.sent.single.courseId, 'keyboard');
@@ -210,7 +253,7 @@ void main() {
     ) async {
       await open(tester, bookingApp());
       await chooseClass(tester);
-      expect(find.bySemanticsLabel('Step 2 of 3: Details'), findsOneWidget);
+      expect(find.bySemanticsLabel('Step 4 of 5: Details'), findsOneWidget);
       await tapText(tester, 'Review Request');
       expect(find.byType(BookingDetailsScreen), findsOneWidget);
       expect(find.byType(BookingReviewScreen), findsNothing);
@@ -253,7 +296,11 @@ void main() {
         'contactName',
         'mobile',
         'learnerFirstName',
+        'preferredDate',
+        'preferredTime',
       ]);
+      expect(r.toJson()['preferredDate'], isoDay(tomorrow()));
+      expect(r.toJson()['preferredTime'], 'evening');
     });
   });
 
@@ -264,12 +311,13 @@ void main() {
       await open(tester, bookingApp());
       await chooseClass(tester);
       await fillDetails(tester);
-      expect(find.bySemanticsLabel('Step 3 of 3: Review'), findsOneWidget);
+      expect(find.bySemanticsLabel('Step 5 of 5: Review'), findsOneWidget);
       expect(find.text(BookingReviewScreen.previewTitle), findsOneWidget);
       for (final String s in <String>[
         'Violin · Free demo class',
         'Miyapur',
-        'Opens soon',
+        dayLabel(tomorrow()),
+        'Evening',
         'Ravi Kumar',
         '+91 98480 12345',
       ]) {
@@ -395,7 +443,8 @@ void main() {
           await tester.tap(find.text(home));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull, reason: 'class');
-          await tapText(tester, 'Continue');
+          await chooseSchedule(tester);
+          await tapText(tester, continueLabel);
           expect(tester.takeException(), isNull, reason: 'details');
           await fillDetails(tester, child: true);
           expect(tester.takeException(), isNull, reason: 'review');
@@ -404,5 +453,120 @@ void main() {
         });
       }
     }
+  });
+
+  group('Stages 4–5 — Your Booking and WhatsApp', () {
+    late List<Uri> opened;
+    late bool opens;
+    final Future<bool> Function(Uri) original = ExternalLinks.opener;
+    setUp(() {
+      opened = <Uri>[];
+      opens = true;
+      ExternalLinks.opener = (Uri u) async {
+        opened.add(u);
+        return opens;
+      };
+    });
+    tearDown(() => ExternalLinks.opener = original);
+
+    Future<void> sendLive(WidgetTester tester) async {
+      final FakeRepository repo = FakeRepository(
+        isLive: true,
+        answer: () async => const DemoRequestSubmitted('SMV-ABC234'),
+      );
+      await open(tester, bookingApp(repository: repo));
+      await chooseClass(tester);
+      await fillDetails(tester);
+      await tapText(tester, BookingReviewScreen.sendLabel);
+      expect(find.text(BookingResultScreen.receivedTitle), findsOneWidget);
+      expect(find.textContaining('not a booked class'), findsOneWidget);
+      expect(LastRequestStore.latest.value?.reference, 'SMV-ABC234');
+    }
+
+    testWidgets('Your Booking shows the request honestly: received, not '
+        'confirmed; no reschedule or cancel buttons', (tester) async {
+      await sendLive(tester);
+      await tapText(tester, 'View Your Booking');
+      expect(find.byType(YourRequestScreen), findsOneWidget);
+      expect(find.text('Request received · not yet confirmed'), findsOneWidget);
+      expect(find.text('SMV-ABC234'), findsOneWidget);
+      expect(find.text('Evening'), findsOneWidget);
+      expect(
+        find.text('Address awaiting academy confirmation'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Guru'), findsNothing);
+      expect(
+        find.widgetWithText(FilledButton, 'Reschedule Booking'),
+        findsNothing,
+      );
+      expect(find.widgetWithText(TextButton, 'Cancel Booking'), findsNothing);
+      await tapText(tester, 'Open Miyapur in Maps');
+      expect(opened.single.queryParameters['query'], 'Miyapur, Hyderabad');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text(BookingResultScreen.receivedTitle), findsOneWidget);
+    });
+
+    testWidgets('WhatsApp: preview, explicit open, never claims "sent"', (
+      tester,
+    ) async {
+      await sendLive(tester);
+      await tapText(tester, 'Chat on WhatsApp');
+      expect(find.text('Message preview'), findsOneWidget);
+      expect(
+        find.textContaining('My booking reference is SMV-ABC234.'),
+        findsOneWidget,
+      );
+      expect(opened, isEmpty, reason: 'opens only when the guest taps');
+      await tapText(tester, 'Open WhatsApp');
+      expect(opened.single.host, 'wa.me');
+      expect(opened.single.queryParameters['text'], contains('SMV-ABC234'));
+      expect(
+        find.textContaining(
+          RegExp('message (was )?sent|sent on whatsapp', caseSensitive: false),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('WhatsApp unavailable says so', (tester) async {
+      opens = false;
+      await sendLive(tester);
+      await tapText(tester, 'Chat on WhatsApp');
+      await tapText(tester, 'Open WhatsApp');
+      expect(
+        find.text("WhatsApp isn't available on this device."),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('Cancel closes the sheet without opening anything', (
+      tester,
+    ) async {
+      await sendLive(tester);
+      await tapText(tester, 'Chat on WhatsApp');
+      await tapText(tester, 'Cancel');
+      expect(find.text('Message preview'), findsNothing);
+      expect(opened, isEmpty);
+    });
+
+    test('stored copy holds no name or mobile', () {
+      final SentRequest r = SentRequest.of(
+        const DemoRequest(
+          courseId: 'violin',
+          branchId: 'miyapur',
+          bookingFor: BookingFor.myself,
+          contactName: 'Ravi Kumar',
+          mobile: '9848012345',
+        ),
+        'SMV-ABC234',
+        DateTime(2026, 11, 27),
+      );
+      final String json = r.toJson().toString();
+      expect(json, isNot(contains('Ravi')));
+      expect(json, isNot(contains('9848012345')));
+      expect(SentRequest.fromJson(r.toJson())?.reference, 'SMV-ABC234');
+    });
   });
 }

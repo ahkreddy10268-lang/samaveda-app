@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/guest_theme.dart';
+
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../branches/domain/branch.dart';
@@ -20,11 +22,22 @@ class BookingDetailsScreen extends StatefulWidget {
     super.key,
     required this.course,
     required this.branch,
+    this.preferredDate,
+    this.preferredTime,
     required this.repository,
+    this.draft,
+    this.onDraft,
   });
+
+  /// Contact details typed earlier in this booking, restored when the guest
+  /// goes back to change the course or schedule.
+  final DemoRequest? draft;
+  final ValueChanged<DemoRequest>? onDraft;
 
   final Course course;
   final Branch branch;
+  final DateTime? preferredDate;
+  final PreferredTime? preferredTime;
   final DemoRequestRepository repository;
 
   static const String title = 'Your Details';
@@ -35,10 +48,16 @@ class BookingDetailsScreen extends StatefulWidget {
 
 class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
   final GlobalKey<FormState> _form = GlobalKey<FormState>();
-  final TextEditingController _contact = TextEditingController();
-  final TextEditingController _learner = TextEditingController();
-  final TextEditingController _mobile = TextEditingController();
-  BookingFor _for = BookingFor.myself;
+  late final TextEditingController _contact = TextEditingController(
+    text: widget.draft?.contactName,
+  );
+  late final TextEditingController _learner = TextEditingController(
+    text: widget.draft?.learnerFirstName,
+  );
+  late final TextEditingController _mobile = TextEditingController(
+    text: widget.draft?.mobile,
+  );
+  late BookingFor _for = widget.draft?.bookingFor ?? BookingFor.myself;
   bool _triedSubmit = false;
 
   @override
@@ -53,17 +72,21 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
     setState(() => _triedSubmit = true);
     if (!_form.currentState!.validate()) return;
     final bool child = _for == BookingFor.myChild;
+    final DemoRequest request = DemoRequest(
+      courseId: widget.course.id,
+      branchId: widget.branch.id,
+      preferredDate: widget.preferredDate,
+      preferredTime: widget.preferredTime,
+      bookingFor: _for,
+      contactName: _contact.text.trim(),
+      learnerFirstName: child ? _learner.text.trim() : null,
+      mobile: ContactValidation.normaliseMobile(_mobile.text)!,
+    );
+    widget.onDraft?.call(request);
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      guestRoute<void>(
         builder: (_) => BookingReviewScreen(
-          request: DemoRequest(
-            courseId: widget.course.id,
-            branchId: widget.branch.id,
-            bookingFor: _for,
-            contactName: _contact.text.trim(),
-            learnerFirstName: child ? _learner.text.trim() : null,
-            mobile: ContactValidation.normaliseMobile(_mobile.text)!,
-          ),
+          request: request,
           repository: widget.repository,
         ),
       ),
@@ -78,7 +101,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final bool child = _for == BookingFor.myChild;
     return BookingPage(
-      step: 1,
+      step: 3,
       title: BookingDetailsScreen.title,
       subtitle: 'So the academy can contact you about your free demo class.',
       ctaLabel: 'Review Request',

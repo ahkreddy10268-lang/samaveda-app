@@ -6,7 +6,6 @@ import '../../../core/backend/backend.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/brand_page.dart';
 import '../../../core/widgets/form_page.dart';
-import '../../../core/widgets/pill_button.dart';
 import '../../branches/data/branch_catalog.dart';
 import '../../branches/domain/branch.dart';
 import '../data/academy_records.dart';
@@ -38,6 +37,22 @@ class StaffTab extends StatelessWidget {
       subtitle: 'Teachers, branch staff and admins',
       children: <Widget>[
         const SizedBox(height: AppSpace.l),
+        StreamBuilder<List<StaffRecord>>(
+          stream: ctx.repository.staff(),
+          builder: (BuildContext c, AsyncSnapshot<List<StaffRecord>> a) {
+            final List<StaffRecord> all = a.data ?? <StaffRecord>[];
+            int n(bool Function(StaffRecord) f) => all.where(f).length;
+            return SummaryStrip(
+              items: <(int, String)>[
+                (n((StaffRecord s) => s.role == 'admin'), 'Admin'),
+                (n((StaffRecord s) => s.role == 'teacher'), 'Teacher'),
+                (n((StaffRecord s) => s.role == 'staff'), 'Branch staff'),
+                (n((StaffRecord s) => s.status == 'invited'), 'Invited'),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: AppSpace.l),
         RecordStream<StaffRecord>(
           stream: ctx.repository.staff(),
           empty: 'No staff yet. Invite your first team member.',
@@ -45,6 +60,7 @@ class StaffTab extends StatelessWidget {
             children: <Widget>[
               for (final StaffRecord s in list)
                 RecordTile(
+                  initial: s.displayName.isEmpty ? null : s.displayName[0],
                   title: s.displayName,
                   subtitle:
                       '${staffRoles[s.role] ?? s.role} · ${s.email}'
@@ -60,6 +76,8 @@ class StaffTab extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(height: AppSpace.s),
+        const _AdminsOnlyNote(),
         const SizedBox(height: 80),
       ],
     ),
@@ -86,6 +104,40 @@ class StaffTab extends StatelessWidget {
         success: disable ? 'Account disabled.' : 'Account re-enabled.',
       );
     }
+  }
+}
+
+/// Why only admins reach this tab (the shell hides it for everyone else).
+class _AdminsOnlyNote extends StatelessWidget {
+  const _AdminsOnlyNote();
+
+  @override
+  Widget build(BuildContext context) {
+    final TextTheme text = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(AppSpace.l),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            'Admins only',
+            style: text.labelLarge?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: AppSpace.xs),
+          Text(
+            'Only admins can invite, disable or re-enable accounts. Branch '
+            'staff and teachers do not see this tab.',
+            style: text.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -205,8 +257,9 @@ class _InviteStaffFormState extends State<InviteStaffForm> {
       subtitle: widget.showTestLink
           ? 'Local test: the set-password link is shown here.'
           : "Saved as pending: invitation emails aren't set up yet.",
-      ctaLabel: 'Send invitation',
-      busyLabel: 'Inviting…',
+      // Nothing is emailed yet, so the action says what actually happens (D29).
+      ctaLabel: 'Save invitation',
+      busyLabel: 'Saving…',
       busy: _busy,
       onCta: _send,
       children: <Widget>[
@@ -294,11 +347,6 @@ class _InviteStaffFormState extends State<InviteStaffForm> {
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ),
-        const SizedBox(height: AppSpace.l),
-        PillButton.outlined(
-          label: 'Cancel',
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
       ],
     );
   }

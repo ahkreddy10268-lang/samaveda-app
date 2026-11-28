@@ -7,6 +7,14 @@ import 'package:hemanthreddy/core/theme/app_theme.dart';
 import 'package:hemanthreddy/features/guest_home/domain/guest_home_content.dart';
 import 'package:hemanthreddy/features/guest_home/presentation/guest_home_screen.dart';
 
+/// The official name as the logo's screen-reader label. The logo carries the
+/// name, so no text is drawn (`find.text` finds nothing).
+final Finder officialNameLabel = find.byWidgetPredicate(
+  (Widget w) =>
+      w is Semantics && w.properties.label == 'SaMaVeDa Music Academy',
+  description: 'logo labelled SaMaVeDa Music Academy',
+);
+
 /// Loads the bundled fonts so goldens render real type, not the test font.
 Future<void> loadAppFonts() async {
   Future<void> family(String name, List<String> files) async {
@@ -49,7 +57,7 @@ Widget guestHomeApp({
     policy: policy,
     child: MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
+      theme: AppTheme.guest(),
       builder: textScaler == null
           ? null
           : (BuildContext context, Widget? child) => MediaQuery(

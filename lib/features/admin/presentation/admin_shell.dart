@@ -4,8 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_bottom_nav.dart';
+import '../../../core/widgets/brand_button.dart';
 import '../../../core/widgets/brand_page.dart';
+import '../../../core/widgets/home_widgets.dart';
 import '../../../core/widgets/nav_row.dart';
+import '../../../core/widgets/pending_feature_card.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../identity/data/identity_service.dart';
@@ -114,86 +117,364 @@ class AdminContext {
   bool get isAdmin => session.role == AppRole.admin;
 }
 
+/// Academy operations centre (Figma "Admin Home — Academy operations").
+/// Everything shown is a live count or record from the existing queries;
+/// nothing financial, no attendance and no invented trend.
 class _HomeTab extends StatelessWidget {
   const _HomeTab({required this.ctx, required this.onOpenTab});
 
   final AdminContext ctx;
   final ValueChanged<int> onOpenTab;
 
+  static const int admissionsTab = 1;
+  static const int peopleTab = 2;
+  static const int staffTab = 3;
+
   @override
   Widget build(BuildContext context) {
     final AcademyRepository repo = ctx.repository;
     final ActiveSession s = ctx.session;
+    final int moreTab = ctx.isAdmin ? 4 : 3;
     final String scope = ctx.isAdmin
         ? 'Owner / Admin · all branches'
         : 'Branch staff · ${s.branches.map(branchName).join(', ')}';
-    return BrandPage(
-      title: 'Academy Overview',
-      subtitle: scope,
+    // A fresh query per consumer: Firestore snapshot streams allow one
+    // listener each.
+    Stream<List<EnquiryRecord>> enquiries() => repo.enquiries(s);
+    Stream<List<AdmissionRecord>> admissions() => repo.admissions(s);
+    return HomeScroll(
       children: <Widget>[
+        HomeGreeting(title: 'Academy Overview', subtitle: scope),
         const SizedBox(height: AppSpace.l),
         const SyntheticDataBanner(),
         const SizedBox(height: AppSpace.l),
-        Wrap(
-          spacing: AppSpace.m,
-          runSpacing: AppSpace.m,
+        // The one hero (D15): what needs the admin's attention first.
+        StreamBuilder<List<EnquiryRecord>>(
+          stream: enquiries(),
+          builder: (BuildContext context, AsyncSnapshot<List<EnquiryRecord>> e) {
+            final int fresh = (e.data ?? const <EnquiryRecord>[])
+                .where((EnquiryRecord r) => r.status == 'new')
+                .length;
+            // Counts stay in the Manrope body line: Cormorant's 1 reads as I
+            // (D16).
+            return HomeHeroCard(
+              eyebrow: 'ACADEMY OPERATIONS',
+              title: fresh == 0 ? 'Admissions' : 'New enquiries waiting',
+              message: e.data == null
+                  ? 'Checking demo requests…'
+                  : fresh == 0
+                  ? 'No new demo requests. Admissions in progress are one tap '
+                        'away.'
+                  : fresh == 1
+                  ? '1 demo request is waiting for review. Move it forward '
+                        'from Admissions.'
+                  : '$fresh demo requests are waiting for review. Move them '
+                        'forward from Admissions.',
+              action: HeroActionButton(
+                label: fresh == 0 ? 'Open admissions' : 'Review enquiries',
+                onPressed: () => onOpenTab(admissionsTab),
+              ),
+            );
+          },
+        ),
+        HomeSection(
+          title: 'Live overview',
           children: <Widget>[
-            _Count<StudentRecord>(stream: repo.students(s), label: 'Students'),
-            _Count<GuardianRecord>(
-              stream: repo.guardians(s),
-              label: 'Guardians',
+            // Two columns that flex with the screen (review V-1, V-2; D16).
+            _CountRow(
+              left: _Count<StudentRecord>(
+                stream: repo.students(s),
+                label: 'Students',
+              ),
+              right: _Count<GuardianRecord>(
+                stream: repo.guardians(s),
+                label: 'Guardians',
+              ),
             ),
-            _Count<AdmissionRecord>(
-              stream: repo
-                  .admissions(s)
-                  .map(
-                    (List<AdmissionRecord> a) => a
-                        .where(
-                          (AdmissionRecord r) =>
-                              r.status != AdmissionStatus.admitted &&
-                              r.status != AdmissionStatus.closed,
-                        )
-                        .toList(),
-                  ),
-              label: 'Open admissions',
-            ),
-            _Count<EnquiryRecord>(
-              stream: repo.enquiries(s),
-              label: 'New enquiries',
+            const SizedBox(height: AppSpace.m),
+            _CountRow(
+              left: _Count<AdmissionRecord>(
+                stream: admissions().map(
+                  (List<AdmissionRecord> a) => a
+                      .where(
+                        (AdmissionRecord r) =>
+                            r.status != AdmissionStatus.admitted &&
+                            r.status != AdmissionStatus.closed,
+                      )
+                      .toList(),
+                ),
+                label: 'Open admissions',
+              ),
+              right: _Count<EnquiryRecord>(
+                stream: enquiries(),
+                label: 'New enquiries',
+              ),
             ),
           ],
         ),
-        const SizedBox(height: AppSpace.xxl),
-        const SectionHeader(title: 'Quick actions'),
-        const SizedBox(height: AppSpace.m),
-        NavRow(
-          icon: Icons.inbox_outlined,
-          title: 'Demo enquiries & admissions',
-          subtitle: 'Review requests and move admissions forward',
-          onTap: () => onOpenTab(1),
-        ),
-        NavRow(
-          icon: Icons.person_add_alt_outlined,
-          title: 'Add a student',
-          subtitle: 'Create a student record',
-          onTap: () => openPage(context, StudentForm(ctx: ctx)),
-        ),
-        NavRow(
-          icon: Icons.family_restroom_outlined,
-          title: 'Add a guardian',
-          subtitle: 'Invite a parent or guardian by mobile number',
-          onTap: () => openPage(context, GuardianForm(ctx: ctx)),
-        ),
-        if (ctx.isAdmin)
-          NavRow(
-            icon: Icons.badge_outlined,
-            title: 'Invite staff',
-            subtitle: 'Teachers, branch staff and admins',
-            onTap: () => openPage(context, InviteStaffForm(ctx: ctx)),
+        HomeSection(
+          title: 'Admission pipeline',
+          action: SectionAction(
+            label: 'Open',
+            semanticLabel: 'Open admissions',
+            onPressed: () => onOpenTab(admissionsTab),
           ),
+          children: <Widget>[_Pipeline(stream: admissions())],
+        ),
+        HomeSection(
+          title: 'Recent enquiries',
+          children: <Widget>[
+            RecordStream<EnquiryRecord>(
+              stream: enquiries(),
+              empty: 'No demo requests yet.',
+              builder: (BuildContext context, List<EnquiryRecord> list) => Column(
+                children: <Widget>[
+                  // Names only on shared screens; contact details live
+                  // on the record (D30).
+                  for (final EnquiryRecord e in list.take(3))
+                    RecordTile(
+                      title: e.contactName,
+                      subtitle:
+                          '${courseName(e.courseId)} · '
+                          '${branchName(e.branchId)}'
+                          '${e.reference == null ? '' : ' · ${e.reference}'}',
+                      chip: StatusChip(
+                        e.status == 'new' ? 'New' : e.status,
+                        strong: e.status == 'new',
+                      ),
+                      onTap: () => onOpenTab(admissionsTab),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        HomeSection(
+          title: ctx.isAdmin ? 'Branches' : 'Your branches',
+          children: <Widget>[
+            _BranchStudents(
+              stream: repo.students(s),
+              branchIds: branchesFor(s),
+              onOpen: () => onOpenTab(peopleTab),
+            ),
+          ],
+        ),
+        HomeSection(
+          title: 'Quick actions',
+          children: <Widget>[
+            NavRow(
+              icon: Icons.person_add_alt_outlined,
+              title: 'Add a student',
+              subtitle: 'Create a student record',
+              onTap: () => openPage(context, StudentForm(ctx: ctx)),
+            ),
+            NavRow(
+              icon: Icons.family_restroom_outlined,
+              title: 'Add a guardian',
+              subtitle: 'Invite a parent or guardian by mobile number',
+              onTap: () => openPage(context, GuardianForm(ctx: ctx)),
+            ),
+            if (ctx.isAdmin) ...<Widget>[
+              NavRow(
+                icon: Icons.badge_outlined,
+                title: 'Invite staff',
+                subtitle: 'Teachers, branch staff and admins',
+                onTap: () => openPage(context, InviteStaffForm(ctx: ctx)),
+              ),
+              StreamBuilder<List<StaffRecord>>(
+                stream: repo.staff(),
+                builder:
+                    (
+                      BuildContext context,
+                      AsyncSnapshot<List<StaffRecord>> st,
+                    ) {
+                      final List<StaffRecord> all =
+                          st.data ?? const <StaffRecord>[];
+                      final int invited = all
+                          .where((StaffRecord r) => r.status == 'invited')
+                          .length;
+                      return NavRow(
+                        icon: Icons.groups_outlined,
+                        title: 'Staff team',
+                        subtitle: st.data == null
+                            ? 'Teachers, branch staff and admins'
+                            : '${all.length} staff · $invited invited',
+                        onTap: () => onOpenTab(staffTab),
+                      );
+                    },
+              ),
+              NavRow(
+                icon: Icons.history_outlined,
+                title: 'Activity log',
+                subtitle: 'Every change, who made it and when',
+                onTap: () => onOpenTab(moreTab),
+              ),
+            ],
+          ],
+        ),
+        const HomeSection(
+          title: 'Waiting on the academy',
+          children: <Widget>[
+            PendingFeatureCard(
+              icon: Icons.rule_outlined,
+              title: 'Academy setup',
+              message:
+                  'Five decisions are open before real records can be '
+                  'stored: Firebase project, privacy and consent, staff '
+                  'invitations, student sign-in and teaching structure.',
+              waitingFor: 'Listed in the academy decision register.',
+            ),
+          ],
+        ),
       ],
     );
   }
+}
+
+/// Admissions by stage, from the live admissions query.
+class _Pipeline extends StatelessWidget {
+  const _Pipeline({required this.stream});
+
+  final Stream<List<AdmissionRecord>> stream;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme text = Theme.of(context).textTheme;
+    return StreamBuilder<List<AdmissionRecord>>(
+      stream: stream,
+      builder: (BuildContext context, AsyncSnapshot<List<AdmissionRecord>> snap) {
+        final List<AdmissionRecord>? all = snap.data;
+        return Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.s,
+            vertical: AppSpace.m,
+          ),
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainer,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              for (final AdmissionStatus st in AdmissionStatus.values)
+                Expanded(
+                  child: MergeSemantics(
+                    child: Column(
+                      children: <Widget>[
+                        Text(
+                          snap.hasError
+                              ? '–'
+                              : all == null
+                              ? '…'
+                              : '${all.where((AdmissionRecord r) => r.status == st).length}',
+                          // Manrope figures (D16).
+                          style: text.bodyMedium?.copyWith(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            color: scheme.primary,
+                          ),
+                        ),
+                        Text(
+                          st.label,
+                          textAlign: TextAlign.center,
+                          style: text.labelSmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Student count per branch in scope, from the live students query.
+class _BranchStudents extends StatelessWidget {
+  const _BranchStudents({
+    required this.stream,
+    required this.branchIds,
+    required this.onOpen,
+  });
+
+  final Stream<List<StudentRecord>> stream;
+  final List<String> branchIds;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme text = Theme.of(context).textTheme;
+    return StreamBuilder<List<StudentRecord>>(
+      stream: stream,
+      builder: (BuildContext context, AsyncSnapshot<List<StudentRecord>> snap) {
+        final List<StudentRecord>? all = snap.data;
+        return Material(
+          color: scheme.surfaceContainer,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: <Widget>[
+              for (int i = 0; i < branchIds.length; i++)
+                InkWell(
+                  onTap: onOpen,
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.l,
+                      vertical: AppSpace.s,
+                    ),
+                    decoration: BoxDecoration(
+                      border: i == 0
+                          ? null
+                          : Border(
+                              top: BorderSide(
+                                color: scheme.surface,
+                                width: 1.5,
+                              ),
+                            ),
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Text(
+                            branchName(branchIds[i]),
+                            style: text.titleMedium?.copyWith(fontSize: 18),
+                          ),
+                        ),
+                        Text(
+                          all == null
+                              ? '…'
+                              : _students(
+                                  all
+                                      .where(
+                                        (StudentRecord r) =>
+                                            r.branchId == branchIds[i],
+                                      )
+                                      .length,
+                                ),
+                          style: text.labelMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  static String _students(int n) => n == 1 ? '1 student' : '$n students';
 }
 
 /// Figma stat tile fed by a live record count.
@@ -210,7 +491,7 @@ class _Count<T> extends StatelessWidget {
     return StreamBuilder<List<T>>(
       stream: stream,
       builder: (BuildContext context, AsyncSnapshot<List<T>> snap) => SizedBox(
-        width: 160,
+        width: double.infinity,
         child: Container(
           padding: const EdgeInsets.all(AppSpace.l),
           decoration: BoxDecoration(
@@ -223,8 +504,11 @@ class _Count<T> extends StatelessWidget {
               children: <Widget>[
                 Text(
                   snap.hasError ? '–' : '${snap.data?.length ?? '…'}',
-                  style: text.displaySmall?.copyWith(
+                  // Manrope lining figures: Cormorant's 1 and 0 read as I and o.
+                  style: text.bodyMedium?.copyWith(
                     fontSize: 28,
+                    height: 34 / 28,
+                    fontWeight: FontWeight.w700,
                     color: scheme.primary,
                   ),
                 ),
@@ -241,6 +525,25 @@ class _Count<T> extends StatelessWidget {
       ),
     );
   }
+}
+
+class _CountRow extends StatelessWidget {
+  const _CountRow({required this.left, required this.right});
+
+  final Widget left;
+  final Widget right;
+
+  @override
+  Widget build(BuildContext context) => IntrinsicHeight(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Expanded(child: left),
+        const SizedBox(width: AppSpace.m),
+        Expanded(child: right),
+      ],
+    ),
+  );
 }
 
 class _MoreTab extends StatelessWidget {
@@ -276,7 +579,21 @@ class _MoreTab extends StatelessWidget {
           ),
         ],
         const SizedBox(height: AppSpace.xxl),
-        PillButton.outlined(label: 'Sign out', onPressed: ctx.identity.signOut),
+        PillButton.outlined(
+          label: 'Sign out',
+          // Same confirmation as every other role (design decision D8).
+          onPressed: () async {
+            final bool ok = await confirm(
+              context,
+              title: 'Sign out?',
+              message:
+                  'You will return to the public app. Sign in again with '
+                  'your work email to manage the academy.',
+              action: 'Sign out',
+            );
+            if (ok) ctx.identity.signOut();
+          },
+        ),
         const SizedBox(height: AppSpace.s),
         Text(
           'Signed in as ${ctx.session.role.name}.',

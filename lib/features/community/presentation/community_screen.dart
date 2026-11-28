@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/content/media_ref.dart';
+import '../../guest/screens/figma_draft_views.dart';
+
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/async_content.dart';
 import '../../../core/widgets/brand_backdrop.dart';
@@ -25,6 +28,7 @@ class CommunityScreen extends StatelessWidget {
     this.onBookDemo,
     this.onEventSelected,
     this.onViewEvents,
+    this.onOpenMoments,
     this.repository = const BundledCommunityRepository(),
     this.events = const BundledEventRepository(),
     this.today,
@@ -33,6 +37,9 @@ class CommunityScreen extends StatelessWidget {
   final VoidCallback? onBookDemo;
   final ValueChanged<AcademyEvent>? onEventSelected;
   final VoidCallback? onViewEvents;
+
+  /// Figma "Academy Moments" tile → `screen-gallery` (D74).
+  final VoidCallback? onOpenMoments;
   final PublicCommunityRepository repository;
   final EventRepository events;
   final DateTime? today;
@@ -44,9 +51,50 @@ class CommunityScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BrandPage(
-    title: 'Community',
-    subtitle: 'Highlights from the SaMaVeDa community.',
+    title: 'Community Hub',
+    subtitle: 'Explore life, performance & student devotion.',
     children: <Widget>[
+      if (onOpenMoments case final VoidCallback moments
+          when FigmaDraftViews.on(context)) ...<Widget>[
+        // Content-review builds: the Figma photo grid as a Draft.
+        const SizedBox(height: AppSpace.xl),
+        const SectionHeader(title: 'Academy Moments'),
+        const SizedBox(height: AppSpace.m),
+        MomentsDraftGrid(onOpen: moments),
+      ] else if (onOpenMoments case final VoidCallback moments) ...<Widget>[
+        const SizedBox(height: AppSpace.xl),
+        Material(
+          color: Theme.of(context).colorScheme.primary,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            onTap: moments,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpace.xl),
+              child: Row(
+                children: <Widget>[
+                  Icon(
+                    Icons.photo_library_outlined,
+                    color: AppTokens.of(context).onHero,
+                  ),
+                  const SizedBox(width: AppSpace.m),
+                  Expanded(
+                    child: Text(
+                      'Academy Moments',
+                      style: Theme.of(context).textTheme.titleLarge
+                          ?.copyWith(color: AppTokens.of(context).onHero),
+                    ),
+                  ),
+                  Icon(
+                    Icons.chevron_right,
+                    color: AppTokens.of(context).onHero,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
       AsyncContent<(List<CommunityPost>, List<AcademyEvent>)>(
         load: _load,
         builder: _content,
@@ -88,6 +136,7 @@ class CommunityScreen extends StatelessWidget {
             'here.',
         actionLabel: onBookDemo == null ? null : 'Book a Free Demo Class',
         onAction: onBookDemo,
+        demoAction: true,
         secondaryLabel: onViewEvents == null ? null : 'See Events',
         onSecondary: onViewEvents,
       );
@@ -120,7 +169,9 @@ class CommunityScreen extends StatelessWidget {
             ),
           ),
         ],
-        if (upcoming.isNotEmpty) ...<Widget>[
+        // With "SEE ALL" wired the section always shows, so past events
+        // stay reachable when none are upcoming.
+        if (upcoming.isNotEmpty || onViewEvents != null) ...<Widget>[
           const SizedBox(height: AppSpace.xxl),
           SectionHeader(
             title: 'Upcoming Sabhas & Events',
@@ -140,6 +191,16 @@ class CommunityScreen extends StatelessWidget {
           ),
           for (final AcademyEvent e in upcoming)
             EventCard(event: e, onTap: () => onEventSelected?.call(e)),
+          if (upcoming.isEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: AppSpace.s),
+              child: Text(
+                'No upcoming events yet. See all for past sabhas and events.',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
         ],
         for (final CommunityPost q in quotes) ...<Widget>[
           const SizedBox(height: AppSpace.xxl),
@@ -273,15 +334,37 @@ class _Testimonial extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpace.l),
-            Text(
-              post.title,
-              style: text.labelLarge?.copyWith(color: tokens.onHero),
+            Row(
+              children: <Widget>[
+                if (post.image case final MediaRef avatar) ...<Widget>[
+                  ClipOval(
+                    child: SizedBox.square(
+                      dimension: 36,
+                      child: ReplaceableImage(media: avatar),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpace.m),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        post.title,
+                        style: text.labelLarge?.copyWith(color: tokens.onHero),
+                      ),
+                      if (attribution != null)
+                        Text(
+                          attribution.toUpperCase(),
+                          style: text.labelSmall?.copyWith(
+                            color: tokens.iconOnBrand,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            if (attribution != null)
-              Text(
-                attribution.toUpperCase(),
-                style: text.labelSmall?.copyWith(color: tokens.iconOnBrand),
-              ),
           ],
         ),
       ),

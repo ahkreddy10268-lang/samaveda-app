@@ -12,6 +12,8 @@ import 'package:hemanthreddy/features/guardian/presentation/guardian_home.dart';
 import 'package:hemanthreddy/features/identity/data/identity_service.dart';
 import 'package:hemanthreddy/features/identity/domain/session.dart';
 import 'package:hemanthreddy/features/identity/presentation/session_gate.dart';
+import 'package:hemanthreddy/features/student/presentation/student_home.dart';
+import 'package:hemanthreddy/features/teacher/presentation/teacher_home.dart';
 import 'package:hemanthreddy/features/identity/presentation/sign_in_screens.dart';
 
 import '../../helpers/test_app.dart';
@@ -93,6 +95,11 @@ class FakeRepo implements AcademyRepository {
   @override
   Stream<List<GuardianLink>> linksForStudent(ActiveSession s, String id) =>
       Stream.value(const <GuardianLink>[]);
+  List<GuardianLink> linkList = <GuardianLink>[];
+  @override
+  Stream<List<GuardianLink>> linksOfGuardian(String guardianId) => Stream.value(
+    linkList.where((GuardianLink l) => l.guardianId == guardianId).toList(),
+  );
   @override
   Stream<List<AdmissionRecord>> admissions(ActiveSession s) =>
       Stream.value(const <AdmissionRecord>[]);
@@ -236,7 +243,13 @@ void main() {
       expect(find.byType(GuardianHome), findsOneWidget);
       expect(find.text('Asha Test'), findsOneWidget);
       expect(find.text('Other Child'), findsNothing);
-      await tester.tap(find.text('Sign out'));
+      await tester.tap(find.text('Account'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Sign out'));
+      await tester.pumpAndSettle();
+      expect(identity.calls, isNot(contains('signOut')));
+      await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
+      await tester.pumpAndSettle();
       expect(identity.calls, contains('signOut'));
     });
 
@@ -247,18 +260,25 @@ void main() {
       ),
       (const DisabledSession(), 'Account disabled'),
       (const ExpiredSession(), 'Session expired'),
-      (
-        const ActiveSession(uid: 't', role: AppRole.teacher),
-        'Welcome to SaMaVeDa',
-      ),
     ]) {
       testWidgets('$title state offers a way out', (tester) async {
         await show(tester, s);
         expect(find.text(title), findsOneWidget);
-        await tester.tap(find.byType(OutlinedButton));
+        await tester.tap(find.byType(FilledButton));
         expect(identity.calls, contains('signOut'));
       });
     }
+
+    testWidgets('teachers get the Teacher Home, students the Student Home', (
+      tester,
+    ) async {
+      await show(tester, const ActiveSession(uid: 't', role: AppRole.teacher));
+      expect(find.byType(TeacherHome), findsOneWidget);
+      expect(find.text('Teaching assignments not configured yet'), findsOne);
+      await show(tester, const ActiveSession(uid: 's', role: AppRole.student));
+      expect(find.byType(StudentHome), findsOneWidget);
+      expect(find.text('Quick Services'), findsWidgets);
+    });
   });
 
   group('Session loss', () {
@@ -492,7 +512,7 @@ void main() {
             'kavya@samaveda.test',
           );
           await tester.tap(find.text('Kondapur'));
-          await tester.tap(find.text('Send invitation'));
+          await tester.tap(find.text('Save invitation'));
           await tester.pumpAndSettle();
           expect(repo.calls, contains('invite kavya@samaveda.test teacher'));
           if (localTest) {

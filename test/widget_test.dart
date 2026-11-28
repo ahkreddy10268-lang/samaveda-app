@@ -1,8 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/features/booking/presentation/book_demo_screen.dart';
+import 'package:hemanthreddy/features/guest_home/presentation/guest_home_screen.dart';
 
 import 'helpers/first_run.dart';
+import 'helpers/test_app.dart';
+
+/// Guest Home's own vertical list (its sections build lazily).
+Finder get homeScroll => find
+    .descendant(
+      of: find.byType(GuestHomeScreen),
+      matching: find.byType(Scrollable),
+    )
+    .first;
 
 void main() {
   testWidgets('Guest Home wires tabs and demo booking', (
@@ -13,15 +23,30 @@ void main() {
     addTearDown(tester.view.reset);
 
     await launchApp(tester, returningUser: true);
-    expect(find.text('SaMaVeDa Music Academy'), findsOneWidget);
+    expect(officialNameLabel, findsOneWidget);
+    expect(find.text('SaMaVeDa Music Academy'), findsNothing);
 
-    await tester.tap(find.text('VIEW ALL'));
+    // Core Disciplines' "Curriculum" link opens the Course Directory.
+    await tester.scrollUntilVisible(
+      find.text('Curriculum'),
+      300,
+      scrollable: homeScroll,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Curriculum'));
     await tester.pumpAndSettle();
     expect(find.text('Course Directory'), findsOneWidget);
 
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Book a Free Demo Class'));
+    // Home keeps its scroll position; bring the hero CTA back into view.
+    await tester.scrollUntilVisible(
+      find.text(GuestHomeScreen.heroTitle),
+      -300,
+      scrollable: homeScroll,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Book a Free Demo Class').first);
     await tester.pumpAndSettle();
     expect(find.byType(DemoRequestScreen), findsOneWidget);
   });
@@ -39,6 +64,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(popped, isTrue, reason: 'Back was handled, app did not exit');
-    expect(tester.widget<IndexedStack>(find.byType(IndexedStack)).index, 0);
+    // The shell's tab stack (each tab also stacks its own pages).
+    expect(
+      tester.widget<IndexedStack>(find.byType(IndexedStack).first).index,
+      0,
+    );
   });
 }

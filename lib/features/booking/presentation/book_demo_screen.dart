@@ -1,19 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/guest_theme.dart';
+
 import '../../../core/theme/app_tokens.dart';
 import '../../branches/data/branch_catalog.dart';
 import '../../branches/domain/branch.dart';
 import '../../courses/data/course_catalog.dart';
 import '../../courses/domain/course.dart';
 import '../data/demo_request_repository.dart';
+import '../domain/demo_request.dart';
 import 'booking_details_screen.dart';
 import 'widgets/booking_ui.dart';
 
 /// Step 1 — Book Your Demo (Figma `screen-demo-booking`, node 12652:22023).
 ///
 /// Course and branch come from the confirmed catalogues (pre-selected when
-/// opened from a course or branch page). Date and time stay "opens soon":
-/// no availability is invented.
+/// opened from a course or branch page). Date and time are a preference
+/// (next 14 days; morning, afternoon or evening), not availability: the
+/// academy confirms the actual slot, and the page says so.
 class DemoRequestScreen extends StatefulWidget {
   const DemoRequestScreen({
     super.key,
@@ -39,13 +43,35 @@ class _DemoRequestScreenState extends State<DemoRequestScreen> {
   late Branch? _branch = widget.branchId == null
       ? null
       : BranchCatalog.byId(widget.branchId!);
+  DateTime? _date;
+  PreferredTime? _time;
+
+  /// Contact details from the Details step, kept if the guest comes back
+  /// here from Review to change the course, branch or schedule.
+  DemoRequest? _draft;
+
+  /// The next 14 days, starting tomorrow.
+  late final List<DateTime> _days = () {
+    final DateTime now = DateTime.now();
+    final DateTime today = DateTime(now.year, now.month, now.day);
+    return <DateTime>[
+      for (int i = 1; i <= 14; i++) today.add(Duration(days: i)),
+    ];
+  }();
+
+  bool get _ready =>
+      _course != null && _branch != null && _date != null && _time != null;
 
   void _continue() => Navigator.of(context).push(
-    MaterialPageRoute<void>(
+    guestRoute<void>(
       builder: (_) => BookingDetailsScreen(
         course: _course!,
         branch: _branch!,
+        preferredDate: _date,
+        preferredTime: _time,
         repository: widget.repository,
+        draft: _draft,
+        onDraft: (DemoRequest d) => _draft = d,
       ),
     ),
   );
@@ -55,13 +81,18 @@ class _DemoRequestScreenState extends State<DemoRequestScreen> {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme text = Theme.of(context).textTheme;
     return BookingPage(
-      step: 0,
+      // Figma stepper: each of Course, Branch, Schedule ticks once chosen.
+      step: _course == null
+          ? 0
+          : _branch == null
+          ? 1
+          : 2,
       title: DemoRequestScreen.title,
       subtitle: 'Take your first step on the traditional path.',
-      ctaLabel: 'Continue',
-      onCta: _course != null && _branch != null ? _continue : null,
+      ctaLabel: 'Continue Booking',
+      onCta: _ready ? _continue : null,
       children: <Widget>[
-        const BookingSection('1. Select Your Course'),
+        const BookingSection('1. Select Your Discipline'),
         for (final Course c in CourseCatalog.courses)
           Padding(
             padding: const EdgeInsets.only(bottom: AppSpace.s),
@@ -71,7 +102,7 @@ class _DemoRequestScreenState extends State<DemoRequestScreen> {
               onTap: () => setState(() => _course = c),
             ),
           ),
-        const BookingSection('2. Preferred Branch'),
+        const BookingSection('2. Preferred Campus'),
         Wrap(
           spacing: AppSpace.s,
           runSpacing: AppSpace.s,
@@ -95,12 +126,50 @@ class _DemoRequestScreenState extends State<DemoRequestScreen> {
           ],
         ),
         const BookingSection('3. Date & Time'),
+        _DateField(
+          date: _date,
+          onTap: () async {
+            final DateTime? d = await showDatePicker(
+              context: context,
+              initialDate: _date ?? _days.first,
+              firstDate: _days.first,
+              lastDate: _days.last,
+              helpText: 'Preferred date',
+            );
+            if (d != null) setState(() => _date = d);
+          },
+        ),
+        const SizedBox(height: AppSpace.m),
+        Row(
+          children: <Widget>[
+            for (final PreferredTime t in PreferredTime.values) ...<Widget>[
+              if (t != PreferredTime.values.first)
+                const SizedBox(width: AppSpace.s),
+              Expanded(
+                child: _TimeChip(
+                  label: t.label,
+                  selected: _time == t,
+                  onTap: () => setState(() => _time = t),
+                ),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: AppSpace.m),
         const BookingNotice(
-          icon: Icons.event_outlined,
-          title: 'Scheduling opens soon',
+          icon: Icons.info_outline,
+          title: 'A preference, not a booked slot',
           message:
-              'Available demo dates and times will appear here once online '
-              'scheduling is live.',
+              'The academy confirms the actual date and time with you after '
+              'it receives your request.',
+        ),
+        const SizedBox(height: AppSpace.l),
+        Center(
+          child: Text(
+            'No commitment required. Explore at your pace.',
+            textAlign: TextAlign.center,
+            style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+          ),
         ),
       ],
     );
@@ -170,6 +239,100 @@ class _CourseOption extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Figma date field: sand, full date, gold calendar icon; opens a picker
+/// limited to the next 14 days.
+class _DateField extends StatelessWidget {
+  const _DateField({required this.date, required this.onTap});
+
+  final DateTime? date;
+  final VoidCallback onTap;
+
+  static const String hint = 'Choose a preferred date';
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme text = Theme.of(context).textTheme;
+    final DateTime? d = date;
+    return Semantics(
+      button: true,
+      label: d == null ? hint : 'Preferred date, ${dayLabel(d)}',
+      excludeSemantics: true,
+      child: Material(
+        color: scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpace.l,
+              vertical: AppSpace.l,
+            ),
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    d == null ? hint : longDayLabel(d),
+                    style: text.bodyLarge?.copyWith(
+                      color: d == null
+                          ? scheme.onSurfaceVariant
+                          : scheme.onSurface,
+                    ),
+                  ),
+                ),
+                Icon(Icons.calendar_month_outlined, color: scheme.secondary),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TimeChip extends StatelessWidget {
+  const _TimeChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: selected ? scheme.primary : scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Center(
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                  color: selected ? scheme.onPrimary : scheme.primary,
+                ),
+              ),
             ),
           ),
         ),

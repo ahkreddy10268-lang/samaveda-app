@@ -44,4 +44,21 @@ abstract final class AppPalette {
 
   /// Hero scrim: maroon at 45 % (Figma hero-banner overlay).
   static const Color heroScrim = Color(0x735C1A1B);
+
+  // Role Home redesign (Figma "SaMaVeDa — … Home" frames, Guest page).
+  /// Page canvas: warm blush.
+  static const Color blush50 = Color(0xFFFFF8F6);
+
+  /// Card fill on the blush canvas.
+  static const Color blush100 = Color(0xFFFDF1EC);
+
+  /// Tonal button, chip and inner-panel fill.
+  static const Color blush200 = Color(0xFFF8EBE6);
+
+  /// Hero gradient, top-left to bottom-right.
+  static const Color maroon600 = Color(0xFF6A1B29);
+  static const Color maroon800 = Color(0xFF4C0316);
+
+  /// Gold CTA fill; maroon text on it is 8.7:1.
+  static const Color gold300 = Color(0xFFF5C752);
 }

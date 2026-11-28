@@ -3,8 +3,58 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/form_page.dart';
 
-/// Booking steps shown in the progress row.
-const List<String> bookingSteps = <String>['Class', 'Details', 'Review'];
+const List<String> bookingWeekdays = <String>[
+  'Mon',
+  'Tue',
+  'Wed',
+  'Thu',
+  'Fri',
+  'Sat',
+  'Sun',
+];
+const List<String> bookingMonths = <String>[
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+/// "Sat, 28 Nov" for summaries.
+String dayLabel(DateTime d) =>
+    '${bookingWeekdays[d.weekday - 1]}, ${d.day} ${bookingMonths[d.month - 1]}';
+
+/// "Saturday, Nov 28, 2026", the Figma date-field format.
+String longDayLabel(DateTime d) =>
+    '${_weekdaysLong[d.weekday - 1]}, ${bookingMonths[d.month - 1]} '
+    '${d.day}, ${d.year}';
+
+const List<String> _weekdaysLong = <String>[
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
+
+/// Booking steps shown in the progress row: the Figma Course, Branch,
+/// Schedule and Review, plus Details (contact fields Figma leaves out).
+const List<String> bookingSteps = <String>[
+  'Course',
+  'Branch',
+  'Schedule',
+  'Details',
+  'Review',
+];
 
 /// One booking step: [FormPage] with the booking progress row.
 class BookingPage extends StatelessWidget {
@@ -39,8 +89,8 @@ class BookingPage extends StatelessWidget {
   );
 }
 
-/// Figma stepper: done = maroon disc with gold check, current = gold disc
-/// with its number, upcoming = sand disc; labels beside, short rules
+/// Figma stepper: done = maroon disc with gold check, current = maroon disc
+/// with its white number and a bold label (Blueprint C02), upcoming = sand disc; labels beside, short rules
 /// between. Wraps on narrow screens or large text.
 class BookingProgress extends StatelessWidget {
   const BookingProgress({super.key, required this.current});
@@ -72,10 +122,8 @@ class BookingProgress extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: i < current
+                    color: i <= current
                         ? scheme.primary
-                        : i == current
-                        ? tokens.ctaBackground
                         : scheme.surfaceContainer,
                   ),
                   child: i < current
@@ -84,7 +132,7 @@ class BookingProgress extends StatelessWidget {
                           '${i + 1}',
                           style: text.labelMedium?.copyWith(
                             color: i == current
-                                ? tokens.ctaForeground
+                                ? scheme.onPrimary
                                 : scheme.onSurfaceVariant,
                           ),
                         ),
@@ -93,8 +141,9 @@ class BookingProgress extends StatelessWidget {
                 Text(
                   bookingSteps[i],
                   style: text.labelMedium?.copyWith(
+                    fontWeight: i == current ? FontWeight.w700 : null,
                     color: i == current
-                        ? tokens.link
+                        ? scheme.primary
                         : i < current
                         ? scheme.primary
                         : scheme.onSurfaceVariant,

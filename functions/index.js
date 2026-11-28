@@ -31,6 +31,8 @@ const opts = { enforceAppCheck: !EMULATOR };
 const COURSES = ['vocal', 'violin', 'keyboard'];
 const BRANCHES = ['gachibowli', 'kondapur', 'nallagandla', 'miyapur', 'madinaguda'];
 const STAFF_ROLES = ['admin', 'staff', 'teacher'];
+const PREFERRED_TIMES = ['morning', 'afternoon', 'evening'];
+const PREFERRED_DAYS_AHEAD = 60;
 const RELATIONSHIPS = ['mother', 'father', 'guardian', 'other'];
 const ADMISSION_FLOW = {
   enquiry: ['demo_scheduled', 'applied', 'closed'],
@@ -86,6 +88,18 @@ function oneOf(v, list, field) {
 /** Indian mobile in E.164 (+91 then 10 digits starting 6–9). */
 const phone = (v) => text(v, 'phone', { min: 13, max: 13, pattern: /^\+91[6-9]\d{9}$/ });
 const email = (v) => text(v, 'email', { min: 5, max: 120, pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/ }).toLowerCase();
+
+/** A YYYY-MM-DD date from yesterday (time zones) to 60 days ahead. */
+function preferredDate(v) {
+  const s = text(v, 'preferredDate', { min: 10, max: 10, pattern: /^\d{4}-\d{2}-\d{2}$/ });
+  const day = Date.parse(`${s}T00:00:00Z`);
+  const today = Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate());
+  if (Number.isNaN(day) || new Date(day).toISOString().slice(0, 10) !== s
+      || day < today - 86400000 || day > today + PREFERRED_DAYS_AHEAD * 86400000) {
+    fail('invalid-argument', 'Choose a date within the next two months.');
+  }
+  return s;
+}
 
 function requireSynthetic(data) {
   if (!LIVE_PERSONAL_DATA && data.synthetic !== true) {
@@ -400,6 +414,9 @@ exports.submitDemoRequest = onCall(opts, async (req) => {
     contactName: name(d.contactName, 'name'),
     mobile,
     learnerFirstName: bookingFor === 'myChild' ? name(d.learnerFirstName, 'child name') : null,
+    // A preference only; the academy confirms the actual slot.
+    preferredDate: d.preferredDate == null ? null : preferredDate(d.preferredDate),
+    preferredTime: d.preferredTime == null ? null : oneOf(d.preferredTime, PREFERRED_TIMES, 'preferredTime'),
     status: 'new',
     synthetic: d.synthetic === true,
     createdAt: FieldValue.serverTimestamp(),

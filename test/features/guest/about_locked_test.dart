@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/core/content/media_ref.dart';
 import 'package:hemanthreddy/core/theme/app_theme.dart';
 import 'package:hemanthreddy/core/widgets/app_bottom_nav.dart';
-import 'package:hemanthreddy/core/widgets/draft_content.dart';
 import 'package:hemanthreddy/features/about/data/about_content.dart';
 import 'package:hemanthreddy/features/about/presentation/about_screen.dart';
 import 'package:hemanthreddy/features/branches/presentation/branch_detail_screen.dart';
@@ -37,7 +36,7 @@ Widget about() => AboutScreen(
   onBranchSelected: (_) {},
 );
 
-Finder get draftLabel => find.text(DraftContent.label.toUpperCase());
+Finder get draftLabel => find.text('DRAFT · NOT VERIFIED');
 
 void main() {
   group('About SaMaVeDa', () {
@@ -69,12 +68,14 @@ void main() {
       expect(draftLabel, findsNothing);
     });
 
-    testWidgets('review build: Figma story framed as Draft', (tester) async {
+    testWidgets('review build: Figma story shown without a badge', (
+      tester,
+    ) async {
       setViewport(tester, logical: const Size(412, 3200));
       await tester.pumpWidget(host(about(), policy: ContentPolicy.review));
       expect(find.textContaining('Founded in 2011'), findsOneWidget);
       expect(find.text('500+'), findsOneWidget);
-      expect(draftLabel, findsWidgets);
+      expect(draftLabel, findsNothing); // D76: no badge
       expect(find.textContaining('Saamaveda'), findsNothing);
     });
   });

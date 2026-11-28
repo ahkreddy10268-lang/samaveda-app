@@ -85,6 +85,9 @@ class _PeopleTabState extends State<PeopleTab> {
                   for (final GuardianRecord g in all)
                     if (_matches(g.displayName) || g.phone.contains(_query))
                       RecordTile(
+                        initial: g.displayName.isEmpty
+                            ? null
+                            : g.displayName[0],
                         title: g.displayName,
                         subtitle:
                             '${g.phone} · ${g.studentIds.length} '
@@ -105,25 +108,30 @@ class _PeopleTabState extends State<PeopleTab> {
             RecordStream<StudentRecord>(
               stream: ctx.repository.students(ctx.session),
               empty: 'No students yet.',
-              builder: (BuildContext context, List<StudentRecord> all) => Column(
-                children: <Widget>[
-                  for (final StudentRecord s
-                      in all..sort((a, b) => a.lastName.compareTo(b.lastName)))
-                    if (_matches(s.fullName))
-                      RecordTile(
-                        title: s.fullName,
-                        subtitle:
-                            '${branchName(s.branchId)} · ${s.courseIds.map(courseName).join(', ')}',
-                        chip: s.guardianIds.isEmpty
-                            ? const StatusChip('No guardian')
-                            : null,
-                        onTap: () => openPage(
-                          context,
-                          StudentDetail(ctx: ctx, studentId: s.id),
-                        ),
-                      ),
-                ],
-              ),
+              builder: (BuildContext context, List<StudentRecord> all) =>
+                  Column(
+                    children: <Widget>[
+                      for (final StudentRecord s
+                          in all
+                            ..sort((a, b) => a.lastName.compareTo(b.lastName)))
+                        if (_matches(s.fullName))
+                          RecordTile(
+                            initial: s.fullName.isEmpty ? null : s.fullName[0],
+                            title: s.fullName,
+                            subtitle: '${branchName(s.branchId)} Branch',
+                            tags: <String>[
+                              for (final String c in s.courseIds) courseName(c),
+                            ],
+                            chip: s.guardianIds.isEmpty
+                                ? const StatusChip('No guardian', strong: true)
+                                : null,
+                            onTap: () => openPage(
+                              context,
+                              StudentDetail(ctx: ctx, studentId: s.id),
+                            ),
+                          ),
+                    ],
+                  ),
             ),
           const SizedBox(height: 80),
         ],
@@ -153,7 +161,7 @@ class StudentDetail extends StatelessWidget {
       builder: (BuildContext context, AsyncSnapshot<StudentRecord?> snap) {
         final StudentRecord? s = snap.data;
         if (s == null) {
-          return const AdminPage(
+          return const DetailPage(
             title: 'Student',
             children: <Widget>[
               Padding(
@@ -163,7 +171,7 @@ class StudentDetail extends StatelessWidget {
             ],
           );
         }
-        return AdminPage(
+        return DetailPage(
           title: s.fullName,
           subtitle:
               '${branchName(s.branchId)} · ${s.courseIds.map(courseName).join(', ')}'
@@ -359,7 +367,7 @@ class GuardianDetail extends StatelessWidget {
           ?.where((GuardianRecord r) => r.id == guardianId)
           .firstOrNull;
       if (g == null) {
-        return const AdminPage(
+        return const DetailPage(
           title: 'Guardian',
           children: <Widget>[
             Padding(
@@ -369,7 +377,7 @@ class GuardianDetail extends StatelessWidget {
           ],
         );
       }
-      return AdminPage(
+      return DetailPage(
         title: g.displayName,
         subtitle:
             '${g.phone}${g.email == null ? '' : ' · ${g.email}'}'

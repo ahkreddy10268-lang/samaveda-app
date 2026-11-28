@@ -1,13 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/home_widgets.dart';
+
 import '../../../core/theme/app_tokens.dart';
-import '../../../core/widgets/detail_scaffold.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../branches/data/branch_catalog.dart';
 import '../../courses/data/course_catalog.dart';
 import '../../identity/data/identity_service.dart';
 import '../../identity/domain/session.dart';
 import '../data/academy_repository.dart';
+
+// Shared with other role shells; re-exported so admin files are unchanged.
+export '../../../core/widgets/detail_page.dart';
 
 String courseName(String id) => CourseCatalog.byId(id)?.name ?? id;
 String branchName(String id) => BranchCatalog.byId(id)?.name ?? id;
@@ -171,38 +175,6 @@ class _NoteDialogState extends State<_NoteDialog> {
   );
 }
 
-/// Asks the user to confirm a consequential change.
-Future<bool> confirm(
-  BuildContext context, {
-  required String title,
-  required String message,
-  required String action,
-  bool destructive = false,
-}) async =>
-    await showDialog<bool>(
-      context: context,
-      builder: (BuildContext ctx) => AlertDialog(
-        title: Text(title),
-        content: Text(message),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            style: destructive
-                ? FilledButton.styleFrom(
-                    backgroundColor: Theme.of(ctx).colorScheme.error,
-                  )
-                : null,
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(action),
-          ),
-        ],
-      ),
-    ) ??
-    false;
-
 /// Small pill label: maroon for active/positive, sand otherwise.
 class StatusChip extends StatelessWidget {
   const StatusChip(this.label, {super.key, this.strong = false});
@@ -230,7 +202,8 @@ class StatusChip extends StatelessWidget {
   }
 }
 
-/// A tappable record row: title, subtitle, trailing chip.
+/// A tappable record row (Figma Admin frames): optional initial disc, title,
+/// subtitle, optional [tags] and a trailing chip.
 class RecordTile extends StatelessWidget {
   const RecordTile({
     super.key,
@@ -238,6 +211,8 @@ class RecordTile extends StatelessWidget {
     required this.subtitle,
     this.chip,
     this.onTap,
+    this.initial,
+    this.tags = const <String>[],
   });
 
   final String title;
@@ -245,15 +220,20 @@ class RecordTile extends StatelessWidget {
   final Widget? chip;
   final VoidCallback? onTap;
 
+  /// First letter shown in a maroon disc; null for no disc.
+  final String? initial;
+  final List<String> tags;
+
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme text = Theme.of(context).textTheme;
+    final String? letter = initial;
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpace.s),
       child: Material(
         color: scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
+        borderRadius: BorderRadius.circular(AppRadius.lg + 4),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -266,6 +246,26 @@ class RecordTile extends StatelessWidget {
               ),
               child: Row(
                 children: <Widget>[
+                  if (letter != null && letter.isNotEmpty) ...<Widget>[
+                    ExcludeSemantics(
+                      child: Container(
+                        width: 44,
+                        height: 44,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: scheme.primary,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text(
+                          letter.toUpperCase(),
+                          style: text.titleLarge?.copyWith(
+                            color: AppTokens.of(context).ctaBackground,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpace.m),
+                  ],
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -277,6 +277,16 @@ class RecordTile extends StatelessWidget {
                             color: scheme.onSurfaceVariant,
                           ),
                         ),
+                        if (tags.isNotEmpty) ...<Widget>[
+                          const SizedBox(height: AppSpace.s),
+                          Wrap(
+                            spacing: AppSpace.s,
+                            runSpacing: AppSpace.xs,
+                            children: <Widget>[
+                              for (final String t in tags) HomeTag(t),
+                            ],
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -288,6 +298,60 @@ class RecordTile extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Counts in one tonal strip (Figma Admin "pipeline" and "roles" strips).
+class SummaryStrip extends StatelessWidget {
+  const SummaryStrip({super.key, required this.items});
+
+  /// (count, label) pairs.
+  final List<(int, String)> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme text = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        vertical: AppSpace.l,
+        horizontal: AppSpace.s,
+      ),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHigh,
+        borderRadius: BorderRadius.circular(AppRadius.lg + 4),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          for (final (int n, String label) in items)
+            Expanded(
+              child: Semantics(
+                label: '$n $label',
+                excludeSemantics: true,
+                child: Column(
+                  children: <Widget>[
+                    Text(
+                      '$n',
+                      style: text.titleLarge?.copyWith(
+                        fontFamily: text.labelLarge?.fontFamily,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: text.labelSmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -311,31 +375,16 @@ class RecordStream<T> extends StatelessWidget {
     stream: stream,
     builder: (BuildContext context, AsyncSnapshot<List<T>> snap) {
       if (snap.hasError) {
-        return Padding(
-          padding: const EdgeInsets.all(AppSpace.l),
-          child: Text(
-            "Couldn't load records. Check your connection.",
-            style: TextStyle(color: Theme.of(context).colorScheme.error),
-          ),
+        return const _ListNote(
+          icon: Icons.cloud_off_outlined,
+          text: "Couldn't load records. Check your connection.",
         );
       }
       final List<T>? data = snap.data;
-      if (data == null) {
-        return const Padding(
-          padding: EdgeInsets.all(AppSpace.xxl),
-          child: Center(child: CircularProgressIndicator()),
-        );
-      }
+      // Skeleton shaped like the rows it replaces (D34).
+      if (data == null) return const _ListSkeleton();
       if (data.isEmpty) {
-        return Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpace.l),
-          child: Text(
-            empty,
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-        );
+        return _ListNote(icon: Icons.inbox_outlined, text: empty);
       }
       return builder(context, data);
     },
@@ -382,82 +431,63 @@ List<String> branchesFor(ActiveSession s) => s.role == AppRole.admin
     ? <String>[for (final b in BranchCatalog.branches) b.id]
     : s.branches;
 
-/// Admin detail page: back button, Cormorant title, subtitle, scrolling
-/// [children], optional floating action.
-class AdminPage extends StatelessWidget {
-  const AdminPage({
-    super.key,
-    required this.title,
-    this.subtitle,
-    required this.children,
-    this.action,
-  });
+/// Opens [page] as a full-screen route.
+void openPage(BuildContext context, Widget page) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
-  final String title;
-  final String? subtitle;
-  final List<Widget> children;
-  final Widget? action;
+/// Compact designed empty/error note for record lists (review V-12).
+class _ListNote extends StatelessWidget {
+  const _ListNote({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
 
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final TextTheme text = Theme.of(context).textTheme;
-    final String? sub = subtitle;
-    return Scaffold(
-      floatingActionButton: action,
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpace.s,
-            AppSpace.s,
-            AppSpace.l,
-            96,
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(vertical: AppSpace.s),
+      padding: const EdgeInsets.all(AppSpace.l),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+      ),
+      child: Row(
+        children: <Widget>[
+          Icon(icon, color: scheme.secondary),
+          const SizedBox(width: AppSpace.m),
+          Expanded(
+            child: Text(
+              text,
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: scheme.onSurfaceVariant),
+            ),
           ),
-          children: <Widget>[
-            Align(
-              alignment: Alignment.centerLeft,
-              child: BackSquareButton(
-                tooltip: 'Back',
-                onPressed: () => Navigator.of(context).maybePop(),
-                background: scheme.surfaceContainer,
-                iconColor: scheme.primary,
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(left: AppSpace.s),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      title,
-                      style: text.displaySmall?.copyWith(
-                        color: scheme.primary,
-                        height: null,
-                      ),
-                    ),
-                  ),
-                  if (sub != null) ...<Widget>[
-                    const SizedBox(height: AppSpace.xs),
-                    Text(
-                      sub,
-                      style: text.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                  ...children,
-                ],
-              ),
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }
 }
 
-/// Opens [page] as a full-screen route.
-void openPage(BuildContext context, Widget page) =>
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+class _ListSkeleton extends StatelessWidget {
+  const _ListSkeleton();
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: 'Loading',
+    child: Column(
+      children: <Widget>[
+        for (int i = 0; i < 3; i++)
+          Container(
+            height: 64,
+            margin: const EdgeInsets.only(top: AppSpace.s),
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surfaceContainer,
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+            ),
+          ),
+      ],
+    ),
+  );
+}

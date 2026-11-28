@@ -6,9 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/brand_page.dart';
-import '../../../core/widgets/pill_button.dart';
 import '../../admin/data/academy_repository.dart';
 import '../../admin/presentation/admin_shell.dart';
+import '../../student/presentation/student_home.dart';
+import '../../teacher/presentation/teacher_home.dart';
 import '../../guardian/presentation/guardian_home.dart';
 import '../data/identity_service.dart';
 import '../domain/session.dart';
@@ -36,10 +37,15 @@ class SessionGate extends StatefulWidget {
     required this.service,
     required this.guest,
     this.repository,
+    this.welcome,
   });
 
   final IdentityService service;
   final Widget guest;
+
+  /// First run only: shown instead of [guest] while signed out, until the
+  /// person signs in or chooses to explore as a guest.
+  final Widget Function(VoidCallback onGuest)? welcome;
 
   /// Defaults to the Firestore repository.
   final AcademyRepository? repository;
@@ -52,6 +58,7 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
   late final AcademyRepository _repo = widget.repository ?? AcademyRepository();
   late final StreamSubscription<Session> _sub;
   Session _session = const SessionLoading();
+  late bool _showWelcome = widget.welcome != null;
 
   /// The account whose pages may be open; cleared when access ends.
   String? _activeUid;
@@ -87,7 +94,11 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
       Navigator.of(context).popUntil((Route<dynamic> r) => r.isFirst);
     }
     _activeUid = uid;
-    setState(() => _session = s);
+    setState(() {
+      _session = s;
+      // After any sign-in, a later sign-out lands on Guest Home.
+      if (s is ActiveSession) _showWelcome = false;
+    });
   }
 
   /// Disabled/expired: the account is already signed out; show the guest app.
@@ -115,7 +126,12 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
         builder: (BuildContext context) {
           return switch (session) {
             SessionLoading() => const _Loading(),
-            SignedOut() => widget.guest,
+            SignedOut() => switch (widget.welcome) {
+              final Widget Function(VoidCallback) w when _showWelcome => w(
+                () => setState(() => _showWelcome = false),
+              ),
+              _ => widget.guest,
+            },
             ActiveSession(role: AppRole.admin || AppRole.staff) => AdminShell(
               session: session,
               repository: _repo,
@@ -126,14 +142,12 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
               repository: _repo,
               onSignOut: signOut,
             ),
-            ActiveSession(:final AppRole role) => AccountStatusScreen(
-              icon: Icons.construction_outlined,
-              title: 'Welcome to SaMaVeDa',
-              message: role == AppRole.teacher
-                  ? 'Your Teacher workspace is being prepared. The academy will '
-                        'let you know when it opens.'
-                  : 'Your student space is being prepared. The academy will let '
-                        'you know when it opens.',
+            ActiveSession(role: AppRole.teacher) => TeacherHome(
+              session: session,
+              onSignOut: signOut,
+            ),
+            ActiveSession(role: AppRole.student) => StudentHome(
+              session: session,
               onSignOut: signOut,
             ),
             UnapprovedSession(:final String identifier) => AccountStatusScreen(
@@ -211,15 +225,13 @@ class AccountStatusScreen extends StatelessWidget {
               constraints: const BoxConstraints(
                 maxWidth: AppSize.contentMaxWidth,
               ),
-              child: Column(
-                children: <Widget>[
-                  BrandEmptyState(icon: icon, title: title, message: message),
-                  const SizedBox(height: AppSpace.xl),
-                  PillButton.outlined(
-                    label: signOutLabel,
-                    onPressed: onSignOut,
-                  ),
-                ],
+              // One full-width card that owns its action (D33).
+              child: BrandEmptyState(
+                icon: icon,
+                title: title,
+                message: message,
+                actionLabel: signOutLabel,
+                onAction: onSignOut,
               ),
             ),
           ),

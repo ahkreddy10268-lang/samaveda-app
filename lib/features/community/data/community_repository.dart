@@ -1,4 +1,5 @@
 import '../../../core/content/audience.dart';
+import '../../../core/content/media_ref.dart';
 import '../domain/community_post.dart';
 
 /// Guest-facing community feed: PUBLIC posts only.
@@ -35,12 +36,22 @@ abstract final class CommunityCatalog {
       kind: CommunityPostKind.recital,
       title: "Ananya's Violin Solo",
       body: 'Raaga Kalyani • Talam Adi',
+      // Figma reference photo: review builds only (unverified post).
+      image: MediaRef(
+        assetPath: 'assets/reference/figma/recital_violin.jpg',
+        semanticLabel: '',
+      ),
     ),
     CommunityPost(
       id: 'figma-recital-srinivas',
       kind: CommunityPostKind.recital,
       title: "Srinivas' Vocal Debut",
       body: 'Raaga Bhairavi • Varnam',
+      // Figma reference photo: review builds only (unverified post).
+      image: MediaRef(
+        assetPath: 'assets/reference/figma/recital_vocal.jpg',
+        semanticLabel: '',
+      ),
     ),
     CommunityPost(
       id: 'figma-testimonial-harika',
@@ -51,6 +62,11 @@ abstract final class CommunityCatalog {
           'raaga structures transformed completely. Truly a sacred '
           'experience.',
       attribution: 'Vocal Student • 2 Years',
+      // Figma reference photo: review builds only (unverified post).
+      image: MediaRef(
+        assetPath: 'assets/reference/figma/avatar_harika.jpg',
+        semanticLabel: '',
+      ),
     ),
   ];
 }

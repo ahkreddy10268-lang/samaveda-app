@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/content/media_ref.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/brand_lockup.dart';
 import '../../../core/widgets/replaceable_image.dart';
 import '../data/onboarding_content.dart';
 
@@ -95,19 +96,30 @@ class _SplashScreenState extends State<SplashScreen>
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      _LogoTile(logo: widget.logo),
-                      const SizedBox(height: AppSpace.xxl),
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          widget.brandName,
-                          textAlign: TextAlign.center,
-                          style: text.displaySmall?.copyWith(
-                            color: scheme.primary,
-                            letterSpacing: 1,
+                      if (widget.logo == null) ...<Widget>[
+                        const _LogoTile(logo: null),
+                        const SizedBox(height: AppSpace.xxl),
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            widget.brandName,
+                            textAlign: TextAlign.center,
+                            style: text.displaySmall?.copyWith(
+                              color: scheme.primary,
+                              letterSpacing: 1,
+                            ),
                           ),
                         ),
-                      ),
+                      ] else
+                        // The logo carries the name; it is the screen-reader
+                        // heading, with no text drawn under it.
+                        Semantics(
+                          header: true,
+                          label: widget.brandName,
+                          image: true,
+                          excludeSemantics: true,
+                          child: _LogoTile(logo: widget.logo),
+                        ),
                       const SizedBox(height: AppSpace.x3l),
                       const _LoadingDots(),
                     ],
@@ -132,6 +144,15 @@ class _LogoTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final MediaRef? mark = logo;
+    if (mark != null) {
+      return ExcludeSemantics(
+        child: SizedBox(
+          width: 280,
+          height: 280 / BrandLockup.logoAspect,
+          child: ReplaceableImage(media: mark, fit: BoxFit.contain),
+        ),
+      );
+    }
     return ExcludeSemantics(
       child: SizedBox.square(
         dimension: 180,

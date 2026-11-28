@@ -1,6 +1,7 @@
 import 'dart:io' show SocketException;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hemanthreddy/features/guest_home/presentation/guest_home_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/app/samaveda_app.dart';
 import 'package:hemanthreddy/core/content/audience.dart';
@@ -8,7 +9,6 @@ import 'package:hemanthreddy/core/content/media_ref.dart';
 import 'package:hemanthreddy/core/content/pending.dart';
 import 'package:hemanthreddy/core/theme/app_theme.dart';
 import 'package:hemanthreddy/core/widgets/app_bottom_nav.dart';
-import 'package:hemanthreddy/core/widgets/draft_content.dart';
 import 'package:hemanthreddy/features/booking/presentation/book_demo_screen.dart';
 import 'package:hemanthreddy/features/community/data/community_repository.dart';
 import 'package:hemanthreddy/features/community/domain/community_post.dart';
@@ -119,7 +119,7 @@ Widget host(
   ),
 );
 
-Finder get draftLabel => find.text(DraftContent.label.toUpperCase());
+Finder get draftLabel => find.text('DRAFT · NOT VERIFIED');
 
 void main() {
   group('Public boundary', () {
@@ -319,14 +319,14 @@ void main() {
   });
 
   group('Review builds (Figma samples as Draft)', () {
-    testWidgets('Events and detail show Figma content, framed', (tester) async {
+    testWidgets('Events and detail show Figma content', (tester) async {
       setViewport(tester, logical: const Size(412, 2400));
       await tester.pumpWidget(
         host(EventsScreen(today: today), policy: ContentPolicy.review),
       );
       await tester.pumpAndSettle();
       expect(find.text('Thyagaraja Aradhana Festival'), findsOneWidget);
-      expect(draftLabel, findsWidgets);
+      expect(draftLabel, findsNothing); // D76: no badge
 
       await tester.pumpWidget(
         host(
@@ -341,7 +341,7 @@ void main() {
         ),
       );
       expect(find.text('Guru Ravikiran'), findsOneWidget);
-      expect(find.textContaining('Figma sample event'), findsOneWidget);
+      expect(find.textContaining('Figma sample event'), findsNothing); // D76
     });
   });
 
@@ -359,12 +359,28 @@ void main() {
       );
       await tester.pump(testSplash + const Duration(milliseconds: 50));
       await tester.pumpAndSettle();
+      await enterAsGuest(tester);
     }
 
     testWidgets('Events → detail (tab bar stays) → course → Back → detail → '
         'Back → Events → Back → Home', (tester) async {
       await launchReview(tester);
       await tester.tap(find.text('Events'));
+      await tester.pumpAndSettle();
+      // Figma: the Events tab is the Community Hub; SEE ALL lists events.
+      final Finder seeAll = find.bySemanticsLabel('See all events').first;
+      await tester.scrollUntilVisible(
+        seeAll,
+        300,
+        scrollable: find
+            .descendant(
+              of: find.byType(CommunityScreen).first,
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(seeAll);
       await tester.pumpAndSettle();
       await tester.tap(
         find.widgetWithText(EventCard, 'Saraswati Puja Recital'),
@@ -401,9 +417,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(detail, findsNothing);
       expect(find.text('Events'), findsWidgets);
+      await tester.binding.handlePopRoute(); // → Community Hub (Events tab)
+      await tester.pumpAndSettle();
+      expect(find.text('Community Hub'), findsOneWidget);
       await tester.binding.handlePopRoute(); // → Home
       await tester.pumpAndSettle();
-      expect(find.text('Where Tradition Meets Excellence'), findsOneWidget);
+      expect(find.text(GuestHomeScreen.heroTitle), findsOneWidget);
     });
 
     testWidgets('Community → event opens in Events; Back returns to '

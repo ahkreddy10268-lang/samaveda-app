@@ -103,6 +103,11 @@ class _CoursesScreenState extends State<CoursesScreen> {
             child: _NoResults(
               query: _query.text.trim(),
               onBrowseAll: _browseAll,
+              popular: <String>[for (final Course c in widget.courses) c.name],
+              onSearch: (String q) => setState(() {
+                _query.text = q;
+                _filterId = null;
+              }),
             ),
           )
         else
@@ -499,13 +504,20 @@ class _CardDraft extends StatelessWidget {
   }
 }
 
-/// Figma `empty-state-container`. "Popular Searches" is left out: its
-/// suggestions include an unapproved course (Veena).
+/// Figma `empty-state-container`. "Popular Searches" lists the approved
+/// courses only (the Figma suggestions include Veena, which is not taught).
 class _NoResults extends StatelessWidget {
-  const _NoResults({required this.query, required this.onBrowseAll});
+  const _NoResults({
+    required this.query,
+    required this.onBrowseAll,
+    required this.popular,
+    required this.onSearch,
+  });
 
   final String query;
   final VoidCallback onBrowseAll;
+  final List<String> popular;
+  final ValueChanged<String> onSearch;
 
   @override
   Widget build(BuildContext context) {
@@ -572,6 +584,43 @@ class _NoResults extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 28),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(AppSpace.l),
+            decoration: BoxDecoration(
+              color: scheme.surfaceContainer,
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+            ),
+            child: Column(
+              children: <Widget>[
+                Text(
+                  'POPULAR SEARCHES',
+                  style: text.labelSmall?.copyWith(
+                    color: AppTokens.of(context).link,
+                    letterSpacing: 1,
+                  ),
+                ),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  children: <Widget>[
+                    for (final String q in popular)
+                      TextButton(
+                        onPressed: () => onSearch(q),
+                        style: TextButton.styleFrom(
+                          foregroundColor: scheme.primary,
+                          minimumSize: const Size(48, 48),
+                          textStyle: text.labelLarge?.copyWith(
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                        child: Text(q),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpace.xl),
           PillButton.outlined(
             label: 'Browse All Courses',
             onPressed: onBrowseAll,

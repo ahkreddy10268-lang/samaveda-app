@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hemanthreddy/features/guest/screens/my_journey_screen.dart';
+import 'package:hemanthreddy/features/identity/presentation/sign_in_screens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/app/samaveda_app.dart';
 import 'package:hemanthreddy/core/content/media_ref.dart';
@@ -33,8 +35,19 @@ void main() {
       await tester.pumpWidget(const SaMaVeDaApp(splashDuration: testSplash));
 
       expect(find.byType(SplashScreen), findsOneWidget);
-      expect(find.text('SaMaVeDa Music Academy'), findsOneWidget);
-      expect(find.text('S'), findsOneWidget, reason: 'logo placeholder');
+      expect(officialNameLabel, findsOneWidget);
+      expect(find.text('SaMaVeDa Music Academy'), findsNothing);
+      expect(find.text('S'), findsNothing, reason: 'the real logo replaces it');
+      expect(
+        find.byWidgetPredicate(
+          (Widget w) =>
+              w is Image &&
+              w.image is AssetImage &&
+              (w.image as AssetImage).assetName ==
+                  'assets/brand/saamaveda_logo.png',
+        ),
+        findsOneWidget,
+      );
       // Figma's unapproved wording is not used.
       expect(find.textContaining('SAAMAVEDA'), findsNothing);
       expect(
@@ -144,28 +157,26 @@ void main() {
 
   group('Finishing onboarding', () {
     for (final int page in <int>[0, 2]) {
-      testWidgets('Skip on page ${page + 1} opens Guest Home and is saved', (
-        tester,
-      ) async {
+      testWidgets('Skip on page ${page + 1} opens Login', (tester) async {
         setViewport(tester, logical: const Size(412, 915));
         await launchApp(tester, returningUser: false);
         for (int i = 0; i < page; i++) {
           await tapNext(tester);
         }
-        expect(await storedCompletion(), isNull);
 
         await tester.tap(skip);
         await tester.pumpAndSettle();
 
         expect(find.byType(OnboardingScreen), findsNothing);
+        expect(find.byType(SignInScreen), findsOneWidget);
+
+        await tester.tap(find.text('Guest'));
+        await tester.pumpAndSettle();
         expect(find.byType(GuestTabs), findsOneWidget);
-        expect(await storedCompletion(), isTrue);
       });
     }
 
-    testWidgets('Explore Academy opens Guest Home (Get Started)', (
-      tester,
-    ) async {
+    testWidgets('Explore Academy opens Login, then Guest Home', (tester) async {
       setViewport(tester, logical: const Size(412, 915));
       await launchApp(tester, returningUser: false);
       await tapNext(tester);
@@ -173,9 +184,11 @@ void main() {
 
       await tester.tap(find.text(OnboardingContent.explore));
       await tester.pumpAndSettle();
+      expect(find.byType(SignInScreen), findsOneWidget);
+      await tester.tap(find.text('Guest'));
+      await tester.pumpAndSettle();
 
       expect(find.byType(GuestTabs), findsOneWidget);
-      expect(await storedCompletion(), isTrue);
       // Back from Guest Home must not return to onboarding.
       expect(find.byType(OnboardingScreen), findsNothing);
     });
@@ -191,7 +204,6 @@ void main() {
       await tester.tap(find.text(OnboardingContent.bookDemo));
       await tester.pumpAndSettle();
       expect(find.byType(DemoRequestScreen), findsOneWidget);
-      expect(await storedCompletion(), isTrue);
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
@@ -199,7 +211,9 @@ void main() {
       expect(find.byType(GuestTabs), findsOneWidget);
     });
 
-    testWidgets('next launch after finishing skips onboarding', (tester) async {
+    testWidgets('every signed-out launch shows onboarding again (D77)', (
+      tester,
+    ) async {
       setViewport(tester, logical: const Size(412, 915));
       await launchApp(tester, returningUser: false);
       await tester.tap(skip);
@@ -210,8 +224,8 @@ void main() {
       await tester.pumpWidget(const SaMaVeDaApp(splashDuration: testSplash));
       await tester.pump(testSplash + const Duration(milliseconds: 50));
       await tester.pumpAndSettle();
-      expect(find.byType(OnboardingScreen), findsNothing);
-      expect(find.byType(GuestTabs), findsOneWidget);
+      expect(find.byType(OnboardingScreen), findsOneWidget);
+      expect(find.byType(GuestTabs), findsNothing);
     });
 
     testWidgets('My Journey › View introduction replays it, Skip returns', (
@@ -222,6 +236,17 @@ void main() {
       await tester.tap(find.text('Journey'));
       await tester.pumpAndSettle();
 
+      await tester.scrollUntilVisible(
+        find.text('View introduction'),
+        300,
+        scrollable: find
+            .descendant(
+              of: find.byType(MyJourneyScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.text('View introduction'));
       await tester.pumpAndSettle();
       expect(find.text(pages[0].title), findsOneWidget);
@@ -229,7 +254,7 @@ void main() {
       await tester.tap(skip);
       await tester.pumpAndSettle();
       expect(find.byType(OnboardingScreen), findsNothing);
-      expect(find.text('My Journey'), findsOneWidget);
+      expect(find.byType(MyJourneyScreen), findsOneWidget);
     });
   });
 

@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/widgets/draft_content.dart';
+
 import '../../../core/content/pending.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/brand_backdrop.dart';
 import '../../../core/widgets/detail_scaffold.dart';
-import '../../../core/widgets/draft_content.dart';
 import '../../../core/widgets/replaceable_image.dart';
 import '../data/branch_catalog.dart';
 import '../domain/branch.dart';
@@ -19,12 +20,16 @@ class BranchesScreen extends StatelessWidget {
     super.key,
     required this.onBranchSelected,
     required this.onBack,
-    this.branches = BranchCatalog.branches,
+    this.branches,
   });
 
   final ValueChanged<Branch> onBranchSelected;
   final VoidCallback onBack;
-  final List<Branch> branches;
+
+  /// Defaults to the Figma listing order.
+  final List<Branch>? branches;
+
+  List<Branch> get _shown => branches ?? BranchCatalog.listingOrder;
 
   @override
   Widget build(BuildContext context) {
@@ -86,7 +91,7 @@ class BranchesScreen extends StatelessWidget {
             AppSpace.xxl,
           ),
           sliver: SliverList.separated(
-            itemCount: branches.length,
+            itemCount: _shown.length,
             separatorBuilder: (_, _) => const SizedBox(height: AppSpace.l),
             itemBuilder: (BuildContext context, int i) => Center(
               child: ConstrainedBox(
@@ -94,9 +99,9 @@ class BranchesScreen extends StatelessWidget {
                   maxWidth: AppSize.contentMaxWidth,
                 ),
                 child: BranchCard(
-                  branch: branches[i],
+                  branch: _shown[i],
                   seed: i,
-                  onTap: () => onBranchSelected(branches[i]),
+                  onTap: () => onBranchSelected(_shown[i]),
                 ),
               ),
             ),
@@ -157,16 +162,19 @@ class BranchCard extends StatelessWidget {
                         style: text.titleLarge?.copyWith(fontSize: 20),
                       ),
                     ),
-                    if (address != null &&
-                        DraftContent.visible(
-                          context,
-                          verified: address.verified,
-                        )) ...<Widget>[
+                    if (address != null) ...<Widget>[
                       const SizedBox(height: AppSpace.s),
-                      DraftContent(
-                        verified: address.verified,
-                        child: Text(address.value, style: text.bodySmall),
-                      ),
+                      // Exact design text; unconfirmed addresses say so.
+                      Text(address.value, style: text.bodySmall),
+                      // Owner review builds show no badge (D76).
+                      if (!address.verified && !DraftContent.visible(context))
+                        Text(
+                          'Address to be confirmed',
+                          style: text.labelSmall?.copyWith(
+                            color: AppTokens.of(context).link,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                     ],
                     const SizedBox(height: AppSpace.m),
                     Align(

@@ -99,6 +99,13 @@ class AcademyRepository {
     StudentRecord.fromJson,
   );
 
+  /// A guardian's own links (relationship and consent per child). Filtered
+  /// by guardianId so the query matches the rules.
+  Stream<List<GuardianLink>> linksOfGuardian(String guardianId) => _list(
+    _db.collection('guardianLinks').where('guardianId', isEqualTo: guardianId),
+    (_, Json d) => GuardianLink.fromJson(d),
+  );
+
   // ----------------------------------------------------------------- writes
 
   Future<Json> _call(String name, Json data) async {

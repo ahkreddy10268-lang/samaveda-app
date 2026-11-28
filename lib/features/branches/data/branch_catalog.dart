@@ -47,6 +47,18 @@ abstract final class BranchCatalog {
     ),
   ];
 
+  /// The order of Figma `screen-branch-listing` (`12652:21372`).
+  static List<Branch> get listingOrder => <Branch>[
+    for (final String id in const <String>[
+      'gachibowli',
+      'kondapur',
+      'miyapur',
+      'madinaguda',
+      'nallagandla',
+    ])
+      ?byId(id),
+  ];
+
   static Branch? byId(String id) {
     for (final Branch b in branches) {
       if (b.id == id) return b;

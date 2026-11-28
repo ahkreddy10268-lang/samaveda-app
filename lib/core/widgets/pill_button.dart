@@ -9,17 +9,29 @@ class PillButton extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPressed,
-  }) : filled = true;
+  }) : filled = true,
+       demo = false;
 
   const PillButton.outlined({
     super.key,
     required this.label,
     required this.onPressed,
-  }) : filled = false;
+  }) : filled = false,
+       demo = false;
+
+  /// The guest demo CTA ("Book a Free Demo Class"): always the gold pill,
+  /// wherever it appears (design decision D27).
+  const PillButton.cta({
+    super.key,
+    required this.label,
+    required this.onPressed,
+  }) : filled = true,
+       demo = true;
 
   final String label;
   final VoidCallback? onPressed;
   final bool filled;
+  final bool demo;
 
   @override
   Widget build(BuildContext context) {
@@ -28,14 +40,18 @@ class PillButton extends StatelessWidget {
         ?.copyWith(fontWeight: FontWeight.w700);
     const Size size = Size.fromHeight(52);
     final OutlinedBorder shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(AppRadius.xl),
+      borderRadius: BorderRadius.circular(AppRadius.md + 2),
     );
     return filled
         ? FilledButton(
             onPressed: onPressed,
             style: FilledButton.styleFrom(
-              backgroundColor: scheme.primary,
-              foregroundColor: scheme.onPrimary,
+              backgroundColor: demo
+                  ? AppTokens.of(context).ctaBackground
+                  : scheme.primary,
+              foregroundColor: demo
+                  ? AppTokens.of(context).ctaForeground
+                  : scheme.onPrimary,
               minimumSize: size,
               shape: shape,
               textStyle: text,

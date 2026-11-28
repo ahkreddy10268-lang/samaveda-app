@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../guest/data/figma_drafts.dart';
+import '../../guest/screens/figma_draft_views.dart';
+
 import '../../../core/content/pending.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/brand_backdrop.dart';
@@ -83,6 +86,7 @@ class EventDetailScreen extends StatelessWidget {
     return DetailScaffold(
       ctaLabel: ctaLabel,
       onCta: onBookDemo,
+      demoCta: true,
       slivers: <Widget>[
         SliverToBoxAdapter(
           child: DetailHero(
@@ -103,18 +107,6 @@ class EventDetailScreen extends StatelessWidget {
         ),
         SliverList.list(
           children: <Widget>[
-            if (!event.verified)
-              padded(
-                const Padding(
-                  padding: EdgeInsets.only(top: AppSpace.l),
-                  child: DraftContent(
-                    child: Text(
-                      'Figma sample event: not an academy event. Shown in '
-                      'content-review builds only.',
-                    ),
-                  ),
-                ),
-              ),
             _Facts(event: event, padded: padded),
             section<String>(
               event.about,
@@ -130,7 +122,7 @@ class EventDetailScreen extends StatelessWidget {
             ),
             section<List<(String, String)>>(
               event.performers,
-              'Performers',
+              'Guest Performers',
               (List<(String, String)> v) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
@@ -138,16 +130,28 @@ class EventDetailScreen extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(bottom: AppSpace.s),
                       child: MergeSemantics(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Row(
                           children: <Widget>[
-                            Text(name, style: text.titleMedium),
-                            Text(
-                              role,
-                              style: text.bodySmall?.copyWith(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurfaceVariant,
+                            // Figma portrait (draft section, review only).
+                            for (final DraftGuru g in FigmaDrafts.faculty)
+                              if (g.name.endsWith(name)) ...<Widget>[
+                                DraftAvatar(g.photo, size: 44),
+                                const SizedBox(width: AppSpace.m),
+                              ],
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  Text(name, style: text.titleMedium),
+                                  Text(
+                                    role,
+                                    style: text.bodySmall?.copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],

@@ -8,7 +8,9 @@ import '../domain/guest_home_content.dart';
 /// - Courses: only the confirmed names Vocal, Violin, Keyboard. The detailed
 ///   Figma titles and descriptions wait for approval.
 /// - CTA wording exactly "Book a Free Demo Class".
-/// - No faculty, no "Why choose" claims until verified.
+/// - No faculty until verified. "Why choose" keeps the Figma rows but holds
+///   only verified facts (D74): the Figma claims (lineage gurus, Vedic
+///   curriculum, sabha performances) await approval.
 /// - Hero and course images are the Figma references, not yet cleared for
 ///   release (`approvedForRelease: false`).
 ///
@@ -17,6 +19,12 @@ import '../domain/guest_home_content.dart';
 abstract final class GuestHomeContentSource {
   static const GuestHomeContent approved = GuestHomeContent(
     brandName: 'SaMaVeDa Music Academy',
+    // Supplied by the academy owner; background removed for use on any colour.
+    logo: MediaRef(
+      assetPath: 'assets/brand/saamaveda_logo.png',
+      semanticLabel: 'SaMaVeDa Music Academy logo',
+      approvedForRelease: true,
+    ),
     hero: HeroContent(
       eyebrow: 'Founded on devotion',
       title: 'Where Tradition Meets Excellence',
@@ -26,6 +34,23 @@ abstract final class GuestHomeContentSource {
         semanticLabel: '',
       ),
     ),
+    highlights: <Highlight>[
+      Highlight(
+        title: 'Three courses',
+        body: 'Vocal, Violin and Keyboard, taught by the academy gurus.',
+        icon: HighlightIcon.curriculum,
+      ),
+      Highlight(
+        title: 'Five branches',
+        body: 'Gachibowli, Kondapur, Nallagandla, Miyapur and Madinaguda.',
+        icon: HighlightIcon.star,
+      ),
+      Highlight(
+        title: 'A free demo class',
+        body: 'Hear a class for yourself before you decide.',
+        icon: HighlightIcon.star,
+      ),
+    ],
     featuredCourses: <CourseSummary>[
       CourseSummary(
         id: 'vocal',

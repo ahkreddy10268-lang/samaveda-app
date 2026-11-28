@@ -1,7 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/guest_theme.dart';
+
 import '../../app/guest_shell.dart';
 import '../../app/samaveda_app.dart';
+import '../booking/presentation/booking_result_screen.dart';
+import '../booking/presentation/open_demo_booking.dart';
+import '../faculty/presentation/faculty_screen.dart';
 import '../guest_home/data/guest_home_content_source.dart';
 import '../courses/data/course_catalog.dart';
 import '../courses/domain/course.dart';
@@ -16,7 +21,10 @@ import '../events/domain/academy_event.dart';
 import '../events/presentation/event_detail_screen.dart';
 import '../events/presentation/events_screen.dart';
 import '../about/presentation/about_screen.dart';
+import '../identity/presentation/session_gate.dart';
+import '../identity/presentation/sign_in_screens.dart';
 import 'screens/locked_feature_screen.dart';
+import 'screens/guest_info_screens.dart';
 import 'screens/my_journey_screen.dart';
 
 /// Guest tab state: owns the selected tab and routes Guest Home actions.
@@ -37,6 +45,13 @@ class _CoursePage extends _TabPage {
   final Course course;
 }
 
+/// An original info frame (FAQ, Contact, Testimonials, Legal, Moments)
+/// shown above a tab so the bottom navigation stays, as in Figma.
+class _InfoPage extends _TabPage {
+  const _InfoPage(this.builder);
+  final Widget Function() builder;
+}
+
 class _BranchesPage extends _TabPage {
   const _BranchesPage();
 }
@@ -48,6 +63,10 @@ class _BranchPage extends _TabPage {
 
 class _AboutPage extends _TabPage {
   const _AboutPage();
+}
+
+class _FacultyPage extends _TabPage {
+  const _FacultyPage();
 }
 
 class _EventPage extends _TabPage {
@@ -63,9 +82,26 @@ class _GuestTabsState extends State<GuestTabs> {
   static const int _journeyTab = 4;
   int _selectedIndex = _homeTab;
 
+  void _exploreCourses() => _select(_coursesTab);
+
+  @override
+  void initState() {
+    super.initState();
+    BookingResultScreen.exploreCourses = _exploreCourses;
+  }
+
+  @override
+  void dispose() {
+    if (BookingResultScreen.exploreCourses == _exploreCourses) {
+      BookingResultScreen.exploreCourses = null;
+    }
+    super.dispose();
+  }
+
   /// Pages open above each tab's root, and the tab Back returns to once a
   /// tab's pages are all closed (e.g. Community after an event opened there).
   final Map<int, List<_TabPage>> _stacks = <int, List<_TabPage>>{
+    _homeTab: <_TabPage>[],
     _coursesTab: <_TabPage>[],
     _eventsTab: <_TabPage>[],
     _journeyTab: <_TabPage>[],
@@ -104,7 +140,7 @@ class _GuestTabsState extends State<GuestTabs> {
 
   /// Guests cannot open Learning or Scheduling: explain and redirect.
   void _openLocked(LockedFeature feature) => Navigator.of(context).push(
-    MaterialPageRoute<void>(
+    guestRoute<void>(
       builder: (BuildContext routeContext) => LockedFeatureScreen(
         feature: feature,
         onBookDemo: () => _bookDemo(),
@@ -131,6 +167,7 @@ class _GuestTabsState extends State<GuestTabs> {
   );
 
   Widget _page(_TabPage page) => switch (page) {
+    _InfoPage(:final Widget Function() builder) => builder(),
     _CoursePage(:final Course course) => CourseDetailScreen(
       course: course,
       onBack: _pop,
@@ -149,11 +186,44 @@ class _GuestTabsState extends State<GuestTabs> {
       onCourseSelected: (c) => _openCourse(c.id, from: _coursesTab),
       onBranchSelected: (b) => _openBranch(b, from: _coursesTab),
     ),
-    _AboutPage() => AboutScreen(
+    _FacultyPage() => FacultyScreen(
       onBack: _pop,
       onBookDemo: () => _bookDemo(),
-      onCourseSelected: (c) => _openCourse(c.id, from: _journeyTab),
-      onBranchSelected: (b) => _openBranch(b, from: _journeyTab),
+      onExploreCourses: () => _select(_coursesTab),
+      onFindBranch: () =>
+          _push(const _BranchesPage(), tab: _coursesTab, from: _selectedIndex),
+    ),
+    _AboutPage() => AboutScreen(
+      onBack: _pop,
+      onOpenFaculty: () => _push(
+        const _FacultyPage(),
+        tab: _selectedIndex,
+        from: _selectedIndex,
+      ),
+      onOpenEvents: () => _select(_eventsTab),
+      onOpenCommunity: () => _select(_communityTab),
+      onTestimonials: () => _push(
+        _InfoPage(() => const TestimonialsScreen()),
+        tab: _selectedIndex,
+        from: _selectedIndex,
+      ),
+      onContact: () => _push(
+        _InfoPage(
+          () => ContactAcademyScreen(
+            onBranchSelected: (b) => _openBranch(b, from: _selectedIndex),
+          ),
+        ),
+        tab: _selectedIndex,
+        from: _selectedIndex,
+      ),
+      onLegal: () => _push(
+        _InfoPage(() => const LegalInformationScreen()),
+        tab: _selectedIndex,
+        from: _selectedIndex,
+      ),
+      onBookDemo: () => _bookDemo(),
+      onCourseSelected: (c) => _openCourse(c.id, from: _selectedIndex),
+      onBranchSelected: (b) => _openBranch(b, from: _selectedIndex),
     ),
     _EventPage(:final AcademyEvent event) => EventDetailScreen(
       event: event,
@@ -188,56 +258,131 @@ class _GuestTabsState extends State<GuestTabs> {
         if (didPop) return;
         _current.isNotEmpty ? _pop() : _select(_homeTab);
       },
-      child: GuestShell(
-        selectedIndex: _selectedIndex,
-        onTabSelected: _select,
-        body: IndexedStack(
-          index: _selectedIndex,
-          children: <Widget>[
-            GuestHomeScreen(
-              content: GuestHomeContentSource.approved,
-              onBookDemo: () => _bookDemo(),
-              onViewAllCourses: () => _select(_coursesTab),
-              onCourseSelected: (c) => _openCourse(c.id, from: _homeTab),
-            ),
-            _tab(
-              _coursesTab,
-              CoursesScreen(
-                onCourseSelected: (c) => _openCourse(c.id, from: _coursesTab),
-                onBranchesSelected: () => _push(
-                  const _BranchesPage(),
-                  tab: _coursesTab,
-                  from: _coursesTab,
+      child: GuestTheme(
+        child: GuestShell(
+          selectedIndex: _selectedIndex,
+          onTabSelected: _select,
+          body: IndexedStack(
+            index: _selectedIndex,
+            children: <Widget>[
+              _tab(
+                _homeTab,
+                GuestHomeScreen(
+                  content: GuestHomeContentSource.approved,
+                  onBookDemo: () => _bookDemo(),
+                  onViewAllCourses: () => _select(_coursesTab),
+                  onCourseSelected: (c) => _openCourse(c.id, from: _homeTab),
+                  onOpenFaculty: () => _push(
+                    const _FacultyPage(),
+                    tab: _homeTab,
+                    from: _homeTab,
+                  ),
+                  onSignIn: () => Navigator.of(context).push(
+                    guestRoute<void>(
+                      builder: (_) =>
+                          SignInScreen(service: IdentityScope.of(context)),
+                    ),
+                  ),
+                  onBranchSelected: (b) => _openBranch(b, from: _homeTab),
+                  onOpenEvents: () => _select(_eventsTab),
                 ),
               ),
-            ),
-            _tab(
-              _eventsTab,
-              EventsScreen(
-                onBookDemo: () => _bookDemo(),
-                onEventSelected: (e) => _openEvent(e, from: _eventsTab),
-              ),
-            ),
-            CommunityScreen(
-              onBookDemo: () => _bookDemo(),
-              onEventSelected: (e) => _openEvent(e, from: _communityTab),
-              onViewEvents: () => _select(_eventsTab),
-            ),
-            _tab(
-              _journeyTab,
-              MyJourneyScreen(
-                onBookDemo: () => _bookDemo(),
-                onViewIntroduction: () => replayOnboarding(context),
-                onAbout: () => _push(
-                  const _AboutPage(),
-                  tab: _journeyTab,
-                  from: _journeyTab,
+              _tab(
+                _coursesTab,
+                CoursesScreen(
+                  onCourseSelected: (c) => _openCourse(c.id, from: _coursesTab),
+                  onBranchesSelected: () => _push(
+                    const _BranchesPage(),
+                    tab: _coursesTab,
+                    from: _coursesTab,
+                  ),
                 ),
-                onLearning: () => _openLocked(LockedFeature.learning),
-                onSchedule: () => _openLocked(LockedFeature.schedule),
               ),
-            ),
-          ],
+              // Figma: the Events tab opens the Community Hub (D74).
+              _tab(
+                _eventsTab,
+                CommunityScreen(
+                  onBookDemo: () => _bookDemo(),
+                  onEventSelected: (e) => _openEvent(e, from: _eventsTab),
+                  onViewEvents: () => _push(
+                    _InfoPage(
+                      () => EventsScreen(
+                        onBookDemo: () => _bookDemo(),
+                        onEventSelected: (e) => _openEvent(e, from: _eventsTab),
+                        onViewBranches: () => _push(
+                          const _BranchesPage(),
+                          tab: _coursesTab,
+                          from: _eventsTab,
+                        ),
+                      ),
+                    ),
+                    tab: _eventsTab,
+                    from: _eventsTab,
+                  ),
+                  onOpenMoments: () => _push(
+                    _InfoPage(() => const AcademyMomentsScreen()),
+                    tab: _eventsTab,
+                    from: _eventsTab,
+                  ),
+                ),
+              ),
+              CommunityScreen(
+                onBookDemo: () => _bookDemo(),
+                onEventSelected: (e) => _openEvent(e, from: _communityTab),
+                onViewEvents: () => _push(
+                  _InfoPage(
+                    () => EventsScreen(
+                      onBookDemo: () => _bookDemo(),
+                      onEventSelected: (e) => _openEvent(e, from: _eventsTab),
+                      onViewBranches: () => _push(
+                        const _BranchesPage(),
+                        tab: _coursesTab,
+                        from: _eventsTab,
+                      ),
+                    ),
+                  ),
+                  tab: _eventsTab,
+                  from: _communityTab,
+                ),
+                onOpenMoments: () => _push(
+                  _InfoPage(() => const AcademyMomentsScreen()),
+                  tab: _eventsTab,
+                  from: _communityTab,
+                ),
+              ),
+              _tab(
+                _journeyTab,
+                MyJourneyScreen(
+                  onBookDemo: () => _bookDemo(),
+                  onViewIntroduction: () => replayOnboarding(context),
+                  onCourses: () => _select(_coursesTab),
+                  onFaculty: () => _push(
+                    const _FacultyPage(),
+                    tab: _journeyTab,
+                    from: _journeyTab,
+                  ),
+                  onCommunity: () => _select(_communityTab),
+                  onFaq: () => _push(
+                    _InfoPage(() => const CourseFaqScreen()),
+                    tab: _journeyTab,
+                    from: _journeyTab,
+                  ),
+                  onAbout: () => _push(
+                    const _AboutPage(),
+                    tab: _journeyTab,
+                    from: _journeyTab,
+                  ),
+                  onBranches: () => _push(
+                    const _BranchesPage(),
+                    tab: _coursesTab,
+                    from: _journeyTab,
+                  ),
+                  onLearning: () => _openLocked(LockedFeature.learning),
+                  onSchedule: () => _openLocked(LockedFeature.schedule),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

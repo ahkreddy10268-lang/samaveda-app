@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/core/theme/app_theme.dart';
-import 'package:hemanthreddy/core/widgets/draft_content.dart';
 import 'package:hemanthreddy/features/courses/presentation/course_detail_screen.dart';
 import 'package:hemanthreddy/features/courses/presentation/courses_screen.dart';
 import 'package:hemanthreddy/features/community/presentation/community_screen.dart';
@@ -87,11 +86,7 @@ void main() {
       ]) {
         await tester.tap(find.text(tab));
         await tester.pumpAndSettle();
-        expect(
-          find.text(DraftContent.label.toUpperCase()),
-          findsNothing,
-          reason: tab,
-        );
+        expect(find.text('DRAFT · NOT VERIFIED'), findsNothing, reason: tab);
       }
     });
 

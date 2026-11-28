@@ -79,17 +79,22 @@ class GuardianLink {
     required this.studentId,
     required this.guardianId,
     required this.relationship,
+    this.consentVersion,
   });
 
   factory GuardianLink.fromJson(Json d) => GuardianLink(
     studentId: d['studentId'] as String? ?? '',
     guardianId: d['guardianId'] as String? ?? '',
     relationship: d['relationship'] as String? ?? '',
+    consentVersion: (d['consent'] as Map?)?['version'] as String?,
   );
 
   final String studentId;
   final String guardianId;
   final String relationship;
+
+  /// Approved consent version the guardian accepted; null = not given.
+  final String? consentVersion;
 }
 
 /// Admission statuses and their allowed next steps (mirrors the server).

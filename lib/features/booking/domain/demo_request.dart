@@ -4,10 +4,21 @@ import 'package:flutter/foundation.dart';
 /// child; the child's details are limited to a first name.
 enum BookingFor { myself, myChild }
 
+/// A preferred part of the day. Not a slot: the academy confirms the time.
+enum PreferredTime {
+  morning('Morning'),
+  afternoon('Afternoon'),
+  evening('Evening');
+
+  const PreferredTime(this.label);
+  final String label;
+}
+
 /// A guest's free demo class request. Holds only what the academy needs to
-/// call back: course, branch, a contact name, a mobile number and, when
-/// booking for a child, the child's first name. No dates or times: real
-/// availability is not connected yet.
+/// call back: course, branch, a contact name, a mobile number, an optional
+/// preferred day and part of the day and, when booking for a child, the
+/// child's first name. The preference is not availability; nothing is
+/// scheduled until the academy confirms.
 @immutable
 class DemoRequest {
   const DemoRequest({
@@ -17,6 +28,8 @@ class DemoRequest {
     required this.contactName,
     required this.mobile,
     this.learnerFirstName,
+    this.preferredDate,
+    this.preferredTime,
   });
 
   final String courseId;
@@ -29,6 +42,24 @@ class DemoRequest {
   /// Normalised 10-digit Indian mobile number.
   final String mobile;
   final String? learnerFirstName;
+  final DateTime? preferredDate;
+  final PreferredTime? preferredTime;
+
+  DemoRequest copyWith({
+    String? courseId,
+    String? branchId,
+    DateTime? preferredDate,
+    PreferredTime? preferredTime,
+  }) => DemoRequest(
+    courseId: courseId ?? this.courseId,
+    branchId: branchId ?? this.branchId,
+    bookingFor: bookingFor,
+    contactName: contactName,
+    mobile: mobile,
+    learnerFirstName: learnerFirstName,
+    preferredDate: preferredDate ?? this.preferredDate,
+    preferredTime: preferredTime ?? this.preferredTime,
+  );
 
   Map<String, Object?> toJson() => <String, Object?>{
     'courseId': courseId,
@@ -37,6 +68,8 @@ class DemoRequest {
     'contactName': contactName,
     'mobile': mobile,
     'learnerFirstName': learnerFirstName,
+    if (preferredDate case final DateTime d) 'preferredDate': isoDay(d),
+    if (preferredTime case final PreferredTime t) 'preferredTime': t.name,
   };
 }
 
@@ -61,3 +94,9 @@ class DemoRequestNotConnected extends SubmissionResult {
 class DemoRequestFailed extends SubmissionResult {
   const DemoRequestFailed();
 }
+
+/// `YYYY-MM-DD` for a calendar day (the server's format).
+String isoDay(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-'
+    '${d.month.toString().padLeft(2, '0')}-'
+    '${d.day.toString().padLeft(2, '0')}';

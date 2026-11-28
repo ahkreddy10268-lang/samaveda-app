@@ -1,18 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hemanthreddy/features/guest_home/presentation/guest_home_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/core/content/media_ref.dart';
 import 'package:hemanthreddy/core/content/pending.dart';
 import 'package:hemanthreddy/core/theme/app_theme.dart';
 import 'package:hemanthreddy/core/widgets/app_bottom_nav.dart';
 import 'package:hemanthreddy/core/widgets/brand_backdrop.dart';
-import 'package:hemanthreddy/core/widgets/draft_content.dart';
 import 'package:hemanthreddy/features/branches/data/branch_catalog.dart';
 import 'package:hemanthreddy/features/branches/domain/branch.dart';
 import 'package:hemanthreddy/features/branches/presentation/branch_detail_screen.dart';
 import 'package:hemanthreddy/features/branches/presentation/branches_screen.dart';
 import 'package:hemanthreddy/features/courses/presentation/course_detail_screen.dart';
 import 'package:hemanthreddy/features/booking/presentation/book_demo_screen.dart';
-import 'package:hemanthreddy/features/guest_home/presentation/widgets/course_card.dart';
 
 import '../../helpers/first_run.dart';
 import '../../helpers/test_app.dart';
@@ -24,7 +23,7 @@ Finder get branchCards => find.byType(BranchCard);
 Finder get listing => find.byType(BranchesScreen);
 Finder get detail => find.byType(BranchDetailScreen);
 Finder get entry => find.bySemanticsLabel('Our Branches');
-Finder get draftLabel => find.text(DraftContent.label.toUpperCase());
+Finder get draftLabel => find.text('DRAFT · NOT VERIFIED');
 
 Future<void> back(WidgetTester tester) async {
   expect(await tester.binding.handlePopRoute(), isTrue);
@@ -47,7 +46,8 @@ Future<void> openBranches(WidgetTester tester) async {
 Future<void> openBranch(WidgetTester tester, Branch b) async {
   final Finder card = find.descendant(
     of: listing,
-    matching: find.bySemanticsLabel(b.title),
+    // The card's label starts with the title, then the address.
+    matching: find.bySemanticsLabel(RegExp('^${RegExp.escape(b.title)}')),
   );
   await tester.ensureVisible(card);
   await tester.tap(card);
@@ -80,10 +80,11 @@ Widget screen(
 );
 
 /// Every unverified string a branch carries.
+/// Unverified details that must never reach a client build. Addresses are
+/// different: their exact design text is shown, labelled as awaiting
+/// academy confirmation (D52, owner instruction 2026-11-27).
 List<String> unverified(Branch b) => <String>[
   for (final Pending<String>? p in <Pending<String>?>[
-    b.shortAddress,
-    b.fullAddress,
     b.phone,
     b.weekdayHours,
     b.sundayNote,
@@ -104,7 +105,7 @@ void main() {
     for (final Branch b in branches) {
       expect(BranchCatalog.byId(b.id), same(b));
       expect(b.photo, isNull, reason: 'no AI stand-in photos');
-      expect(unverified(b), isNotEmpty);
+      expect(b.shortAddress?.verified, isFalse, reason: 'Figma conflict');
       for (final String id in b.coursesOffered?.value ?? <String>[]) {
         expect(<String>['vocal', 'violin', 'keyboard'], contains(id));
       }
@@ -121,7 +122,8 @@ void main() {
         tester
             .widgetList<BranchCard>(branchCards)
             .map((BranchCard c) => c.branch.name),
-        branches.map((Branch b) => b.name),
+        // Figma listing order (the catalogue keeps the owner's order).
+        BranchCatalog.listingOrder.map((Branch b) => b.name),
       );
       expect(find.byType(BrandBackdrop), findsNWidgets(5));
       expect(draftLabel, findsNothing);
@@ -129,7 +131,10 @@ void main() {
         for (final String s in unverified(b)) {
           expect(find.text(s), findsNothing, reason: s);
         }
+        // Exact design address, never presented as confirmed.
+        expect(find.text(b.shortAddress!.value), findsOneWidget);
       }
+      expect(find.text('Address to be confirmed'), findsNWidgets(5));
       expect(find.textContaining('Courses Available'), findsNothing);
       expect(find.byType(AppBottomNav), findsOneWidget);
     });
@@ -149,25 +154,37 @@ void main() {
         for (final String s in unverified(b)) {
           expect(find.text(s), findsNothing, reason: s);
         }
-        expect(find.textContaining('Google Maps'), findsNothing);
+        final String address = (b.fullAddress ?? b.shortAddress)!.value;
+        expect(
+          find.descendant(of: detail, matching: find.text(address)),
+          findsOneWidget,
+        );
+        expect(
+          find.text('Address awaiting academy confirmation'),
+          findsOneWidget,
+        );
+        // Figma "Open in Google Maps" opens the confirmed area only.
+        expect(find.text('Open in Google Maps'), findsOneWidget);
+        expect(find.textContaining('Maps opens the ${b.name}'), findsOneWidget);
         expect(find.textContaining('Phone'), findsNothing);
-        expect(find.text('Visit the branch'), findsNothing);
+        // The locality is confirmed, so Maps can open the area; directions
+        // wait for a verified street address.
+        expect(find.text('Location & Details'), findsOneWidget);
+        expect(find.text('Academy Hours'), findsOneWidget);
+        expect(
+          find.text('Hours are being confirmed by the academy.'),
+          findsOneWidget,
+        );
+        expect(find.text('Get directions'), findsNothing);
         // Academy-wide courses, not "courses at this branch".
         expect(find.text('Explore our courses'), findsOneWidget);
         expect(find.textContaining('Courses at'), findsNothing);
         expect(
-          find.descendant(of: detail, matching: find.byType(CourseCard)),
+          find.descendant(of: detail, matching: find.byType(ActionChip)),
           findsNWidgets(3),
         );
-        // The other four branches, not this one.
-        expect(find.text('Other branches'), findsOneWidget);
-        for (final Branch o in branches) {
-          expect(
-            find.descendant(of: detail, matching: find.text(o.title)),
-            findsOneWidget,
-            reason: o.id == b.id ? 'hero title' : 'other-branch row',
-          );
-        }
+        // Figma has no "Other branches" list on this screen.
+        expect(find.text('Other branches'), findsNothing);
         expect(find.text(BranchDetailScreen.bookDemoLabel), findsOneWidget);
       });
     }
@@ -222,7 +239,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: detail,
-          matching: find.bySemanticsLabel('Violin course'),
+          matching: find.widgetWithText(ActionChip, 'Violin'),
         ),
       );
       await tester.pumpAndSettle();
@@ -247,7 +264,7 @@ void main() {
       await back(tester); // → Course Directory
       expect(find.text('Course Directory'), findsOneWidget);
       await back(tester); // → Home
-      expect(find.text('Where Tradition Meets Excellence'), findsOneWidget);
+      expect(find.text(GuestHomeScreen.heroTitle), findsOneWidget);
     });
 
     testWidgets('tapping the Courses tab from a branch resets to the '
@@ -282,8 +299,9 @@ void main() {
       );
       expect(find.text(gachibowli.fullAddress!.value), findsOneWidget);
       expect(find.text(gachibowli.phone!.value), findsOneWidget);
-      expect(draftLabel, findsWidgets);
-      expect(find.textContaining('Google Maps'), findsNothing);
+      expect(draftLabel, findsNothing); // D76: no badge
+      // Only the Figma Maps pill names Google Maps; no Figma address claims.
+      expect(find.textContaining('Google Maps'), findsOneWidget);
       expect(find.textContaining('Veena'), findsNothing);
     });
 
@@ -302,13 +320,14 @@ void main() {
       await tester.pumpWidget(
         screen(detailFor(verified), policy: ContentPolicy.release),
       );
-      expect(find.text('Visit the branch'), findsOneWidget);
+      expect(find.text('Location & Details'), findsOneWidget);
       expect(find.text('Verified address line'), findsOneWidget);
       expect(find.text('Verified hours line'), findsOneWidget);
       expect(find.text('Unverified phone'), findsNothing);
       expect(draftLabel, findsNothing);
-      expect(find.text('Courses at Gachibowli'), findsOneWidget);
-      expect(find.byType(CourseCard), findsOneWidget);
+      expect(find.text('Courses Offered Here'), findsOneWidget);
+      expect(find.widgetWithText(ActionChip, 'Vocal'), findsOneWidget);
+      expect(find.byType(ActionChip), findsOneWidget);
     });
   });
 

@@ -227,6 +227,16 @@ describe('records, linking and guardian access', () => {
       await rejects(submit(req), 'resource-exhausted');
       await rejects(submit({ ...req, synthetic: undefined, mobile: '9800000199' }), 'failed-precondition');
 
+      // Optional preferred date and time: stored as a preference, validated.
+      const soon = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
+      const pref = await submit({ ...req, mobile: '9800000102', preferredDate: soon, preferredTime: 'evening' });
+      const prefDoc = (await db.collection('demoRequests').where('reference', '==', pref.reference).get()).docs[0].data();
+      assert.equal(prefDoc.preferredDate, soon);
+      assert.equal(prefDoc.preferredTime, 'evening');
+      await rejects(submit({ ...req, mobile: '9800000103', preferredDate: '2020-01-01' }), 'invalid-argument');
+      await rejects(submit({ ...req, mobile: '9800000104', preferredDate: '2026-02-30' }), 'invalid-argument');
+      await rejects(submit({ ...req, mobile: '9800000105', preferredTime: '4pm' }), 'invalid-argument');
+
       const { admissionId, status } = await staffC.call('createAdmission', {
         demoRequestId: requestId, courseId: 'vocal', branchId: 'gachibowli',
       });

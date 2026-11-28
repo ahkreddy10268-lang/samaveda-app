@@ -18,6 +18,18 @@ Future<void> launchApp(
   expect(find.byType(SplashScreen), findsOneWidget);
   await tester.pump(testSplash + const Duration(milliseconds: 50));
   await tester.pumpAndSettle();
+  // Every open shows Onboarding → Login (D77); a returning visitor skips
+  // to Login and continues as a guest.
+  if (returningUser) await enterAsGuest(tester);
+}
+
+/// From onboarding: Skip → Login → Guest.
+Future<void> enterAsGuest(WidgetTester tester) async {
+  await tester.tap(find.bySemanticsLabel('Skip introduction'));
+  await tester.pumpAndSettle();
+  await tester.ensureVisible(find.text('Guest').last);
+  await tester.tap(find.text('Guest').last);
+  await tester.pumpAndSettle();
 }
 
 Future<bool?> storedCompletion() async =>

@@ -1,7 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../guest/data/figma_drafts.dart';
+import '../../guest/screens/figma_draft_views.dart';
+
 import '../../../core/content/pending.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/nav_row.dart';
 import '../../../core/widgets/brand_backdrop.dart';
 import '../../../core/widgets/detail_scaffold.dart';
 import '../../../core/widgets/draft_content.dart';
@@ -27,12 +31,30 @@ class AboutScreen extends StatelessWidget {
     required this.onBookDemo,
     required this.onCourseSelected,
     required this.onBranchSelected,
+    this.onOpenFaculty,
+    this.onOpenEvents,
+    this.onOpenCommunity,
+    this.onTestimonials,
+    this.onContact,
+    this.onLegal,
   });
 
   final VoidCallback onBack;
   final VoidCallback onBookDemo;
   final ValueChanged<Course> onCourseSelected;
   final ValueChanged<Branch> onBranchSelected;
+
+  /// Opens Our gurus; the row is hidden when not wired.
+  final VoidCallback? onOpenFaculty;
+
+  /// Public discovery rows; each hidden when not wired.
+  final VoidCallback? onOpenEvents;
+  final VoidCallback? onOpenCommunity;
+
+  /// Original About & Info frames whose Figma Back returns to About (D74).
+  final VoidCallback? onTestimonials;
+  final VoidCallback? onContact;
+  final VoidCallback? onLegal;
 
   static const String title = 'About SaMaVeDa';
 
@@ -71,11 +93,15 @@ class AboutScreen extends StatelessWidget {
       slivers: <Widget>[
         SliverToBoxAdapter(
           child: DetailHero(
-            backdrop: const BrandBackdrop(
-              seed: 7,
-              alignment: Alignment(0.9, -0.3),
-              mandalaScale: 1.5,
-            ),
+            // Figma building photo: content-review builds only.
+            media: FigmaDraftViews.on(context) ? FigmaDrafts.aboutHero : null,
+            backdrop: FigmaDraftViews.on(context)
+                ? null
+                : const BrandBackdrop(
+                    seed: 7,
+                    alignment: Alignment(0.9, -0.3),
+                    mandalaScale: 1.5,
+                  ),
             label: 'Academy',
             title: title,
             height: 220,
@@ -147,6 +173,35 @@ class AboutScreen extends StatelessWidget {
               courses: CourseCatalog.courses,
               onCourseSelected: onCourseSelected,
             ),
+            if (onOpenFaculty case final VoidCallback open) ...<Widget>[
+              const SizedBox(height: AppSpace.l),
+              padded(
+                NavRow(
+                  icon: Icons.school_outlined,
+                  title: 'Our gurus',
+                  subtitle: 'The teachers of Vocal, Violin and Keyboard',
+                  onTap: open,
+                ),
+              ),
+            ],
+            if (onOpenEvents case final VoidCallback open)
+              padded(
+                NavRow(
+                  icon: Icons.event_outlined,
+                  title: 'Academy events',
+                  subtitle: 'Concerts, workshops and festivals',
+                  onTap: open,
+                ),
+              ),
+            if (onOpenCommunity case final VoidCallback open)
+              padded(
+                NavRow(
+                  icon: Icons.campaign_outlined,
+                  title: 'Community news',
+                  subtitle: 'Public news and recitals from the academy',
+                  onTap: open,
+                ),
+              ),
             const SizedBox(height: AppSpace.xxl),
             padded(const SectionHeader(title: 'Our branches')),
             const SizedBox(height: AppSpace.m),
@@ -156,6 +211,21 @@ class AboutScreen extends StatelessWidget {
                 onBranchSelected: onBranchSelected,
               ),
             ),
+            const SizedBox(height: AppSpace.xxl),
+            padded(const SectionHeader(title: 'More from the academy')),
+            const SizedBox(height: AppSpace.m),
+            for (final (IconData icon, String title, VoidCallback? go)
+                in <(IconData, String, VoidCallback?)>[
+                  (
+                    Icons.format_quote_outlined,
+                    'What Our Students Say',
+                    onTestimonials,
+                  ),
+                  (Icons.call_outlined, 'Contact Us', onContact),
+                  (Icons.gavel_outlined, 'Legal Information', onLegal),
+                ])
+              if (go != null)
+                padded(NavRow(icon: icon, title: title, onTap: go)),
             const SizedBox(height: AppSpace.xxl),
           ],
         ),

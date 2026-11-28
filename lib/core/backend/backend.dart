@@ -46,9 +46,25 @@ abstract final class Backend {
         projectId: 'demo-samaveda',
       ),
     );
-    await FirebaseAuth.instance.useAuthEmulator(emulatorHost, 9099);
-    FirebaseFirestore.instance.useFirestoreEmulator(emulatorHost, 8080);
-    functions.useFunctionsEmulator(emulatorHost, 5001);
+    // The host is always explicit: 10.0.2.2 for the Android emulator, or
+    // 127.0.0.1 for a USB phone using `adb reverse`. FlutterFire's automatic
+    // mapping would silently turn 127.0.0.1 into 10.0.2.2 and break the
+    // phone, so it is off. Emulator builds only; never a production host.
+    await FirebaseAuth.instance.useAuthEmulator(
+      emulatorHost,
+      9099,
+      automaticHostMapping: false,
+    );
+    FirebaseFirestore.instance.useFirestoreEmulator(
+      emulatorHost,
+      8080,
+      automaticHostMapping: false,
+    );
+    functions.useFunctionsEmulator(
+      emulatorHost,
+      5001,
+      automaticHostMapping: false,
+    );
     // ponytail: App Check (Play Integrity / App Attest) is activated with the
     // real project; the emulator does not enforce it.
   }
