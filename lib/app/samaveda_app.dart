@@ -4,7 +4,7 @@ import '../core/theme/guest_theme.dart';
 import '../features/guest/screens/guest_info_screens.dart';
 
 import '../core/preview/preview_mode.dart';
-import '../core/theme/app_theme.dart';
+import '../design_system/design_system.dart';
 import '../core/backend/backend.dart';
 import '../core/theme/app_tokens.dart';
 import '../features/booking/presentation/open_demo_booking.dart';
@@ -37,7 +37,8 @@ class SaMaVeDaApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'SaMaVeDa Music Academy',
     debugShowCheckedModeBanner: false,
-    theme: AppTheme.light(),
+    // Light only (owner decision 2026-12-07): role screens are not dark-ready.
+    theme: SvTheme.light(),
     builder: PreviewMode.enabled
         ? (BuildContext context, Widget? child) =>
               PreviewFrame(child: child ?? const SizedBox.shrink())
