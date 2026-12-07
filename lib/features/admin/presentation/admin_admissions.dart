@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/brand_page.dart';
 import '../../../core/widgets/home_widgets.dart';
+import '../../../core/widgets/nav_row.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/section_header.dart';
 import '../data/academy_records.dart';
@@ -61,7 +62,39 @@ class _AdmissionsTabState extends State<AdmissionsTab> {
               ),
         ),
         const SizedBox(height: AppSpace.xxl),
-        const SectionHeader(title: 'New demo enquiries'),
+        StreamBuilder<List<EnquiryRecord>>(
+          stream: ctx.repository.enquiries(ctx.session),
+          builder: (BuildContext c, AsyncSnapshot<List<EnquiryRecord>> q) {
+            final int waiting = (q.data ?? const <EnquiryRecord>[])
+                .where((EnquiryRecord e) => e.status == 'new')
+                .length;
+            return Row(
+              children: <Widget>[
+                const Expanded(
+                  child: SectionHeader(title: 'New demo enquiries'),
+                ),
+                if (waiting > 0)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.m,
+                      vertical: AppSpace.xs,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppTokens.of(c).ctaBackground,
+                      borderRadius: BorderRadius.circular(AppRadius.xl),
+                    ),
+                    child: Text(
+                      '$waiting waiting',
+                      style: Theme.of(c).textTheme.labelMedium?.copyWith(
+                        color: Theme.of(c).colorScheme.primary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        ),
         const SizedBox(height: AppSpace.s),
         RecordStream<EnquiryRecord>(
           stream: ctx.repository.enquiries(ctx.session),
@@ -72,6 +105,7 @@ class _AdmissionsTabState extends State<AdmissionsTab> {
                 _EnquiryCard(
                   enquiry: e,
                   onStart: () => _startFromEnquiry(context, ctx, e),
+                  onDetails: () => openPage(context, EnquiryDetail(enquiry: e)),
                 ),
             ],
           ),
@@ -102,6 +136,13 @@ class _AdmissionsTabState extends State<AdmissionsTab> {
         RecordStream<AdmissionRecord>(
           stream: ctx.repository.admissions(ctx.session),
           empty: 'No admissions yet. Start one from an enquiry or a student record.',
+          emptyWidget: const BrandEmptyState(
+            icon: Icons.how_to_reg_outlined,
+            title: 'No admissions yet',
+            message:
+                'Start one from an enquiry above. Each step is recorded in '
+                'the audit history.',
+          ),
           builder: (BuildContext context, List<AdmissionRecord> all) {
             final List<AdmissionRecord> shown = <AdmissionRecord>[
               for (final AdmissionRecord a in all)
@@ -121,12 +162,18 @@ class _AdmissionsTabState extends State<AdmissionsTab> {
   }
 }
 
-/// A demo enquiry as a card: who asked, for what, and the one next step.
+/// A demo enquiry as a card (Figma A02 refinement `12722:1543`): who asked,
+/// for what, and the next step. The number is masked here (D30).
 class _EnquiryCard extends StatelessWidget {
-  const _EnquiryCard({required this.enquiry, required this.onStart});
+  const _EnquiryCard({
+    required this.enquiry,
+    required this.onStart,
+    required this.onDetails,
+  });
 
   final EnquiryRecord enquiry;
   final VoidCallback onStart;
+  final VoidCallback onDetails;
 
   @override
   Widget build(BuildContext context) {
@@ -134,6 +181,9 @@ class _EnquiryCard extends StatelessWidget {
     final TextTheme text = Theme.of(context).textTheme;
     final EnquiryRecord e = enquiry;
     final String who = e.learnerFirstName ?? e.contactName;
+    final RoundedRectangleBorder shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadius.md),
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpace.s),
       child: Container(
@@ -145,17 +195,49 @@ class _EnquiryCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(
-              e.learnerFirstName == null
-                  ? e.contactName
-                  : '${e.learnerFirstName} (parent: ${e.contactName})',
-              style: text.titleMedium?.copyWith(fontSize: 20),
+            Row(
+              children: <Widget>[
+                ExcludeSemantics(
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: scheme.primary,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      who.isEmpty ? '?' : who[0].toUpperCase(),
+                      style: text.titleLarge?.copyWith(
+                        color: AppTokens.of(context).ctaBackground,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpace.m),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        who,
+                        style: text.titleMedium?.copyWith(fontSize: 20),
+                      ),
+                      Text(
+                        <String>[
+                          if (e.learnerFirstName != null)
+                            'Parent: ${e.contactName}',
+                          ?e.reference,
+                        ].join(' · '),
+                        style: text.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-            if (e.reference != null)
-              Text(
-                'Booking ${e.reference}',
-                style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-              ),
             const SizedBox(height: AppSpace.s),
             Wrap(
               spacing: AppSpace.s,
@@ -167,27 +249,80 @@ class _EnquiryCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpace.s),
             Text(
-              '+91 ${e.mobile}',
+              '${maskedMobile(e.mobile)} · Asked for a free demo class',
               style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
             ),
             const SizedBox(height: AppSpace.m),
-            Semantics(
-              label: 'Start admission for $who',
-              excludeSemantics: true,
-              child: FilledButton(
-                onPressed: onStart,
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.md),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Semantics(
+                    label: 'Start admission for $who',
+                    excludeSemantics: true,
+                    child: FilledButton(
+                      onPressed: onStart,
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                        shape: shape,
+                      ),
+                      child: const Text('Start admission'),
+                    ),
                   ),
                 ),
-                child: const Text('Start admission'),
-              ),
+                const SizedBox(width: AppSpace.s),
+                Semantics(
+                  label: 'Details for $who',
+                  excludeSemantics: true,
+                  child: FilledButton(
+                    onPressed: onDetails,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: scheme.surface,
+                      foregroundColor: scheme.primary,
+                      minimumSize: const Size(96, 48),
+                      shape: shape,
+                    ),
+                    child: const Text('Details'),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// One demo request in full (Figma A03 layout `12706:3038`). A request is
+/// not a class: the only next step is starting an admission.
+class EnquiryDetail extends StatelessWidget {
+  const EnquiryDetail({super.key, required this.enquiry});
+
+  final EnquiryRecord enquiry;
+
+  @override
+  Widget build(BuildContext context) {
+    final EnquiryRecord e = enquiry;
+    return DetailPage(
+      title: e.reference ?? e.contactName,
+      subtitle: 'Demo enquiry',
+      children: <Widget>[
+        const SizedBox(height: AppSpace.l),
+        InfoCard(<(String, String)>[
+          ('Course', courseName(e.courseId)),
+          ('Branch', branchName(e.branchId)),
+          ('Booking for', e.learnerFirstName ?? 'Themselves'),
+          ('Contact', e.contactName),
+          ('Mobile', '+91 ${e.mobile}'),
+          ('Status', e.status == 'new' ? 'New' : e.status),
+        ]),
+        const SizedBox(height: AppSpace.m),
+        Text(
+          'A demo request is not a confirmed class. Start an admission '
+          'from the Admissions list to move it forward.',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ],
     );
   }
 }
@@ -257,21 +392,15 @@ class AdmissionDetail extends StatelessWidget {
       }
       final TextTheme text = Theme.of(context).textTheme;
       return DetailPage(
-        title: a.label ?? 'Admission',
-        subtitle:
-            '${courseName(a.courseId)} · ${branchName(a.branchId)}'
-            '${a.reference == null ? '' : ' · Booking ${a.reference}'}',
+        title: a.reference ?? a.label ?? 'Admission',
+        subtitle: a.reference == null ? null : a.label ?? 'Admission',
         children: <Widget>[
           const SizedBox(height: AppSpace.l),
-          Row(
-            children: <Widget>[
-              Text('Status: ', style: text.bodyMedium),
-              StatusChip(
-                a.status.label,
-                strong: a.status == AdmissionStatus.admitted,
-              ),
-            ],
-          ),
+          InfoCard(<(String, String)>[
+            ('Course', courseName(a.courseId)),
+            ('Branch', branchName(a.branchId)),
+            ('Status', a.status.label),
+          ]),
           if (a.studentId != null) ...<Widget>[
             const SizedBox(height: AppSpace.m),
             PillButton.outlined(
@@ -283,27 +412,22 @@ class AdmissionDetail extends StatelessWidget {
             ),
           ],
           const SizedBox(height: AppSpace.xxl),
-          const SectionHeader(title: 'Next step'),
+          SectionHeader(title: a.status.next.isEmpty ? 'Next step' : 'Move to'),
           const SizedBox(height: AppSpace.s),
           if (a.status.next.isEmpty)
             Text('Admission complete.', style: text.bodyMedium)
           else
-            Wrap(
-              spacing: AppSpace.s,
-              runSpacing: AppSpace.s,
-              children: <Widget>[
-                for (final AdmissionStatus next in a.status.next)
-                  next == AdmissionStatus.closed
-                      ? OutlinedButton(
-                          onPressed: () => _move(context, ctx, a, next),
-                          child: Text(next.label),
-                        )
-                      : FilledButton(
-                          onPressed: () => _move(context, ctx, a, next),
-                          child: Text(next.label),
-                        ),
-              ],
-            ),
+            for (final AdmissionStatus next in a.status.next)
+              NavRow(
+                icon: next == AdmissionStatus.closed
+                    ? Icons.close_rounded
+                    : Icons.check_rounded,
+                title: next.label,
+                subtitle: next == AdmissionStatus.closed
+                    ? 'Asks for a reason'
+                    : 'Records who moved it and when',
+                onTap: () => _move(context, ctx, a, next),
+              ),
           const SizedBox(height: AppSpace.xxl),
           const SectionHeader(title: 'History'),
           const SizedBox(height: AppSpace.s),

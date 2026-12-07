@@ -1,0 +1,2346 @@
+import 'dart:async';
+
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../discover/discover_routes.dart';
+import '../../identity/presentation/notifications_screen.dart';
+import '../../identity/presentation/privacy_terms_screen.dart';
+import '../../student/blueprint/bp_kit.dart';
+import 'teacher_data.dart';
+import 'tp_kit.dart';
+import 'tp_shell.dart';
+
+// Figma page "Teacher Experience" (`12252:6970`), D79. Node ids name the
+// frame each widget implements.
+
+const List<String> _weekdays = <String>[
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
+const List<String> _months = <String>[
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+String _today() {
+  final DateTime d = DateTime.now();
+  return '${_weekdays[d.weekday - 1]}, ${d.day} ${_months[d.month - 1]}';
+}
+
+void _snack(BuildContext context, String m) =>
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+
+/// For flows whose Figma frames exist but are not built because they need
+/// the academy's teaching structure in every build (D79).
+Future<void> tpUnavailable(BuildContext context, String action) => showBpDialog(
+  context,
+  icon: LucideIcons.info,
+  title: 'Not available yet',
+  message:
+      '$action is not available yet. It opens once the academy sets up '
+      'classes and teaching assignments.',
+  confirm: 'OK',
+);
+
+// ───────────────────────── Dashboard ─────────────────────────
+
+/// `screen-teacher-home` (`12292:68482`).
+class TeacherDashboard extends StatelessWidget {
+  const TeacherDashboard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final TeacherScope scope = TeacherScope.of(context);
+    final TeacherData d = scope.data;
+    final List<TeacherBatch> today = <TeacherBatch>[
+      for (final TeacherBatch b in d.batches)
+        if (b.today) b,
+    ];
+    final String? notice = d.notice;
+    return TpPage(
+      children: <Widget>[
+        TpHeader(
+          title: 'Pranam, ${d.name}',
+          subtitle: 'Guru Companion • ${d.dateLine ?? _today()}',
+          size: 32,
+        ),
+        const SizedBox(height: 24),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: _QuickTile(
+                icon: LucideIcons.check,
+                label: 'Mark Attendance',
+                onTap: () => scope.selectTab(TeacherShell.schedule),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _QuickTile(
+                icon: LucideIcons.search,
+                label: 'Review Practice',
+                badge: d.submissions.isEmpty ? null : '${d.submissions.length}',
+                onTap: () => tpOpen(context, const PracticeReviews()),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _QuickTile(
+                icon: LucideIcons.plus,
+                label: 'Assign HW',
+                onTap: () => tpOpen(context, const Assignments()),
+              ),
+            ),
+          ],
+        ),
+        TpSection(
+          "Today's Batches",
+          action: 'VIEW ALL',
+          onAction: () => scope.selectTab(TeacherShell.schedule),
+        ),
+        if (today.isEmpty)
+          BpCard(
+            sand: true,
+            child: Text(
+              'No batches assigned yet. Your classes appear here once the '
+              'academy assigns them to you.',
+              style: Bp.sans(14, color: Bp.muted),
+            ),
+          ),
+        for (int i = 0; i < today.length; i++) ...<Widget>[
+          if (i > 0) const SizedBox(height: 16),
+          _BatchCard(batch: today[i], start: i == 0),
+        ],
+        if (d.attention.isNotEmpty) ...<Widget>[
+          const TpSection('Students Needing Attention'),
+          for (final AttentionNote a in d.attention) ...<Widget>[
+            _AttentionCard(note: a),
+            const SizedBox(height: 12),
+          ],
+        ],
+        if (notice != null) ...<Widget>[
+          const SizedBox(height: 12),
+          BpCard(
+            sand: true,
+            padding: 20,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                const TpEyebrow('Academy Notice'),
+                const SizedBox(height: 8),
+                Text(notice, style: Bp.serif(20)),
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: 24),
+        BpCard(
+          sand: true,
+          padding: 20,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                '“The Guru is the channel through which divine knowledge '
+                'flows into the heart of the seeker.”',
+                style: Bp.serif(19).copyWith(
+                  fontStyle: FontStyle.italic,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 10),
+              const TpEyebrow('— Upanishadic Wisdom'),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _QuickTile extends StatelessWidget {
+  const _QuickTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.badge,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final String? badge;
+
+  @override
+  Widget build(BuildContext context) {
+    final String? b = badge;
+    return Semantics(
+      button: true,
+      label: b == null ? label : '$label, $b waiting',
+      excludeSemantics: true,
+      child: Material(
+        color: Bp.sand,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Stack(
+            children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 16,
+                  horizontal: 6,
+                ),
+                child: Column(
+                  children: <Widget>[
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: const BoxDecoration(
+                        color: Bp.navFill,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(icon, size: 20, color: Bp.maroon),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: Bp.sans(12, weight: Bp.bold),
+                    ),
+                  ],
+                ),
+              ),
+              if (b != null)
+                Positioned(
+                  top: 6,
+                  right: 6,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 7,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Bp.goldInk,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      b,
+                      style: Bp.sans(11, weight: Bp.bold, color: Bp.white),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _BatchCard extends StatelessWidget {
+  const _BatchCard({required this.batch, this.start = false});
+
+  final TeacherBatch batch;
+  final bool start;
+
+  @override
+  Widget build(BuildContext context) => BpCard(
+    sand: true,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            Expanded(child: TpEyebrow(batch.title)),
+            Text(
+              batch.time.replaceFirst(RegExp('^0'), ''),
+              style: Bp.sans(14, weight: Bp.semi, color: Bp.maroon),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Text(
+          '${batch.students} Students  •  ${batch.room}',
+          style: Bp.sans(14),
+        ),
+        if (start) ...<Widget>[
+          const SizedBox(height: 14),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: SizedBox(
+              width: 140,
+              child: BpButton(
+                'Start Session',
+                onPressed: () => tpOpen(context, LiveClass(batch: batch)),
+              ),
+            ),
+          ),
+        ],
+      ],
+    ),
+  );
+}
+
+class _AttentionCard extends StatelessWidget {
+  const _AttentionCard({required this.note});
+
+  final AttentionNote note;
+
+  @override
+  Widget build(BuildContext context) {
+    final TeacherStudent? s = TeacherScope.of(context).data.student(note.name);
+    return BpCard(
+      borderColor: Bp.danger.withValues(alpha: 0.2),
+      onTap: s == null
+          ? null
+          : () => tpOpen(context, StudentProfile(student: s)),
+      child: Row(
+        children: <Widget>[
+          BpAvatar(size: 40, asset: note.avatar, name: note.name),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(note.name, style: Bp.serif(18)),
+                Text(note.reason, style: Bp.sans(12, color: Bp.danger)),
+              ],
+            ),
+          ),
+          const Icon(LucideIcons.triangleAlert, size: 18, color: Bp.danger),
+        ],
+      ),
+    );
+  }
+}
+
+// ───────────────────────── Students ─────────────────────────
+
+/// `screen-student-list-overview` (`12292:68778`); empty
+/// `screen-empty-no-students` (`12292:70636`); no matches
+/// `screen-student-empty-search` (`12352:3661`).
+class MyStudents extends StatefulWidget {
+  const MyStudents({super.key});
+
+  @override
+  State<MyStudents> createState() => _MyStudentsState();
+}
+
+class _MyStudentsState extends State<MyStudents> {
+  static const List<String> _filters = <String>[
+    'All',
+    'Vocal',
+    'Violin',
+    'Beginner',
+    'Intermediate',
+  ];
+  String _query = '';
+  int _filter = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final List<TeacherStudent> all = TeacherScope.of(context).data.students;
+    if (all.isEmpty) {
+      return TpPage(
+        children: <Widget>[
+          TpEmpty(
+            icon: LucideIcons.user,
+            title: 'No Students Yet',
+            message:
+                'You do not have any students assigned to your batches yet. '
+                'New student profiles will appear here as soon as they are '
+                'assigned by the Academy registrar.',
+            primary: 'Contact Academy Administration',
+            onPrimary: () => DiscoverRoutes.branches(context),
+          ),
+        ],
+      );
+    }
+    final String f = _filters[_filter];
+    final List<TeacherStudent> shown = <TeacherStudent>[
+      for (final TeacherStudent s in all)
+        if (s.name.toLowerCase().contains(_query.toLowerCase()) &&
+            (_filter == 0 || s.course == f || s.level == f))
+          s,
+    ];
+    return TpPage(
+      children: <Widget>[
+        const TpHeader(title: 'My Students'),
+        const SizedBox(height: 20),
+        BpSearchField(
+          hint: 'Search student by name...',
+          onChanged: (String v) => setState(() => _query = v.trim()),
+        ),
+        const SizedBox(height: 16),
+        BpChips(
+          labels: _filters,
+          selected: _filter,
+          onSelected: (int i) => setState(() => _filter = i),
+        ),
+        const SizedBox(height: 20),
+        if (shown.isEmpty)
+          const BpEmpty(
+            icon: LucideIcons.searchX,
+            title: 'No students found',
+            message: 'Try another name or clear the filter.',
+          ),
+        for (final TeacherStudent s in shown) ...<Widget>[
+          BpCard(
+            sand: true,
+            onTap: () => tpOpen(context, StudentProfile(student: s)),
+            child: Row(
+              children: <Widget>[
+                BpAvatar(
+                  size: 40,
+                  asset: 'assets/teacher/preview_student_girl.jpg',
+                  name: s.name,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(s.name, style: Bp.serif(18)),
+                      Text(
+                        '${s.course} • ${s.level}',
+                        style: Bp.sans(12, color: Bp.muted),
+                      ),
+                    ],
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: <Widget>[
+                    Text(
+                      '${s.attendance}%',
+                      style: Bp.sans(14, weight: Bp.bold, color: Bp.maroon),
+                    ),
+                    Text(s.lastSeen, style: Bp.sans(11, color: Bp.muted)),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+      ],
+    );
+  }
+}
+
+/// `screen-student-profile` (`12292:68929`) with its tabs: Progress =
+/// `screen-journey` (`12292:69190`), Journal = `screen-guru-journal`
+/// (`12292:69014`), Readiness = `screen-readiness` (`12292:69105`).
+class StudentProfile extends StatefulWidget {
+  const StudentProfile({super.key, required this.student});
+
+  final TeacherStudent student;
+
+  @override
+  State<StudentProfile> createState() => _StudentProfileState();
+}
+
+class _StudentProfileState extends State<StudentProfile> {
+  static const List<String> _tabs = <String>[
+    'Overview',
+    'Progress',
+    'Journal',
+    'Readiness',
+  ];
+  int _tab = 0;
+  int _journalFilter = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final TeacherSample? s = TeacherScope.of(context).data.sample;
+    final TeacherStudent st = widget.student;
+    if (s == null) {
+      return const TpPage(
+        back: true,
+        children: <Widget>[
+          TpEmpty(
+            icon: LucideIcons.user,
+            title: 'Profile unavailable',
+            message: 'Student profiles open once students are assigned to you.',
+          ),
+        ],
+      );
+    }
+    final String first = st.name.split(' ').first;
+    return TpPage(
+      back: true,
+      children: <Widget>[
+        Row(
+          children: <Widget>[
+            BpAvatar(
+              size: 64,
+              asset: 'assets/teacher/preview_student_girl.jpg',
+              name: st.name,
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Semantics(
+                    header: true,
+                    child: Text(st.name, style: Bp.serif(28)),
+                  ),
+                  Text(
+                    'Carnatic ${st.course} • ${st.level}',
+                    style: Bp.sans(14, color: Bp.muted),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        Row(
+          children: <Widget>[
+            for (int i = 0; i < s.stats.length; i++) ...<Widget>[
+              if (i > 0) const SizedBox(width: 10),
+              Expanded(
+                child: BpCard(
+                  sand: true,
+                  padding: 12,
+                  child: Column(
+                    children: <Widget>[
+                      FittedBox(
+                        child: Text(
+                          i == 0 ? '${st.attendance}%' : s.stats[i].$1,
+                          style: Bp.serif(22),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        s.stats[i].$2,
+                        textAlign: TextAlign.center,
+                        style: Bp.sans(12, color: Bp.muted),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 20),
+        _Segments(
+          labels: _tabs,
+          selected: _tab,
+          onSelected: (int i) => setState(() => _tab = i),
+        ),
+        const SizedBox(height: 20),
+        ...switch (_tab) {
+          0 => _overview(s),
+          1 => _journey(s, first),
+          2 => _journal(s),
+          _ => _readiness(s),
+        },
+      ],
+    );
+  }
+
+  List<Widget> _overview(TeacherSample s) => <Widget>[
+    BpCard(
+      sand: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          const TpEyebrow('Current Syllabus'),
+          const SizedBox(height: 8),
+          Text(s.syllabusTitle, style: Bp.serif(20)),
+          const SizedBox(height: 6),
+          Text(s.syllabusBody, style: Bp.sans(14)),
+        ],
+      ),
+    ),
+    const TpSection('Recent Milestones'),
+    Wrap(
+      spacing: 10,
+      runSpacing: 10,
+      children: <Widget>[
+        for (final String m in s.milestones)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: Bp.sandCard(10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                const Icon(LucideIcons.star, size: 16, color: Bp.goldInk),
+                const SizedBox(width: 8),
+                Text(m, style: Bp.sans(13, weight: Bp.medium)),
+              ],
+            ),
+          ),
+      ],
+    ),
+    const SizedBox(height: 20),
+    BpCard(
+      sand: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          const TpEyebrow('Parent Contact'),
+          const SizedBox(height: 8),
+          Text(s.parentName, style: Bp.serif(20)),
+          const SizedBox(height: 4),
+          Text(s.parentPhone, style: Bp.sans(14)),
+        ],
+      ),
+    ),
+    const SizedBox(height: 20),
+    Row(
+      children: <Widget>[
+        Expanded(
+          child: BpButton(
+            'Message Parent',
+            onPressed: () {
+              final List<Conversation> c = TeacherScope.of(context)
+                  .data
+                  .conversations;
+              tpOpen(context, ChatScreen(conversation: c.first));
+            },
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: BpButton(
+            'Edit Journal',
+            outlined: true,
+            onPressed: () => setState(() => _tab = 2),
+          ),
+        ),
+      ],
+    ),
+  ];
+
+  List<Widget> _journey(TeacherSample s, String first) => <Widget>[
+    const TpEyebrow('Learning Timeline'),
+    const SizedBox(height: 6),
+    Text("$first's Journey", style: Bp.serif(28)),
+    const SizedBox(height: 16),
+    for (final (String at, String title, String body) in s.journey)
+      Padding(
+        padding: const EdgeInsets.only(bottom: 18),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Padding(
+              padding: const EdgeInsets.only(top: 4, right: 18),
+              child: Icon(
+                Icons.circle,
+                size: 10,
+                color: at == 'Current' ? Bp.goldInk : Bp.maroon,
+              ),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    at,
+                    style: Bp.sans(12, weight: Bp.bold, color: Bp.goldInk),
+                  ),
+                  Text(title, style: Bp.serif(19)),
+                  Text(body, style: Bp.sans(13)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+  ];
+
+  List<Widget> _journal(TeacherSample s) {
+    const List<String> tags = <String>[
+      'All',
+      'Shruti',
+      'Laya',
+      'Technique',
+      'Expression',
+      'Confidence',
+    ];
+    final String t = tags[_journalFilter];
+    return <Widget>[
+      const TpEyebrow('Guru Journal'),
+      const SizedBox(height: 12),
+      BpChips(
+        labels: tags,
+        selected: _journalFilter,
+        onSelected: (int i) => setState(() => _journalFilter = i),
+      ),
+      const SizedBox(height: 16),
+      for (final (String date, String mood, String text, List<String> tg)
+          in s.journal)
+        if (_journalFilter == 0 || tg.contains(t)) ...<Widget>[
+          BpCard(
+            sand: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Expanded(child: TpEyebrow(date)),
+                    Text(mood, style: Bp.sans(13, color: Bp.muted)),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text('“$text”', style: Bp.serif(18)),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  children: <Widget>[
+                    for (final String x in tg) TpPill(x, color: Bp.ink),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+      BpButton(
+        'New Journal Entry',
+        icon: LucideIcons.plus,
+        onPressed: () => _snack(
+          context,
+          'Preview: journal entries are not saved in this preview.',
+        ),
+      ),
+    ];
+  }
+
+  List<Widget> _readiness(TeacherSample s) => <Widget>[
+    const TpEyebrow('Performance Assessment'),
+    const SizedBox(height: 6),
+    Text('Readiness Status', style: Bp.serif(24)),
+    const SizedBox(height: 12),
+    for (final (String label, String status) in s.readiness) ...<Widget>[
+      BpCard(
+        sand: true,
+        child: Row(
+          children: <Widget>[
+            Expanded(child: Text(label, style: Bp.serif(18))),
+            TpPill(
+              status,
+              color: status == 'Ready' ? Bp.success : Bp.ink,
+              fill: status == 'Ready' ? Bp.successFill : Bp.white,
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 10),
+    ],
+    const TpSection('Skill Assessment Matrix'),
+    for (final (String label, int pct) in s.matrix) ...<Widget>[
+      BpCard(
+        sand: true,
+        child: Column(
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Expanded(child: Text(label, style: Bp.sans(14))),
+                Text(
+                  '$pct%',
+                  style: Bp.sans(14, weight: Bp.bold, color: Bp.maroon),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            TpBar(pct / 100),
+          ],
+        ),
+      ),
+      const SizedBox(height: 10),
+    ],
+    BpCard(
+      sand: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          const TpEyebrow('Guru Recommendation'),
+          const SizedBox(height: 8),
+          Text('“${s.recommendation}”', style: Bp.serif(18)),
+        ],
+      ),
+    ),
+  ];
+}
+
+/// Sand segmented control (profile tabs, This Week / This Month).
+class _Segments extends StatelessWidget {
+  const _Segments({
+    required this.labels,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final List<String> labels;
+  final int selected;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(4),
+    decoration: Bp.sandCard(14),
+    child: Row(
+      children: <Widget>[
+        for (int i = 0; i < labels.length; i++)
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: i == selected,
+              label: labels[i],
+              excludeSemantics: true,
+              child: Material(
+                color: i == selected ? Bp.white : Colors.transparent,
+                borderRadius: BorderRadius.circular(10),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(10),
+                  onTap: () => onSelected(i),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 40),
+                    child: Center(
+                      child: FittedBox(
+                        child: Text(
+                          labels[i],
+                          style: Bp.sans(
+                            13,
+                            weight: i == selected ? Bp.bold : Bp.medium,
+                            color: i == selected ? Bp.maroon : Bp.muted,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+// ───────────────────────── Schedule ─────────────────────────
+
+/// `screen-teacher-schedule` (`12292:68581`); empty
+/// `screen-empty-no-classes` (`12292:70589`).
+class TodaySchedule extends StatefulWidget {
+  const TodaySchedule({super.key});
+
+  @override
+  State<TodaySchedule> createState() => _TodayScheduleState();
+}
+
+class _TodayScheduleState extends State<TodaySchedule> {
+  static const List<String> _letters = <String>['M', 'T', 'W', 'T', 'F', 'S'];
+  late final DateTime _now = DateUtils.dateOnly(DateTime.now());
+  late DateTime _monday = _now.subtract(Duration(days: _now.weekday - 1));
+  int? _day;
+
+  @override
+  Widget build(BuildContext context) {
+    final TeacherScope scope = TeacherScope.of(context);
+    final TeacherData d = scope.data;
+    // The sample is printed for Tuesday 12; real weeks start today.
+    final bool sample = d.synthetic;
+    final int selected = _day ?? (sample ? 1 : (_now.weekday - 1).clamp(0, 5));
+    final bool sampleDay = sample && selected == 1;
+    return TpPage(
+      children: <Widget>[
+        TpHeader(
+          title: "Today's Schedule",
+          trailing: IconButton(
+            tooltip: 'Pick a week',
+            icon: const Icon(LucideIcons.calendar, color: Bp.maroon),
+            onPressed: () async {
+              final DateTime? p = await showDatePicker(
+                context: context,
+                initialDate: _monday.add(Duration(days: selected)),
+                firstDate: _now.subtract(const Duration(days: 365)),
+                lastDate: _now.add(const Duration(days: 365)),
+              );
+              if (p == null) return;
+              setState(() {
+                _monday = p.subtract(Duration(days: p.weekday - 1));
+                _day = (p.weekday - 1).clamp(0, 5);
+              });
+            },
+          ),
+        ),
+        const SizedBox(height: 20),
+        Row(
+          children: <Widget>[
+            for (int i = 0; i < 6; i++) ...<Widget>[
+              if (i > 0) const SizedBox(width: 8),
+              Expanded(
+                child: _DayChip(
+                  letter: _letters[i],
+                  day: sample ? 11 + i : _monday.add(Duration(days: i)).day,
+                  on: i == selected,
+                  onTap: () => setState(() => _day = i),
+                ),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 20),
+        if (!sampleDay)
+          TpEmpty(
+            icon: LucideIcons.shapes,
+            title: 'No Classes Today',
+            message:
+                'Your teaching schedule is clear for today. Use this peaceful '
+                'interval to evaluate student practice submissions or update '
+                'the curriculum tracker.',
+            primary: 'Review Practice Submissions',
+            onPrimary: () => tpOpen(context, const PracticeReviews()),
+            secondary: 'Plan Upcoming Lessons',
+            onSecondary: () => tpUnavailable(context, 'Lesson planning'),
+          )
+        else
+          for (final TeacherBatch b in d.batches) ...<Widget>[
+            _TimelineRow(batch: b),
+            const SizedBox(height: 12),
+          ],
+      ],
+    );
+  }
+}
+
+class _DayChip extends StatelessWidget {
+  const _DayChip({
+    required this.letter,
+    required this.day,
+    required this.on,
+    required this.onTap,
+  });
+
+  final String letter;
+  final int day;
+  final bool on;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    selected: on,
+    label: '$letter $day',
+    excludeSemantics: true,
+    child: Material(
+      color: on ? Bp.maroon : Bp.sand,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 64),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              Text(
+                letter,
+                style: Bp.sans(
+                  13,
+                  weight: Bp.semi,
+                  color: on ? Bp.white : Bp.muted,
+                ),
+              ),
+              FittedBox(
+                child: Text(
+                  '$day',
+                  style: Bp.serif(18, color: on ? Bp.white : Bp.maroon),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _TimelineRow extends StatelessWidget {
+  const _TimelineRow({required this.batch});
+
+  final TeacherBatch batch;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool live = batch.status == BatchStatus.inProgress;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        SizedBox(
+          width: 66,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                batch.time,
+                style: Bp.sans(13, weight: Bp.bold, color: Bp.maroon),
+              ),
+              Text('45 Min', style: Bp.sans(11, color: Bp.muted)),
+            ],
+          ),
+        ),
+        Expanded(
+          child: BpCard(
+            sand: true,
+            borderColor: live ? Bp.gold : null,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: <Widget>[
+                    Text(batch.title, style: Bp.serif(18)),
+                    TpPill(
+                      batch.status.label,
+                      color: switch (batch.status) {
+                        BatchStatus.completed => Bp.muted,
+                        BatchStatus.inProgress => Bp.success,
+                        BatchStatus.upcoming => Bp.goldInk,
+                      },
+                      fill: live ? Bp.successFill : Bp.white,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  batch.oneOnOne
+                      ? batch.room
+                      : '${batch.room} • ${batch.students} Students',
+                  style: Bp.sans(13),
+                ),
+                if (live) ...<Widget>[
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: 160,
+                    child: BpButton(
+                      'Enter Classroom',
+                      onPressed: () => tpOpen(context, LiveClass(batch: batch)),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// `screen-live-class` (`12292:68693`). Preview only: real accounts have
+/// no batches to open.
+class LiveClass extends StatefulWidget {
+  const LiveClass({super.key, required this.batch});
+
+  final TeacherBatch batch;
+
+  @override
+  State<LiveClass> createState() => _LiveClassState();
+}
+
+class _LiveClassState extends State<LiveClass> {
+  late final List<bool> _present;
+  late final List<bool> _objectives;
+  final Stopwatch _clock = Stopwatch()..start();
+  Timer? _tick;
+  int _coach = 0; // seconds left on the coaching timer; 0 = stopped
+
+  TeacherSample get _s => TeacherScope.of(context).data.sample!;
+
+  @override
+  void initState() {
+    super.initState();
+    final TeacherSample s = TeacherScope.active!.data.sample!;
+    _present = <bool>[for (final (_, bool p, _) in s.roster) p];
+    _objectives = <bool>[for (final (_, bool done) in s.objectives) done];
+    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() {
+        if (_coach > 0) _coach--;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  String _mmss(int sec) =>
+      '${(sec ~/ 60).toString().padLeft(2, '0')}:${(sec % 60).toString().padLeft(2, '0')}';
+
+  Future<void> _end() async {
+    final bool ok = await showBpDialog(
+      context,
+      icon: LucideIcons.circleCheck,
+      title: 'End this session?',
+      message: 'Attendance for ${widget.batch.title} will be saved.',
+      confirm: 'End Session',
+    );
+    if (!ok || !mounted) return;
+    final int present = _present.where((bool p) => p).length;
+    await Navigator.of(context).pushReplacement(
+      MaterialPageRoute<void>(
+        builder: (_) => AttendanceSaved(
+          batch: widget.batch.title,
+          present: present,
+          absent: _present.length - present,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final TeacherSample s = _s;
+    return Scaffold(
+      backgroundColor: Bp.canvas,
+      body: Column(
+        children: <Widget>[
+          Container(
+            color: Bp.maroon,
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(4, 4, 16, 16),
+                child: Row(
+                  children: <Widget>[
+                    BpBackButton(
+                      color: Bp.white,
+                      onPressed: () => Navigator.of(context).maybePop(),
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              widget.batch.title,
+                              style: Bp.serif(24, color: Bp.white),
+                            ),
+                          ),
+                          Text(
+                            '${widget.batch.room.toUpperCase()} • ${s.guruLine}',
+                            style: Bp.sans(
+                              11,
+                              weight: Bp.bold,
+                              color: Bp.white,
+                              spacing: 1,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: Bp.gold),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        _mmss(_clock.elapsed.inSeconds),
+                        semanticsLabel:
+                            'Session time ${_mmss(_clock.elapsed.inSeconds)}',
+                        style: Bp.sans(13, weight: Bp.bold, color: Bp.white),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+              children: <Widget>[
+                TpSection(
+                  'Active Attendance',
+                  action: 'SELECT ALL',
+                  onAction: () => setState(
+                    () => _present.fillRange(0, _present.length, true),
+                  ),
+                ),
+                GridView.count(
+                  crossAxisCount: 3,
+                  padding: EdgeInsets.zero,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 0.92,
+                  children: <Widget>[
+                    for (int i = 0; i < s.roster.length; i++)
+                      _RosterTile(
+                        name: s.roster[i].$1,
+                        avatar: s.roster[i].$3,
+                        present: _present[i],
+                        onTap: () => setState(() => _present[i] = !_present[i]),
+                      ),
+                  ],
+                ),
+                const TpSection("Today's Lesson Objectives"),
+                for (int i = 0; i < s.objectives.length; i++) ...<Widget>[
+                  Semantics(
+                    checked: _objectives[i],
+                    label: s.objectives[i].$1,
+                    excludeSemantics: true,
+                    child: BpCard(
+                      sand: true,
+                      onTap: () =>
+                          setState(() => _objectives[i] = !_objectives[i]),
+                      child: Row(
+                        children: <Widget>[
+                          Icon(
+                            _objectives[i]
+                                ? LucideIcons.check
+                                : LucideIcons.plus,
+                            color: _objectives[i] ? Bp.maroon : Bp.muted,
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Text(
+                              s.objectives[i].$1,
+                              style: Bp.sans(14).copyWith(
+                                decoration: _objectives[i]
+                                    ? TextDecoration.underline
+                                    : null,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                const SizedBox(height: 10),
+                BpCard(
+                  sand: true,
+                  child: Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            const TpEyebrow('Coaching Timer'),
+                            const SizedBox(height: 6),
+                            Text(
+                              '${_mmss(_coach == 0 ? 480 : _coach)} Min Sing-along',
+                              style: Bp.serif(20),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton.filled(
+                        tooltip: _coach == 0
+                            ? 'Start coaching timer'
+                            : 'Stop coaching timer',
+                        style: IconButton.styleFrom(backgroundColor: Bp.maroon),
+                        onPressed: () =>
+                            setState(() => _coach = _coach == 0 ? 480 : 0),
+                        icon: Icon(
+                          _coach == 0
+                              ? LucideIcons.chevronRight
+                              : LucideIcons.square,
+                          color: Bp.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const TpSection('Guru Live Notes'),
+                BpTextField(
+                  label: 'Guru Live Notes',
+                  hint: s.liveNotesHint,
+                  maxLines: 3,
+                ),
+                const SizedBox(height: 20),
+                BpButton('End Classroom Session', onPressed: _end),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RosterTile extends StatelessWidget {
+  const _RosterTile({
+    required this.name,
+    required this.avatar,
+    required this.present,
+    required this.onTap,
+  });
+
+  final String name;
+  final String avatar;
+  final bool present;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: '$name, ${present ? 'present' : 'absent'}',
+    hint: 'Double tap to mark ${present ? 'absent' : 'present'}',
+    excludeSemantics: true,
+    child: BpCard(
+      sand: true,
+      padding: 8,
+      borderColor: present ? Bp.gold : null,
+      onTap: onTap,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: <Widget>[
+          BpAvatar(size: 36, asset: avatar, name: name),
+          const SizedBox(height: 6),
+          FittedBox(
+            child: Text(name, style: Bp.sans(12, weight: Bp.medium)),
+          ),
+          const SizedBox(height: 6),
+          TpPill(
+            present ? 'Present' : 'Absent',
+            color: present ? Bp.success : Bp.danger,
+            fill: present ? Bp.successFill : Bp.dangerFill,
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// `screen-success-attendance` (`12292:70681`).
+class AttendanceSaved extends StatelessWidget {
+  const AttendanceSaved({
+    super.key,
+    required this.batch,
+    required this.present,
+    required this.absent,
+  });
+
+  final String batch;
+  final int present;
+  final int absent;
+
+  @override
+  Widget build(BuildContext context) => TpPage(
+    children: <Widget>[
+      TpSuccess(
+        title: 'Attendance Saved',
+        message: 'Preview: sample register only. Nothing is stored.',
+        eyebrow: 'Batch Details',
+        heading: batch,
+        lines: <String>['$present Present • $absent Absent'],
+        primary: 'Back to Schedule',
+        onPrimary: () {
+          Navigator.of(context).popUntil((Route<dynamic> r) => r.isFirst);
+          TeacherScope.of(context).selectTab(TeacherShell.schedule);
+        },
+      ),
+    ],
+  );
+}
+
+// ───────────────────────── Messages ─────────────────────────
+
+/// `screen-conversation-list` (`12401:78336`); empty
+/// `screen-messages-empty` (`12429:69847`).
+class AllConversations extends StatefulWidget {
+  const AllConversations({super.key});
+
+  @override
+  State<AllConversations> createState() => _AllConversationsState();
+}
+
+class _AllConversationsState extends State<AllConversations> {
+  static const List<String> _filters = <String>[
+    'All',
+    'Students',
+    'Parents',
+    'Staff',
+    'Priority',
+  ];
+  int _filter = 0;
+  String _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final TeacherScope scope = TeacherScope.of(context);
+    final List<Conversation> all = scope.data.conversations;
+    if (all.isEmpty) {
+      return TpPage(
+        children: <Widget>[
+          TpHeader(
+            eyebrow: 'Today',
+            title: 'No Messages Yet',
+            subtitle: 'Enjoy your free time!\n${_today()}',
+          ),
+          const SizedBox(height: 32),
+          Center(
+            child: Container(
+              width: 96,
+              height: 96,
+              decoration: Bp.sandCard(28),
+              child: const Icon(
+                LucideIcons.calendar,
+                size: 36,
+                color: Bp.maroon,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'No Messages Yet',
+            textAlign: TextAlign.center,
+            style: Bp.sans(15, color: Bp.muted),
+          ),
+          const SizedBox(height: 16),
+          BpCard(
+            sand: true,
+            child: Row(
+              children: <Widget>[
+                const Icon(LucideIcons.calendar, size: 18, color: Bp.maroon),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Start a conversation with parents or colleagues. Messages '
+                    'will appear here.',
+                    style: Bp.sans(14, color: Bp.maroon),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 32),
+          BpMenuItem(
+            icon: LucideIcons.clipboardList,
+            label: 'Review Assignments',
+            description: 'Check pending homework submissions',
+            onTap: () => tpOpen(context, const Assignments()),
+          ),
+          BpMenuItem(
+            icon: LucideIcons.bookOpen,
+            label: 'Plan Lessons',
+            description: 'Prepare for upcoming classes',
+            onTap: () => tpUnavailable(context, 'Lesson planning'),
+          ),
+          BpMenuItem(
+            icon: LucideIcons.user,
+            label: 'Open Student Profiles',
+            description: 'Review student progress',
+            onTap: () => scope.selectTab(TeacherShell.students),
+          ),
+          BpMenuItem(
+            icon: LucideIcons.bell,
+            label: 'Review Follow-ups',
+            description: 'Check pending follow-ups',
+            onTap: () => tpOpen(context, const NotificationsScreen()),
+          ),
+        ],
+      );
+    }
+    final List<Conversation> shown = <Conversation>[
+      for (final Conversation c in all)
+        if (c.name.toLowerCase().contains(_query.toLowerCase()) &&
+            (_filter == 0 ||
+                (_filter == 4 ? c.starred : c.group == _filters[_filter])))
+          c,
+    ];
+    return TpPage(
+      children: <Widget>[
+        const TpHeader(title: 'All Conversations', size: 32),
+        const SizedBox(height: 20),
+        BpSearchField(
+          hint: 'Search messages...',
+          onChanged: (String v) => setState(() => _query = v.trim()),
+        ),
+        const SizedBox(height: 16),
+        BpChips(
+          labels: _filters,
+          selected: _filter,
+          onSelected: (int i) => setState(() => _filter = i),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: Text('Sort by:', style: Bp.sans(13, color: Bp.muted)),
+            ),
+            Text(
+              'Recent',
+              style: Bp.sans(13, weight: Bp.bold, color: Bp.maroon),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (shown.isEmpty)
+          const BpEmpty(
+            icon: LucideIcons.searchX,
+            title: 'No conversations found',
+            message: 'Try another name or filter.',
+          ),
+        for (final Conversation c in shown) ...<Widget>[
+          BpCard(
+            sand: true,
+            onTap: () => tpOpen(context, ChatScreen(conversation: c)),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                BpAvatar(size: 44, asset: c.avatar, name: c.name),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Row(
+                        children: <Widget>[
+                          Expanded(child: Text(c.name, style: Bp.serif(18))),
+                          if (c.starred)
+                            const Padding(
+                              padding: EdgeInsets.only(right: 4),
+                              child: Icon(
+                                LucideIcons.star,
+                                size: 14,
+                                color: Bp.goldInk,
+                              ),
+                            ),
+                          Text(c.when, style: Bp.sans(11, color: Bp.muted)),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        children: <Widget>[
+                          TpPill(c.tag, color: Bp.white, fill: Bp.goldInk),
+                          if (c.unread > 0)
+                            TpPill(
+                              '${c.unread}',
+                              color: Bp.white,
+                              fill: Bp.maroon,
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        c.preview,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: c.preview == 'typing...'
+                            ? Bp.sans(14, weight: Bp.bold, color: Bp.maroon)
+                            : Bp.sans(13),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+        ],
+      ],
+    );
+  }
+}
+
+/// `screen-chat-conversation` (`12401:78441`). Preview: messages typed
+/// here stay on this screen; nothing is sent.
+class ChatScreen extends StatefulWidget {
+  const ChatScreen({super.key, required this.conversation});
+
+  final Conversation conversation;
+
+  @override
+  State<ChatScreen> createState() => _ChatScreenState();
+}
+
+class _ChatScreenState extends State<ChatScreen> {
+  final TextEditingController _text = TextEditingController();
+  final List<(String, bool, String)> _added = <(String, bool, String)>[];
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _send() {
+    final String t = _text.text.trim();
+    if (t.isEmpty) return;
+    setState(() {
+      _added.add((t, true, 'Now'));
+      _text.clear();
+    });
+    _snack(context, 'Preview: nothing is sent.');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Conversation c = widget.conversation;
+    final TeacherSample? s = TeacherScope.of(context).data.sample;
+    final List<(String, bool, String)> msgs = <(String, bool, String)>[
+      if (s != null && c.group == 'Parents') ...s.chat,
+      if (s != null && c.group != 'Parents') (c.preview, false, c.when),
+      ..._added,
+    ];
+    return Scaffold(
+      backgroundColor: Bp.canvas,
+      body: SafeArea(
+        child: Column(
+          children: <Widget>[
+            Container(
+              color: Bp.sand,
+              padding: const EdgeInsets.fromLTRB(4, 8, 16, 12),
+              child: Row(
+                children: <Widget>[
+                  BpBackButton(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  ),
+                  BpAvatar(size: 44, asset: c.avatar, name: c.name),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Semantics(
+                          header: true,
+                          child: Text(c.name, style: Bp.serif(20)),
+                        ),
+                        const SizedBox(height: 4),
+                        TpPill(c.tag, color: Bp.white, fill: Bp.goldInk),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: <Widget>[
+                  for (final (String text, bool mine, String time) in msgs)
+                    Align(
+                      alignment: mine
+                          ? Alignment.centerRight
+                          : Alignment.centerLeft,
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 14),
+                        child: Column(
+                          crossAxisAlignment: mine
+                              ? CrossAxisAlignment.end
+                              : CrossAxisAlignment.start,
+                          children: <Widget>[
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 290),
+                              child: Container(
+                                padding: const EdgeInsets.all(14),
+                                decoration: BoxDecoration(
+                                  color: mine ? Bp.maroon : Bp.sand,
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: Text(
+                                  text,
+                                  style: Bp.sans(
+                                    14,
+                                    color: mine ? Bp.white : Bp.ink,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(time, style: Bp.sans(11, color: Bp.muted)),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            Container(
+              color: Bp.sand,
+              padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: TextField(
+                      controller: _text,
+                      onSubmitted: (_) => _send(),
+                      decoration: const InputDecoration(
+                        hintText: 'Type a message...',
+                        border: InputBorder.none,
+                      ),
+                    ),
+                  ),
+                  IconButton.filled(
+                    tooltip: 'Send',
+                    style: IconButton.styleFrom(backgroundColor: Bp.maroon),
+                    onPressed: _send,
+                    icon: const Icon(
+                      LucideIcons.send,
+                      color: Bp.white,
+                      size: 18,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ───────────────────────── Practice reviews ─────────────────────────
+
+/// `screen-practice-review-overview` (`12292:69736`).
+class PracticeReviews extends StatefulWidget {
+  const PracticeReviews({super.key});
+
+  @override
+  State<PracticeReviews> createState() => _PracticeReviewsState();
+}
+
+class _PracticeReviewsState extends State<PracticeReviews> {
+  int _range = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final List<PracticeSubmission> subs = TeacherScope.of(context)
+        .data
+        .submissions;
+    return TpPage(
+      back: true,
+      children: <Widget>[
+        const TpHeader(
+          eyebrow: 'Riyaz Evaluation',
+          title: 'Practice Reviews',
+          subtitle: 'Student submissions awaiting review',
+        ),
+        if (subs.isEmpty)
+          const TpEmpty(
+            icon: LucideIcons.mic,
+            title: 'Nothing to Review',
+            message:
+                'Practice recordings from your students appear here once '
+                'students are assigned to you.',
+          )
+        else ...<Widget>[
+          const SizedBox(height: 16),
+          BpCard(
+            sand: true,
+            child: Column(
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    const Expanded(
+                      child: TpEyebrow('Weekly Batch Practice Health'),
+                    ),
+                    Text(
+                      TeacherScope.of(context).data.sample!.practiceHealth,
+                      style: Bp.sans(12, weight: Bp.bold, color: Bp.maroon),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                TpBar(
+                  TeacherScope.of(context).data.sample!.practiceHealthValue,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          _Segments(
+            labels: const <String>['This Week', 'This Month'],
+            selected: _range,
+            onSelected: (int i) => setState(() => _range = i),
+          ),
+          const SizedBox(height: 12),
+          for (final PracticeSubmission p in subs) ...<Widget>[
+            BpCard(
+              sand: true,
+              child: Column(
+                children: <Widget>[
+                  Row(
+                    children: <Widget>[
+                      BpAvatar(size: 44, asset: p.avatar, name: p.name),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(p.name, style: Bp.serif(19)),
+                            Text(p.detail, style: Bp.sans(12, color: Bp.muted)),
+                          ],
+                        ),
+                      ),
+                      TpStars(p.stars, label: '${p.name} practice'),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: <Widget>[
+                      const Icon(
+                        LucideIcons.trendingUp,
+                        size: 16,
+                        color: Bp.success,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          p.trend,
+                          style: Bp.sans(12, weight: Bp.semi),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 170,
+                        child: BpButton(
+                          'Review Submission',
+                          onPressed: () =>
+                              tpOpen(context, ReviewWorkspace(submission: p)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+        ],
+      ],
+    );
+  }
+}
+
+/// `screen-review-workspace` (`12397:72155`); submitted =
+/// `screen-review-success` (`12302:73357`).
+class ReviewWorkspace extends StatefulWidget {
+  const ReviewWorkspace({super.key, required this.submission});
+
+  final PracticeSubmission submission;
+
+  @override
+  State<ReviewWorkspace> createState() => _ReviewWorkspaceState();
+}
+
+class _ReviewWorkspaceState extends State<ReviewWorkspace> {
+  late final List<int> _ratings = <int>[
+    for (final (_, int r) in TeacherScope.active!.data.sample!.ratings) r,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final TeacherSample s = TeacherScope.of(context).data.sample!;
+    final PracticeSubmission p = widget.submission;
+    final double avg =
+        _ratings.reduce((int a, int b) => a + b) / _ratings.length;
+    return TpPage(
+      back: true,
+      bottom: Row(
+        children: <Widget>[
+          Expanded(
+            child: BpButton(
+              'Save Draft',
+              outlined: true,
+              onPressed: () =>
+                  _snack(context, 'Preview: drafts are not saved.'),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: BpButton(
+              'Submit Review',
+              onPressed: () => Navigator.of(context).pushReplacement(
+                MaterialPageRoute<void>(
+                  builder: (_) => TpPage(
+                    children: <Widget>[
+                      TpSuccess(
+                        title: 'Review Submitted',
+                        message: 'Preview: nothing is sent to the student.',
+                        eyebrow: 'Practice Review',
+                        heading: p.name,
+                        lines: <String>[
+                          s.reviewAssignment,
+                          'Overall ${avg.toStringAsFixed(1)} / 5.0',
+                        ],
+                        primary: 'Back to Reviews',
+                        onPrimary: () => Navigator.of(context).maybePop(),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      children: <Widget>[
+        const TpHeader(
+          eyebrow: 'Evaluation Desk',
+          title: 'Review Workspace',
+          subtitle: 'Grade and provide feedback on student work',
+          size: 30,
+        ),
+        const SizedBox(height: 16),
+        BpCard(
+          sand: true,
+          child: Row(
+            children: <Widget>[
+              BpAvatar(size: 44, asset: p.avatar, name: p.name),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(p.name, style: Bp.serif(19)),
+                    Text(
+                      s.reviewStudentLine,
+                      style: Bp.sans(12, color: Bp.muted),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Assignment: ${s.reviewAssignment}',
+          style: Bp.sans(12, weight: Bp.bold, color: Bp.goldInk),
+        ),
+        const SizedBox(height: 16),
+        const TpEyebrow('Student Recording'),
+        const SizedBox(height: 8),
+        BpCard(
+          sand: true,
+          child: Row(
+            children: <Widget>[
+              const Icon(LucideIcons.circlePlay, size: 32, color: Bp.maroon),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(s.reviewFile, style: Bp.sans(13, weight: Bp.semi)),
+              ),
+              Text('03:00', style: Bp.sans(12, color: Bp.muted)),
+            ],
+          ),
+        ),
+        Text(
+          'Sample only: this preview has no audio.',
+          style: Bp.sans(12, color: Bp.muted),
+        ),
+        const SizedBox(height: 16),
+        const TpEyebrow('Performance Ratings'),
+        const SizedBox(height: 8),
+        BpCard(
+          sand: true,
+          child: Column(
+            children: <Widget>[
+              for (int i = 0; i < _ratings.length; i++)
+                Row(
+                  children: <Widget>[
+                    Expanded(child: Text(s.ratings[i].$1, style: Bp.sans(14))),
+                    TpStars(
+                      _ratings[i],
+                      label: s.ratings[i].$1,
+                      onRate: (int v) => setState(() => _ratings[i] = v),
+                    ),
+                  ],
+                ),
+              const SizedBox(height: 12),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Text(
+                      'Overall Calculated Score',
+                      style: Bp.sans(15, weight: Bp.bold),
+                    ),
+                  ),
+                  Text(
+                    '${avg.toStringAsFixed(1)} / 5.0',
+                    style: Bp.serif(20, color: Bp.goldInk),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        const TpEyebrow('Teacher Notes & Recommendations'),
+        const SizedBox(height: 8),
+        for (final (String label, String text) in s.reviewNotes) ...<Widget>[
+          BpTextField(
+            label: label,
+            controller: TextEditingController(text: text),
+            maxLines: 3,
+          ),
+          const SizedBox(height: 12),
+        ],
+      ],
+    );
+  }
+}
+
+// ───────────────────────── Assignments ─────────────────────────
+
+/// `screen-assignments-overview` (`12292:69893`).
+class Assignments extends StatefulWidget {
+  const Assignments({super.key});
+
+  @override
+  State<Assignments> createState() => _AssignmentsState();
+}
+
+class _AssignmentsState extends State<Assignments> {
+  int _tab = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final List<Assignment> all = TeacherScope.of(context).data.assignments;
+    final List<Assignment> shown = <Assignment>[
+      for (final Assignment a in all)
+        if (_tab == 0 || (_tab == 1) == (a.done < a.total)) a,
+    ];
+    return TpPage(
+      back: true,
+      fab: FloatingActionButton(
+        tooltip: 'New assignment',
+        backgroundColor: Bp.maroon,
+        shape: const CircleBorder(),
+        onPressed: () => tpUnavailable(context, 'Creating assignments'),
+        child: const Icon(LucideIcons.plus, color: Bp.white),
+      ),
+      children: <Widget>[
+        const TpHeader(
+          eyebrow: 'Curriculum Focus',
+          title: 'Assignments',
+          subtitle: 'Manage weekly tasks & homeworks',
+        ),
+        const SizedBox(height: 12),
+        _Segments(
+          labels: const <String>['Active', 'Pending', 'Completed'],
+          selected: _tab,
+          onSelected: (int i) => setState(() => _tab = i),
+        ),
+        const SizedBox(height: 12),
+        if (all.isEmpty)
+          const TpEmpty(
+            icon: LucideIcons.clipboardList,
+            title: 'No Assignments Yet',
+            message:
+                'Homework you set for your batches appears here once the '
+                'academy assigns your classes.',
+          )
+        else if (shown.isEmpty)
+          const BpEmpty(
+            icon: LucideIcons.clipboardCheck,
+            title: 'Nothing here yet',
+            message: 'No assignments in this list.',
+          ),
+        for (int i = 0; i < shown.length; i++) ...<Widget>[
+          BpCard(
+            sand: true,
+            borderColor: i == 0 && _tab == 0 ? Bp.gold : null,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Expanded(child: TpEyebrow(shown[i].batch)),
+                    Text(shown[i].due, style: Bp.sans(12, color: Bp.muted)),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(shown[i].title, style: Bp.serif(20)),
+                const SizedBox(height: 12),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        'Submissions',
+                        style: Bp.sans(12, color: Bp.muted),
+                      ),
+                    ),
+                    Text(
+                      '${shown[i].done} / ${shown[i].total}',
+                      style: Bp.sans(12, weight: Bp.bold, color: Bp.maroon),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                TpBar(shown[i].done / shown[i].total),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+      ],
+    );
+  }
+}
+
+// ───────────────────────── Profile ─────────────────────────
+
+/// `screen-profile-dashboard` (`12408:69937`), plus Notifications,
+/// Privacy, Discover and Log Out rows (needed in every role, D79).
+class GuruWorkspace extends StatelessWidget {
+  const GuruWorkspace({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final TeacherScope scope = TeacherScope.of(context);
+    final TeacherData d = scope.data;
+    final TeacherSample? s = d.sample;
+    final String? emp = d.employeeId;
+    final List<TeacherBatch> today = <TeacherBatch>[
+      for (final TeacherBatch b in d.batches)
+        if (b.today) b,
+    ];
+    final List<(String, String)> stats =
+        s?.profileStats ??
+        <(String, String)>[
+          ('${d.students.length}', 'Active Students'),
+          ('${d.batches.length}', 'Total Batches'),
+        ];
+    return TpPage(
+      children: <Widget>[
+        TpHeader(
+          eyebrow: 'Guru Companion',
+          title: 'Guru Workspace',
+          subtitle: '${d.name} • Profile Dashboard',
+        ),
+        const SizedBox(height: 20),
+        BpCard(
+          sand: true,
+          child: Row(
+            children: <Widget>[
+              BpAvatar(size: 72, asset: d.avatar, name: d.name),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(d.name, style: Bp.serif(22)),
+                    Text(d.role, style: Bp.sans(13, color: Bp.muted)),
+                    if (emp != null)
+                      Text(emp, style: Bp.sans(12, color: Bp.muted)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (s != null) ...<Widget>[
+          const SizedBox(height: 16),
+          BpCard(
+            sand: true,
+            child: Row(
+              children: <Widget>[
+                SizedBox(
+                  width: 32,
+                  height: 32,
+                  child: CircularProgressIndicator(
+                    value: s.profileCompleteValue,
+                    strokeWidth: 3,
+                    color: Bp.gold,
+                    backgroundColor: Bp.border,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        s.profileComplete,
+                        style: Bp.sans(14, weight: Bp.bold, color: Bp.maroon),
+                      ),
+                      Text(
+                        s.profileCompleteHint,
+                        style: Bp.sans(12, color: Bp.muted),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: 16),
+        for (int r = 0; r < stats.length; r += 2) ...<Widget>[
+          if (r > 0) const SizedBox(height: 12),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                for (int i = r; i < r + 2; i++) ...<Widget>[
+                  if (i > r) const SizedBox(width: 12),
+                  Expanded(
+                    child: i >= stats.length
+                        ? const SizedBox.shrink()
+                        : BpCard(
+                            sand: true,
+                            child: Column(
+                              children: <Widget>[
+                                Text(stats[i].$1, style: Bp.serif(22)),
+                                Text(
+                                  stats[i].$2,
+                                  textAlign: TextAlign.center,
+                                  style: Bp.sans(12, color: Bp.muted),
+                                ),
+                              ],
+                            ),
+                          ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+        TpSection(
+          "Today's Batches",
+          action: 'VIEW ALL',
+          onAction: () => scope.selectTab(TeacherShell.schedule),
+        ),
+        if (today.isEmpty)
+          BpCard(
+            sand: true,
+            child: Text(
+              'No batches assigned yet.',
+              style: Bp.sans(14, color: Bp.muted),
+            ),
+          ),
+        for (final TeacherBatch b in today) ...<Widget>[
+          _BatchCard(batch: b),
+          const SizedBox(height: 12),
+        ],
+        if (s != null) ...<Widget>[
+          const TpSection('Recent Activity'),
+          for (final (String what, String at) in s.activity)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Row(
+                children: <Widget>[
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: const BoxDecoration(
+                      color: Bp.sand,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      LucideIcons.check,
+                      size: 16,
+                      color: Bp.maroon,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(what, style: Bp.sans(14)),
+                        Text(at, style: Bp.sans(11, color: Bp.muted)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+        const SizedBox(height: 16),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: _QuickTile(
+                icon: LucideIcons.settings,
+                label: 'Edit Profile',
+                onTap: () => showBpDialog(
+                  context,
+                  icon: LucideIcons.info,
+                  title: 'Managed by the academy',
+                  message:
+                      'Your name, role and branch are set by the academy. '
+                      'Ask the academy office to change them.',
+                  confirm: 'OK',
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _QuickTile(
+                icon: LucideIcons.calendar,
+                label: 'View Schedule',
+                onTap: () => scope.selectTab(TeacherShell.schedule),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _QuickTile(
+                icon: LucideIcons.file,
+                label: 'Documents',
+                onTap: () => tpUnavailable(context, 'Documents'),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
+        BpMenuItem(
+          icon: LucideIcons.bell,
+          label: 'Notifications',
+          description: 'Alerts and reminders',
+          onTap: () => tpOpen(context, const NotificationsScreen()),
+        ),
+        BpMenuItem(
+          icon: LucideIcons.compass,
+          label: 'Discover',
+          description: 'Academy news and events',
+          onTap: () => DiscoverRoutes.community(context),
+        ),
+        BpMenuItem(
+          icon: LucideIcons.shield,
+          label: 'Privacy and terms',
+          description: 'How the academy uses information',
+          onTap: () => tpOpen(context, const PrivacyTermsScreen()),
+        ),
+        BpMenuItem(
+          icon: LucideIcons.logOut,
+          label: 'Log Out',
+          danger: true,
+          onTap: () => tpSignOut(context),
+        ),
+      ],
+    );
+  }
+}

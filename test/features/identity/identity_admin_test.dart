@@ -205,7 +205,7 @@ void main() {
         'see Staff', (tester) async {
       await show(tester, admin);
       expect(find.byType(AdminShell), findsOneWidget);
-      expect(find.text('Staff'), findsOneWidget);
+      expect(find.text('Staff'), findsNWidgets(2)); // tab + Home staff count
       identity.controller.add(staff);
       await tester.pumpAndSettle();
       expect(find.byType(AdminShell), findsOneWidget);
@@ -243,12 +243,17 @@ void main() {
       expect(find.byType(GuardianHome), findsOneWidget);
       expect(find.text('Asha Test'), findsOneWidget);
       expect(find.text('Other Child'), findsNothing);
-      await tester.tap(find.text('Account'));
+      await tester.tap(find.text('Profile').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Sign out'));
+      await tester.tap(find.byTooltip('Settings'));
       await tester.pumpAndSettle();
+      final Finder signOut = find.text('Sign Out');
+      await tester.scrollUntilVisible(signOut, 300);
+      await tester.tap(signOut);
+      await tester.pumpAndSettle();
+      expect(find.text('Sign Out?'), findsOneWidget);
       expect(identity.calls, isNot(contains('signOut')));
-      await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
+      await tester.tap(find.text('Sign Out').last);
       await tester.pumpAndSettle();
       expect(identity.calls, contains('signOut'));
     });
@@ -274,7 +279,7 @@ void main() {
     ) async {
       await show(tester, const ActiveSession(uid: 't', role: AppRole.teacher));
       expect(find.byType(TeacherHome), findsOneWidget);
-      expect(find.text('Teaching assignments not configured yet'), findsOne);
+      expect(find.text('Pranam, Guru'), findsOne);
       await show(tester, const ActiveSession(uid: 's', role: AppRole.student));
       expect(find.byType(StudentHome), findsOneWidget);
       expect(find.text('Quick Services'), findsWidgets);
@@ -506,11 +511,12 @@ void main() {
           );
           await tester.tap(find.text('open'));
           await tester.pumpAndSettle();
-          await tester.enterText(find.byType(TextFormField).at(0), 'Kavya T');
+          // Figma A09 order: work email, then name.
           await tester.enterText(
-            find.byType(TextFormField).at(1),
+            find.byType(TextFormField).at(0),
             'kavya@samaveda.test',
           );
+          await tester.enterText(find.byType(TextFormField).at(1), 'Kavya T');
           await tester.tap(find.text('Kondapur'));
           await tester.tap(find.text('Save invitation'));
           await tester.pumpAndSettle();
@@ -520,7 +526,7 @@ void main() {
           } else {
             expect(find.text('Invitation saved, not sent'), findsOneWidget);
             expect(
-              find.textContaining('no invitation email was sent'),
+              find.textContaining('Email delivery is not set up'),
               findsOneWidget,
             );
             expect(find.text('Set-password link'), findsNothing);

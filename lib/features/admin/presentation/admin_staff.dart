@@ -6,6 +6,7 @@ import '../../../core/backend/backend.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/brand_page.dart';
 import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/pending_feature_card.dart';
 import '../../branches/data/branch_catalog.dart';
 import '../../branches/domain/branch.dart';
 import '../data/academy_records.dart';
@@ -62,9 +63,11 @@ class StaffTab extends StatelessWidget {
                 RecordTile(
                   initial: s.displayName.isEmpty ? null : s.displayName[0],
                   title: s.displayName,
+                  // Role and branches, then email (Figma `12722:1687`).
                   subtitle:
-                      '${staffRoles[s.role] ?? s.role} · ${s.email}'
-                      '${s.branches.isEmpty ? '' : ' · ${s.branches.map(branchName).join(', ')}'}',
+                      '${staffRoles[s.role] ?? s.role}'
+                      '${s.branches.isEmpty ? '' : ' · ${s.branches.map(branchName).join(', ')}'}'
+                      '\n${s.email}',
                   chip: StatusChip(
                     s.status[0].toUpperCase() + s.status.substring(1),
                     strong: s.status == 'active',
@@ -91,7 +94,9 @@ class StaffTab extends StatelessWidget {
           ? 'Disable ${s.displayName}?'
           : 'Re-enable ${s.displayName}?',
       message: disable
-          ? 'They will be signed out and unable to sign in until re-enabled.'
+          ? 'They lose access on their next check and cannot sign in. '
+                'Screens already open may show their last results until '
+                'then. You can enable the account again.'
           : 'They will be able to sign in again.',
       action: disable ? 'Disable' : 'Re-enable',
       destructive: disable,
@@ -207,23 +212,11 @@ class _InviteStaffFormState extends State<InviteStaffForm> {
     if (!ok) return;
     final String? invite = widget.showTestLink ? link : null;
     if (invite == null) {
-      await showDialog<void>(
-        context: context,
-        builder: (BuildContext c) => AlertDialog(
-          title: const Text('Invitation saved, not sent'),
-          content: Text(
-            "Email delivery isn't set up yet, so no invitation email was "
-            'sent. ${_name.text.trim()} can sign in once the academy '
-            'delivers their set-password invitation.',
-          ),
-          actions: <Widget>[
-            FilledButton(
-              onPressed: () => Navigator.pop(c),
-              child: const Text('OK'),
-            ),
-          ],
-        ),
+      // Figma A10: the form is replaced by the honest result.
+      await Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(builder: (_) => const InvitationSavedScreen()),
       );
+      return;
     } else {
       await showDialog<void>(
         context: context,
@@ -272,14 +265,6 @@ class _InviteStaffFormState extends State<InviteStaffForm> {
           child: Column(
             children: <Widget>[
               TextFormField(
-                controller: _name,
-                decoration: brandInputDecoration(context, 'Full name'),
-                textCapitalization: TextCapitalization.words,
-                validator: (String? v) =>
-                    (v ?? '').trim().length < 2 ? 'Enter a name' : null,
-              ),
-              const SizedBox(height: AppSpace.l),
-              TextFormField(
                 controller: _email,
                 decoration: brandInputDecoration(context, 'Work email'),
                 keyboardType: TextInputType.emailAddress,
@@ -288,6 +273,14 @@ class _InviteStaffFormState extends State<InviteStaffForm> {
                         .hasMatch((v ?? '').trim())
                     ? null
                     : 'Enter a valid email address',
+              ),
+              const SizedBox(height: AppSpace.l),
+              TextFormField(
+                controller: _name,
+                decoration: brandInputDecoration(context, 'Full name'),
+                textCapitalization: TextCapitalization.words,
+                validator: (String? v) =>
+                    (v ?? '').trim().length < 2 ? 'Enter a name' : null,
               ),
             ],
           ),
@@ -350,4 +343,33 @@ class _InviteStaffFormState extends State<InviteStaffForm> {
       ],
     );
   }
+}
+
+/// Figma A10 "Invitation saved, not sent" (`12706:3451`). Nothing was
+/// emailed, so nothing here says it was.
+class InvitationSavedScreen extends StatelessWidget {
+  const InvitationSavedScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => DetailPage(
+    title: 'Invite staff',
+    children: <Widget>[
+      BrandEmptyState(
+        icon: Icons.mail_outline,
+        title: 'Invitation saved, not sent',
+        message:
+            'The account and role are ready. Email delivery is not set up, '
+            'so the academy must share sign-in steps another way for now.',
+        actionLabel: 'Back to staff',
+        onAction: () => Navigator.of(context).maybePop(),
+      ),
+      const SizedBox(height: AppSpace.m),
+      const PendingFeatureCard(
+        icon: Icons.send_outlined,
+        title: 'Email invitations',
+        message: 'Send the set-password email automatically.',
+        waitingFor: 'Academy decision 3: email provider and sender.',
+      ),
+    ],
+  );
 }
