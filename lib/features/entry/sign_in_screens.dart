@@ -1,0 +1,383 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../design_system/design_system.dart';
+import 'account_state_screen.dart';
+import 'entry_contract.dart';
+import 'entry_widgets.dart';
+
+/// Applies a sign-in result: hands a signed-in role to the app, opens the
+/// not-linked / disabled screens, and returns any other failure so the
+/// screen can show it inline. Returns null when the result was handled.
+AuthFailureKind? _route(
+  BuildContext context,
+  AuthOutcome outcome, {
+  String? mobile,
+}) {
+  final EntryScope scope = EntryScope.of(context);
+  switch (outcome) {
+    case AuthSignedIn(:final SvRole role):
+      scope.actions.onSignedIn(context, role);
+      return null;
+    case AuthFailure(kind: AuthFailureKind.notLinked):
+      Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => AccountStateScreen(
+            state: AccountState.notLinked,
+            mobileNumber: mobile,
+          ),
+        ),
+      );
+      return null;
+    case AuthFailure(kind: AuthFailureKind.disabled):
+      Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              const AccountStateScreen(state: AccountState.disabled),
+        ),
+      );
+      return null;
+    case AuthFailure(:final AuthFailureKind kind):
+      return kind;
+    case AuthCodeSent() || AuthResetRequested():
+      return null;
+  }
+}
+
+/// G02 Phone number — parent and guardian sign-in.
+class PhoneSignInScreen extends StatefulWidget {
+  const PhoneSignInScreen({super.key});
+
+  @override
+  State<PhoneSignInScreen> createState() => _PhoneSignInScreenState();
+}
+
+class _PhoneSignInScreenState extends State<PhoneSignInScreen> {
+  final TextEditingController _number = TextEditingController();
+  String? _error;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _number.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    final String digits = _number.text;
+    if (!isValidMobile(digits)) {
+      setState(() => _error = failureMessage(AuthFailureKind.invalidNumber));
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final AuthOutcome outcome = await EntryScope.of(context).auth
+        .sendPhoneCode(digits);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (outcome is AuthCodeSent) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => VerifyCodeScreen(mobileNumber: digits),
+        ),
+      );
+      return;
+    }
+    final AuthFailureKind? inline = _route(context, outcome, mobile: digits);
+    if (inline != null) setState(() => _error = failureMessage(inline));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return EntryScaffold(
+      title: 'Parent sign-in',
+      subtitle: 'We’ll send a one-time code to your mobile number.',
+      bottom: SvPill(label: 'Send code', busy: _busy, onPressed: _send),
+      children: <Widget>[
+        SvField(
+          label: 'Mobile number',
+          controller: _number,
+          prefixText: '+91',
+          keyboardType: TextInputType.phone,
+          autofillHints: const <String>[AutofillHints.telephoneNumberNational],
+          inputFormatters: <TextInputFormatter>[
+            FilteringTextInputFormatter.digitsOnly,
+            LengthLimitingTextInputFormatter(10),
+          ],
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => _send(),
+          onChanged: (_) {
+            if (_error != null) setState(() => _error = null);
+          },
+          helper: 'Use the number the academy has for you.',
+          error: _error,
+        ),
+      ],
+    );
+  }
+}
+
+/// G03 Verify code (and its error state).
+class VerifyCodeScreen extends StatefulWidget {
+  const VerifyCodeScreen({super.key, required this.mobileNumber});
+
+  final String mobileNumber;
+
+  @override
+  State<VerifyCodeScreen> createState() => _VerifyCodeScreenState();
+}
+
+class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
+  final TextEditingController _code = TextEditingController();
+  Timer? _timer;
+  int _secondsLeft = 0;
+  String? _error;
+  bool _busy = false;
+  bool _resending = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_timer == null) _startCountdown();
+  }
+
+  void _startCountdown() {
+    _timer?.cancel();
+    setState(() => _secondsLeft = EntryScope.of(context).resendAfter.inSeconds);
+    _timer = Timer.periodic(const Duration(seconds: 1), (Timer t) {
+      if (!mounted) return;
+      setState(() => _secondsLeft = _secondsLeft > 0 ? _secondsLeft - 1 : 0);
+      if (_secondsLeft == 0) t.cancel();
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _code.dispose();
+    super.dispose();
+  }
+
+  Future<void> _verify() async {
+    if (_code.text.length != 6) {
+      setState(() => _error = 'Enter the 6 digits from the SMS.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final AuthOutcome outcome = await EntryScope.of(context).auth
+        .verifyPhoneCode(_code.text);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    final AuthFailureKind? inline = _route(
+      context,
+      outcome,
+      mobile: widget.mobileNumber,
+    );
+    if (inline != null) setState(() => _error = failureMessage(inline));
+  }
+
+  Future<void> _resend() async {
+    setState(() {
+      _resending = true;
+      _error = null;
+    });
+    final AuthOutcome outcome = await EntryScope.of(context).auth
+        .sendPhoneCode(widget.mobileNumber);
+    if (!mounted) return;
+    setState(() => _resending = false);
+    if (outcome is AuthCodeSent) {
+      _code.clear();
+      _startCountdown();
+      showSvToast(context, 'A new code is on its way.');
+      return;
+    }
+    final AuthFailureKind? inline = _route(
+      context,
+      outcome,
+      mobile: widget.mobileNumber,
+    );
+    if (inline != null) setState(() => _error = failureMessage(inline));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    final String mm = (_secondsLeft ~/ 60).toString();
+    final String ss = (_secondsLeft % 60).toString().padLeft(2, '0');
+    return EntryScaffold(
+      title: 'Enter the code',
+      subtitle: 'Sent to ${formatMobile(widget.mobileNumber)}.',
+      bottom: SvPill(
+        label: 'Verify and sign in',
+        busy: _busy,
+        onPressed: _verify,
+      ),
+      children: <Widget>[
+        SvField(
+          label: '6-digit code',
+          controller: _code,
+          autofocus: true,
+          keyboardType: TextInputType.number,
+          autofillHints: const <String>[AutofillHints.oneTimeCode],
+          inputFormatters: <TextInputFormatter>[
+            FilteringTextInputFormatter.digitsOnly,
+            LengthLimitingTextInputFormatter(6),
+          ],
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => _verify(),
+          onChanged: (_) {
+            if (_error != null) setState(() => _error = null);
+          },
+          helper: 'Enter the 6 digits from the SMS.',
+          error: _error,
+        ),
+        const SizedBox(height: SvSpace.s8),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: _secondsLeft > 0
+              ? Semantics(
+                  label: 'Resend code available in $_secondsLeft seconds',
+                  excludeSemantics: true,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 13),
+                    child: Text(
+                      'Resend code in $mm:$ss',
+                      style: SvType.action.copyWith(color: c.textSecondaryAa),
+                    ),
+                  ),
+                )
+              : SvTextAction(
+                  label: _resending ? 'Sending…' : 'Resend code',
+                  onPressed: _resending ? null : _resend,
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+/// G04 Staff sign-in — teachers, admins and the owner.
+class StaffSignInScreen extends StatefulWidget {
+  const StaffSignInScreen({super.key});
+
+  @override
+  State<StaffSignInScreen> createState() => _StaffSignInScreenState();
+}
+
+class _StaffSignInScreenState extends State<StaffSignInScreen> {
+  final TextEditingController _email = TextEditingController();
+  final TextEditingController _password = TextEditingController();
+  String? _emailError;
+  String? _formError;
+  bool _busy = false;
+  bool _resetting = false;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _signIn() async {
+    final bool emailOk = isValidEmail(_email.text);
+    setState(() {
+      _emailError = emailOk ? null : 'Enter your work email.';
+      _formError = emailOk && _password.text.isEmpty
+          ? 'Enter your password.'
+          : null;
+    });
+    if (!emailOk || _password.text.isEmpty) return;
+    setState(() => _busy = true);
+    final AuthOutcome outcome = await EntryScope.of(context).auth
+        .signInWithEmail(_email.text.trim(), _password.text);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    final AuthFailureKind? inline = _route(context, outcome);
+    if (inline != null) setState(() => _formError = failureMessage(inline));
+  }
+
+  Future<void> _reset() async {
+    if (!isValidEmail(_email.text)) {
+      setState(
+        () => _emailError = 'Enter your work email, then tap Reset password.',
+      );
+      return;
+    }
+    setState(() {
+      _resetting = true;
+      _emailError = null;
+      _formError = null;
+    });
+    final AuthOutcome outcome = await EntryScope.of(context).auth
+        .requestPasswordReset(_email.text.trim());
+    if (!mounted) return;
+    setState(() => _resetting = false);
+    if (outcome is AuthFailure && outcome.kind == AuthFailureKind.offline) {
+      setState(() => _formError = failureMessage(AuthFailureKind.offline));
+      return;
+    }
+    // Same message whatever the result, so the screen never confirms
+    // whether an address has an account.
+    showSvToast(
+      context,
+      'If this email is registered, a reset link is on its way.',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AutofillGroup(
+      child: EntryScaffold(
+        title: 'Staff sign-in',
+        subtitle: 'Use the email the academy invited.',
+        bottom: SvPill(label: 'Sign in', busy: _busy, onPressed: _signIn),
+        children: <Widget>[
+          SvField(
+            label: 'Work email',
+            controller: _email,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const <String>[
+              AutofillHints.username,
+              AutofillHints.email,
+            ],
+            textInputAction: TextInputAction.next,
+            onChanged: (_) {
+              if (_emailError != null) setState(() => _emailError = null);
+            },
+            error: _emailError,
+          ),
+          const SizedBox(height: SvSpace.s8),
+          SvField(
+            label: 'Password',
+            controller: _password,
+            obscureText: true,
+            autofillHints: const <String>[AutofillHints.password],
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _signIn(),
+            onChanged: (_) {
+              if (_formError != null) setState(() => _formError = null);
+            },
+            helper: 'Forgot it? Reset by email below.',
+            error: _formError,
+          ),
+          const SizedBox(height: SvSpace.s4),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: SvTextAction(
+              label: _resetting ? 'Sending…' : 'Reset password',
+              onPressed: _resetting ? null : _reset,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

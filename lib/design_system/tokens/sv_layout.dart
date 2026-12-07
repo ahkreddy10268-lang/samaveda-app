@@ -1,0 +1,32 @@
+/// Spacing scale — Figma "Saamaveda Design Tokens" › spacing.
+abstract final class SvSpace {
+  static const double s0 = 0;
+  static const double s4 = 4;
+  static const double s8 = 8;
+  static const double s12 = 12;
+  static const double s16 = 16;
+  static const double s20 = 20;
+  static const double s24 = 24;
+  static const double s32 = 32;
+  static const double s48 = 48;
+  static const double s64 = 64;
+
+  /// Side gutter of every screen (402 px frame, 370 px content).
+  static const double screen = s16;
+}
+
+/// Radius scale — Figma "Saamaveda Design Tokens" › radius.
+abstract final class SvRadius {
+  static const double none = 0;
+  static const double sm = 4;
+  static const double md = 8;
+  static const double lg = 12;
+  static const double xl = 16;
+  static const double x2l = 24;
+  static const double full = 999;
+}
+
+/// Minimum interactive size (WCAG 2.5.8 floor is 24; the app uses 44).
+abstract final class SvTarget {
+  static const double min = 44;
+}

@@ -1,0 +1,407 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../icons/sv_icons.dart';
+import '../tokens/sv_colors.dart';
+import '../tokens/sv_layout.dart';
+import '../tokens/sv_motion.dart';
+import '../tokens/sv_type.dart';
+import 'sv_buttons.dart';
+
+/// bp/AppBar — 56 high on background. Back button (44, surface, radius 12)
+/// shows only when the route can pop. Title in sectionTitle/primary.
+class SvAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const SvAppBar({
+    super.key,
+    required this.title,
+    this.actionLabel,
+    this.onAction,
+    this.onBack,
+  });
+
+  final String title;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  /// Defaults to popping the route.
+  final VoidCallback? onBack;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(56);
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    final bool canPop =
+        onBack != null || (ModalRoute.of(context)?.canPop ?? false);
+    return Material(
+      color: c.background,
+      child: SafeArea(
+        bottom: false,
+        child: SizedBox(
+          height: 56,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: SvSpace.s8),
+            child: Row(
+              children: <Widget>[
+                if (canPop) ...<Widget>[
+                  Semantics(
+                    button: true,
+                    label: 'Back',
+                    excludeSemantics: true,
+                    child: Material(
+                      color: c.surface,
+                      borderRadius: BorderRadius.circular(SvRadius.lg),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(SvRadius.lg),
+                        onTap: onBack ?? () => Navigator.of(context).maybePop(),
+                        child: SizedBox.square(
+                          dimension: SvTarget.min,
+                          child: Center(
+                            child: SvIconView(
+                              SvIcon.back,
+                              size: 22,
+                              color: c.primary,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: SvSpace.s12),
+                ] else
+                  const SizedBox(width: SvSpace.s8),
+                Expanded(
+                  child: title.isEmpty
+                      ? const SizedBox.shrink()
+                      : Semantics(
+                          header: true,
+                          child: Text(
+                            title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: SvType.sectionTitle.copyWith(
+                              color: c.primary,
+                            ),
+                          ),
+                        ),
+                ),
+                if (actionLabel != null)
+                  SvTextAction(label: actionLabel!, onPressed: onAction),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Large screen title used under the app bar (Cormorant 30, primary).
+class SvScreenTitle extends StatelessWidget {
+  const SvScreenTitle(this.title, {super.key, this.subtitle});
+
+  final String title;
+  final String? subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: SvType.screenTitle.copyWith(color: c.primary),
+          ),
+        ),
+        if (subtitle != null) ...<Widget>[
+          const SizedBox(height: SvSpace.s4),
+          Text(
+            subtitle!,
+            style: SvType.meta.copyWith(color: c.textSecondaryAa),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// One tab destination.
+@immutable
+class SvNavDestination {
+  const SvNavDestination(this.label, this.icon);
+  final String label;
+  final SvIcon icon;
+}
+
+/// Tab sets for each role (handoff, "Navigation").
+abstract final class SvTabs {
+  static const List<SvNavDestination> parent = <SvNavDestination>[
+    SvNavDestination('Family', SvIcon.family),
+    SvNavDestination('Hub', SvIcon.message),
+    SvNavDestination('Discover', SvIcon.compass),
+    SvNavDestination('Account', SvIcon.user),
+  ];
+  static const List<SvNavDestination> student = <SvNavDestination>[
+    SvNavDestination('Home', SvIcon.home),
+    SvNavDestination('Learning', SvIcon.book),
+    SvNavDestination('Practice', SvIcon.music),
+    SvNavDestination('Growth', SvIcon.growth),
+    SvNavDestination('Me', SvIcon.user),
+  ];
+  static const List<SvNavDestination> teacher = <SvNavDestination>[
+    SvNavDestination('Today', SvIcon.home),
+    SvNavDestination('Calendar', SvIcon.calendar),
+    SvNavDestination('Students', SvIcon.users),
+    SvNavDestination('Families', SvIcon.message),
+    SvNavDestination('More', SvIcon.more),
+  ];
+  static const List<SvNavDestination> admin = <SvNavDestination>[
+    SvNavDestination('Home', SvIcon.grid),
+    SvNavDestination('Admissions', SvIcon.attendance),
+    SvNavDestination('People', SvIcon.users),
+    SvNavDestination('Fees', SvIcon.rupee),
+    SvNavDestination('More', SvIcon.more),
+  ];
+}
+
+/// bp/NavItem — 56 high, icon 22 over an 11 px bold label.
+class SvNavItem extends StatelessWidget {
+  const SvNavItem({
+    super.key,
+    required this.destination,
+    required this.selected,
+    required this.onTap,
+    required this.index,
+    required this.count,
+  });
+
+  final SvNavDestination destination;
+  final bool selected;
+  final VoidCallback onTap;
+  final int index;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    final SvMotion m = SvMotion.of(context);
+    final Color fg = selected ? c.primary : c.textSecondaryAa;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '${destination.label}, tab ${index + 1} of $count',
+      excludeSemantics: true,
+      onTap: onTap,
+      child: InkResponse(
+        onTap: onTap,
+        radius: 32,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 56),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: <Widget>[
+              AnimatedScale(
+                scale: selected ? 1 : 0.92,
+                duration: m.normal,
+                curve: SvMotion.emphasized,
+                child: SvIconView(
+                  destination.icon,
+                  size: 22,
+                  color: selected ? c.primary : c.iconInactive,
+                ),
+              ),
+              const SizedBox(height: SvSpace.s4),
+              Text(
+                destination.label,
+                maxLines: 1,
+                overflow: TextOverflow.fade,
+                softWrap: false,
+                style: SvType.navLabel.copyWith(color: fg),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bottom tab bar: background, 1 px divider on top, padding 6/8 + safe area.
+class SvBottomNav extends StatelessWidget {
+  const SvBottomNav({
+    super.key,
+    required this.destinations,
+    required this.currentIndex,
+    required this.onSelect,
+  });
+
+  final List<SvNavDestination> destinations;
+  final int currentIndex;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.background,
+        border: Border(top: BorderSide(color: c.divider)),
+      ),
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.only(bottom: SvSpace.s8),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(SvSpace.s8, 6, SvSpace.s8, 0),
+          child: Row(
+            children: <Widget>[
+              for (int i = 0; i < destinations.length; i++)
+                Expanded(
+                  child: SvNavItem(
+                    destination: destinations[i],
+                    selected: i == currentIndex,
+                    onTap: () => onSelect(i),
+                    index: i,
+                    count: destinations.length,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// bp/Segmented — 44 high surface track, selected segment brand-fill.
+/// The selection slides between segments (200 ms).
+class SvSegmented extends StatelessWidget {
+  const SvSegmented({
+    super.key,
+    required this.options,
+    required this.selected,
+    required this.onChanged,
+  }) : assert(options.length >= 2 && options.length <= 3);
+
+  final List<String> options;
+  final int selected;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    final SvMotion m = SvMotion.of(context);
+    final int n = options.length;
+    return Container(
+      constraints: const BoxConstraints(minHeight: SvTarget.min),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(SvRadius.full),
+      ),
+      child: Stack(
+        children: <Widget>[
+          Positioned.fill(
+            child: AnimatedAlign(
+              duration: m.normal,
+              curve: SvMotion.emphasized,
+              alignment: Alignment(n == 1 ? 0 : -1 + 2 * selected / (n - 1), 0),
+              child: FractionallySizedBox(
+                widthFactor: 1 / n,
+                heightFactor: 1,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: c.brandFill,
+                    borderRadius: BorderRadius.circular(SvRadius.full),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Row(
+            children: <Widget>[
+              for (int i = 0; i < n; i++)
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: i == selected,
+                    inMutuallyExclusiveGroup: true,
+                    label: options[i],
+                    excludeSemantics: true,
+                    onTap: () => onChanged(i),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(SvRadius.full),
+                      onTap: () => onChanged(i),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: SvSpace.s12,
+                          horizontal: SvSpace.s8,
+                        ),
+                        child: Center(
+                          child: AnimatedDefaultTextStyle(
+                            duration: m.normal,
+                            style: SvType.bodyBold.copyWith(
+                              height: 20 / 14,
+                              color: i == selected ? c.onBrand : c.primary,
+                            ),
+                            child: Text(
+                              options[i],
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// bp/SectionHeader — sectionTitle in primary, optional gold action.
+class SvSectionHeader extends StatelessWidget {
+  const SvSectionHeader({
+    super.key,
+    required this.title,
+    this.actionLabel,
+    this.onAction,
+  });
+
+  final String title;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: SvType.sectionTitle.copyWith(color: c.primary),
+              ),
+            ),
+          ),
+          if (actionLabel != null)
+            SvTextAction(
+              label: actionLabel!,
+              onPressed: onAction,
+              style: SvType.action,
+              semanticLabel: '$actionLabel, $title',
+            ),
+        ],
+      ),
+    );
+  }
+}

@@ -1,0 +1,377 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:hemanthreddy/design_system/design_system.dart';
+
+/// One screen holding every component, used by the a11y and layout checks.
+Widget catalogue({required ThemeData theme, double textScale = 1}) {
+  return MaterialApp(
+    theme: theme,
+    home: MediaQuery(
+      data: MediaQueryData(
+        size: const Size(402, 2600),
+        textScaler: TextScaler.linear(textScale),
+      ),
+      child: Scaffold(
+        appBar: SvAppBar(
+          title: 'Recital detail',
+          actionLabel: 'Edit',
+          onAction: () {},
+          onBack: () {},
+        ),
+        bottomNavigationBar: SvBottomNav(
+          destinations: SvTabs.admin,
+          currentIndex: 3,
+          onSelect: (_) {},
+        ),
+        body: ListView(
+          padding: const EdgeInsets.all(16),
+          children: <Widget>[
+            const SvScreenTitle(
+              'Admissions',
+              subtitle: 'Gachibowli · this week',
+            ),
+            SvSegmented(
+              options: const <String>['Students', 'Guardians'],
+              selected: 0,
+              onChanged: (_) {},
+            ),
+            SvPill(label: 'Book a Free Demo Class', onPressed: () {}),
+            SvPill(
+              label: 'Continue',
+              style: SvPillStyle.outlined,
+              onPressed: () {},
+            ),
+            SvPill(label: 'Pay now', style: SvPillStyle.gold, onPressed: () {}),
+            SvHeroCard(
+              eyebrow: 'Next step',
+              title: 'Choose a demo slot',
+              body: 'It takes a minute.',
+              actionLabel: 'Open',
+              onAction: () {},
+            ),
+            const SvPendingCard(
+              feature: 'Practice log',
+              purpose: 'Share practice with your teacher.',
+              opensWhen: 'Opens after your first class',
+            ),
+            SvSectionHeader(
+              title: 'Your family',
+              actionLabel: 'View all',
+              onAction: () {},
+            ),
+            SvPersonRow(
+              name: 'Asha Testchild',
+              meta: 'Kondapur · Vocal',
+              onTap: () {},
+            ),
+            SvNavRow(
+              title: 'Attendance',
+              subtitle: 'This month',
+              icon: SvIcon.attendance,
+              onTap: () {},
+            ),
+            const SvInfoRow(label: 'Branch', value: 'Madinaguda'),
+            const SvInfoRow(
+              label: 'Note',
+              value: 'Bring the violin tuned and arrive early this week.',
+            ),
+            SvGrowthRow(
+              title: 'Shruti',
+              status: 'No observations yet',
+              onTap: () {},
+            ),
+            SvToggleRow(
+              title: 'Class reminders',
+              helper: 'An hour before',
+              value: true,
+              onChanged: (_) {},
+            ),
+            SvToggleRow(
+              title: 'Fee reminders',
+              value: false,
+              onChanged: (_) {},
+            ),
+            SvSlotOption(
+              time: 'Sat 14 Dec · 10:00 am',
+              meta: 'Miyapur · Keyboard',
+              selected: true,
+              onTap: () {},
+            ),
+            SvSlotOption(
+              time: 'Sun 15 Dec · 4:00 pm',
+              meta: 'Miyapur · Keyboard',
+              selected: false,
+              onTap: () {},
+            ),
+            SvChecklistItem(title: 'Add your child', done: true, onTap: () {}),
+            SvChecklistItem(
+              title: 'Pick a batch',
+              helper: 'Takes a minute',
+              done: false,
+              onTap: () {},
+            ),
+            Wrap(
+              children: <Widget>[
+                for (final SvChipTone t in SvChipTone.values)
+                  SvChip(label: t.name, tone: t, onTap: () {}),
+              ],
+            ),
+            Wrap(
+              children: <Widget>[
+                for (final SvDayState s in SvDayState.values)
+                  SvCalendarDay(day: 12, state: s),
+              ],
+            ),
+            const SvMessageBubble(
+              text: 'Practise twice today.',
+              meta: '10:42 am',
+              fromMe: false,
+            ),
+            const SvMessageBubble(text: 'Done.', meta: '6:15 pm', fromMe: true),
+            const SvField(
+              label: 'Child’s name',
+              helper: 'As on the school record',
+            ),
+            const SvField(
+              label: 'Phone number',
+              error: 'Enter a 10-digit number',
+            ),
+            const Row(
+              children: <Widget>[
+                Expanded(
+                  child: SvStatTile(value: '12', label: 'Classes'),
+                ),
+                Expanded(
+                  child: SvStatTile(value: '3', label: 'Practice days'),
+                ),
+              ],
+            ),
+            SvEmptyState(
+              title: 'Nothing yet',
+              message: 'Classes will show here.',
+              actionLabel: 'Try again',
+              onAction: () {},
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+void main() {
+  for (final (String mode, ThemeData theme) in <(String, ThemeData)>[
+    ('light', SvTheme.light()),
+    ('dark', SvTheme.dark()),
+  ]) {
+    group(mode, () {
+      testWidgets('meets tap-target, label and contrast guidelines', (
+        WidgetTester t,
+      ) async {
+        final SemanticsHandle h = t.ensureSemantics();
+        t.view.physicalSize = const Size(402, 2600);
+        t.view.devicePixelRatio = 1;
+        addTearDown(t.view.reset);
+        await t.pumpWidget(catalogue(theme: theme));
+        await t.pumpAndSettle(const Duration(milliseconds: 100));
+        await expectLater(
+          t,
+          meetsGuideline(
+            const MinimumTapTargetGuideline(
+              size: Size(44, 44),
+              link: 'SC 2.5.8 / app floor 44',
+            ),
+          ),
+        );
+        await expectLater(t, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(t, meetsGuideline(textContrastGuideline));
+        h.dispose();
+      });
+
+      for (final double scale in <double>[1, 1.3]) {
+        for (final double width in <double>[360, 402]) {
+          testWidgets('no overflow at ${width.toInt()} px, text ×$scale', (
+            WidgetTester t,
+          ) async {
+            t.view.physicalSize = Size(width, 2600);
+            t.view.devicePixelRatio = 1;
+            addTearDown(t.view.reset);
+            await t.pumpWidget(catalogue(theme: theme, textScale: scale));
+            await t.pump(const Duration(milliseconds: 400));
+            expect(t.takeException(), isNull);
+          });
+        }
+      }
+    });
+  }
+
+  testWidgets('every icon renders', (WidgetTester t) async {
+    await t.pumpWidget(
+      MaterialApp(
+        theme: SvTheme.light(),
+        home: Wrap(
+          children: <Widget>[
+            for (final SvIcon i in SvIcon.values) SvIconView(i),
+          ],
+        ),
+      ),
+    );
+    expect(find.byType(SvIconView), findsNWidgets(42));
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('toggle row flips and reports toggled state', (
+    WidgetTester t,
+  ) async {
+    final SemanticsHandle h = t.ensureSemantics();
+    bool v = false;
+    await t.pumpWidget(
+      MaterialApp(
+        theme: SvTheme.light(),
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (BuildContext ctx, StateSetter set) => SvToggleRow(
+              title: 'Class reminders',
+              value: v,
+              onChanged: (bool n) => set(() => v = n),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.tap(find.text('Class reminders'));
+    await t.pumpAndSettle();
+    expect(v, isTrue);
+    expect(
+      t.getSemantics(find.bySemanticsLabel('Class reminders')),
+      matchesSemantics(
+        hasToggledState: true,
+        isToggled: true,
+        hasTapAction: true,
+        hasEnabledState: true,
+        isEnabled: true,
+      ),
+    );
+    h.dispose();
+  });
+
+  testWidgets('calendar day speaks its state', (WidgetTester t) async {
+    final SemanticsHandle h = t.ensureSemantics();
+    await t.pumpWidget(
+      MaterialApp(
+        theme: SvTheme.light(),
+        home: const SvCalendarDay(day: 12, state: SvDayState.absent),
+      ),
+    );
+    expect(find.bySemanticsLabel('12, absent'), findsOneWidget);
+    h.dispose();
+  });
+
+  testWidgets('long InfoRow values fall back to a stacked note', (
+    WidgetTester t,
+  ) async {
+    await t.pumpWidget(
+      MaterialApp(
+        theme: SvTheme.light(),
+        home: const Scaffold(
+          body: SvInfoRow(
+            label: 'Note',
+            value: 'A value much longer than twenty characters',
+          ),
+        ),
+      ),
+    );
+    expect(find.byType(SvNote), findsOneWidget);
+  });
+
+  group('motion', () {
+    testWidgets('Reduce Motion zeroes durations and scales', (
+      WidgetTester t,
+    ) async {
+      late SvMotion m;
+      await t.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: Builder(
+            builder: (BuildContext ctx) {
+              m = SvMotion.of(ctx);
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      expect(m.reduced, isTrue);
+      expect(m.page, Duration.zero);
+      expect(m.sheetIn, Duration.zero);
+      expect(m.pressScale, 1);
+    });
+
+    testWidgets('standard motion matches the handoff', (WidgetTester t) async {
+      expect(SvMotion.standard.page, const Duration(milliseconds: 300));
+      expect(SvMotion.standard.dialog, const Duration(milliseconds: 200));
+      expect(SvMotion.standard.sheetIn, const Duration(milliseconds: 320));
+      expect(SvMotion.standard.sheetOut, const Duration(milliseconds: 250));
+      expect(SvMotion.standard.pressScale, 0.97);
+    });
+
+    testWidgets('sheet: scrim first, then slide; closes in 250 ms', (
+      WidgetTester t,
+    ) async {
+      await t.pumpWidget(
+        MaterialApp(
+          theme: SvTheme.light(),
+          home: Builder(
+            builder: (BuildContext ctx) => Center(
+              child: SvPill(
+                label: 'Open',
+                expand: false,
+                onPressed: () =>
+                    showSvSheet<void>(ctx, child: const Text('Sheet body')),
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.tap(find.text('Open'));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 200));
+      // After the scrim phase the sheet has not moved yet.
+      final double atScrimEnd = t.getTopLeft(find.text('Sheet body')).dy;
+      await t.pump(const Duration(milliseconds: 320));
+      final double settled = t.getTopLeft(find.text('Sheet body')).dy;
+      expect(atScrimEnd, greaterThan(settled + 50));
+      await t.tapAt(const Offset(20, 20));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 260));
+      expect(find.text('Sheet body'), findsNothing);
+    });
+
+    testWidgets('dialog returns true on action', (WidgetTester t) async {
+      bool? result;
+      await t.pumpWidget(
+        MaterialApp(
+          theme: SvTheme.light(),
+          home: Builder(
+            builder: (BuildContext ctx) => Center(
+              child: SvPill(
+                label: 'Ask',
+                expand: false,
+                onPressed: () async => result = await showSvDialog(
+                  ctx,
+                  title: 'Sign out?',
+                  message: 'You can sign in again any time.',
+                  actionLabel: 'Sign out',
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.tap(find.text('Ask'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Sign out'));
+      await t.pumpAndSettle();
+      expect(result, isTrue);
+    });
+  });
+}
