@@ -436,7 +436,8 @@ class BpIconBox extends StatelessWidget {
   );
 }
 
-/// Primary button (`ActionButton`: maroon, radius 24, 51 high, Bold 14).
+/// The app's primary button: [SvPill] (with [color] other than maroon it is
+/// the destructive pill, filled or outlined).
 class BpButton extends StatelessWidget {
   const BpButton(
     this.label, {
@@ -456,77 +457,14 @@ class BpButton extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) {
-    final IconData? i = icon;
-    // The design system's pill; it has no icon or outlined-danger style.
-    if (i == null && !(outlined && color != Bp.maroon)) {
-      return SvPill(
-        label: label,
-        onPressed: onPressed,
-        busy: busy,
-        destructive: color != Bp.maroon,
-        style: outlined ? SvPillStyle.outlined : SvPillStyle.filled,
-      );
-    }
-    final Widget text = busy
-        ? SizedBox(
-            width: 20,
-            height: 20,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: outlined ? color : Bp.white,
-            ),
-          )
-        : Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              if (i != null) ...<Widget>[
-                Icon(i, size: 16),
-                const SizedBox(width: 8),
-              ],
-              Flexible(
-                child: Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: Bp.sans(
-                    14,
-                    weight: Bp.bold,
-                    color: outlined ? color : Bp.white,
-                  ),
-                ),
-              ),
-            ],
-          );
-    final ButtonStyle style = ButtonStyle(
-      minimumSize: const WidgetStatePropertyAll<Size>(Size.fromHeight(51)),
-      padding: const WidgetStatePropertyAll<EdgeInsets>(
-        EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      ),
-      shape: const WidgetStatePropertyAll<OutlinedBorder>(
-        RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(24)),
-        ),
-      ),
-      foregroundColor: WidgetStatePropertyAll<Color>(
-        outlined ? color : Bp.white,
-      ),
-      backgroundColor: WidgetStateProperty.resolveWith(
-        (Set<WidgetState> s) => outlined
-            ? Colors.transparent
-            : s.contains(WidgetState.disabled)
-            ? color.withValues(alpha: 0.4)
-            : color,
-      ),
-      side: WidgetStatePropertyAll<BorderSide>(
-        outlined ? BorderSide(color: color) : BorderSide.none,
-      ),
-    );
-    return FilledButton(
-      onPressed: busy ? null : onPressed,
-      style: style,
-      child: text,
-    );
-  }
+  Widget build(BuildContext context) => SvPill(
+    label: label,
+    onPressed: onPressed,
+    busy: busy,
+    icon: icon,
+    destructive: color != Bp.maroon,
+    style: outlined ? SvPillStyle.outlined : SvPillStyle.filled,
+  );
 }
 
 /// Small pill (`Badge`, status chips): filled or tinted.
