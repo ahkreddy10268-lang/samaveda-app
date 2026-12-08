@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
 import '../../student/blueprint/bp_kit.dart';
 
 /// Pieces of the Figma "Teacher Experience" frames (D79) built on the
@@ -68,7 +69,7 @@ class TpEyebrow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     text.toUpperCase(),
-    style: Bp.sans(11, weight: Bp.bold, color: Bp.goldInk, spacing: 1.2),
+    style: SvType.overline.copyWith(color: SvColors.of(context).gold700),
   );
 }
 
@@ -140,22 +141,20 @@ class TpSection extends StatelessWidget {
           Expanded(
             child: Semantics(
               header: true,
-              child: Text(title, style: Bp.serif(24)),
+              child: Text(
+                title,
+                style: SvType.sectionTitle.copyWith(
+                  color: SvColors.of(context).primary,
+                ),
+              ),
             ),
           ),
           if (a != null)
-            TextButton(
+            SvTextAction(
+              label: a,
               onPressed: onAction,
-              style: TextButton.styleFrom(minimumSize: const Size(48, 40)),
-              child: Text(
-                a,
-                style: Bp.sans(
-                  13,
-                  weight: Bp.bold,
-                  color: Bp.goldInk,
-                  spacing: 1,
-                ),
-              ),
+              style: SvType.action,
+              semanticLabel: '$a, $title',
             ),
         ],
       ),
@@ -183,10 +182,7 @@ class TpPill extends StatelessWidget {
       color: fill,
       borderRadius: BorderRadius.circular(8),
     ),
-    child: Text(
-      label,
-      style: Bp.sans(12, weight: Bp.semi, color: color),
-    ),
+    child: Text(label, style: SvType.label.copyWith(color: color)),
   );
 }
 

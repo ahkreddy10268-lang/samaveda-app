@@ -249,6 +249,8 @@ void main() {
             )
             .first,
       );
+      await tester.ensureVisible(find.text('End Classroom Session'));
+      await tester.pump();
       await tester.tap(find.text('End Classroom Session'));
       await tester.pump(const Duration(milliseconds: 500));
       await tester.tap(find.text('End Session'));
