@@ -6,11 +6,11 @@ import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firesto
 import { client, db, readable, rejects, seedClass, today } from './helpers.js';
 
 const plus = (days) => new Date(Date.now() + 330 * 60000 + days * 86400000).toISOString().slice(0, 10);
-let cls; let staff; let farStaff; let adminC; let teacher; let cover; let parent; let otherParent; let asha;
+let cls; let staff; let farStaff; let adminC; let teacher; let cover; let parent; let otherParent; let testchild1;
 let eventId;
 
 before(async () => {
-  cls = await seedClass('ev', 'eteach', ['asha', 'ravi']);
+  cls = await seedClass('ev', 'eteach', ['testchild1', 'testparent2']);
   await db.doc('users/ecover').set({ role: 'teacher', branches: ['gachibowli'], email: 'cover@samaveda.test' });
   await db.doc(`sessions/${cls.batchId}_${plus(3)}`).set({
     batchId: cls.batchId, date: plus(3), branchId: 'gachibowli', courseId: 'vocal', name: 'Vocal Beginners B',
@@ -23,10 +23,10 @@ before(async () => {
   cover = await client('ecover', { role: 'teacher', branches: ['gachibowli'] });
   parent = await client('eparent', { role: 'guardian', guardianId: `g-${cls.ids[0]}` });
   otherParent = await client('eparent2', { role: 'guardian', guardianId: 'g-nobody' });
-  asha = await client('easha', { role: 'student', studentId: cls.ids[0] });
+  testchild1 = await client('easha', { role: 'student', studentId: cls.ids[0] });
 });
 after(async () => {
-  for (const c of [staff, farStaff, adminC, teacher, cover, parent, otherParent, asha]) await deleteApp(c.app);
+  for (const c of [staff, farStaff, adminC, teacher, cover, parent, otherParent, testchild1]) await deleteApp(c.app);
 });
 
 describe('events', () => {
@@ -55,17 +55,17 @@ describe('events', () => {
     await rejects(cover.call('proposePerformer', { eventId, studentId: cls.ids[0], piece: 'Sarali', mode: 'solo' }), 'permission-denied');
     await teacher.call('proposePerformer', { eventId, studentId: cls.ids[0], piece: 'Sarali varisai 1–4', mode: 'group' });
     await staff.call('confirmPerformer', { eventId, studentId: cls.ids[0] });
-    const p = (await getDoc(doc(asha.fs, `events/${eventId}/performers/${cls.ids[0]}`))).data();
+    const p = (await getDoc(doc(testchild1.fs, `events/${eventId}/performers/${cls.ids[0]}`))).data();
     assert.equal(p.status, 'confirmed');
-    assert.equal(await readable(getDoc(doc(asha.fs, `events/${eventId}/performers/${cls.ids[1]}`))), false);
+    assert.equal(await readable(getDoc(doc(testchild1.fs, `events/${eventId}/performers/${cls.ids[1]}`))), false);
   });
 });
 
 describe('waitlist', () => {
   let first; let second;
   test('desk adds; family sees its own position', async () => {
-    first = (await staff.call('addToWaitlist', { batchId: cls.batchId, childFirstName: 'Meera' })).waitlistId;
-    second = (await staff.call('addToWaitlist', { batchId: cls.batchId, childFirstName: 'Asha', studentId: cls.ids[0] })).waitlistId;
+    first = (await staff.call('addToWaitlist', { batchId: cls.batchId, childFirstName: 'Testchild Three' })).waitlistId;
+    second = (await staff.call('addToWaitlist', { batchId: cls.batchId, childFirstName: 'Testchild One', studentId: cls.ids[0] })).waitlistId;
     await rejects(farStaff.call('addToWaitlist', { batchId: cls.batchId, childFirstName: 'X' }), 'permission-denied');
     const { entries } = await parent.call('myWaitlist', {});
     const me = entries.find((e) => e.waitlistId === second);

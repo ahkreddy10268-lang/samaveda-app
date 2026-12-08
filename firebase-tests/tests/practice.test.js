@@ -5,23 +5,23 @@ import { deleteApp } from 'firebase/app';
 import { collection, doc, getDoc, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
 import { client, db, readable, rejects, seedClass, today } from './helpers.js';
 
-let teacher; let other; let staff; let asha; let ravi; let parent; let otherParent; let adminC;
+let teacher; let other; let staff; let testchild1; let testparent2; let parent; let otherParent; let adminC;
 let cls;
 
 before(async () => {
-  cls = await seedClass('pr', 'pteach', ['asha', 'ravi']);
+  cls = await seedClass('pr', 'pteach', ['testchild1', 'testparent2']);
   await db.doc('users/pteach2').set({ role: 'teacher', branches: ['gachibowli'] });
   teacher = await client('pteach', { role: 'teacher', branches: ['gachibowli'] });
   other = await client('pteach2', { role: 'teacher', branches: ['gachibowli'] });
   staff = await client('pstaff', { role: 'staff', branches: ['gachibowli'] });
   adminC = await client('padmin', { role: 'admin' });
-  asha = await client('pasha', { role: 'student', studentId: cls.ids[0] });
-  ravi = await client('pravi', { role: 'student', studentId: cls.ids[1] });
+  testchild1 = await client('pasha', { role: 'student', studentId: cls.ids[0] });
+  testparent2 = await client('pravi', { role: 'student', studentId: cls.ids[1] });
   parent = await client('pparent', { role: 'guardian', guardianId: `g-${cls.ids[0]}` });
   otherParent = await client('pparent2', { role: 'guardian', guardianId: 'g-nobody' });
 });
 after(async () => {
-  for (const c of [teacher, other, staff, adminC, asha, ravi, parent, otherParent]) await deleteApp(c.app);
+  for (const c of [teacher, other, staff, adminC, testchild1, testparent2, parent, otherParent]) await deleteApp(c.app);
 });
 
 describe('setPractice', () => {
@@ -33,7 +33,7 @@ describe('setPractice', () => {
 
   test('only the class teacher; valid input', async () => {
     await rejects(other.call('setPractice', base()), 'permission-denied');
-    await rejects(asha.call('setPractice', base()), 'permission-denied');
+    await rejects(testchild1.call('setPractice', base()), 'permission-denied');
     await rejects(teacher.call('setPractice', { ...base(), title: '' }), 'invalid-argument');
     await rejects(teacher.call('setPractice', { ...base(), due: '2020-01-01' }), 'invalid-argument');
     await rejects(teacher.call('setPractice', { ...base(), studentIds: ['stranger'] }), 'invalid-argument');
@@ -49,7 +49,7 @@ describe('setPractice', () => {
   });
 
   test('one student only', async () => {
-    const { assignmentId } = await teacher.call('setPractice', { ...base(), title: 'Only Asha', studentIds: [cls.ids[0]] });
+    const { assignmentId } = await teacher.call('setPractice', { ...base(), title: 'Only Testchild One', studentIds: [cls.ids[0]] });
     assert.ok((await db.doc(`students/${cls.ids[0]}/practice/${assignmentId}`).get()).exists);
     assert.equal((await db.doc(`students/${cls.ids[1]}/practice/${assignmentId}`).get()).exists, false);
   });
@@ -58,17 +58,17 @@ describe('setPractice', () => {
 describe('logPractice', () => {
   test('students only, sane minutes and dates', async () => {
     await rejects(teacher.call('logPractice', { minutes: 10, startMs: Date.now() }), 'permission-denied');
-    await rejects(asha.call('logPractice', { minutes: 0, startMs: Date.now() }), 'invalid-argument');
-    await rejects(asha.call('logPractice', { minutes: 181, startMs: Date.now() }), 'invalid-argument');
-    await rejects(asha.call('logPractice', { minutes: 10, startMs: Date.now() - 30 * 86400000 }), 'invalid-argument');
-    await rejects(asha.call('logPractice', { minutes: 10, startMs: Date.now(), howItWent: 'great' }), 'invalid-argument');
+    await rejects(testchild1.call('logPractice', { minutes: 0, startMs: Date.now() }), 'invalid-argument');
+    await rejects(testchild1.call('logPractice', { minutes: 181, startMs: Date.now() }), 'invalid-argument');
+    await rejects(testchild1.call('logPractice', { minutes: 10, startMs: Date.now() - 30 * 86400000 }), 'invalid-argument');
+    await rejects(testchild1.call('logPractice', { minutes: 10, startMs: Date.now(), howItWent: 'great' }), 'invalid-argument');
   });
 
   test('logs once per start time; the note stays private', async () => {
     const startMs = Date.now() - 3600000;
     const log = { minutes: 24, startMs, whatPractised: 'Sarali 3–4', howItWent: 'okay', note: 'Sarali 4 rushes at the top' };
-    const { logId } = await asha.call('logPractice', log);
-    await asha.call('logPractice', log);
+    const { logId } = await testchild1.call('logPractice', log);
+    await testchild1.call('logPractice', log);
     const logs = await db.collection(`students/${cls.ids[0]}/practiceLogs`).get();
     assert.equal(logs.size, 1);
     assert.equal(logs.docs[0].data().note, undefined);
@@ -77,7 +77,7 @@ describe('logPractice', () => {
 
   test('refused for a real (non-synthetic) record', async () => {
     await db.doc(`students/${cls.ids[1]}`).update({ synthetic: false });
-    await rejects(ravi.call('logPractice', { minutes: 5, startMs: Date.now() }), 'failed-precondition', /live-data-disabled/);
+    await rejects(testparent2.call('logPractice', { minutes: 5, startMs: Date.now() }), 'failed-precondition', /live-data-disabled/);
     await db.doc(`students/${cls.ids[1]}`).update({ synthetic: true });
   });
 });
@@ -102,10 +102,10 @@ describe('read rules', () => {
   test('family and teacher read practice, logs and observations', async () => {
     for (const name of ['practice', 'practiceLogs', 'observations']) {
       assert.ok(await readable(sub(parent.fs, cls.ids[0], name)), `parent ${name}`);
-      assert.ok(await readable(sub(asha.fs, cls.ids[0], name)), `student ${name}`);
+      assert.ok(await readable(sub(testchild1.fs, cls.ids[0], name)), `student ${name}`);
       assert.ok(await readable(sub(teacher.fs, cls.ids[0], name)), `teacher ${name}`);
       assert.equal(await readable(sub(otherParent.fs, cls.ids[0], name)), false, `other parent ${name}`);
-      assert.equal(await readable(sub(ravi.fs, cls.ids[0], name)), false, `classmate ${name}`);
+      assert.equal(await readable(sub(testparent2.fs, cls.ids[0], name)), false, `classmate ${name}`);
       assert.equal(await readable(sub(other.fs, cls.ids[0], name)), false, `other teacher ${name}`);
     }
   });
@@ -118,7 +118,7 @@ describe('read rules', () => {
 
   test("the family app's exact queries are allowed", async () => {
     const id = cls.ids[0];
-    for (const c of [parent, asha, teacher]) {
+    for (const c of [parent, testchild1, teacher]) {
       const tasks = query(collection(c.fs, `students/${id}/practice`), where('status', '==', 'active'), orderBy('createdAt', 'desc'), limit(20));
       assert.ok((await getDocs(tasks)).size >= 2);
       const logs = query(collection(c.fs, `students/${id}/practiceLogs`), orderBy('startMs', 'desc'), limit(30));
@@ -129,7 +129,7 @@ describe('read rules', () => {
   });
 
   test('practice notes: the student only', async () => {
-    assert.ok(await readable(sub(asha.fs, cls.ids[0], 'practiceNotes')));
+    assert.ok(await readable(sub(testchild1.fs, cls.ids[0], 'practiceNotes')));
     for (const c of [parent, teacher, adminC]) {
       assert.equal(await readable(sub(c.fs, cls.ids[0], 'practiceNotes')), false);
     }
@@ -142,6 +142,6 @@ describe('read rules', () => {
     assert.equal(await readable(getDocs(theirs)), false);
     const logs = query(collection(parent.fs, `students/${cls.ids[0]}/practiceLogs`), orderBy('startMs', 'desc'));
     assert.equal((await getDocs(logs)).size, 1);
-    assert.equal(await readable(getDoc(doc(asha.fs, `students/${cls.ids[1]}/practice/x`))), false);
+    assert.equal(await readable(getDoc(doc(testchild1.fs, `students/${cls.ids[1]}/practice/x`))), false);
   });
 });

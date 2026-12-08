@@ -14,7 +14,7 @@ import 'package:hemanthreddy/features/teacher/blueprint/teacher_data.dart';
 import 'package:hemanthreddy/features/teacher/presentation/teacher_home.dart';
 
 import '../helpers/test_app.dart';
-import 'guardian/guardian_home_test.dart' show asha, parent, parentTabs;
+import 'guardian/guardian_home_test.dart' show testchild1, parent, parentTabs;
 import 'identity/identity_admin_test.dart' show FakeRepo, app;
 import 'student/clickable_audit_test.dart' show auditPage, reset;
 
@@ -110,7 +110,7 @@ void main() {
 
   testWidgets('Parent: every control on every tab works', (tester) async {
     final FakeRepo repo = FakeRepo()
-      ..studentList = <StudentRecord>[asha]
+      ..studentList = <StudentRecord>[testchild1]
       ..linkList = const <GuardianLink>[
         GuardianLink(studentId: 's1', guardianId: 'g1', relationship: 'mother'),
       ];

@@ -105,18 +105,19 @@ class FakeEvents implements EventsRepository {
       _call('decide $id ${coverUid ?? 'decline'}');
 }
 
-AcademyEvent recital({List<String> students = const <String>['stu-veer']}) =>
-    AcademyEvent(
-      id: 'e1',
-      name: 'December Recital',
-      type: 'recital',
-      date: '2026-12-20',
-      time: '17:00',
-      branchIds: const <String>['kondapur'],
-      childrenPerform: true,
-      studentIds: students,
-      families: 4,
-    );
+AcademyEvent recital({
+  List<String> students = const <String>['stu-testchild2'],
+}) => AcademyEvent(
+  id: 'e1',
+  name: 'December Recital',
+  type: 'recital',
+  date: '2026-12-20',
+  time: '17:00',
+  branchIds: const <String>['kondapur'],
+  childrenPerform: true,
+  studentIds: students,
+  families: 4,
+);
 
 void main() {
   testWidgets('family answers an event invitation with guests', (t) async {
@@ -126,7 +127,9 @@ void main() {
       app(
         FamilyEvents(
           guardianId: 'gd',
-          children: const <(String, String)>[('stu-veer', 'Veer')],
+          children: const <(String, String)>[
+            ('stu-testchild2', 'Testchild Two'),
+          ],
           repository: ev,
         ),
       ),
@@ -139,7 +142,7 @@ void main() {
     await t.pump();
     await t.tap(find.text('We’re coming'));
     await t.pumpAndSettle();
-    expect(ev.calls, <String>['rsvp e1 stu-veer 2']);
+    expect(ev.calls, <String>['rsvp e1 stu-testchild2 2']);
     expect(find.text('See you there.'), findsOneWidget);
   });
 
@@ -152,8 +155,8 @@ void main() {
       ..performerList = <String, List<Performer>>{
         'e1': const <Performer>[
           Performer(
-            studentId: 'stu-veer',
-            studentName: 'Veer',
+            studentId: 'stu-testchild2',
+            studentName: 'Testchild Two',
             piece: 'Sarali 4',
             mode: 'solo',
             confirmed: false,
@@ -164,7 +167,9 @@ void main() {
       app(
         FamilyEvents(
           guardianId: 'gd',
-          children: const <(String, String)>[('stu-veer', 'Veer')],
+          children: const <(String, String)>[
+            ('stu-testchild2', 'Testchild Two'),
+          ],
           repository: ev,
         ),
       ),
@@ -180,7 +185,7 @@ void main() {
       ..waitlist = <WaitlistEntry>[
         WaitlistEntry(
           id: 'w1',
-          childFirstName: 'Veer',
+          childFirstName: 'Testchild Two',
           className: 'Violin Beginners A',
           status: 'offered',
           startDate: '2026-12-15',
@@ -202,7 +207,7 @@ void main() {
       ..waitlist = <WaitlistEntry>[
         WaitlistEntry(
           id: 'w1',
-          childFirstName: 'Veer',
+          childFirstName: 'Testchild Two',
           className: 'Violin Beginners A',
           status: 'offered',
           startDate: '2026-12-15',
@@ -262,7 +267,7 @@ void main() {
         TeacherPerformers(
           branches: const <String>['kondapur'],
           roster: const <String, RosterStudent>{
-            'stu-veer': RosterStudent('stu-veer', 'Veer'),
+            'stu-testchild2': RosterStudent('stu-testchild2', 'Testchild Two'),
             'stu-other': RosterStudent('stu-other', 'Not invited'),
           },
           repository: ev,
@@ -273,12 +278,12 @@ void main() {
     await t.tap(find.text('Propose a student'));
     await t.pumpAndSettle();
     expect(find.text('Not invited'), findsNothing);
-    await t.tap(find.widgetWithText(ChoiceChip, 'Veer'));
+    await t.tap(find.widgetWithText(ChoiceChip, 'Testchild Two'));
     await t.enterText(find.byType(TextField), 'Sarali 4');
     await t.tap(find.widgetWithText(ChoiceChip, 'Solo'));
     await t.tap(find.text('Propose'));
     await t.pumpAndSettle();
-    expect(ev.calls, <String>['propose e1 stu-veer Sarali 4 solo']);
+    expect(ev.calls, <String>['propose e1 stu-testchild2 Sarali 4 solo']);
   });
 
   testWidgets('desk confirms a performer and sees RSVP totals', (t) async {
@@ -287,14 +292,14 @@ void main() {
       ..events = <AcademyEvent>[recital()]
       ..rsvpList = <String, List<Rsvp>>{
         'e1': const <Rsvp>[
-          Rsvp(studentIds: <String>['stu-veer'], guestCount: 2),
+          Rsvp(studentIds: <String>['stu-testchild2'], guestCount: 2),
         ],
       }
       ..performerList = <String, List<Performer>>{
         'e1': const <Performer>[
           Performer(
-            studentId: 'stu-veer',
-            studentName: 'Veer',
+            studentId: 'stu-testchild2',
+            studentName: 'Testchild Two',
             piece: 'Sarali 4',
             mode: 'solo',
             confirmed: false,
@@ -311,7 +316,7 @@ void main() {
     );
     await t.tap(find.text('Confirm'));
     await t.pumpAndSettle();
-    expect(ev.calls, <String>['confirm e1 stu-veer']);
+    expect(ev.calls, <String>['confirm e1 stu-testchild2']);
   });
 
   testWidgets('desk chooses a cover teacher for leave', (t) async {
@@ -356,7 +361,7 @@ void main() {
       ..waitlist = <WaitlistEntry>[
         WaitlistEntry(
           id: 'w1',
-          childFirstName: 'Veer',
+          childFirstName: 'Testchild Two',
           className: 'Violin Beginners A',
           status: 'offered',
           startDate: '2026-12-15',

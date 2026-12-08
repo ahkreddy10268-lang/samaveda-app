@@ -12,8 +12,8 @@ import '../identity/identity_admin_test.dart'
     show FakeIdentity, FakeRepo, app, staff;
 
 const Fee due = Fee(
-  id: 'stu-veer_2026-12',
-  studentName: 'Veer Testchild',
+  id: 'stu-testchild2_2026-12',
+  studentName: 'Testchild Two',
   label: 'Violin monthly fee',
   period: '2026-12',
   amountPaise: 250000,
@@ -21,8 +21,8 @@ const Fee due = Fee(
   status: 'due',
 );
 const Fee paid = Fee(
-  id: 'stu-asha_2026-12',
-  studentName: 'Asha Testchild',
+  id: 'stu-testchild1_2026-12',
+  studentName: 'Testchild One',
   label: 'Monthly fee',
   period: '2026-12',
   amountPaise: 180000,
@@ -34,7 +34,7 @@ const Fee paid = Fee(
 );
 const Receipt receipt = Receipt(
   number: 'SMV-GAC-2612-0001',
-  studentName: 'Asha Testchild',
+  studentName: 'Testchild One',
   label: 'Monthly fee',
   period: '2026-12',
   amountPaise: 180000,
@@ -85,11 +85,11 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    expect(find.text('Veer Testchild · December 2026'), findsOneWidget);
+    expect(find.text('Testchild Two · December 2026'), findsOneWidget);
     expect(find.text('₹2,500'), findsOneWidget);
     expect(find.text('Was due Thu 10 Dec'), findsOneWidget);
     expect(find.text('Withdrawn · December 2026'), findsNothing);
-    await t.tap(find.text('Asha Testchild · December 2026'));
+    await t.tap(find.text('Testchild One · December 2026'));
     await t.pumpAndSettle();
     expect(find.text('Receipt'), findsOneWidget);
     expect(find.text('SMV-GAC-2612-0001'), findsOneWidget);
@@ -118,7 +118,9 @@ void main() {
     await t.enterText(find.byType(TextField).first, 'Grandfather');
     await t.tap(find.widgetWithText(FilledButton, 'Record payment').last);
     await t.pumpAndSettle();
-    expect(r.calls, <String>['pay stu-veer_2026-12 card Grandfather null']);
+    expect(r.calls, <String>[
+      'pay stu-testchild2_2026-12 card Grandfather null',
+    ]);
     expect(
       find.text('Payment recorded. The receipt is in the family’s app.'),
       findsOneWidget,
@@ -148,9 +150,9 @@ void main() {
     final FakeRepo r = FakeRepo()
       ..studentList = <StudentRecord>[
         const StudentRecord(
-          id: 'stu-veer',
-          firstName: 'Veer',
-          lastName: 'Testchild',
+          id: 'stu-testchild2',
+          firstName: 'Testchild Two',
+          lastName: '',
           branchId: 'kondapur',
         ),
       ];
@@ -163,13 +165,13 @@ void main() {
     expect(find.text('Choose a student.'), findsOneWidget);
     await t.tap(find.byType(DropdownButtonFormField<StudentRecord>));
     await t.pumpAndSettle();
-    await t.tap(find.text('Veer Testchild · Kondapur').last);
+    await t.tap(find.text('Testchild Two · Kondapur').last);
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField).first, '2500');
     await t.tap(find.text('Add fee'));
     await t.pumpAndSettle();
     expect(r.calls, <String>[
-      'fee stu-veer 2026-12 250000 2026-12-11 Monthly fee',
+      'fee stu-testchild2 2026-12 250000 2026-12-11 Monthly fee',
     ]);
   });
 }

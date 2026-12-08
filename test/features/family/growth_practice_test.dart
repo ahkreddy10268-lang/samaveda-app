@@ -51,8 +51,8 @@ Widget student(FakeFamily f) => app(
       session: const ActiveSession(
         uid: 'u1',
         role: AppRole.student,
-        studentId: 'stu-asha',
-        label: 'Asha',
+        studentId: 'stu-testchild1',
+        label: 'Testchild One',
       ),
       onSignOut: () {},
     ),
@@ -70,7 +70,7 @@ void main() {
       app(
         ChildGrowth(
           studentId: 's1',
-          firstName: 'Asha',
+          firstName: 'Testchild One',
           repository: FakeFamily(notes: <Observation>[laya]),
         ),
       ),
@@ -108,7 +108,7 @@ void main() {
       app(
         ChildPractice(
           studentId: 's1',
-          firstName: 'Asha',
+          firstName: 'Testchild One',
           repository: f,
           today: DateTime(2026, 12, 11),
         ),
@@ -229,7 +229,7 @@ void main() {
       await t.tap(find.text('Students').last);
       await t.pumpAndSettle();
       expect(find.text('2 students in your classes'), findsOneWidget);
-      await tapText(t, 'Asha Testchild');
+      await tapText(t, 'Testchild One');
       await t.tap(find.text('ADD OBSERVATION'));
       await t.pumpAndSettle();
       await t.tap(find.text('Save observation'));
@@ -260,7 +260,7 @@ void main() {
         'Slow\n\nMedium',
       );
       await tapText(t, 'Choose students');
-      await tapText(t, 'Ravi Testchild');
+      await tapText(t, 'Testparent Two Testchild');
       await t.tap(find.text('Send to 1 student'));
       await t.pumpAndSettle();
       final Map<String, Object?> sent = c.practiceSent.single;

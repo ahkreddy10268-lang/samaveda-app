@@ -37,7 +37,7 @@ class StudentRecord {
   final List<String> guardianIds;
   final bool synthetic;
 
-  String get fullName => '$firstName $lastName';
+  String get fullName => '$firstName $lastName'.trim();
 }
 
 @immutable

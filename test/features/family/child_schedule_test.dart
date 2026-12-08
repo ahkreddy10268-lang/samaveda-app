@@ -49,8 +49,8 @@ const List<AttendanceEntry> marks = <AttendanceEntry>[
 
 Widget page(FamilyRepository r, {bool student = false}) => app(
   ChildSchedule(
-    studentId: 'stu-veer',
-    firstName: 'Veer',
+    studentId: 'stu-testchild2',
+    firstName: 'Testchild Two',
     repository: r,
     forStudent: student,
     today: DateTime(2026, 12, 11),
@@ -67,9 +67,9 @@ void main() {
     final FakeFamily r = FakeFamily(classes: <Enrolment>[violin], marks: marks);
     await t.pumpWidget(page(r));
     await t.pumpAndSettle();
-    expect(r.asked, <String>['stu-veer']);
+    expect(r.asked, <String>['stu-testchild2']);
     expect(find.text('Schedule and attendance'), findsOneWidget);
-    expect(find.text('Veer'), findsOneWidget);
+    expect(find.text('Testchild Two'), findsOneWidget);
     expect(find.text('Tue and Thu · 5:30 pm · 45 min'), findsOneWidget);
     expect(find.text('Kondapur Branch'), findsOneWidget);
     // December only: 2 attended (present + late), 1 late, 1 absent.
@@ -92,7 +92,7 @@ void main() {
     await t.pumpAndSettle();
     expect(
       find.text(
-        'No classes yet. The academy adds Veer to a class after admission.',
+        'No classes yet. The academy adds Testchild Two to a class after admission.',
       ),
       findsOneWidget,
     );
@@ -149,8 +149,8 @@ void main() {
         ..studentList = <StudentRecord>[
           const StudentRecord(
             id: 's1',
-            firstName: 'Asha',
-            lastName: 'Testchild',
+            firstName: 'Testchild One',
+            lastName: '',
             branchId: 'gachibowli',
             courseIds: <String>['vocal'],
             guardianIds: <String>['g1'],
@@ -173,7 +173,7 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      await tapText(t, 'Asha Testchild');
+      await tapText(t, 'Testchild One');
       await tapText(t, 'Schedule and attendance');
       expect(find.byType(ChildSchedule), findsOneWidget);
       expect(family.asked, <String>['s1']);
@@ -194,8 +194,8 @@ void main() {
             session: const ActiveSession(
               uid: 'u',
               role: AppRole.student,
-              studentId: 'stu-asha',
-              label: 'Asha',
+              studentId: 'stu-testchild1',
+              label: 'Testchild One',
             ),
             onSignOut: () {},
           ),
@@ -205,7 +205,7 @@ void main() {
     await t.pumpAndSettle();
     await tapText(t, 'This week');
     expect(find.byType(ChildSchedule), findsOneWidget);
-    expect(family.asked, <String>['stu-asha']);
+    expect(family.asked, <String>['stu-testchild1']);
   });
 
   test('day lists read naturally', () {

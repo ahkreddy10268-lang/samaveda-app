@@ -47,3 +47,4 @@ node_modules/
 .firebase/
 *-debug.log
 firebase-export-*/
+docs/TEST_ACCOUNTS.pdf

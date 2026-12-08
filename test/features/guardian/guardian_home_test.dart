@@ -27,20 +27,20 @@ const List<String> parentTabs = <String>[
   'Account',
 ];
 
-const StudentRecord asha = StudentRecord(
+const StudentRecord testchild1 = StudentRecord(
   id: 's1',
-  firstName: 'Asha',
-  lastName: 'Testchild',
+  firstName: 'Testchild One',
+  lastName: '',
   branchId: 'gachibowli',
   courseIds: <String>['vocal'],
   guardianIds: <String>['g1'],
   synthetic: true,
 );
 
-const StudentRecord veer = StudentRecord(
+const StudentRecord testchild2 = StudentRecord(
   id: 's2',
-  firstName: 'Veer',
-  lastName: 'Testchild',
+  firstName: 'Testchild Two',
+  lastName: '',
   branchId: 'kondapur',
   courseIds: <String>['violin', 'keyboard'],
   guardianIds: <String>['g1'],
@@ -150,22 +150,22 @@ void main() {
 
   testWidgets('real account: only linked children, no sample data, empty '
       'states inside the child profile and Hub', (tester) async {
-    repo.studentList = <StudentRecord>[asha, other];
+    repo.studentList = <StudentRecord>[testchild1, other];
     repo.linkList = const <GuardianLink>[
       GuardianLink(studentId: 's1', guardianId: 'g1', relationship: 'mother'),
     ];
     await show(tester);
-    expect(find.text('Asha Testchild'), findsOneWidget);
+    expect(find.text('Testchild One'), findsOneWidget);
     expect(find.text('Gachibowli Branch · Vocal'), findsOneWidget);
     expect(find.textContaining('Other Family'), findsNothing);
-    expect(find.textContaining('Priya'), findsNothing);
+    expect(find.textContaining('Testparent Three'), findsNothing);
 
-    await openChild(tester, 'Asha Testchild');
+    await openChild(tester, 'Testchild One');
     await tapText(tester, 'Schedule and attendance');
     expect(find.text('No Attendance Records'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    await tapText(tester, "Asha's progress");
+    await tapText(tester, "Testchild One's progress");
     expect(find.text('No progress shared yet'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -188,11 +188,11 @@ void main() {
   ) async {
     final ParentData d = ParentData.forAccount(
       guardianId: 'g1',
-      students: const <StudentRecord>[asha, other],
+      students: const <StudentRecord>[testchild1, other],
       links: const <GuardianLink>[],
     );
     expect(d.children.map((ParentChild c) => c.name), <String>[
-      'Asha Testchild',
+      'Testchild One',
     ]);
     expect(d.synthetic, isFalse);
     expect(d.sample, isNull);
@@ -201,12 +201,12 @@ void main() {
   testWidgets('child profile: consent stays disabled (P04, P09)', (
     tester,
   ) async {
-    repo.studentList = <StudentRecord>[asha];
+    repo.studentList = <StudentRecord>[testchild1];
     repo.linkList = const <GuardianLink>[
       GuardianLink(studentId: 's1', guardianId: 'g1', relationship: 'mother'),
     ];
     await show(tester);
-    await openChild(tester, 'Asha Testchild');
+    await openChild(tester, 'Testchild One');
     expect(find.text('Gachibowli Branch'), findsOneWidget);
     expect(find.text('Vocal'), findsOneWidget);
     await tapText(tester, 'Not requested yet');
@@ -219,17 +219,17 @@ void main() {
   });
 
   testWidgets('two children: each profile shows that child', (tester) async {
-    repo.studentList = <StudentRecord>[asha, veer];
+    repo.studentList = <StudentRecord>[testchild1, testchild2];
     await show(tester);
-    expect(find.text('Asha Testchild'), findsOneWidget);
-    await openChild(tester, 'Veer Testchild');
+    expect(find.text('Testchild One'), findsOneWidget);
+    await openChild(tester, 'Testchild Two');
     expect(find.text('Kondapur Branch'), findsOneWidget);
-    await tapText(tester, "Veer's progress");
-    expect(find.text("Veer's Progress"), findsOneWidget);
+    await tapText(tester, "Testchild Two's progress");
+    expect(find.text("Testchild Two's Progress"), findsOneWidget);
   });
 
   testWidgets('fees: honest empty state, no payment offered', (tester) async {
-    repo.studentList = <StudentRecord>[asha];
+    repo.studentList = <StudentRecord>[testchild1];
     await show(tester);
     await tab(tester, 'Account');
     await tapText(tester, 'Fees and receipts');
@@ -240,7 +240,7 @@ void main() {
   testWidgets('account: who is signed in; sign out asks first (P08)', (
     tester,
   ) async {
-    repo.studentList = <StudentRecord>[asha];
+    repo.studentList = <StudentRecord>[testchild1];
     await show(tester);
     await tab(tester, 'Account');
     expect(find.textContaining('9800000101'), findsWidgets);
@@ -258,12 +258,12 @@ void main() {
   testWidgets('connection error shows Connection Lost; Try Again reloads', (
     tester,
   ) async {
-    repo = _FlakyRepo()..studentList = <StudentRecord>[asha];
+    repo = _FlakyRepo()..studentList = <StudentRecord>[testchild1];
     await show(tester);
     expect(find.text('Connection Lost'), findsOneWidget);
     await tester.tap(find.text('Try Again'));
     await tester.pumpAndSettle();
-    expect(find.text('Asha Testchild'), findsOneWidget);
+    expect(find.text('Testchild One'), findsOneWidget);
   });
 
   testWidgets('loading shows the skeleton until both queries answer', (
@@ -279,9 +279,9 @@ void main() {
     );
     await tester.pump();
     expect(find.bySemanticsLabel('Loading your family'), findsOneWidget);
-    kids.add(const <StudentRecord>[asha]);
+    kids.add(const <StudentRecord>[testchild1]);
     await tester.pumpAndSettle();
-    expect(find.text('Asha Testchild'), findsOneWidget);
+    expect(find.text('Testchild One'), findsOneWidget);
   });
 
   group('preview (Figma sample, debug only)', () {
@@ -351,7 +351,7 @@ void main() {
     repo.studentList = <StudentRecord>[
       const StudentRecord(
         id: 's3',
-        firstName: 'Venkata Lakshmi Narasimha',
+        firstName: 'Venkata Testparent One Narasimha',
         lastName: 'Subrahmanyam Testchild',
         branchId: 'nallagandla',
         courseIds: <String>['vocal', 'violin', 'keyboard'],

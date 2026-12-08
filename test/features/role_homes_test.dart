@@ -158,7 +158,7 @@ void main() {
       }
       expect(find.textContaining('No batches assigned yet'), findsOneWidget);
       for (final Pattern p in <Pattern>[
-        'Lakshmi',
+        'Testparent One',
         'Ananya',
         'Aditya',
         'Veena',
@@ -232,7 +232,7 @@ void main() {
       await tester.tap(find.text('Start Session'));
       await tester.pumpAndSettle(const Duration(milliseconds: 300));
       expect(find.text('Active Attendance'), findsOneWidget);
-      // Meera is absent in the frame; mark her present, then select all.
+      // Testchild Three is absent in the frame; mark her present, then select all.
       await tester.tap(find.bySemanticsLabel(RegExp('^Meera S, absent')));
       await tester.pump();
       expect(

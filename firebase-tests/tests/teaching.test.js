@@ -53,13 +53,13 @@ before(async () => {
   await db.doc('users/tkond').set({ role: 'teacher', branches: ['kondapur'] });
 
   ids.s1 = (await staffC.call('createStudent', {
-    firstName: 'Asha', lastName: 'Teachtest', branchId: 'gachibowli', courseIds: ['vocal'], synthetic: true,
+    firstName: 'Testchild One', lastName: 'Teachtest', branchId: 'gachibowli', courseIds: ['vocal'], synthetic: true,
   })).studentId;
   ids.s2 = (await staffC.call('createStudent', {
-    firstName: 'Ravi', lastName: 'Teachtest', branchId: 'gachibowli', courseIds: ['vocal'], synthetic: true,
+    firstName: 'Testparent Two', lastName: 'Teachtest', branchId: 'gachibowli', courseIds: ['vocal'], synthetic: true,
   })).studentId;
   ids.s3 = (await staffC.call('createStudent', {
-    firstName: 'Veer', lastName: 'Teachtest', branchId: 'gachibowli', courseIds: ['violin'], synthetic: true,
+    firstName: 'Testchild Two', lastName: 'Teachtest', branchId: 'gachibowli', courseIds: ['violin'], synthetic: true,
   })).studentId;
   await db.doc(`students/${ids.s1}`).update({ guardianIds: ['tg1'] });
   guardianC = await client('tguard', { role: 'guardian', guardianId: 'tg1' });
@@ -121,7 +121,7 @@ describe('enrolment', () => {
     await rejects(otherStaff.call('enrolStudent', { studentId: ids.s2, batchId: ids.b1 }), 'permission-denied');
     await staffC.call('enrolStudent', { studentId: ids.s2, batchId: ids.b1 });
     const extra = (await staffC.call('createStudent', {
-      firstName: 'Meera', lastName: 'Teachtest', branchId: 'gachibowli', courseIds: ['vocal'], synthetic: true,
+      firstName: 'Testchild Three', lastName: 'Teachtest', branchId: 'gachibowli', courseIds: ['vocal'], synthetic: true,
     })).studentId;
     await rejects(staffC.call('enrolStudent', { studentId: extra, batchId: ids.b1 }), 'resource-exhausted', /batch-full/);
   });

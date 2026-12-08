@@ -31,8 +31,8 @@ class FakeClasses implements ClassRepository {
   @override
   Stream<Map<String, RosterStudent>> roster(String uid) =>
       Stream<Map<String, RosterStudent>>.value(<String, RosterStudent>{
-        's1': const RosterStudent('s1', 'Asha Testchild'),
-        's2': const RosterStudent('s2', 'Ravi Testchild'),
+        's1': const RosterStudent('s1', 'Testchild One'),
+        's2': const RosterStudent('s2', 'Testparent Two Testchild'),
       });
 
   @override
@@ -145,9 +145,9 @@ void main() {
       find.text('Everyone starts as present. Tap to change.'),
       findsOneWidget,
     );
-    expect(find.text('Asha Testchild'), findsOneWidget);
+    expect(find.text('Testchild One'), findsOneWidget);
     expect(find.text('Save · 2 present, 0 late, 0 absent'), findsOneWidget);
-    await t.tap(find.byTooltip('Ravi Testchild: Absent'));
+    await t.tap(find.byTooltip('Testparent Two Testchild: Absent'));
     await t.pump();
     await t.tap(find.text('Save · 1 present, 0 late, 1 absent'));
     await t.pumpAndSettle();

@@ -26,27 +26,27 @@ class PreviewAcademyRepository implements AcademyRepository {
 
   static const List<StudentRecord> _students = <StudentRecord>[
     StudentRecord(
-      id: 'pv-asha',
-      firstName: 'Asha',
-      lastName: 'Testchild',
+      id: 'pv-testchild1',
+      firstName: 'Testchild One',
+      lastName: '',
       branchId: 'gachibowli',
       courseIds: <String>['vocal'],
       guardianIds: <String>[_g],
       synthetic: true,
     ),
     StudentRecord(
-      id: 'pv-veer',
-      firstName: 'Veer',
-      lastName: 'Testchild',
+      id: 'pv-testchild2',
+      firstName: 'Testchild Two',
+      lastName: '',
       branchId: 'kondapur',
       courseIds: <String>['violin', 'keyboard'],
       guardianIds: <String>[_g],
       synthetic: true,
     ),
     StudentRecord(
-      id: 'pv-meera',
-      firstName: 'Meera',
-      lastName: 'Sample',
+      id: 'pv-testchild3',
+      firstName: 'Testchild Three',
+      lastName: '',
       branchId: 'miyapur',
       courseIds: <String>['keyboard'],
       synthetic: true,
@@ -81,7 +81,7 @@ class PreviewAcademyRepository implements AcademyRepository {
           displayName: 'Preview Testparent',
           phone: '+910000000000',
           status: 'active',
-          studentIds: <String>['pv-asha', 'pv-veer'],
+          studentIds: <String>['pv-testchild1', 'pv-testchild2'],
           synthetic: true,
         ),
       ]);
@@ -99,12 +99,12 @@ class PreviewAcademyRepository implements AcademyRepository {
         ? const <GuardianLink>[]
         : const <GuardianLink>[
             GuardianLink(
-              studentId: 'pv-asha',
+              studentId: 'pv-testchild1',
               guardianId: _g,
               relationship: 'mother',
             ),
             GuardianLink(
-              studentId: 'pv-veer',
+              studentId: 'pv-testchild2',
               guardianId: _g,
               relationship: 'mother',
             ),
@@ -125,7 +125,7 @@ class PreviewAcademyRepository implements AcademyRepository {
         courseId: 'violin',
         branchId: 'gachibowli',
         status: 'new',
-        learnerFirstName: 'Diya',
+        learnerFirstName: 'Testchild Four',
         reference: 'SMV-PREVW1',
       ),
     ], (EnquiryRecord r) => r.branchId),

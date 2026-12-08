@@ -60,7 +60,7 @@ Widget catalogue({required ThemeData theme, double textScale = 1}) {
               onAction: () {},
             ),
             SvPersonRow(
-              name: 'Asha Testchild',
+              name: 'Testchild One',
               meta: 'Kondapur · Vocal',
               onTap: () {},
             ),

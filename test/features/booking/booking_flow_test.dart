@@ -142,7 +142,7 @@ Future<void> fillDetails(
 }) async {
   if (child) {
     await tapText(tester, 'My child');
-    await type(tester, 'Parent or guardian name', 'Lakshmi Rao');
+    await type(tester, 'Parent or guardian name', 'Testparent One Rao');
     await type(tester, "Child's first name", 'Anika');
   } else {
     await type(tester, 'Your name', 'Ravi Kumar');
@@ -282,12 +282,12 @@ void main() {
       expect(find.text('Learner'), findsOneWidget);
       expect(find.text('Anika'), findsOneWidget);
       expect(find.text('Parent / guardian'), findsOneWidget);
-      expect(find.text('Lakshmi Rao'), findsOneWidget);
+      expect(find.text('Testparent One Rao'), findsOneWidget);
       await tapText(tester, BookingReviewScreen.sendLabel);
       final DemoRequest r = repo.sent.single;
       expect(r.bookingFor, BookingFor.myChild);
       expect(r.learnerFirstName, 'Anika');
-      expect(r.contactName, 'Lakshmi Rao');
+      expect(r.contactName, 'Testparent One Rao');
       expect(r.mobile, '9848012345');
       expect(r.toJson().keys, <String>[
         'courseId',
@@ -561,7 +561,7 @@ void main() {
         DateTime(2026, 11, 27),
       );
       final String json = r.toJson().toString();
-      expect(json, isNot(contains('Ravi')));
+      expect(json, isNot(contains('Testparent Two')));
       expect(json, isNot(contains('9848012345')));
       expect(SentRequest.fromJson(r.toJson())?.reference, 'SMV-ABC234');
     });

@@ -159,7 +159,7 @@ class _GalleryHomeState extends State<GalleryHome> {
               actionLabel: 'View all',
             ),
             SvPersonRow(
-              name: 'Asha Testchild',
+              name: 'Testchild One',
               meta: 'Kondapur · Vocal',
               onTap: () {},
             ),

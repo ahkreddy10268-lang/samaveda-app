@@ -258,7 +258,7 @@ void main() {
       repo.studentList = <StudentRecord>[
         const StudentRecord(
           id: 's1',
-          firstName: 'Asha',
+          firstName: 'Testchild One',
           lastName: 'Test',
           branchId: 'gachibowli',
           courseIds: <String>['vocal'],
@@ -282,7 +282,7 @@ void main() {
         ),
       );
       expect(find.byType(GuardianHome), findsOneWidget);
-      expect(find.text('Asha Test'), findsOneWidget);
+      expect(find.text('Testchild One Test'), findsOneWidget);
       expect(find.text('Other Child'), findsNothing);
       await tester.tap(find.text('Account').last);
       await tester.pumpAndSettle();
@@ -523,7 +523,7 @@ void main() {
 
       await tester.enterText(
         find.widgetWithText(TextFormField, 'First name'),
-        'Asha',
+        'Testchild One',
       );
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Last name'),
@@ -532,7 +532,9 @@ void main() {
       await tester.tap(find.widgetWithText(FilterChip, 'Violin'));
       await tester.tap(find.text('Create student'));
       await tester.pumpAndSettle();
-      expect(repo.calls, <String>['student Asha Test gachibowli violin']);
+      expect(repo.calls, <String>[
+        'student Testchild One Test gachibowli violin',
+      ]);
     });
 
     for (final bool localTest in <bool>[false, true]) {

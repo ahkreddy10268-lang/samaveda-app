@@ -44,9 +44,9 @@ class _Repo extends FakeRepo {
 }
 
 const StudentRecord _meera = StudentRecord(
-  id: 'st-meera',
-  firstName: 'Meera',
-  lastName: 'Sample',
+  id: 'st-testchild3',
+  firstName: 'Testchild Three',
+  lastName: '',
   branchId: 'miyapur',
   courseIds: <String>['keyboard'],
   synthetic: true,
@@ -59,7 +59,7 @@ const EnquiryRecord _diya = EnquiryRecord(
   courseId: 'violin',
   branchId: 'gachibowli',
   status: 'new',
-  learnerFirstName: 'Diya',
+  learnerFirstName: 'Testchild Four',
   reference: 'SMV-TEST01',
 );
 
@@ -96,7 +96,7 @@ void main() {
             action: 'guardian.linked',
             actorRole: 'admin',
             targetType: 'student',
-            targetId: 'st-meera',
+            targetId: 'st-testchild3',
             at: DateTime.now(),
           ),
           const AuditEntry(
@@ -225,9 +225,9 @@ void main() {
       );
       await t.tap(find.text('People'));
       await t.pumpAndSettle();
-      expect(find.text('Asha Testchild'), findsOneWidget);
-      expect(find.text('Meera Sample'), findsNothing); // Miyapur
-      expect(find.text('Veer Testchild'), findsNothing); // Kondapur
+      expect(find.text('Testchild One'), findsOneWidget);
+      expect(find.text('Testchild Three'), findsNothing); // Miyapur
+      expect(find.text('Testchild Two'), findsNothing); // Kondapur
     });
   });
 
@@ -237,7 +237,7 @@ void main() {
       final _Repo repo = _Repo()..enquiryList = <EnquiryRecord>[_diya];
       await _open(t, Scaffold(body: AdmissionsTab(ctx: _ctx(repo))));
       expect(find.text('1 waiting'), findsOneWidget);
-      expect(find.text('Diya'), findsOneWidget);
+      expect(find.text('Testchild Four'), findsOneWidget);
       expect(find.textContaining('9800000103'), findsNothing);
       expect(
         find.text('+91 ••••••••03 · Asked for a free demo class'),
@@ -304,7 +304,10 @@ void main() {
             synthetic: true,
           ),
         ];
-      await _open(t, StudentDetail(ctx: _ctx(repo), studentId: 'st-meera'));
+      await _open(
+        t,
+        StudentDetail(ctx: _ctx(repo), studentId: 'st-testchild3'),
+      );
       expect(find.text('Miyapur Branch · test record'), findsOneWidget);
       expect(find.text('Keyboard'), findsOneWidget);
       expect(find.text('No guardian linked'), findsOneWidget);
@@ -320,7 +323,7 @@ void main() {
       await t.pumpAndSettle();
       await t.tap(find.text('Link guardian').last);
       await t.pumpAndSettle();
-      expect(repo.calls, <String>['link st-meera g9 father']);
+      expect(repo.calls, <String>['link st-testchild3 g9 father']);
     });
 
     testWidgets('closing the sheet links nothing', (t) async {
@@ -334,7 +337,10 @@ void main() {
             status: 'invited',
           ),
         ];
-      await _open(t, StudentDetail(ctx: _ctx(repo), studentId: 'st-meera'));
+      await _open(
+        t,
+        StudentDetail(ctx: _ctx(repo), studentId: 'st-testchild3'),
+      );
       await _tap(t, find.text('Link guardian'));
       await t.tapAt(const Offset(200, 40)); // the scrim
       await t.pumpAndSettle();

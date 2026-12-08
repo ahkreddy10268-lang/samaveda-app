@@ -9,7 +9,7 @@ let cls; let staff; let farStaff; let parent; let otherParent; let student; let 
 const due = '2026-12-10';
 
 before(async () => {
-  cls = await seedClass('fe', 'fteach', ['asha']);
+  cls = await seedClass('fe', 'fteach', ['testchild1']);
   staff = await client('fstaff', { role: 'staff', branches: ['gachibowli'] });
   farStaff = await client('fstaff2', { role: 'staff', branches: ['miyapur'] });
   adminC = await client('fadmin', { role: 'admin' });

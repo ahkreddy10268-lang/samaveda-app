@@ -362,25 +362,23 @@ class _FeeFormState extends State<FeeForm> {
       StreamBuilder<List<StudentRecord>>(
         stream: widget.ctx.repository.students(widget.ctx.session),
         builder:
-            (
-              BuildContext context,
-              AsyncSnapshot<List<StudentRecord>> st,
-            ) => DropdownButtonFormField<StudentRecord>(
-              initialValue: _student,
-              isExpanded: true,
-              decoration: brandInputDecoration(context, 'Student'),
-              items: <DropdownMenuItem<StudentRecord>>[
-                for (final StudentRecord r
-                    in st.data ?? const <StudentRecord>[])
-                  DropdownMenuItem<StudentRecord>(
-                    value: r,
-                    child: Text(
-                      '${r.firstName} ${r.lastName} · ${branchName(r.branchId)}',
-                    ),
-                  ),
-              ],
-              onChanged: (StudentRecord? r) => setState(() => _student = r),
-            ),
+            (BuildContext context, AsyncSnapshot<List<StudentRecord>> st) =>
+                DropdownButtonFormField<StudentRecord>(
+                  initialValue: _student,
+                  isExpanded: true,
+                  decoration: brandInputDecoration(context, 'Student'),
+                  items: <DropdownMenuItem<StudentRecord>>[
+                    for (final StudentRecord r
+                        in st.data ?? const <StudentRecord>[])
+                      DropdownMenuItem<StudentRecord>(
+                        value: r,
+                        child: Text(
+                          '${r.fullName} · ${branchName(r.branchId)}',
+                        ),
+                      ),
+                  ],
+                  onChanged: (StudentRecord? r) => setState(() => _student = r),
+                ),
       ),
       const SizedBox(height: AppSpace.l),
       Wrap(

@@ -25,8 +25,8 @@ const AttendanceEntry missed = AttendanceEntry(
 
 Widget page(FakeFamily r, DateTime today, {bool student = false}) => app(
   ChildSchedule(
-    studentId: 'stu-veer',
-    firstName: 'Veer',
+    studentId: 'stu-testchild2',
+    firstName: 'Testchild Two',
     repository: r,
     forStudent: student,
     today: today,
@@ -80,7 +80,10 @@ void main() {
     await tapText(t, 'Running late');
     await tapText(t, '10 min');
     expect(r.calls, <String>['reportLate b1_2026-12-10 10']);
-    expect(find.text('The teacher knows Veer is 10 min late.'), findsOneWidget);
+    expect(
+      find.text('The teacher knows Testchild Two is 10 min late.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a reported class shows Teacher told', (t) async {
@@ -175,10 +178,14 @@ void main() {
         notices: const <String, ClassNotice>{
           's1': ClassNotice(
             absent: true,
-            name: 'Asha Testchild',
+            name: 'Testchild One',
             reason: 'unwell',
           ),
-          's2': ClassNotice(absent: false, name: 'Ravi Testchild', minutes: 10),
+          's2': ClassNotice(
+            absent: false,
+            name: 'Testparent Two Testchild',
+            minutes: 10,
+          ),
         },
         makeupNames: const <String, String>{'s9': 'Kiran Visitor'},
       ),
@@ -187,8 +194,8 @@ void main() {
       app(TeacherHome(session: teacher, onSignOut: () {}, classes: repo)),
     );
     await t.pumpAndSettle();
-    expect(find.text('Asha Testchild: Not coming · unwell'), findsOneWidget);
-    expect(find.text('Ravi Testchild: 10 min late'), findsOneWidget);
+    expect(find.text('Testchild One: Not coming · unwell'), findsOneWidget);
+    expect(find.text('Testparent Two Testchild: 10 min late'), findsOneWidget);
     expect(find.text('Kiran Visitor: joining for a make-up'), findsOneWidget);
     await tapText(t, 'Mark attendance');
     expect(find.text('Save · 1 present, 1 late, 1 absent'), findsOneWidget);
@@ -200,7 +207,7 @@ void main() {
       ..makeupList = <MakeupRequest>[
         const MakeupRequest(
           id: 'r1',
-          studentName: 'Veer Testchild',
+          studentName: 'Testchild Two',
           branchId: 'kondapur',
           className: 'Violin Beginners B',
           date: '2026-12-12',
@@ -220,7 +227,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    expect(find.text('Veer Testchild'), findsOneWidget);
+    expect(find.text('Testchild Two'), findsOneWidget);
     expect(find.text('Missed Tue 8 Dec · Kondapur'), findsOneWidget);
     await t.tap(find.text('Confirm'));
     await t.pumpAndSettle();
@@ -228,7 +235,7 @@ void main() {
     await t.pumpAndSettle();
     expect(repo.calls, <String>['makeup r1 confirm null']);
     expect(
-      find.text('Make-up confirmed. Veer Testchild is added to the class.'),
+      find.text('Make-up confirmed. Testchild Two is added to the class.'),
       findsOneWidget,
     );
   });

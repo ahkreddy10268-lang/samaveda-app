@@ -6,7 +6,7 @@ import { collection, doc, getDoc, getDocs, limit, orderBy, query, where } from '
 import { client, db, readable, rejects, seedClass, today } from './helpers.js';
 
 const plus = (days) => new Date(Date.now() + 330 * 60000 + days * 86400000).toISOString().slice(0, 10);
-let cls; let other; let parent; let stranger; let staff; let farStaff; let teacher; let asha;
+let cls; let other; let parent; let stranger; let staff; let farStaff; let teacher; let testchild1;
 const sid = (batchId, d) => `${batchId}_${d}`;
 
 async function session(batchId, d, studentIds, extra = {}) {
@@ -17,7 +17,7 @@ async function session(batchId, d, studentIds, extra = {}) {
 }
 
 before(async () => {
-  cls = await seedClass('ab', 'ateach', ['asha', 'ravi']);
+  cls = await seedClass('ab', 'ateach', ['testchild1', 'testparent2']);
   // A second vocal batch at the same branch with room for make-ups.
   other = (await seedClass('ab2', 'ateach', ['kiran'])).batchId;
   for (const d of [plus(-1), today(), plus(2)]) await session(cls.batchId, d, cls.ids);
@@ -28,10 +28,10 @@ before(async () => {
   staff = await client('astaff', { role: 'staff', branches: ['gachibowli'] });
   farStaff = await client('astaff2', { role: 'staff', branches: ['miyapur'] });
   teacher = await client('ateach', { role: 'teacher', branches: ['gachibowli'] });
-  asha = await client('aasha', { role: 'student', studentId: cls.ids[0] });
+  testchild1 = await client('aasha', { role: 'student', studentId: cls.ids[0] });
 });
 after(async () => {
-  for (const c of [parent, stranger, staff, farStaff, teacher, asha]) await deleteApp(c.app);
+  for (const c of [parent, stranger, staff, farStaff, teacher, testchild1]) await deleteApp(c.app);
 });
 
 describe('reportAbsence / undoAbsence', () => {
@@ -39,7 +39,7 @@ describe('reportAbsence / undoAbsence', () => {
 
   test('only a linked guardian, only upcoming classes', async () => {
     await rejects(stranger.call('reportAbsence', report()), 'permission-denied');
-    await rejects(asha.call('reportAbsence', report()), 'permission-denied');
+    await rejects(testchild1.call('reportAbsence', report()), 'permission-denied');
     await rejects(parent.call('reportAbsence', report({ sessionId: sid(cls.batchId, plus(-1)) })), 'failed-precondition');
     await rejects(parent.call('reportAbsence', report({ reason: 'bored' })), 'invalid-argument');
   });
@@ -48,7 +48,7 @@ describe('reportAbsence / undoAbsence', () => {
     const r = await parent.call('reportAbsence', report({ reason: 'unwell', wantsMakeup: true }));
     assert.ok(r.undoUntil > Date.now());
     const s = (await db.doc(`sessions/${sid(cls.batchId, plus(2))}`).get()).data();
-    assert.deepEqual(s.notices[cls.ids[0]], { kind: 'absent', reason: 'unwell', name: 'asha Test' });
+    assert.deepEqual(s.notices[cls.ids[0]], { kind: 'absent', reason: 'unwell', name: 'testchild1 Test' });
     assert.ok((await getDoc(doc(parent.fs, `students/${cls.ids[0]}/absences/${sid(cls.batchId, plus(2))}`))).exists());
     await parent.call('undoAbsence', report());
     const after = (await db.doc(`sessions/${sid(cls.batchId, plus(2))}`).get()).data();
@@ -103,22 +103,22 @@ describe('make-ups', () => {
     await staff.call('decideMakeup', { requestId, action: 'confirm' });
     const s = (await db.doc(`sessions/${sid(other, plus(3))}`).get()).data();
     assert.ok(s.studentIds.includes(cls.ids[0]));
-    assert.equal(s.makeupNames[cls.ids[0]], 'asha Test');
-    assert.equal((await getDoc(doc(asha.fs, `students/${cls.ids[0]}/makeups/${missed()}`))).data().status, 'confirmed');
+    assert.equal(s.makeupNames[cls.ids[0]], 'testchild1 Test');
+    assert.equal((await getDoc(doc(testchild1.fs, `students/${cls.ids[0]}/makeups/${missed()}`))).data().status, 'confirmed');
     await rejects(staff.call('decideMakeup', { requestId, action: 'decline' }), 'failed-precondition');
   });
 
   test('decline with a note; full class refused', async () => {
     const req = { studentId: cls.ids[1], missedSessionId: missed(), sessionId: sid(other, plus(3)) };
-    const ravi = await client('aravi-p', { role: 'guardian', guardianId: `g-${cls.ids[1]}` });
-    const { requestId } = await ravi.call('requestMakeup', req);
+    const testparent2 = await client('aravi-p', { role: 'guardian', guardianId: `g-${cls.ids[1]}` });
+    const { requestId } = await testparent2.call('requestMakeup', req);
     await db.doc(`batches/${other}`).update({ capacity: 2 });
     await rejects(staff.call('decideMakeup', { requestId, action: 'confirm' }), 'resource-exhausted', /class-full/);
     await staff.call('decideMakeup', { requestId, action: 'decline', note: 'Please try Saturday.' });
-    const m = (await getDoc(doc(ravi.fs, `students/${cls.ids[1]}/makeups/${missed()}`))).data();
+    const m = (await getDoc(doc(testparent2.fs, `students/${cls.ids[1]}/makeups/${missed()}`))).data();
     assert.equal(m.status, 'declined');
     assert.equal(m.note, 'Please try Saturday.');
-    await deleteApp(ravi.app);
+    await deleteApp(testparent2.app);
   });
 });
 
@@ -126,7 +126,7 @@ describe("the app's list queries", () => {
   test('family lists, staff queue', async () => {
     const id = cls.ids[0];
     assert.equal(await readable(getDocs(collection(parent.fs, `students/${id}/absences`))), true);
-    assert.equal(await readable(getDocs(query(collection(asha.fs, `students/${id}/makeups`), orderBy('createdAt', 'desc'), limit(20)))), true);
+    assert.equal(await readable(getDocs(query(collection(testchild1.fs, `students/${id}/makeups`), orderBy('createdAt', 'desc'), limit(20)))), true);
     const queue = (c, branches) => getDocs(query(collection(c.fs, 'makeupRequests'), where('branchId', 'in', branches), where('status', '==', 'requested')));
     assert.equal(await readable(queue(staff, ['gachibowli'])), true);
     assert.equal(await readable(queue(farStaff, ['miyapur'])), true);
