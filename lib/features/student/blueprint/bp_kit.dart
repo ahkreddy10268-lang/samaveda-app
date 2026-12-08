@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../design_system/design_system.dart';
 
 /// Components of Figma "AcademyOS — Student Experience v1.0 • Product
 /// Blueprint" (frame `12475:15281`), measured from the frames themselves:
@@ -457,6 +458,16 @@ class BpButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final IconData? i = icon;
+    // The design system's pill; it has no icon or outlined-danger style.
+    if (i == null && !(outlined && color != Bp.maroon)) {
+      return SvPill(
+        label: label,
+        onPressed: onPressed,
+        busy: busy,
+        destructive: color != Bp.maroon,
+        style: outlined ? SvPillStyle.outlined : SvPillStyle.filled,
+      );
+    }
     final Widget text = busy
         ? SizedBox(
             width: 20,
@@ -1440,61 +1451,66 @@ class BpNavBar extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      color: Bp.navFill,
-      border: Border(top: BorderSide(color: Bp.sand)),
-    ),
-    child: SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        child: Row(
-          children: <Widget>[
-            for (int i = 0; i < entries.length; i++)
-              Expanded(
-                child: Semantics(
-                  selected: i == index,
-                  button: true,
-                  label: '${entries[i].$2}, tab ${i + 1} of ${entries.length}',
-                  excludeSemantics: true,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
-                    onTap: () => onSelected(i),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 56),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: <Widget>[
-                          Icon(
-                            entries[i].$1,
-                            size: 22,
-                            color: i == index ? Bp.maroon : Bp.chevron,
-                          ),
-                          const SizedBox(height: 4),
-                          // Long labels ("Communication") shrink, never clip.
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              entries[i].$2,
-                              maxLines: 1,
-                              style: Bp.sans(
-                                10,
-                                weight: i == index ? Bp.semi : Bp.medium,
-                                color: i == index ? Bp.maroon : Bp.muted,
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.background,
+        border: Border(top: BorderSide(color: c.divider)),
+      ),
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.only(bottom: SvSpace.s8),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(SvSpace.s8, 6, SvSpace.s8, 0),
+          child: Row(
+            children: <Widget>[
+              for (int i = 0; i < entries.length; i++)
+                Expanded(
+                  child: Semantics(
+                    selected: i == index,
+                    button: true,
+                    label:
+                        '${entries[i].$2}, tab ${i + 1} of ${entries.length}',
+                    excludeSemantics: true,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(SvRadius.lg),
+                      onTap: () => onSelected(i),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 56),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: <Widget>[
+                            Icon(
+                              entries[i].$1,
+                              size: 22,
+                              color: i == index ? c.primary : c.iconInactive,
+                            ),
+                            const SizedBox(height: SvSpace.s4),
+                            // Long labels ("Communication") shrink, never clip.
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                entries[i].$2,
+                                maxLines: 1,
+                                style: SvType.navLabel.copyWith(
+                                  color: i == index
+                                      ? c.primary
+                                      : c.textSecondaryAa,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
