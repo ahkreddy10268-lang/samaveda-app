@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hemanthreddy/design_system/design_system.dart' show SvPill;
 import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/features/admin/data/academy_records.dart';
 import 'package:hemanthreddy/features/guardian/blueprint/parent_data.dart';
@@ -144,6 +145,7 @@ void main() {
     expect(find.text('No children linked yet'), findsOneWidget);
     expect(find.textContaining('links your children'), findsOneWidget);
     expect(find.byType(ButtonStyleButton), findsNothing);
+    expect(find.byType(SvPill), findsNothing);
   });
 
   testWidgets('real account: only linked children, no sample data, empty '
@@ -211,9 +213,9 @@ void main() {
     expect(find.byType(ConsentLayoutScreen), findsOneWidget);
     final Finder give = find.ancestor(
       of: find.text('Give consent'),
-      matching: find.byWidgetPredicate((Widget w) => w is ButtonStyleButton),
+      matching: find.byType(SvPill),
     );
-    expect(tester.widget<ButtonStyleButton>(give).onPressed, isNull);
+    expect(tester.widget<SvPill>(give).onPressed, isNull);
   });
 
   testWidgets('two children: each profile shows that child', (tester) async {

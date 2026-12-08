@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hemanthreddy/design_system/design_system.dart' show SvPill;
 import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/features/admin/presentation/admin_shell.dart';
 import 'package:hemanthreddy/features/identity/domain/session.dart';
@@ -19,19 +20,19 @@ void main() {
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
-      find.widgetWithText(OutlinedButton, 'Sign out'),
+      find.widgetWithText(SvPill, 'Sign out'),
       300,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Sign out'));
+    await tester.tap(find.widgetWithText(SvPill, 'Sign out'));
     await tester.pumpAndSettle();
     expect(find.text('Sign out?'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(identity.calls, isNot(contains('signOut')));
 
-    await tester.tap(find.widgetWithText(OutlinedButton, 'Sign out'));
+    await tester.tap(find.widgetWithText(SvPill, 'Sign out'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
     await tester.pumpAndSettle();

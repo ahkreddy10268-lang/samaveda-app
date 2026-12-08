@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_tokens.dart';
+import '../../design_system/design_system.dart';
 
-/// Guest Home feature-row pattern as a tappable row: 40 pt maroon disc with
-/// a gold icon, Cormorant title, optional subtitle, trailing chevron (or a
-/// lock for members-only destinations).
+/// The design system's nav row (bp/NavRow, [SvNavRow]) for Material icons:
+/// maroon disc with a gold icon, Cormorant title, optional subtitle,
+/// trailing chevron (or a lock for members-only destinations).
 class NavRow extends StatelessWidget {
   const NavRow({
     super.key,
@@ -23,64 +23,62 @@ class NavRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    final AppTokens tokens = AppTokens.of(context);
-    final TextTheme text = Theme.of(context).textTheme;
+    final SvColors c = SvColors.of(context);
     final String? sub = subtitle;
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpace.s),
+      padding: const EdgeInsets.only(bottom: SvSpace.s8),
       child: Semantics(
         button: true,
         label: <String>[title, ?sub, if (locked) 'members only'].join(', '),
         excludeSemantics: true,
         child: Material(
-          color: scheme.surfaceContainer,
+          color: c.surface,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.lg + 4),
+            borderRadius: BorderRadius.circular(SvRadius.xl),
           ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpace.l,
-                vertical: AppSpace.l,
-              ),
+              padding: const EdgeInsets.all(SvSpace.s16),
               child: Row(
                 children: <Widget>[
                   Container(
-                    width: AppSize.featureDisc,
-                    height: AppSize.featureDisc,
+                    width: 40,
+                    height: 40,
                     decoration: BoxDecoration(
-                      color: scheme.surfaceContainerHigh,
-                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      color: c.brandFill,
+                      shape: BoxShape.circle,
                     ),
-                    child: Icon(
-                      icon,
-                      size: AppSize.featureIcon + 2,
-                      color: scheme.primary,
-                    ),
+                    child: Icon(icon, size: 20, color: c.accent),
                   ),
-                  const SizedBox(width: AppSpace.l),
+                  const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(title, style: text.titleMedium),
+                        Text(
+                          title,
+                          style: SvType.rowTitle.copyWith(color: c.primary),
+                        ),
                         if (sub != null)
                           Text(
                             sub,
-                            style: text.bodySmall?.copyWith(
-                              color: scheme.onSurfaceVariant,
+                            style: SvType.meta.copyWith(
+                              color: c.textSecondaryAa,
                             ),
                           ),
                       ],
                     ),
                   ),
-                  Icon(
-                    locked ? Icons.lock_outline : Icons.chevron_right_rounded,
-                    color: locked ? tokens.link : scheme.primary,
-                  ),
+                  const SizedBox(width: 14),
+                  locked
+                      ? Icon(Icons.lock_outline, size: 20, color: c.gold700)
+                      : SvIconView(
+                          SvIcon.chevron,
+                          size: 20,
+                          color: c.iconInactive,
+                        ),
                 ],
               ),
             ),

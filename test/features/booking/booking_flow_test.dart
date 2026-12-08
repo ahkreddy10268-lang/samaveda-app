@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hemanthreddy/design_system/design_system.dart' show SvPill;
 import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/core/platform/external_links.dart';
 import 'package:hemanthreddy/core/theme/app_theme.dart';
@@ -77,10 +78,9 @@ Future<void> open(WidgetTester tester, Widget app) async {
   await tester.pumpAndSettle();
 }
 
-FilledButton cta(WidgetTester tester, String label) =>
-    tester.widget<FilledButton>(
-      find.ancestor(of: find.text(label), matching: find.byType(FilledButton)),
-    );
+SvPill cta(WidgetTester tester, String label) => tester.widget<SvPill>(
+  find.ancestor(of: find.text(label), matching: find.byType(SvPill)),
+);
 
 Future<void> tapText(WidgetTester tester, String label) async {
   await tester.ensureVisible(find.text(label).last);
@@ -496,10 +496,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('Guru'), findsNothing);
-      expect(
-        find.widgetWithText(FilledButton, 'Reschedule Booking'),
-        findsNothing,
-      );
+      expect(find.widgetWithText(SvPill, 'Reschedule Booking'), findsNothing);
       expect(find.widgetWithText(TextButton, 'Cancel Booking'), findsNothing);
       await tapText(tester, 'Open Miyapur in Maps');
       expect(opened.single.queryParameters['query'], 'Miyapur, Hyderabad');

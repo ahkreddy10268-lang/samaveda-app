@@ -318,7 +318,7 @@ void main() {
       expect(find.text('Link a guardian'), findsOneWidget);
       await t.tap(find.widgetWithText(ChoiceChip, 'Father'));
       await t.pumpAndSettle();
-      await t.tap(find.widgetWithText(FilledButton, 'Link guardian').last);
+      await t.tap(find.text('Link guardian').last);
       await t.pumpAndSettle();
       expect(repo.calls, <String>['link st-meera g9 father']);
     });
