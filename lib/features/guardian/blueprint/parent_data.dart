@@ -30,6 +30,7 @@ class ParentData {
     required this.children,
     this.parentName,
     this.account,
+    this.guardianId,
     ParentSample? sample,
   }) : _synthetic = synthetic,
        _sample = sample;
@@ -52,6 +53,9 @@ class ParentData {
   /// The signed-in identifier (phone number) shown in Settings.
   final String? account;
 
+  /// The real guardian's id (fees and receipts are per family); null in preview.
+  final String? guardianId;
+
   /// A real guardian: only their linked children. [guardianId] filters
   /// again on the client (the server rules already do) so a stray record
   /// can never show.
@@ -63,6 +67,7 @@ class ParentData {
   }) => ParentData._(
     synthetic: false,
     account: account,
+    guardianId: guardianId,
     children: <ParentChild>[
       for (final StudentRecord s in students)
         if (s.guardianIds.contains(guardianId))

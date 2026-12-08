@@ -10,6 +10,8 @@ class FakeFamily implements FamilyRepository {
     this.logs = const <PracticeLog>[],
     this.notes = const <Observation>[],
     this.slots = const <MakeupSlot>[],
+    this.feeList = const <Fee>[],
+    this.receiptList = const <Receipt>[],
     List<AbsenceNote>? absent,
     List<Makeup>? makeupList,
     this.fail = false,
@@ -22,6 +24,8 @@ class FakeFamily implements FamilyRepository {
   final List<PracticeLog> logs;
   final List<Observation> notes;
   final List<MakeupSlot> slots;
+  final List<Fee> feeList;
+  final List<Receipt> receiptList;
   final List<AbsenceNote> absent;
   final List<Makeup> makeupList;
 
@@ -99,4 +103,10 @@ class FakeFamily implements FamilyRepository {
   @override
   Future<void> requestMakeup(String s, String missed, String session) async =>
       calls.add('requestMakeup $missed $session');
+
+  @override
+  Stream<List<Fee>> fees(String guardianId) => _v(feeList);
+
+  @override
+  Stream<List<Receipt>> receipts(String guardianId) => _v(receiptList);
 }

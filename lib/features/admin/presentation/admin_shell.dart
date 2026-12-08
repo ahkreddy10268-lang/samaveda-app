@@ -18,6 +18,7 @@ import '../data/academy_records.dart';
 import '../data/academy_repository.dart';
 import 'admin_admissions.dart';
 import 'admin_common.dart';
+import 'admin_fees.dart';
 import 'admin_makeups.dart';
 import 'admin_people.dart';
 import 'admin_setup.dart';
@@ -72,7 +73,7 @@ class _AdminShellState extends State<AdminShell> {
       ),
       (
         const AppNavDestination(label: 'Fees', icon: Icons.payments_outlined),
-        _FeesTab(ctx: ctx),
+        FeesTab(ctx: ctx),
       ),
       (
         const AppNavDestination(label: 'More', icon: Icons.more_horiz),
@@ -560,34 +561,6 @@ class _CountRow extends StatelessWidget {
         Expanded(child: right),
       ],
     ),
-  );
-}
-
-/// Figma AE06 "Fees — branch overview" (`12809:6545`). The frame's figures
-/// are design samples; until the fee data model is approved (D82) the tab
-/// shows only what it will hold. No amounts, no sample records.
-class _FeesTab extends StatelessWidget {
-  const _FeesTab({required this.ctx});
-
-  final AdminContext ctx;
-
-  @override
-  Widget build(BuildContext context) => BrandPage(
-    title: 'Fees',
-    subtitle: ctx.isAdmin
-        ? 'All branches'
-        : ctx.session.branches.map(branchName).join(', '),
-    children: const <Widget>[
-      SizedBox(height: AppSpace.xl),
-      PendingFeatureCard(
-        icon: Icons.payments_outlined,
-        title: 'Fees aren’t recorded in the app yet',
-        message:
-            'Each branch will see who has paid, what is due this week and '
-            'what is overdue, and the desk will record payments here.',
-        waitingFor: 'Opens when the fee records are approved.',
-      ),
-    ],
   );
 }
 

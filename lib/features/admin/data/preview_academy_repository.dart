@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../identity/data/preview_identity_service.dart';
 import '../../identity/domain/session.dart';
+import '../../family/family_repository.dart' show Fee;
 import 'academy_records.dart';
 import 'academy_repository.dart';
 
@@ -151,6 +152,29 @@ class PreviewAcademyRepository implements AcademyRepository {
 
   @override
   Stream<List<AuditEntry>> audit() => Stream.value(const <AuditEntry>[]);
+
+  @override
+  Stream<List<Fee>> fees(ActiveSession s) => Stream.value(const <Fee>[]);
+
+  @override
+  Future<void> createInvoice({
+    required String studentId,
+    required String period,
+    required int amountPaise,
+    required String dueDate,
+    String? label,
+  }) => Future<void>.error(readOnly);
+
+  @override
+  Future<void> recordDeskPayment(
+    String invoiceId, {
+    required String method,
+    String? paidBy,
+    String? upiRef,
+  }) => Future<void>.error(readOnly);
+
+  @override
+  Future<void> undoPayment(String paymentId) => Future<void>.error(readOnly);
 
   @override
   Stream<List<MakeupRequest>> makeupRequests(ActiveSession s) =>

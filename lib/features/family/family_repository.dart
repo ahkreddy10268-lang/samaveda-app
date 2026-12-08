@@ -263,6 +263,118 @@ class MakeupSlot {
   final int placesLeft;
 }
 
+/// "₹2,500" from paise (Indian grouping: ₹1,25,000).
+String rupees(int paise) {
+  final String whole = (paise ~/ 100).toString();
+  final int rest = paise % 100;
+  String grouped = whole;
+  if (whole.length > 3) {
+    final String head = whole.substring(0, whole.length - 3);
+    final String tail = whole.substring(whole.length - 3);
+    final StringBuffer b = StringBuffer();
+    for (int i = 0; i < head.length; i++) {
+      if (i > 0 && (head.length - i) % 2 == 0) b.write(',');
+      b.write(head[i]);
+    }
+    grouped = '$b,$tail';
+  }
+  return rest == 0
+      ? '₹$grouped'
+      : '₹$grouped.${rest.toString().padLeft(2, '0')}';
+}
+
+/// One month's fee for one child (`invoices/{studentId}_{YYYY-MM}`).
+@immutable
+class Fee {
+  const Fee({
+    required this.id,
+    required this.studentName,
+    required this.label,
+    required this.period,
+    required this.amountPaise,
+    required this.dueDate,
+    required this.status,
+    this.receiptNumber,
+    this.paymentId,
+    this.paidOn,
+  });
+
+  factory Fee.fromJson(String id, Json d) => Fee(
+    id: id,
+    studentName: d['studentName'] as String? ?? '',
+    label: d['label'] as String? ?? 'Monthly fee',
+    period: d['period'] as String? ?? '',
+    amountPaise: (d['amountPaise'] as num?)?.toInt() ?? 0,
+    dueDate: d['dueDate'] as String? ?? '',
+    status: d['status'] as String? ?? 'due',
+    receiptNumber: d['receiptNumber'] as String?,
+    paymentId: d['paymentId'] as String?,
+    paidOn: d['paidOn'] as String?,
+  );
+
+  final String id;
+  final String studentName;
+  final String label;
+
+  /// YYYY-MM.
+  final String period;
+  final int amountPaise;
+  final String dueDate;
+
+  /// due · paid.
+  final String status;
+  final String? receiptNumber;
+  final String? paymentId;
+  final String? paidOn;
+
+  bool get paid => status == 'paid';
+}
+
+/// A receipt the academy issued (`receipts/{number}`, PF06/AE08).
+@immutable
+class Receipt {
+  const Receipt({
+    required this.number,
+    required this.studentName,
+    required this.label,
+    required this.period,
+    required this.amountPaise,
+    required this.method,
+    required this.paidBy,
+    required this.paidOn,
+    required this.branchId,
+    this.voided = false,
+  });
+
+  factory Receipt.fromJson(String id, Json d) => Receipt(
+    number: id,
+    studentName: d['studentName'] as String? ?? '',
+    label: d['label'] as String? ?? 'Monthly fee',
+    period: d['period'] as String? ?? '',
+    amountPaise: (d['amountPaise'] as num?)?.toInt() ?? 0,
+    method: d['method'] as String? ?? 'cash',
+    paidBy: d['paidBy'] as String? ?? 'Family',
+    paidOn: d['paidOn'] as String? ?? '',
+    branchId: d['branchId'] as String? ?? '',
+    voided: d['status'] == 'void',
+  );
+
+  final String number;
+  final String studentName;
+  final String label;
+  final String period;
+  final int amountPaise;
+
+  /// cash · card · upiAtDesk.
+  final String method;
+  final String paidBy;
+  final String paidOn;
+  final String branchId;
+
+  /// Withdrawn by the desk (undo within 24 hours).
+  final bool voided;
+}
+
 /// Reads a parent or student may make about one child. Security rules allow
 /// only the child's own family, the child, their teachers and staff.
 abstract interface class FamilyRepository {
@@ -312,6 +424,12 @@ abstract interface class FamilyRepository {
     String studentId,
     String missedSessionId,
   );
+
+  /// The family's fees, all children (guardians only; never students).
+  Stream<List<Fee>> fees(String guardianId);
+
+  /// The family's receipts.
+  Stream<List<Receipt>> receipts(String guardianId);
 
   /// PE08: asks the branch for [sessionId] in place of [missedSessionId].
   Future<void> requestMakeup(
@@ -446,6 +564,24 @@ class FirestoreFamilyRepository implements FamilyRepository {
     'missedSessionId': missedSessionId,
     'sessionId': sessionId,
   });
+
+  @override
+  Stream<List<Fee>> fees(String guardianId) => _list(
+    _db
+        .collection('invoices')
+        .where('guardianIds', arrayContains: guardianId)
+        .limit(60),
+    Fee.fromJson,
+  );
+
+  @override
+  Stream<List<Receipt>> receipts(String guardianId) => _list(
+    _db
+        .collection('receipts')
+        .where('guardianIds', arrayContains: guardianId)
+        .limit(60),
+    Receipt.fromJson,
+  );
 
   Future<Object?> _call(String name, Map<String, dynamic> data) async {
     try {

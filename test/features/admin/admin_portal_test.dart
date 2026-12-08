@@ -423,7 +423,7 @@ void main() {
   });
 
   group('Canonical tabs (AM01, AE06, D84)', () {
-    testWidgets('Fees shows what it will hold, with no amounts', (t) async {
+    testWidgets('Fees shows only real fees, never sample amounts', (t) async {
       await _open(
         t,
         AdminShell(
@@ -434,7 +434,8 @@ void main() {
       );
       await t.tap(find.text('Fees'));
       await t.pumpAndSettle();
-      expect(find.text('Fees aren’t recorded in the app yet'), findsOneWidget);
+      expect(find.text('No fees added yet.'), findsOneWidget);
+      expect(find.text('Add a fee'), findsOneWidget);
       expect(find.textContaining('₹'), findsNothing);
     });
 

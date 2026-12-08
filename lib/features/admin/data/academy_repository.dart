@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import '../../../core/backend/backend.dart';
 import '../../../core/backend/offline.dart';
 import '../../identity/domain/session.dart';
+import '../../family/family_repository.dart' show Fee;
 import 'academy_records.dart';
 
 /// A refused or failed backend action, with a message safe to show.
@@ -124,6 +125,10 @@ class AcademyRepository {
     _scoped('makeupRequests', s).where('status', isEqualTo: 'requested'),
     MakeupRequest.fromJson,
   ).map((List<MakeupRequest> l) => l..sort((a, b) => a.date.compareTo(b.date)));
+
+  /// Fees at the caller's branches (AE06).
+  Stream<List<Fee>> fees(ActiveSession s) =>
+      _list(_scoped('invoices', s).limit(300), Fee.fromJson);
 
   // ----------------------------------------------------------------- writes
 
@@ -245,6 +250,38 @@ class AcademyRepository {
     'action': confirm ? 'confirm' : 'decline',
     'note': note,
   });
+
+  /// One month's fee for a student; amounts in paise.
+  Future<void> createInvoice({
+    required String studentId,
+    required String period,
+    required int amountPaise,
+    required String dueDate,
+    String? label,
+  }) => _call('createInvoice', <String, dynamic>{
+    'studentId': studentId,
+    'period': period,
+    'amountPaise': amountPaise,
+    'dueDate': dueDate,
+    'label': label,
+  });
+
+  /// AE07: a payment taken at the desk. [method] is cash, card or upiAtDesk.
+  Future<void> recordDeskPayment(
+    String invoiceId, {
+    required String method,
+    String? paidBy,
+    String? upiRef,
+  }) => _call('recordDeskPayment', <String, dynamic>{
+    'invoiceId': invoiceId,
+    'method': method,
+    'paidBy': paidBy,
+    'upiRef': upiRef,
+  });
+
+  /// Within 24 hours; the receipt is voided.
+  Future<void> undoPayment(String paymentId) =>
+      _call('undoPayment', <String, dynamic>{'paymentId': paymentId});
 
   Future<void> setDisabled(String uid, {required bool disabled}) => _call(
     'setAccountDisabled',

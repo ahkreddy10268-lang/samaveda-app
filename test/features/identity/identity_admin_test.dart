@@ -9,6 +9,7 @@ import 'package:hemanthreddy/features/admin/data/academy_repository.dart';
 import 'package:hemanthreddy/features/admin/presentation/admin_people.dart';
 import 'package:hemanthreddy/features/admin/presentation/admin_shell.dart';
 import 'package:hemanthreddy/features/admin/presentation/admin_staff.dart';
+import 'package:hemanthreddy/features/family/family_repository.dart' show Fee;
 import 'package:hemanthreddy/features/guardian/presentation/guardian_home.dart';
 import 'package:hemanthreddy/features/identity/data/identity_service.dart';
 import 'package:hemanthreddy/features/identity/domain/session.dart';
@@ -116,6 +117,27 @@ class FakeRepo implements AcademyRepository {
   Stream<List<StaffRecord>> staff() => Stream.value(const <StaffRecord>[]);
   @override
   Stream<List<AuditEntry>> audit() => Stream.value(const <AuditEntry>[]);
+  List<Fee> feeList = <Fee>[];
+  @override
+  Stream<List<Fee>> fees(ActiveSession s) => Stream.value(feeList);
+  @override
+  Future<void> createInvoice({
+    required String studentId,
+    required String period,
+    required int amountPaise,
+    required String dueDate,
+    String? label,
+  }) => _write('fee $studentId $period $amountPaise $dueDate $label', null);
+  @override
+  Future<void> recordDeskPayment(
+    String invoiceId, {
+    required String method,
+    String? paidBy,
+    String? upiRef,
+  }) => _write('pay $invoiceId $method $paidBy $upiRef', null);
+  @override
+  Future<void> undoPayment(String paymentId) =>
+      _write('undoPay $paymentId', null);
   List<MakeupRequest> makeupList = <MakeupRequest>[];
   @override
   Stream<List<MakeupRequest>> makeupRequests(ActiveSession s) =>

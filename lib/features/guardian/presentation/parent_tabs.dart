@@ -8,6 +8,7 @@ import '../../../core/widgets/nav_row.dart';
 import '../../../core/widgets/pending_feature_card.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../discover/discover_routes.dart';
+import '../../family/family_fees.dart';
 import '../../family/child_growth.dart';
 import '../../family/child_practice.dart';
 import '../../family/child_schedule.dart';
@@ -293,7 +294,17 @@ class ParentAccountTab extends StatelessWidget {
         icon: Icons.receipt_long_outlined,
         title: 'Fees and receipts',
         subtitle: 'What’s due and what you’ve paid',
-        onTap: () => ppOpen(context, const ParentFees()),
+        onTap: () {
+          final ParentScope scope = ParentScope.of(context);
+          final FamilyRepository? family = FamilyScope.of(context);
+          final String? gid = scope.data.guardianId;
+          ppOpen(
+            context,
+            family == null || gid == null || scope.data.synthetic
+                ? const ParentFees()
+                : FamilyFees(guardianId: gid, repository: family),
+          );
+        },
       ),
       NavRow(
         icon: Icons.support_agent_outlined,
