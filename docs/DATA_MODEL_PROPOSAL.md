@@ -539,27 +539,30 @@ low-risk. Proposed order, each step its own commit, emulator-tested:
 
 ---
 
-## 10. Open decisions (need the owner)
+## 10. Decisions (owner delegated them on 2026-12-08, recorded as D90)
 
-| # | Decision | Where |
-|---|---|---|
-| 1 | Teacher sign-in: phone number (AA01) or work email (A09) | §2.1 |
-| 2 | Consent wording, versions and verification method (academy decision 2) | §2.12, §7 |
-| 3 | Recording retention period | §5 |
-| 4 | Whether parents can upload a recording for the child | §5 |
-| 5 | Student practice notes private from parents? | §2.5 |
-| 6 | Practice logs: functions-only or direct writes | §3.3 |
-| 7 | Payment option A/B/C/D and provider | §6 |
-| 8 | Fee reminder schedule wording conflict (PA02/PN01 vs AX08) | §4.2 |
-| 9 | Quiet hours (9 pm–7 am vs 9 am–8 pm) and morning delivery time | §4.2, §2.9 |
-| 10 | Weekly digest time on Sunday | §4.2 |
-| 11 | Admin re-auth window: 10 minutes (O6) or 1 hour (G09) | §4.1 |
-| 12 | Push notifications: approve adding `firebase_messaging` | §2.17 |
-| 13 | WhatsApp sending (AX05, AX08): provider and approved templates | §4.2 |
-| 14 | Student sign-in age (academy decision 4) | §7 |
-| 15 | Whether branch staff need to hear recordings (Figma shows no need) | §3.1 |
-| 16 | Teaching structure: levels list, capacities, who publishes timetables (decision 5) | §2.3 |
-| 17 | Firebase project, billing and Storage (decision 1) | §5 |
+The owner approved the proposal and asked for the best choice on each open
+item. Items marked **academy** are legal or business facts only the academy
+can supply; they stay blocked and the app keeps its safe default.
 
-Nothing in this document is built. Next step after approval: the migration
-order in §9, starting with branches, courses and staff.
+| # | Decision | Choice | Why |
+|---|---|---|---|
+| 1 | Teacher sign-in | Work email + password (as built) | Already built and tested; no SMS cost; staff phones stay private. Figma AA01 wording to be aligned. |
+| 2 | Consent wording and verification | **Academy.** Capture stays refused. | Legal text can't be invented. |
+| 3 | Recording retention | Delete the audio 90 days after the teacher's review; keep the written feedback. Unreviewed recordings are deleted when consent is withdrawn. | Smallest amount of children's audio kept. |
+| 4 | Parent uploads a recording for the child | No: student only | Fewer paths to children's audio. |
+| 5 | Student practice notes | Private to the student | SE03 says "for yourself". |
+| 6 | Practice-log writes | Through functions only | Keeps the "no client writes" rule; the phone already queues sessions. |
+| 7 | Payments | Option D (record desk payments and receipts) now; a payment gateway later, after the academy picks a provider | Only real records, no money flows through the app yet. No real payments. |
+| 8 | Fee reminder schedule | AX08: 5 days before, on the day, 3 days after | Admin setting is the rule; PA02/PN01 copy follows it. |
+| 9 | Quiet hours | Fee reminders 9 am–8 pm; other non-urgent notices 7 am–9 pm; late questions delivered at 7:00 IST | Combines PN01 and AX08. Class changes are never held. |
+| 10 | Weekly digest | Sunday 18:00 IST | "Sunday evening" (PH04). |
+| 11 | Re-auth window | 10 minutes for money and consent actions; 1 hour stays for other admin actions | Stricter where it matters (O6). |
+| 12 | Push notifications | Deferred: in-app notification centre first | FCM needs Android/iOS config changes and the real project; both are outside the current rules. |
+| 13 | WhatsApp | Off. The flag is stored; nothing is sent | No provider or approved templates. |
+| 14 | Student sign-in age | **Academy.** Unchanged | Decision 4. |
+| 15 | Branch staff hear recordings | No | No Figma need. |
+| 16 | Levels and capacity | Levels: Beginners, Juniors, Intermediate, Advanced. Capacity set per batch by the admin (1–30) | As drawn in AE10/AX04. |
+| 17 | Firebase project, billing, Storage | **Academy.** Built and tested on the emulators until then | Decision 1. |
+
+Build order: §9, starting with batches, enrolments, sessions and attendance.
