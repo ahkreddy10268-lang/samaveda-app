@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/widgets/detail_page.dart' show confirm;
 import '../../student/blueprint/bp_kit.dart';
 import 'teacher_data.dart';
+import 'tp_more.dart';
 import 'tp_screens.dart';
 
 /// Data and actions for every Teacher Experience screen.
@@ -61,11 +62,11 @@ Future<void> tpSignOut(BuildContext context) async {
   final TeacherScope scope = TeacherScope.of(context);
   final bool ok = await confirm(
     context,
-    title: 'Log out?',
+    title: 'Sign out?',
     message:
         'You will return to the public app. Sign in again with your work '
         'email to open your teaching workspace.',
-    action: 'Log Out',
+    action: 'Sign out',
   );
   if (ok) scope.onSignOut();
 }
@@ -80,18 +81,22 @@ class TeacherShell extends StatefulWidget {
   final TeacherData data;
   final VoidCallback onSignOut;
 
-  static const int dashboard = 0;
-  static const int students = 1;
-  static const int schedule = 2;
-  static const int messages = 3;
-  static const int profile = 4;
+  // Canonical T01–T12 (D86); the archived names point at the same tabs.
+  static const int today = 0;
+  static const int calendar = 1;
+  static const int students = 2;
+  static const int families = 3;
+  static const int more = 4;
+  static const int dashboard = today;
+  static const int schedule = calendar;
+  static const int messages = families;
 
   static const List<(IconData, String)> tabs = <(IconData, String)>[
-    (LucideIcons.house, 'Dashboard'),
-    (LucideIcons.user, 'Students'),
-    (LucideIcons.calendar, 'Schedule'),
-    (LucideIcons.mail, 'Messages'),
-    (LucideIcons.settings, 'Profile'),
+    (LucideIcons.sun, 'Today'),
+    (LucideIcons.calendar, 'Calendar'),
+    (LucideIcons.users, 'Students'),
+    (LucideIcons.messagesSquare, 'Families'),
+    (LucideIcons.ellipsis, 'More'),
   ];
 
   @override
@@ -113,7 +118,11 @@ class _TeacherShellState extends State<TeacherShell> {
   Widget build(BuildContext context) => TeacherScope.active = TeacherScope(
     data: widget.data,
     onSignOut: widget.onSignOut,
-    selectTab: _select,
+    // From a pushed page (e.g. Teacher Workspace) return to the tabs first.
+    selectTab: (int i) {
+      Navigator.of(context).popUntil((Route<dynamic> r) => r.isFirst);
+      _select(i);
+    },
     child: PopScope(
       canPop: _index == 0,
       onPopInvokedWithResult: (bool didPop, _) {
@@ -125,10 +134,10 @@ class _TeacherShellState extends State<TeacherShell> {
           index: _index,
           children: const <Widget>[
             TeacherDashboard(),
-            MyStudents(),
             TodaySchedule(),
+            MyStudents(),
             AllConversations(),
-            GuruWorkspace(),
+            TeacherMore(),
           ],
         ),
         bottomNavigationBar: BpNavBar(

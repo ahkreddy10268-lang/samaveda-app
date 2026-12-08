@@ -87,7 +87,7 @@ void main() {
         ),
         onSignOut: () {},
       ),
-      <String>['Dashboard', 'Students', 'Schedule', 'Messages', 'Profile'],
+      <String>['Today', 'Calendar', 'Students', 'Families', 'More'],
     );
     expect(n, greaterThan(20));
   });
@@ -103,7 +103,7 @@ void main() {
         data: TeacherData.preview,
         onSignOut: () {},
       ),
-      <String>['Dashboard', 'Students', 'Schedule', 'Messages', 'Profile'],
+      <String>['Today', 'Calendar', 'Students', 'Families', 'More'],
     );
     expect(n, greaterThan(40));
   });

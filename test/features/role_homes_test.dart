@@ -8,6 +8,8 @@ import 'package:hemanthreddy/features/identity/domain/session.dart';
 import 'package:hemanthreddy/features/student/blueprint/student_data.dart';
 import 'package:hemanthreddy/features/student/presentation/student_home.dart';
 import 'package:hemanthreddy/features/teacher/blueprint/teacher_data.dart';
+import 'package:hemanthreddy/features/student/blueprint/bp_kit.dart';
+import 'package:hemanthreddy/features/teacher/blueprint/tp_more.dart';
 import 'package:hemanthreddy/features/teacher/blueprint/tp_screens.dart';
 import 'package:hemanthreddy/features/teacher/presentation/teacher_home.dart';
 
@@ -125,7 +127,7 @@ void main() {
       await tester.tap(find.text('Students').last);
       await tester.pumpAndSettle();
       expect(find.text('No Students Yet'), findsOneWidget);
-      await tester.tap(find.text('Schedule').last);
+      await tester.tap(find.text('Calendar').last);
       await tester.pumpAndSettle();
       expect(find.text('No Classes Today'), findsOneWidget);
       await tester.ensureVisible(find.text('Plan Upcoming Lessons'));
@@ -135,13 +137,13 @@ void main() {
       expect(find.text('Not available yet'), findsOneWidget);
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Messages').last);
+      await tester.tap(find.text('Families').last);
       await tester.pumpAndSettle();
       expect(find.text('Review Assignments'), findsOneWidget);
     });
 
     testWidgets('real account: Review Practice shows nothing to review; '
-        'Profile signs out after confirmation', (tester) async {
+        'More signs out after confirmation', (tester) async {
       int signOuts = 0;
       setViewport(tester, logical: const Size(412, 915));
       await tester.pumpWidget(
@@ -153,21 +155,29 @@ void main() {
       expect(find.text('Nothing to Review'), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Profile').last);
+      await tester.tap(find.text('More').last);
       await tester.pumpAndSettle();
+      // T12: the archived Profile opens from More.
+      await tester.tap(find.byType(BpMenuItem).first);
+      await tester.pumpAndSettle();
+      expect(find.byType(GuruWorkspace), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      final Finder signOut = find.text('Sign out');
       await tester.scrollUntilVisible(
-        find.text('Log Out'),
+        signOut,
         300,
         scrollable: find
             .descendant(
-              of: find.byType(GuruWorkspace),
+              of: find.byType(TeacherMore),
               matching: find.byType(Scrollable),
             )
             .first,
       );
-      await tester.tap(find.text('Log Out'));
+      await tester.tap(signOut);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Log Out').last);
+      expect(find.text('Sign out?'), findsOneWidget);
+      await tester.tap(find.text('Sign out').last);
       await tester.pumpAndSettle();
       expect(signOuts, 1);
     });
@@ -341,11 +351,11 @@ void main() {
         );
         await tester.pumpAndSettle();
         for (final String tab in <String>[
+          'Calendar',
           'Students',
-          'Schedule',
-          'Messages',
-          'Profile',
-          'Dashboard',
+          'Families',
+          'More',
+          'Today',
         ]) {
           await tester.tap(find.text(tab).last);
           await tester.pumpAndSettle();

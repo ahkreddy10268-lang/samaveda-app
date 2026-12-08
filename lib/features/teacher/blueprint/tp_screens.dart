@@ -2134,6 +2134,7 @@ class GuruWorkspace extends StatelessWidget {
           ('${d.batches.length}', 'Total Batches'),
         ];
     return TpPage(
+      back: true, // opened from More (D86)
       children: <Widget>[
         TpHeader(
           eyebrow: 'Teacher Companion',
@@ -2336,7 +2337,7 @@ class GuruWorkspace extends StatelessWidget {
         ),
         BpMenuItem(
           icon: LucideIcons.logOut,
-          label: 'Log Out',
+          label: 'Sign out',
           danger: true,
           onTap: () => tpSignOut(context),
         ),
