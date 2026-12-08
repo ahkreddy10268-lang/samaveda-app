@@ -94,6 +94,13 @@ await db.doc('students/stu-veer/observations/ob-veer-1').set({
   teacherUid: 'teacher', date: day(-1), createdAt: new Date(),
 });
 
+// A December fee for Veer, due; paid at the desk it gets a receipt (step 5).
+await db.doc('invoices/stu-veer_2026-12').set({
+  studentId: 'stu-veer', studentName: 'Veer Testchild', guardianIds: ['gd-lakshmi'], branchId: 'kondapur',
+  period: '2026-12', label: 'Violin monthly fee', amountPaise: 250000, dueDate: day(2), status: 'due',
+  createdBy: 'seed', createdAt: new Date(),
+});
+
 // Student sign-in for Asha (role and studentId come from claims).
 try { await auth.deleteUser('student-asha'); } catch {}
 await auth.createUser({ uid: 'student-asha', email: 'asha.student@samaveda.test', displayName: 'Asha Testchild', password: 'Test-Only-2026!' });

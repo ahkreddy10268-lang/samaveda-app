@@ -909,3 +909,113 @@ exports.decideMakeup = onCall(opts, async (req) => {
     return { status };
   });
 });
+
+// ------------------------------------------------------------------- fees
+// D90 step 5, payments option D: the front desk records cash, card or
+// UPI-at-desk payments and the app issues the receipt. No money moves
+// through the app. Students never get a fee read path (AX08).
+
+const PAY_METHODS = ['cash', 'card', 'upiAtDesk'];
+const MONEY_FRESH_SECONDS = 10 * 60;
+const BRANCH_CODES = {
+  gachibowli: 'GAC', kondapur: 'KON', nallagandla: 'NAL', miyapur: 'MIY', madinaguda: 'MAD',
+};
+
+/** Admin or branch staff who signed in within the last 10 minutes. */
+async function requireMoneyCaller(req) {
+  const caller = await requireCaller(req, ['admin', 'staff']);
+  if (Date.now() / 1000 - (req.auth.token.auth_time || 0) > MONEY_FRESH_SECONDS) {
+    fail('failed-precondition', 'reauth-required');
+  }
+  return caller;
+}
+
+/** One fee for one student and one month (`invoices/{studentId}_{YYYY-MM}`). */
+exports.createInvoice = onCall(opts, async (req) => {
+  const caller = await requireMoneyCaller(req);
+  const d = req.data || {};
+  const studentId = text(d.studentId, 'studentId', { max: 64 });
+  const period = text(d.period, 'period', { min: 7, max: 7, pattern: /^\d{4}-(0[1-9]|1[0-2])$/ });
+  const amountPaise = int(d.amountPaise, 'amount', 100, 10000000);
+  const dueDate = day(d.dueDate, 'dueDate');
+  const label = d.label == null || d.label === '' ? 'Monthly fee' : text(d.label, 'label', { max: 60 });
+  const s = await db.collection('students').doc(studentId).get();
+  if (!s.exists) fail('not-found', 'Student not found.');
+  requireBranch(caller, s.data().branchId);
+  requireSyntheticStudent(s.data());
+  const ref = db.collection('invoices').doc(`${studentId}_${period}`);
+  try {
+    await ref.create({
+      studentId, studentName: fullName(s.data()), guardianIds: s.data().guardianIds || [],
+      branchId: s.data().branchId, period, label, amountPaise, dueDate, status: 'due',
+      createdBy: caller.uid, createdAt: FieldValue.serverTimestamp(),
+    });
+  } catch (e) {
+    if (e.code === 6) fail('already-exists', 'This month’s fee is already added.');
+    throw e;
+  }
+  await audit(null, caller, 'invoice.created', 'student', studentId, { period, amountPaise });
+  return { invoiceId: ref.id };
+});
+
+/** AE07: the desk records a payment; the receipt is issued at once (AE08). */
+exports.recordDeskPayment = onCall(opts, async (req) => {
+  const caller = await requireMoneyCaller(req);
+  const d = req.data || {};
+  const invoiceId = text(d.invoiceId, 'invoiceId', { max: 80 });
+  const method = oneOf(d.method, PAY_METHODS, 'method');
+  const paidBy = d.paidBy == null || d.paidBy === '' ? null : text(d.paidBy, 'paidBy', { max: 80 });
+  const upiRef = d.upiRef == null || d.upiRef === '' ? null : text(d.upiRef, 'upiRef', { max: 40 });
+  return db.runTransaction(async (tx) => {
+    const iRef = db.collection('invoices').doc(invoiceId);
+    const inv = await tx.get(iRef);
+    if (!inv.exists) fail('not-found', 'Fee not found.');
+    const i = inv.data();
+    requireBranch(caller, i.branchId);
+    if (i.status === 'paid') fail('failed-precondition', 'already-paid');
+    const today = istDay(Date.now());
+    const yymm = today.slice(2, 4) + today.slice(5, 7);
+    const code = BRANCH_CODES[i.branchId] || 'SMV';
+    const cRef = db.collection('counters').doc(`receipts-${code}-${yymm}`);
+    const c = await tx.get(cRef);
+    const seq = c.exists ? c.data().next : 1;
+    const number = `SMV-${code}-${yymm}-${String(seq).padStart(4, '0')}`;
+    const pRef = db.collection('payments').doc();
+    tx.set(cRef, { next: seq + 1 });
+    tx.set(pRef, {
+      invoiceId, amountPaise: i.amountPaise, method, upiRef, paidBy, status: 'succeeded',
+      branchId: i.branchId, receiptNumber: number, recordedBy: caller.uid,
+      undoUntil: Date.now() + 24 * 3600 * 1000, confirmedAt: FieldValue.serverTimestamp(),
+    });
+    tx.set(db.collection('receipts').doc(number), {
+      number, paymentId: pRef.id, invoiceId, studentId: i.studentId, studentName: i.studentName,
+      guardianIds: i.guardianIds, branchId: i.branchId, label: i.label, period: i.period,
+      amountPaise: i.amountPaise, method, paidBy: paidBy || 'Family', paidOn: today, status: 'issued',
+      createdAt: FieldValue.serverTimestamp(),
+    });
+    tx.update(iRef, { status: 'paid', paymentId: pRef.id, receiptNumber: number, paidOn: today });
+    audit(tx, caller, 'payment.recorded', 'invoice', invoiceId, { amountPaise: i.amountPaise, method, number });
+    return { paymentId: pRef.id, receiptNumber: number };
+  });
+});
+
+/** AE07: undo a desk payment within 24 hours; the receipt is voided, not deleted. */
+exports.undoPayment = onCall(opts, async (req) => {
+  const caller = await requireMoneyCaller(req);
+  const paymentId = text((req.data || {}).paymentId, 'paymentId', { max: 64 });
+  return db.runTransaction(async (tx) => {
+    const pRef = db.collection('payments').doc(paymentId);
+    const p = await tx.get(pRef);
+    if (!p.exists) fail('not-found', 'Payment not found.');
+    requireBranch(caller, p.data().branchId);
+    if (p.data().status !== 'succeeded') fail('failed-precondition', 'Already undone.');
+    if (Date.now() > p.data().undoUntil) fail('failed-precondition', 'undo-expired');
+    tx.update(pRef, { status: 'reversed', reversedBy: caller.uid });
+    tx.update(db.collection('receipts').doc(p.data().receiptNumber), { status: 'void' });
+    tx.update(db.collection('invoices').doc(p.data().invoiceId), {
+      status: 'due', paymentId: FieldValue.delete(), receiptNumber: FieldValue.delete(), paidOn: FieldValue.delete(),
+    });
+    audit(tx, caller, 'payment.undone', 'invoice', p.data().invoiceId, { number: p.data().receiptNumber });
+    return { ok: true };
+  });
+});

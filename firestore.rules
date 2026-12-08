@@ -157,6 +157,23 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Fees (step 5): families read their own fees and receipts; students
+    // never do (AX08). Payments and counters stay with staff and functions.
+    match /invoices/{id} {
+      allow read: if isAdmin() || (isStaff() && inBranch(resource.data.branchId))
+        || (isGuardian() && myGuardianId() in resource.data.guardianIds);
+      allow write: if false;
+    }
+    match /receipts/{id} {
+      allow read: if isAdmin() || (isStaff() && inBranch(resource.data.branchId))
+        || (isGuardian() && myGuardianId() in resource.data.guardianIds);
+      allow write: if false;
+    }
+    match /payments/{id} {
+      allow read: if isAdmin() || (isStaff() && inBranch(resource.data.branchId));
+      allow write: if false;
+    }
+
     match /practiceAssignments/{assignmentId} {
       allow read: if isAdmin()
         || (isStaff() && inBranch(resource.data.branchId))
