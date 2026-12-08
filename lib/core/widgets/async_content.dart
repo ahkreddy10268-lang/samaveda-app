@@ -1,7 +1,6 @@
-import 'dart:io' show SocketException;
-
 import 'package:material_ui/material_ui.dart';
 
+import '../backend/offline.dart';
 import '../theme/app_tokens.dart';
 import 'brand_page.dart';
 
@@ -53,7 +52,7 @@ class _AsyncContentState<T> extends State<AsyncContent<T>> {
   Widget build(BuildContext context) {
     final Object? error = _error;
     if (error != null) {
-      final bool offline = error is SocketException;
+      final bool offline = isOfflineError(error);
       return BrandEmptyState(
         icon: offline ? Icons.wifi_off_outlined : Icons.cloud_off_outlined,
         title: offline ? 'You are offline' : "Couldn't load this",

@@ -23,11 +23,11 @@ String failureMessage(AcademyFailure f) => switch ((f.code, f.message)) {
   (_, 'account-disabled') => 'Your account has been disabled.',
   ('permission-denied', _) => "You don't have permission for this.",
   ('unauthenticated', _) => 'Please sign in again.',
+  // A network failure is offline (G08/M06), not a server error.
+  ('unavailable', _) =>
+    'You’re offline. Connect to the internet and try again.',
   // Never show raw platform or server internals.
-  (
-    'internal' || 'unknown' || 'unavailable' || 'deadline-exceeded' || null,
-    _,
-  ) =>
+  ('internal' || 'unknown' || 'deadline-exceeded' || null, _) =>
     "Couldn't reach the academy server. Please try again.",
   _ => f.message,
 };

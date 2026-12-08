@@ -15,9 +15,13 @@ AuthFailureKind? _route(
   BuildContext context,
   AuthOutcome outcome, {
   String? mobile,
+  required VoidCallback retry,
 }) {
   final EntryScope scope = EntryScope.of(context);
   switch (outcome) {
+    case AuthFailure(kind: AuthFailureKind.offline):
+      _showOffline(context, retry);
+      return null;
     case AuthSignedIn(:final SvRole role):
       scope.actions.onSignedIn(context, role);
       return null;
@@ -44,6 +48,22 @@ AuthFailureKind? _route(
     case AuthCodeSent() || AuthResetRequested():
       return null;
   }
+}
+
+/// G08 Offline: a full screen over the form; Try again closes it and
+/// repeats the action that failed.
+void _showOffline(BuildContext context, VoidCallback retry) {
+  Navigator.of(context).push<void>(
+    MaterialPageRoute<void>(
+      builder: (BuildContext ctx) => AccountStateScreen(
+        state: AccountState.offline,
+        onPrimary: () {
+          Navigator.of(ctx).pop();
+          retry();
+        },
+      ),
+    ),
+  );
 }
 
 /// G02 Phone number — parent and guardian sign-in.
@@ -87,7 +107,12 @@ class _PhoneSignInScreenState extends State<PhoneSignInScreen> {
       );
       return;
     }
-    final AuthFailureKind? inline = _route(context, outcome, mobile: digits);
+    final AuthFailureKind? inline = _route(
+      context,
+      outcome,
+      mobile: digits,
+      retry: _send,
+    );
     if (inline != null) setState(() => _error = failureMessage(inline));
   }
 
@@ -179,6 +204,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
       context,
       outcome,
       mobile: widget.mobileNumber,
+      retry: _verify,
     );
     if (inline != null) setState(() => _error = failureMessage(inline));
   }
@@ -202,6 +228,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
       context,
       outcome,
       mobile: widget.mobileNumber,
+      retry: _resend,
     );
     if (inline != null) setState(() => _error = failureMessage(inline));
   }
@@ -300,7 +327,7 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
         .signInWithEmail(_email.text.trim(), _password.text);
     if (!mounted) return;
     setState(() => _busy = false);
-    final AuthFailureKind? inline = _route(context, outcome);
+    final AuthFailureKind? inline = _route(context, outcome, retry: _signIn);
     if (inline != null) setState(() => _formError = failureMessage(inline));
   }
 
@@ -321,7 +348,7 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
     if (!mounted) return;
     setState(() => _resetting = false);
     if (outcome is AuthFailure && outcome.kind == AuthFailureKind.offline) {
-      setState(() => _formError = failureMessage(AuthFailureKind.offline));
+      _showOffline(context, _reset);
       return;
     }
     // Same message whatever the result, so the screen never confirms

@@ -1,8 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+
 import 'package:flutter/foundation.dart';
 
 import '../../../core/backend/backend.dart';
+import '../../../core/backend/offline.dart';
 import '../../identity/domain/session.dart';
 import 'academy_records.dart';
 
@@ -121,8 +123,9 @@ class AcademyRepository {
       throw AcademyFailure(e.message ?? 'Something went wrong.', code: e.code);
     } catch (e) {
       debugPrint('[$name] $e');
-      throw const AcademyFailure(
+      throw AcademyFailure(
         "Couldn't reach the academy server. Try again.",
+        code: isOfflineError(e) ? 'unavailable' : null,
       );
     }
   }

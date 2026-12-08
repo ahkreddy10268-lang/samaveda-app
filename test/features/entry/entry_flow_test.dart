@@ -181,6 +181,38 @@ void main() {
     expect(find.text('Account disabled'), findsOneWidget);
   });
 
+  testWidgets('offline sign-in opens G08; Try again repeats the request', (
+    WidgetTester t,
+  ) async {
+    final Harness h = Harness()
+      ..auth.emailResult = const AuthFailure(AuthFailureKind.offline);
+    await t.pumpWidget(h.app(home: const StaffSignInScreen()));
+    await t.enterText(find.byType(TextField).at(0), 'name@academy.example');
+    await t.enterText(find.byType(TextField).at(1), 'secret');
+    await tapText(t, 'Sign in');
+    expect(find.text('You are offline'), findsOneWidget);
+    expect(h.auth.calls, <String>['email:name@academy.example']);
+    h.auth.emailResult = const AuthSignedIn(SvRole.teacher);
+    await tapText(t, 'Try again');
+    expect(find.text('You are offline'), findsNothing);
+    expect(h.auth.calls.length, 2);
+    expect(h.signedIn, SvRole.teacher);
+  });
+
+  testWidgets('offline code request opens G08, not an inline error', (
+    WidgetTester t,
+  ) async {
+    final Harness h = Harness()
+      ..auth.sendResult = const AuthFailure(AuthFailureKind.offline);
+    await t.pumpWidget(h.app(home: const PhoneSignInScreen()));
+    await t.enterText(find.byType(TextField), '9800000101');
+    await tapText(t, 'Send code');
+    expect(find.text('You are offline'), findsOneWidget);
+    await t.binding.handlePopRoute(); // G08 allows Back
+    await t.pumpAndSettle();
+    expect(find.text('Parent sign-in'), findsOneWidget);
+  });
+
   testWidgets('staff: role comes from the backend, not the tapped row', (
     WidgetTester t,
   ) async {
