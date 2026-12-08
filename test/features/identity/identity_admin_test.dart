@@ -258,21 +258,33 @@ void main() {
       expect(identity.calls, contains('signOut'));
     });
 
-    for (final (Session s, String title) in <(Session, String)>[
-      (
-        const UnapprovedSession('+919811111111'),
-        "This account isn't linked yet",
-      ),
-      (const DisabledSession(), 'Account disabled'),
-      (const ExpiredSession(), 'Session expired'),
-    ]) {
+    for (final (Session s, String title, String action)
+        in <(Session, String, String)>[
+          (
+            const UnapprovedSession('+919811111111'),
+            'This account isn’t linked yet',
+            'Sign out',
+          ),
+          (const DisabledSession(), 'Account disabled', 'OK'),
+          (const ExpiredSession(), 'Session expired', 'Sign in again'),
+        ]) {
       testWidgets('$title state offers a way out', (tester) async {
         await show(tester, s);
         expect(find.text(title), findsOneWidget);
-        await tester.tap(find.byType(FilledButton));
+        await tester.tap(find.text(action));
         expect(identity.calls, contains('signOut'));
       });
     }
+
+    testWidgets('not linked (email account) keeps the plain card', (
+      tester,
+    ) async {
+      await show(tester, const UnapprovedSession('name@academy.example'));
+      expect(
+        find.textContaining('name@academy.example is not registered'),
+        findsOneWidget,
+      );
+    });
 
     testWidgets('teachers get the Teacher Home, students the Student Home', (
       tester,

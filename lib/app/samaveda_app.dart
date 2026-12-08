@@ -13,7 +13,9 @@ import '../features/identity/data/identity_service.dart';
 import '../features/identity/data/preview_identity_service.dart';
 import '../features/identity/domain/session.dart';
 import '../features/identity/presentation/session_gate.dart';
+import '../features/entry/app_auth_port.dart';
 import '../features/identity/presentation/entry_flow.dart';
+import '../features/identity/presentation/entry_navigator.dart';
 import '../features/admin/data/academy_repository.dart';
 import '../features/guest/guest_shell.dart';
 import '../features/guest_home/data/guest_home_content_source.dart';
@@ -58,9 +60,9 @@ class SaMaVeDaApp extends StatelessWidget {
         await store.markCompleted();
         return true;
       },
-      onReady: (BuildContext context, _) => Navigator.of(
-        context,
-      ).pushReplacement(fadeRoute(appRoot(entry: true))),
+      onReady: (BuildContext context, _) =>
+          Navigator.of(context)
+              .pushReplacement(fadeRoute(appRoot(entry: true))),
     ),
   );
 }
@@ -75,16 +77,21 @@ class SaMaVeDaApp extends StatelessWidget {
 ///
 /// [entry]: signed-out people go through Onboarding and Login first.
 Widget appRoot({bool entry = false}) {
-  Widget gate(IdentityService service, {AcademyRepository? repository}) =>
-      SessionGate(
-        service: service,
-        repository: repository,
-        guest: const GuestTabs(),
-        welcome: entry
-            ? (VoidCallback onGuest) =>
-                  EntryFlow(service: service, onGuest: onGuest)
-            : null,
-      );
+  Widget gate(IdentityService service, {AcademyRepository? repository}) {
+    // One session subscription for the gate and the sign-in adapter.
+    final SharedSessionService shared = SharedSessionService(service);
+    return SessionGate(
+      service: shared,
+      repository: repository,
+      guest: const GuestTabs(),
+      // Signed out: Figma section 01 Welcome (D83).
+      welcome: entry
+          ? (VoidCallback onGuest) =>
+                EntryNavigator(service: shared, onGuest: onGuest)
+          : null,
+    );
+  }
+
   if (PreviewMode.enabled) {
     return gate(
       _previewIdentity(),

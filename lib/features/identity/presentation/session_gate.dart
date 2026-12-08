@@ -8,6 +8,7 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/brand_page.dart';
 import '../../admin/data/academy_repository.dart';
 import '../../admin/presentation/admin_shell.dart';
+import '../../entry/account_state_screen.dart';
 import '../../student/presentation/student_home.dart';
 import '../../teacher/presentation/teacher_home.dart';
 import '../../guardian/presentation/guardian_home.dart';
@@ -109,6 +110,7 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
 
   void _signInAgain() {
     _leave();
+    if (widget.welcome != null) return setState(() => _showWelcome = true);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => SignInScreen(service: widget.service),
@@ -150,6 +152,14 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
               session: session,
               onSignOut: signOut,
             ),
+            // G05 names a mobile number; email accounts keep the plain card.
+            UnapprovedSession(:final String identifier)
+                when identifier.startsWith('+91') =>
+              AccountStateScreen(
+                state: AccountState.notLinked,
+                mobileNumber: identifier.substring(3),
+                onPrimary: signOut,
+              ),
             UnapprovedSession(:final String identifier) => AccountStatusScreen(
               icon: Icons.person_search_outlined,
               title: "This account isn't linked yet",
@@ -158,20 +168,13 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
                   'the academy to add it, then sign in again.',
               onSignOut: signOut,
             ),
-            DisabledSession() => AccountStatusScreen(
-              icon: Icons.block_outlined,
-              title: 'Account disabled',
-              message:
-                  'This account has been disabled. Please contact the academy.',
-              onSignOut: _leave,
-              signOutLabel: 'OK',
+            DisabledSession() => AccountStateScreen(
+              state: AccountState.disabled,
+              onPrimary: _leave,
             ),
-            ExpiredSession() => AccountStatusScreen(
-              icon: Icons.lock_clock_outlined,
-              title: 'Session expired',
-              message: 'For your security, please sign in again.',
-              onSignOut: _signInAgain,
-              signOutLabel: 'Sign in again',
+            ExpiredSession() => AccountStateScreen(
+              state: AccountState.sessionExpired,
+              onPrimary: _signInAgain,
             ),
           };
         },
