@@ -225,7 +225,12 @@ class ParentSample {
   ];
   final List<(String, String, String, String)> upcoming =
       const <(String, String, String, String)>[
-        ('20', 'AUG', 'Parent-Teacher Meeting', 'With your Vocal teacher • 4:00 PM'),
+        (
+          '20',
+          'AUG',
+          'Parent-Teacher Meeting',
+          'With your Vocal teacher • 4:00 PM',
+        ),
         ('25', 'AUG', 'Summer Sabha', 'Annual Recital • Auditorium B'),
       ];
   final String insight =
@@ -673,88 +678,88 @@ class ParentSample {
 
   // ------------------------------------------------------- Notifications
   /// Category, title, body, time, section.
-  final List<(String, String, String, String, String)> notifications =
-      const <(String, String, String, String, String)>[
-        (
-          'Alerts',
-          'Attendance Alert',
-          'Testchild Five was marked absent for Oct 15 Vocal class. Contact teacher '
-              'if this is incorrect.',
-          '2 hours ago',
-          'TODAY',
-        ),
-        (
-          'Messages',
-          'New Message from your Vocal teacher',
-          'Great progress on Raga Yaman today! Please practice the arohanam '
-              'pattern at least 3 times.',
-          '3 hours ago',
-          'TODAY',
-        ),
-        (
-          'Practice',
-          'Practice Reminder',
-          "Daily vocal practice session starts in 30 minutes. Today's focus: "
-              'Shankarabharanam varnam.',
-          '5 hours ago',
-          'TODAY',
-        ),
-        (
-          'Fees',
-          'Fee Payment Due',
-          'Term 2 fees of ₹12,500 due by Oct 25. Pay now to avoid late fees.',
-          '6 hours ago',
-          'TODAY',
-        ),
-        (
-          'Events',
-          'Event Reminder',
-          'Winter Recital rehearsal this Saturday at 3 PM. Confirm '
-              'attendance.',
-          'Yesterday, 4:30 PM',
-          'YESTERDAY',
-        ),
-        (
-          'Alerts',
-          'Certificate Issued',
-          'Foundation Level 1 certificate is ready for download. View and '
-              'share.',
-          'Yesterday, 2:15 PM',
-          'YESTERDAY',
-        ),
-        (
-          'Alerts',
-          'Assessment Results',
-          'Module 4 assessment results published. Testchild Five scored 87/100 in '
-              'Raga identification.',
-          'Yesterday, 11:00 AM',
-          'YESTERDAY',
-        ),
-        (
-          'Events',
-          'Workshop Registration',
-          'Advanced Raga Masterclass registration confirmed. Oct 19, 3-5 PM '
-              'via Zoom.',
-          'Oct 12, 9:00 AM',
-          'EARLIER THIS WEEK',
-        ),
-        (
-          'Alerts',
-          'Support Ticket Update',
-          'Your ticket #2847 regarding schedule change has been resolved. '
-              'Please review.',
-          'Oct 11, 3:45 PM',
-          'EARLIER THIS WEEK',
-        ),
-        (
-          'Alerts',
-          'Progress Milestone',
-          'Testchild Five reached Intermediate Level 2 in vocal training. View '
-              'achievement details.',
-          'Oct 10, 10:00 AM',
-          'EARLIER THIS WEEK',
-        ),
-      ];
+  final List<(String, String, String, String, String)>
+  notifications = const <(String, String, String, String, String)>[
+    (
+      'Alerts',
+      'Attendance Alert',
+      'Testchild Five was marked absent for Oct 15 Vocal class. Contact teacher '
+          'if this is incorrect.',
+      '2 hours ago',
+      'TODAY',
+    ),
+    (
+      'Messages',
+      'New Message from your Vocal teacher',
+      'Great progress on Raga Yaman today! Please practice the arohanam '
+          'pattern at least 3 times.',
+      '3 hours ago',
+      'TODAY',
+    ),
+    (
+      'Practice',
+      'Practice Reminder',
+      "Daily vocal practice session starts in 30 minutes. Today's focus: "
+          'Shankarabharanam varnam.',
+      '5 hours ago',
+      'TODAY',
+    ),
+    (
+      'Fees',
+      'Fee Payment Due',
+      'Term 2 fees of ₹12,500 due by Oct 25. Pay now to avoid late fees.',
+      '6 hours ago',
+      'TODAY',
+    ),
+    (
+      'Events',
+      'Event Reminder',
+      'Winter Recital rehearsal this Saturday at 3 PM. Confirm '
+          'attendance.',
+      'Yesterday, 4:30 PM',
+      'YESTERDAY',
+    ),
+    (
+      'Alerts',
+      'Certificate Issued',
+      'Foundation Level 1 certificate is ready for download. View and '
+          'share.',
+      'Yesterday, 2:15 PM',
+      'YESTERDAY',
+    ),
+    (
+      'Alerts',
+      'Assessment Results',
+      'Module 4 assessment results published. Testchild Five scored 87/100 in '
+          'Raga identification.',
+      'Yesterday, 11:00 AM',
+      'YESTERDAY',
+    ),
+    (
+      'Events',
+      'Workshop Registration',
+      'Advanced Raga Masterclass registration confirmed. Oct 19, 3-5 PM '
+          'via Zoom.',
+      'Oct 12, 9:00 AM',
+      'EARLIER THIS WEEK',
+    ),
+    (
+      'Alerts',
+      'Support Ticket Update',
+      'Your ticket #2847 regarding schedule change has been resolved. '
+          'Please review.',
+      'Oct 11, 3:45 PM',
+      'EARLIER THIS WEEK',
+    ),
+    (
+      'Alerts',
+      'Progress Milestone',
+      'Testchild Five reached Intermediate Level 2 in vocal training. View '
+          'achievement details.',
+      'Oct 10, 10:00 AM',
+      'EARLIER THIS WEEK',
+    ),
+  ];
   final List<(String, String)> alertDetail = const <(String, String)>[
     ('Student', 'Testchild Five'),
     ('Class', 'Vocal - Intermediate'),

@@ -325,7 +325,12 @@ class _DownloadsOverviewState extends State<DownloadsOverview> {
         ),
         (
           'Instructor',
-          <String>['All', 'Your Vocal teacher', 'Your Violin teacher', 'Your Keyboard teacher'],
+          <String>[
+            'All',
+            'Your Vocal teacher',
+            'Your Violin teacher',
+            'Your Keyboard teacher',
+          ],
         ),
         ('Availability', <String>['All', 'Downloaded', 'Available']),
         ('Date Range', <String>['Last 7 days', 'Last 30 days', 'All Time']),

@@ -1262,7 +1262,10 @@ class SessionDetail extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text('Teacher', style: Bp.sans(12, color: Bp.muted)),
-                    Text('Your Vocal teacher', style: Bp.sans(14, weight: Bp.semi)),
+                    Text(
+                      'Your Vocal teacher',
+                      style: Bp.sans(14, weight: Bp.semi),
+                    ),
                   ],
                 ),
               ],
@@ -1471,7 +1474,10 @@ class CourseAttendance extends StatelessWidget {
                 children: <Widget>[
                   Text(course, style: Bp.serif(20, color: Bp.white)),
                   const SizedBox(height: 4),
-                  Text('Your Vocal teacher', style: Bp.sans(12, color: Bp.white)),
+                  Text(
+                    'Your Vocal teacher',
+                    style: Bp.sans(12, color: Bp.white),
+                  ),
                 ],
               ),
             ),
