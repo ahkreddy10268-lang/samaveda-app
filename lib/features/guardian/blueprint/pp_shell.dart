@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
 import '../../discover/discover_tab.dart';
 import '../../identity/domain/session.dart';
 import '../../student/blueprint/bp_kit.dart';
@@ -288,25 +289,22 @@ class PpStat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String? s = sub;
+    if (s == null) return SvStatTile(value: value, label: label);
+    final SvColors c = SvColors.of(context);
     return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: Bp.sandCard(),
+      padding: const EdgeInsets.all(SvSpace.s16),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(SvRadius.xl),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          if (s != null) ...<Widget>[
-            Text(
-              label,
-              style: Bp.sans(11, weight: Bp.semi, color: Bp.muted),
-            ),
-            const SizedBox(height: 6),
-          ],
-          Text(value, style: Bp.serif(24)),
+          Text(label, style: SvType.label.copyWith(color: c.textSecondaryAa)),
+          const SizedBox(height: 6),
+          Text(value, style: SvType.statLarge.copyWith(color: c.primary)),
           const SizedBox(height: 2),
-          Text(
-            s ?? label,
-            style: Bp.sans(s == null ? 12 : 11, color: Bp.muted),
-          ),
+          Text(s, style: SvType.meta.copyWith(color: c.textSecondaryAa)),
         ],
       ),
     );
