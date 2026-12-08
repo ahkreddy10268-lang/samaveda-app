@@ -186,9 +186,8 @@ class TpPill extends StatelessWidget {
   );
 }
 
-/// Figma teacher empty state (`screen-empty-no-classes`,
-/// `screen-empty-no-students`): 180 sand tile with a line icon, Cormorant
-/// 30 title, message, maroon primary and outlined secondary.
+/// Full-screen empty state: [SvEmptyState] with a Lucide icon, a primary
+/// and an optional outlined secondary action.
 class TpEmpty extends StatelessWidget {
   const TpEmpty({
     super.key,
@@ -210,53 +209,22 @@ class TpEmpty extends StatelessWidget {
   final VoidCallback? onSecondary;
 
   @override
-  Widget build(BuildContext context) {
-    final String? p = primary;
-    final String? s = secondary;
-    return Padding(
-      padding: const EdgeInsets.only(top: 48),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Center(
-            child: Container(
-              width: 180,
-              height: 180,
-              decoration: Bp.sandCard(40),
-              child: Icon(icon, size: 56, color: Bp.maroon),
-            ),
-          ),
-          const SizedBox(height: 32),
-          Semantics(
-            header: true,
-            child: Text(
-              title,
-              textAlign: TextAlign.center,
-              style: Bp.serif(30),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: Bp.sans(15, color: Bp.muted),
-          ),
-          if (p != null) ...<Widget>[
-            const SizedBox(height: 32),
-            BpButton(p, onPressed: onPrimary),
-          ],
-          if (s != null) ...<Widget>[
-            const SizedBox(height: 12),
-            BpButton(s, outlined: true, onPressed: onSecondary),
-          ],
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 48),
+    child: SvEmptyState(
+      iconData: icon,
+      title: title,
+      message: message,
+      actionLabel: primary,
+      onAction: onPrimary,
+      secondaryLabel: secondary,
+      onSecondary: onSecondary,
+    ),
+  );
 }
 
-/// Figma teacher success state (`screen-success-attendance`): green tile
-/// with a check, title, message, sand details card, maroon primary.
+/// Success state: [SvEmptyState] with a check (announced), a details card
+/// on Sv tokens and the primary button.
 class TpSuccess extends StatelessWidget {
   const TpSuccess({
     super.key,
@@ -278,58 +246,48 @@ class TpSuccess extends StatelessWidget {
   final VoidCallback onPrimary;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: <Widget>[
-      const SizedBox(height: 56),
-      Center(
-        child: Container(
-          width: 100,
-          height: 100,
-          decoration: BoxDecoration(
-            color: Bp.successFill,
-            borderRadius: BorderRadius.circular(28),
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        const SizedBox(height: 48),
+        Semantics(
+          liveRegion: true,
+          child: SvEmptyState(
+            icon: SvIcon.check,
+            title: title,
+            message: message,
           ),
-          child: const Icon(LucideIcons.check, size: 40, color: Bp.success),
         ),
-      ),
-      const SizedBox(height: 28),
-      Semantics(
-        liveRegion: true,
-        header: true,
-        child: Text(title, textAlign: TextAlign.center, style: Bp.serif(32)),
-      ),
-      const SizedBox(height: 8),
-      Text(
-        message,
-        textAlign: TextAlign.center,
-        style: Bp.sans(15, color: Bp.muted),
-      ),
-      const SizedBox(height: 28),
-      Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Bp.sand,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Bp.border),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            TpEyebrow(eyebrow),
-            const SizedBox(height: 8),
-            Text(heading, style: Bp.serif(22)),
-            for (final String l in lines) ...<Widget>[
-              const SizedBox(height: 6),
-              Text(l, style: Bp.sans(14, color: Bp.muted)),
+        const SizedBox(height: SvSpace.s16),
+        Container(
+          padding: const EdgeInsets.all(SvSpace.s16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(SvRadius.xl),
+            border: Border.all(color: c.surface, width: 1.5),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              TpEyebrow(eyebrow),
+              const SizedBox(height: SvSpace.s8),
+              Text(heading, style: SvType.rowTitle.copyWith(color: c.primary)),
+              for (final String l in lines) ...<Widget>[
+                const SizedBox(height: 6),
+                Text(
+                  l,
+                  style: SvType.support.copyWith(color: c.textSecondaryAa),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
-      ),
-      const SizedBox(height: 28),
-      BpButton(primary, onPressed: onPrimary),
-    ],
-  );
+        const SizedBox(height: SvSpace.s24),
+        BpButton(primary, onPressed: onPrimary),
+      ],
+    );
+  }
 }
 
 /// Five-star row; [onRate] makes each star a button.

@@ -163,6 +163,15 @@ Widget catalogue({required ThemeData theme, double textScale = 1}) {
               actionLabel: 'Try again',
               onAction: () {},
             ),
+            SvEmptyState(
+              iconData: Icons.person_outline,
+              title: 'No students yet',
+              message: 'Students appear when the academy assigns them.',
+              actionLabel: 'Contact the academy',
+              onAction: () {},
+              secondaryLabel: 'Plan lessons',
+              onSecondary: () {},
+            ),
           ],
         ),
       ),
@@ -270,6 +279,36 @@ void main() {
       expect((m.shape! as StadiumBorder).side.color, c.errorAa);
       expect(t.widget<Text>(find.text('Delete')).style!.color, c.errorAa);
     }
+  });
+
+  testWidgets('empty state: custom icon and a working second action', (
+    WidgetTester t,
+  ) async {
+    int primary = 0, secondary = 0;
+    await t.pumpWidget(
+      MaterialApp(
+        theme: SvTheme.light(),
+        home: Scaffold(
+          body: SvEmptyState(
+            iconData: Icons.person_outline,
+            title: 'No students yet',
+            message: 'Students appear when assigned.',
+            actionLabel: 'Contact',
+            onAction: () => primary++,
+            secondaryLabel: 'Plan lessons',
+            onSecondary: () => secondary++,
+          ),
+        ),
+      ),
+    );
+    expect(find.byIcon(Icons.person_outline), findsOneWidget);
+    expect(find.byType(SvIconView), findsNothing);
+    await t.tap(find.text('Plan lessons'));
+    expect((primary, secondary), (0, 1));
+    final SvPill second = t.widget<SvPill>(
+      find.widgetWithText(SvPill, 'Plan lessons'),
+    );
+    expect(second.style, SvPillStyle.outlined);
   });
 
   testWidgets('every icon renders', (WidgetTester t) async {

@@ -190,15 +190,25 @@ class SvEmptyState extends StatelessWidget {
     required this.title,
     required this.message,
     this.icon = SvIcon.info,
+    this.iconData,
     this.actionLabel,
     this.onAction,
+    this.secondaryLabel,
+    this.onSecondary,
   });
 
   final SvIcon icon;
+
+  /// A Material or Lucide icon, used instead of [icon] when set.
+  final IconData? iconData;
   final String title;
   final String message;
   final String? actionLabel;
   final VoidCallback? onAction;
+
+  /// Optional second, outlined action under the first.
+  final String? secondaryLabel;
+  final VoidCallback? onSecondary;
 
   @override
   Widget build(BuildContext context) {
@@ -212,7 +222,10 @@ class SvEmptyState extends StatelessWidget {
       ),
       child: Column(
         children: <Widget>[
-          SvIconView(icon, size: 36, color: c.primary),
+          if (iconData case final IconData d)
+            Icon(d, size: 36, color: c.primary)
+          else
+            SvIconView(icon, size: 36, color: c.primary),
           const SizedBox(height: 10),
           Semantics(
             header: true,
@@ -233,6 +246,16 @@ class SvEmptyState extends StatelessWidget {
             SvPill(
               label: actionLabel!,
               onPressed: onAction,
+              expand: false,
+              height: 48,
+            ),
+          ],
+          if (secondaryLabel != null) ...<Widget>[
+            const SizedBox(height: SvSpace.s8),
+            SvPill(
+              label: secondaryLabel!,
+              onPressed: onSecondary,
+              style: SvPillStyle.outlined,
               expand: false,
               height: 48,
             ),

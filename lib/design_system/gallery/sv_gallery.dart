@@ -337,6 +337,16 @@ class _GalleryHomeState extends State<GalleryHome> {
               actionLabel: 'Try again',
               onAction: () {},
             ),
+            _gap8,
+            SvEmptyState(
+              iconData: Icons.person_outline,
+              title: 'No students yet',
+              message: 'Students appear when the academy assigns them.',
+              actionLabel: 'Contact the academy',
+              onAction: () {},
+              secondaryLabel: 'Plan lessons',
+              onSecondary: () {},
+            ),
             _section('Tab bars'),
             SvSegmented(
               options: const <String>['Parent', 'Student', 'Teacher'],
