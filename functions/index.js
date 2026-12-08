@@ -601,3 +601,119 @@ exports.markAttendance = onCall(opts, async (req) => {
     return counts;
   });
 });
+
+// ------------------------------------------------ practice and observations
+// D90 step 3. Assignments are copied to each child (students/{id}/practice)
+// so family reads reuse the child's link. Practice notes are private to the
+// student (students/{id}/practiceNotes). Observations are words, no marks.
+
+const AREAS = ['shruti', 'laya', 'technique', 'expression', 'confidence', 'overall'];
+const FEELINGS = ['easy', 'okay', 'hard'];
+
+/** A child record must be synthetic until live data is approved. */
+function requireSyntheticStudent(student) {
+  if (!LIVE_PERSONAL_DATA && student.synthetic !== true) fail('failed-precondition', 'live-data-disabled');
+}
+
+function day(v, field) {
+  const s = text(v, field, { min: 10, max: 10, pattern: /^\d{4}-\d{2}-\d{2}$/ });
+  if (Number.isNaN(Date.parse(`${s}T00:00:00Z`))) fail('invalid-argument', `${field} is invalid.`);
+  return s;
+}
+
+/** The class teacher sets practice for the whole class or some students (TE11). */
+exports.setPractice = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['teacher', 'admin']);
+  const d = req.data || {};
+  const batchId = text(d.batchId, 'batchId', { max: 64 });
+  const b = await db.collection('batches').doc(batchId).get();
+  if (!b.exists) fail('not-found', 'Class not found.');
+  const batch = b.data();
+  if (caller.role === 'teacher' && batch.teacherUid !== caller.uid) fail('permission-denied', 'Not your class.');
+  const chosen = Array.isArray(d.studentIds) && d.studentIds.length ? [...new Set(d.studentIds)] : batch.studentIds;
+  if (chosen.length === 0) fail('failed-precondition', 'No students in this class yet.');
+  chosen.forEach((id) => { if (!batch.studentIds.includes(id)) fail('invalid-argument', 'Student is not in this class.'); });
+  const steps = Array.isArray(d.steps) ? d.steps.map((s, i) => text(s, `step ${i + 1}`, { max: 120 })) : [];
+  if (steps.length > 10) fail('invalid-argument', 'At most 10 steps.');
+  const due = d.due == null ? null : day(d.due, 'due');
+  if (due && due < istDay(Date.now())) fail('invalid-argument', 'Choose a due date from today.');
+  const assignment = {
+    batchId, branchId: batch.branchId, courseId: batch.courseId, className: batch.name,
+    teacherUid: batch.teacherUid,
+    title: text(d.title, 'title', { min: 2, max: 80 }),
+    instructions: text(d.instructions ?? '', 'instructions', { min: 0, max: 600 }),
+    steps, due, askRecording: d.askRecording === true,
+    studentIds: chosen, status: 'active',
+    createdBy: caller.uid, createdAt: FieldValue.serverTimestamp(),
+  };
+  const ref = db.collection('practiceAssignments').doc();
+  const batchWrite = db.batch();
+  batchWrite.set(ref, assignment);
+  for (const id of chosen) {
+    const { studentIds, ...copy } = assignment;
+    void studentIds;
+    batchWrite.set(db.collection('students').doc(id).collection('practice').doc(ref.id), copy);
+  }
+  await batchWrite.commit();
+  await audit(null, caller, 'practice.set', 'batch', batchId, { assignmentId: ref.id, students: chosen.length });
+  return { assignmentId: ref.id };
+});
+
+/** A student logs a practice session (timer or manual, SE03). */
+exports.logPractice = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['student']);
+  const studentId = req.auth.token.studentId;
+  if (!studentId) fail('permission-denied', 'No student record.');
+  const d = req.data || {};
+  const s = await db.collection('students').doc(studentId).get();
+  if (!s.exists) fail('not-found', 'Student not found.');
+  requireSyntheticStudent(s.data());
+  const minutes = int(d.minutes, 'minutes', 1, 180);
+  if (!Number.isInteger(d.startMs)) fail('invalid-argument', 'startMs is invalid.');
+  const now = Date.now();
+  if (d.startMs > now + 5 * 60000 || d.startMs < now - 14 * 86400000) fail('invalid-argument', 'Practice must be from the last two weeks.');
+  // The same start time is the same session: retries never double count.
+  const id = `p${d.startMs}`;
+  const assignmentId = d.assignmentId == null ? null : text(d.assignmentId, 'assignmentId', { max: 64 });
+  if (assignmentId && !(await s.ref.collection('practice').doc(assignmentId).get()).exists) {
+    fail('invalid-argument', 'Practice task not found.');
+  }
+  const log = {
+    startMs: d.startMs, date: istDay(d.startMs), minutes, assignmentId,
+    whatPractised: d.whatPractised == null ? null : text(d.whatPractised, 'whatPractised', { max: 80 }),
+    howItWent: d.howItWent == null ? null : oneOf(d.howItWent, FEELINGS, 'howItWent'),
+    source: d.source === 'manual' ? 'manual' : 'timer',
+    branchId: s.data().branchId, teacherUids: s.data().teacherUids || [],
+    createdAt: FieldValue.serverTimestamp(),
+  };
+  const w = db.batch();
+  w.set(s.ref.collection('practiceLogs').doc(id), log);
+  if (d.note != null && String(d.note).trim()) {
+    w.set(s.ref.collection('practiceNotes').doc(id), { text: text(d.note, 'note', { max: 300 }), createdAt: FieldValue.serverTimestamp() });
+  }
+  await w.commit();
+  await audit(null, caller, 'practice.logged', 'student', studentId, { minutes });
+  return { logId: id };
+});
+
+/** A teacher of the student writes an observation in words (TE12). */
+exports.addObservation = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['teacher', 'admin']);
+  const d = req.data || {};
+  const studentId = text(d.studentId, 'studentId', { max: 64 });
+  const s = await db.collection('students').doc(studentId).get();
+  if (!s.exists) fail('not-found', 'Student not found.');
+  if (caller.role === 'teacher' && !(s.data().teacherUids || []).includes(caller.uid)) {
+    fail('permission-denied', 'Not your student.');
+  }
+  requireSyntheticStudent(s.data());
+  const ref = s.ref.collection('observations').doc();
+  await ref.set({
+    area: oneOf(d.area, AREAS, 'area'),
+    text: text(d.text, 'observation', { min: 3, max: 600 }),
+    teacherUid: caller.uid, date: istDay(Date.now()),
+    createdAt: FieldValue.serverTimestamp(),
+  });
+  await audit(null, caller, 'observation.added', 'student', studentId, { area: d.area });
+  return { observationId: ref.id };
+});

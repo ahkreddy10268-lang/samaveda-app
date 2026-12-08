@@ -118,6 +118,33 @@ service cloud.firestore {
       allow read: if canReadChild(studentId);
       allow write: if false;
     }
+    // Practice and growth (step 3). Branch staff don't see practice logs or
+    // observations; the student's own practice notes are theirs alone.
+    function familyOrTeacher(studentId) {
+      return canReadChild(studentId) && !isStaff();
+    }
+    match /students/{studentId}/practice/{assignmentId} {
+      allow read: if canReadChild(studentId);
+      allow write: if false;
+    }
+    match /students/{studentId}/practiceLogs/{logId} {
+      allow read: if familyOrTeacher(studentId);
+      allow write: if false;
+    }
+    match /students/{studentId}/observations/{obsId} {
+      allow read: if familyOrTeacher(studentId);
+      allow write: if false;
+    }
+    match /students/{studentId}/practiceNotes/{logId} {
+      allow read: if isStudent() && claim('studentId', '') == studentId;
+      allow write: if false;
+    }
+    match /practiceAssignments/{assignmentId} {
+      allow read: if isAdmin()
+        || (isStaff() && inBranch(resource.data.branchId))
+        || (isTeacher() && resource.data.teacherUid == request.auth.uid);
+      allow write: if false;
+    }
 
     match /{document=**} {
       allow read, write: if false;
