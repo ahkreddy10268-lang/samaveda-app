@@ -20,6 +20,9 @@ async function staff(uid, email, displayName, role, branches) {
 await staff('owner', 'owner@samaveda.test', 'Test Owner', 'admin', []);
 await staff('frontdesk', 'gachibowli.staff@samaveda.test', 'Test Front Desk', 'staff', ['gachibowli']);
 await staff('teacher', 'teacher@samaveda.test', 'Test Teacher', 'teacher', ['kondapur']);
+// Kondapur desk and a second Kondapur teacher, so leave can be covered.
+await staff('frontdesk-kon', 'kondapur.staff@samaveda.test', 'Test Kondapur Desk', 'staff', ['kondapur']);
+await staff('teacher2', 'teacher2@samaveda.test', 'Test Cover Teacher', 'teacher', ['kondapur']);
 
 const student = (id, firstName, lastName, branchId, courseIds, guardianIds) =>
   db.doc(`students/${id}`).set({
@@ -107,5 +110,12 @@ await auth.createUser({ uid: 'student-asha', email: 'asha.student@samaveda.test'
 await auth.setCustomUserClaims('student-asha', { role: 'student', studentId: 'stu-asha' });
 await db.doc('users/student-asha').set({ role: 'student', studentId: 'stu-asha', status: 'active' });
 await db.doc('students/stu-asha').update({ authUid: 'student-asha' });
+
+// Student sign-in for Veer (has classes, practice and a fee).
+try { await auth.deleteUser('student-veer'); } catch {}
+await auth.createUser({ uid: 'student-veer', email: 'veer.student@samaveda.test', displayName: 'Veer Testchild', password: 'Test-Only-2026!' });
+await auth.setCustomUserClaims('student-veer', { role: 'student', studentId: 'stu-veer' });
+await db.doc('users/student-veer').set({ role: 'student', studentId: 'stu-veer', status: 'active' });
+await db.doc('students/stu-veer').update({ authUid: 'student-veer' });
 console.log('Seeded synthetic data. Staff password: Test-Only-2026!');
 void now;
