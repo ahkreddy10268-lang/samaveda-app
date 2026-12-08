@@ -23,6 +23,8 @@ import 'admin_makeups.dart';
 import 'admin_people.dart';
 import 'admin_setup.dart';
 import 'admin_staff.dart';
+import '../../events/events_data.dart';
+import '../../events/events_screens.dart';
 import '../../messages/messages.dart';
 import '../../messages/role_messages.dart';
 
@@ -300,6 +302,43 @@ class _HomeTab extends StatelessWidget {
                         openPage(context, MakeupRequestsScreen(ctx: ctx)),
                   ),
             ),
+            if (EventsScope.active case final EventsRepository ev) ...<Widget>[
+              NavRow(
+                icon: Icons.event_outlined,
+                title: 'Events',
+                subtitle: 'Recitals, invitations and performers',
+                onTap: () => openPage(
+                  context,
+                  DeskEvents(branches: branchesFor(s), repository: ev),
+                ),
+              ),
+              NavRow(
+                icon: Icons.hourglass_empty_outlined,
+                title: 'Waiting list',
+                subtitle: 'Full classes, and places to offer',
+                onTap: () => openPage(
+                  context,
+                  DeskWaitlist(
+                    branches: branchesFor(s),
+                    isAdmin: ctx.isAdmin,
+                    repository: ev,
+                  ),
+                ),
+              ),
+              NavRow(
+                icon: Icons.event_busy_outlined,
+                title: 'Leave requests',
+                subtitle: 'Choose a cover teacher or decline',
+                onTap: () => openPage(
+                  context,
+                  DeskLeave(
+                    branches: branchesFor(s),
+                    isAdmin: ctx.isAdmin,
+                    repository: ev,
+                  ),
+                ),
+              ),
+            ],
             NavRow(
               icon: Icons.person_add_alt_outlined,
               title: 'Add a student',

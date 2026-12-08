@@ -41,5 +41,6 @@ class TeacherHome extends StatelessWidget {
     onSignOut: onSignOut,
     classes: classes,
     uid: session.uid,
+    branches: session.branches,
   );
 }

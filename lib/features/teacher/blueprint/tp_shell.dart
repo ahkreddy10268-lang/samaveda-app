@@ -21,6 +21,7 @@ class TeacherScope extends InheritedWidget {
     this.classes,
     this.uid = '',
     this.roster,
+    this.branches = const <String>[],
   });
 
   final TeacherData data;
@@ -33,6 +34,9 @@ class TeacherScope extends InheritedWidget {
 
   /// Students assigned to this teacher, by id (null until loaded).
   final Map<String, RosterStudent>? roster;
+
+  /// Branch ids from the teacher's account claims.
+  final List<String> branches;
 
   /// Pages pushed on the app navigator sit above the shell, so they fall
   /// back to the shell's registered scope.
@@ -96,12 +100,14 @@ class TeacherShell extends StatefulWidget {
     required this.onSignOut,
     this.classes,
     this.uid = '',
+    this.branches = const <String>[],
   });
 
   final TeacherData data;
   final VoidCallback onSignOut;
   final ClassRepository? classes;
   final String uid;
+  final List<String> branches;
 
   // Canonical T01–T12 (D86); the archived names point at the same tabs.
   static const int today = 0;
@@ -157,6 +163,7 @@ class _TeacherShellState extends State<TeacherShell> {
     classes: widget.classes,
     uid: widget.uid,
     roster: _roster,
+    branches: widget.branches,
     // From a pushed page (e.g. Teacher Workspace) return to the tabs first.
     selectTab: (int i) {
       Navigator.of(context).popUntil((Route<dynamic> r) => r.isFirst);

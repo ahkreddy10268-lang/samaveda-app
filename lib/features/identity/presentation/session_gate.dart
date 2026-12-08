@@ -18,6 +18,7 @@ import '../domain/session.dart';
 import 'sign_in_screens.dart';
 import '../../family/family_repository.dart';
 import '../../teacher/data/class_repository.dart';
+import '../../events/events_data.dart';
 import '../../messages/messages.dart';
 
 /// Gives guest screens access to sign-in when a backend is configured.
@@ -109,6 +110,9 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (widget.repository == null) {
+      EventsScope.active ??= FirestoreEventsRepository();
+    }
     _sub = widget.service.sessions().listen(_show);
   }
 

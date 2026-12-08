@@ -2,9 +2,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../discover/discover_routes.dart';
+import '../../events/events_data.dart';
+import '../../events/events_screens.dart';
 import '../../identity/presentation/notifications_screen.dart';
 import '../../identity/presentation/privacy_terms_screen.dart';
 import '../../student/blueprint/bp_kit.dart';
+import '../data/class_repository.dart' show RosterStudent;
 import 'teacher_data.dart';
 import 'tp_kit.dart';
 import 'tp_screens.dart';
@@ -33,7 +36,10 @@ class TeacherMore extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TeacherData d = TeacherScope.of(context).data;
+    final TeacherScope scope = TeacherScope.of(context);
+    final TeacherData d = scope.data;
+    final EventsRepository? events = EventsScope.active;
+    final bool real = events != null && scope.classes != null && !d.synthetic;
     return TpPage(
       children: <Widget>[
         const TpHeader(title: 'More'),
@@ -84,13 +90,31 @@ class TeacherMore extends StatelessWidget {
           icon: LucideIcons.calendarX,
           label: 'Request leave',
           description: 'The branch admin plans cover',
-          onTap: () => _pending(context, 'Request leave', _records),
+          onTap: () => real
+              ? tpOpen(
+                  context,
+                  TeacherLeave(
+                    uid: scope.uid,
+                    classes: scope.classes!,
+                    repository: events,
+                  ),
+                )
+              : _pending(context, 'Request leave', _records),
         ),
         BpMenuItem(
           icon: LucideIcons.music,
           label: 'Recital performers',
           description: 'Choose performers for a recital',
-          onTap: () => _pending(context, 'Recital performers', _records),
+          onTap: () => real
+              ? tpOpen(
+                  context,
+                  TeacherPerformers(
+                    branches: scope.branches,
+                    roster: scope.roster ?? const <String, RosterStudent>{},
+                    repository: events,
+                  ),
+                )
+              : _pending(context, 'Recital performers', _records),
         ),
         const SizedBox(height: 16),
         BpMenuItem(

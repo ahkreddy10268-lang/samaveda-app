@@ -8,6 +8,8 @@ import '../../../core/widgets/nav_row.dart';
 import '../../../core/widgets/pending_feature_card.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../discover/discover_routes.dart';
+import '../../events/events_data.dart';
+import '../../events/events_screens.dart';
 import '../../family/family_fees.dart';
 import '../../family/child_growth.dart';
 import '../../family/child_practice.dart';
@@ -306,6 +308,35 @@ class ParentAccountTab extends StatelessWidget {
           );
         },
       ),
+      if (_events(context) case (
+        final EventsRepository ev,
+        final String gid,
+      )) ...<Widget>[
+        NavRow(
+          icon: Icons.event_outlined,
+          title: 'Events',
+          subtitle: 'Recitals and workshops, and who is coming',
+          onTap: () => ppOpen(
+            context,
+            FamilyEvents(
+              guardianId: gid,
+              children: <(String, String)>[
+                for (final ParentChild c in ParentScope.of(
+                  context,
+                ).data.children)
+                  if (c.record?.id case final String id) (id, c.firstName),
+              ],
+              repository: ev,
+            ),
+          ),
+        ),
+        NavRow(
+          icon: Icons.hourglass_empty_outlined,
+          title: 'Waiting list',
+          subtitle: 'Your place, and any offer to answer',
+          onTap: () => ppOpen(context, FamilyWaitlist(repository: ev)),
+        ),
+      ],
       NavRow(
         icon: Icons.support_agent_outlined,
         title: 'Help and support',
@@ -314,4 +345,12 @@ class ParentAccountTab extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// Real events for a signed-in family; null in preview and sample builds.
+(EventsRepository, String)? _events(BuildContext context) {
+  final ParentScope scope = ParentScope.of(context);
+  final EventsRepository? ev = EventsScope.active;
+  final String? gid = scope.data.guardianId;
+  return ev == null || gid == null || scope.data.synthetic ? null : (ev, gid);
 }

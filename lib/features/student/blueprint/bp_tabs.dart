@@ -19,6 +19,8 @@ import 'bp_profile.dart';
 import 'bp_shell.dart';
 import 'practice_store.dart';
 import 'student_data.dart';
+import '../../events/events_data.dart';
+import '../../events/events_screens.dart';
 import '../../messages/messages.dart';
 import '../../messages/role_messages.dart';
 
@@ -128,6 +130,20 @@ class LearningTab extends StatelessWidget {
                   style: Bp.sans(12, color: Bp.goldInk),
                 ),
             ],
+          ),
+        if ((real, EventsScope.active) case (
+          (_, final String id),
+          final EventsRepository ev,
+        ))
+          BpMenuItem(
+            icon: LucideIcons.calendarDays,
+            label: 'Events',
+            description: 'Recitals and workshops you are invited to',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => StudentEvents(studentId: id, repository: ev),
+              ),
+            ),
           ),
         if (real != null && messages != null)
           BpMenuItem(
