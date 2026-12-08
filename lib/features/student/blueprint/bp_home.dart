@@ -2,6 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../family/child_schedule.dart';
+import '../../family/family_repository.dart';
 import 'bp_attendance.dart';
 import 'bp_kit.dart';
 import 'bp_modules.dart';
@@ -122,7 +124,22 @@ class DashboardHome extends StatelessWidget {
                 icon: LucideIcons.calendarDays,
                 label: 'This week',
                 description: 'Your classes and attendance',
-                onTap: () => bpOpen(context, const AttendanceWeekView()),
+                onTap: () {
+                  final StudentScope scope = StudentScope.of(context);
+                  final FamilyRepository? family = FamilyScope.of(context);
+                  final String? id = scope.studentId;
+                  bpOpen(
+                    context,
+                    family != null && id != null && !scope.data.synthetic
+                        ? ChildSchedule(
+                            studentId: id,
+                            firstName: '',
+                            repository: family,
+                            forStudent: true,
+                          )
+                        : const AttendanceWeekView(),
+                  );
+                },
               ),
               const SizedBox(height: 8),
               BpMenuItem(

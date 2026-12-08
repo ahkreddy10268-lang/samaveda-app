@@ -16,6 +16,7 @@ import '../../guardian/presentation/guardian_home.dart';
 import '../data/identity_service.dart';
 import '../domain/session.dart';
 import 'sign_in_screens.dart';
+import '../../family/family_repository.dart';
 import '../../teacher/data/class_repository.dart';
 
 /// Gives guest screens access to sign-in when a backend is configured.
@@ -41,6 +42,7 @@ class SessionGate extends StatefulWidget {
     required this.guest,
     this.repository,
     this.classes,
+    this.family,
     this.welcome,
   });
 
@@ -53,6 +55,9 @@ class SessionGate extends StatefulWidget {
 
   /// Defaults to the Firestore repository.
   final AcademyRepository? repository;
+
+  /// Parent and student reads about a child (D90); same default rule.
+  final FamilyRepository? family;
 
   /// Teacher class records; defaults to Firestore when [repository] is the
   /// default too (preview and test builds pass their own or none).
@@ -67,6 +72,16 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
   late final ClassRepository? _classes =
       widget.classes ??
       (widget.repository == null ? FirestoreClassRepository() : null);
+  late final FamilyRepository? _family =
+      widget.family ??
+      (widget.repository == null ? FirestoreFamilyRepository() : null);
+
+  /// Gives a parent or student home the family reads, when there are any.
+  Widget _withFamily(Widget home) {
+    final FamilyRepository? f = _family;
+    return f == null ? home : FamilyHost(repository: f, child: home);
+  }
+
   late final StreamSubscription<Session> _sub;
   Session _session = const SessionLoading();
   late bool _showWelcome = widget.welcome != null;
@@ -156,10 +171,12 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
             ),
             ActiveSession(role: AppRole.guardian) => OfflineFrame(
               saved: _repo.showingSavedData,
-              child: GuardianHome(
-                session: session,
-                repository: _repo,
-                onSignOut: signOut,
+              child: _withFamily(
+                GuardianHome(
+                  session: session,
+                  repository: _repo,
+                  onSignOut: signOut,
+                ),
               ),
             ),
             ActiveSession(role: AppRole.teacher) => TeacherHome(
@@ -167,9 +184,8 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
               onSignOut: signOut,
               classes: _classes,
             ),
-            ActiveSession(role: AppRole.student) => StudentHome(
-              session: session,
-              onSignOut: signOut,
+            ActiveSession(role: AppRole.student) => _withFamily(
+              StudentHome(session: session, onSignOut: signOut),
             ),
             // G05 names a mobile number; email accounts keep the plain card.
             UnapprovedSession(:final String identifier)

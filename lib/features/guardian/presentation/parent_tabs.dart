@@ -8,6 +8,8 @@ import '../../../core/widgets/nav_row.dart';
 import '../../../core/widgets/pending_feature_card.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../discover/discover_routes.dart';
+import '../../family/child_schedule.dart';
+import '../../family/family_repository.dart';
 import '../../identity/domain/session.dart';
 import '../../identity/presentation/account_tab.dart';
 import '../blueprint/parent_data.dart';
@@ -152,7 +154,20 @@ class ParentChildProfile extends StatelessWidget {
           icon: Icons.calendar_month_outlined,
           title: 'Schedule and attendance',
           subtitle: 'Class times and attendance',
-          onTap: () => ppOpen(context, const AttendanceScreen()),
+          onTap: () {
+            final FamilyRepository? family = FamilyScope.of(context);
+            final String? id = c.record?.id;
+            ppOpen(
+              context,
+              family != null && id != null && !scope.data.synthetic
+                  ? ChildSchedule(
+                      studentId: id,
+                      firstName: c.firstName,
+                      repository: family,
+                    )
+                  : const AttendanceScreen(),
+            );
+          },
         ),
         const SizedBox(height: AppSpace.xxl),
         const SectionHeader(title: 'Musical Growth'),

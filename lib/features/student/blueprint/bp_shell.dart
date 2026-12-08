@@ -16,9 +16,13 @@ class StudentScope extends InheritedWidget {
     required this.selectTab,
     required super.child,
     this.accountId = 'preview',
+    this.studentId,
   });
 
   final StudentData data;
+
+  /// The academy's student record id (real accounts only).
+  final String? studentId;
 
   /// Keys what this phone stores for the student (the practice log).
   final String accountId;
@@ -85,11 +89,13 @@ class StudentShell extends StatefulWidget {
     required this.data,
     required this.onSignOut,
     this.accountId = 'preview',
+    this.studentId,
   });
 
   final StudentData data;
   final VoidCallback onSignOut;
   final String accountId;
+  final String? studentId;
 
   static const int home = 0;
   static const int learning = 1;
@@ -118,6 +124,7 @@ class _StudentShellState extends State<StudentShell> {
     onSignOut: widget.onSignOut,
     selectTab: _select,
     accountId: widget.accountId,
+    studentId: widget.studentId,
     child: PopScope(
       canPop: _index == 0,
       onPopInvokedWithResult: (bool didPop, _) {

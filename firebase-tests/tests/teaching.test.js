@@ -6,7 +6,7 @@ import adminApp from 'firebase-admin';
 import { initializeApp, deleteApp } from 'firebase/app';
 import { connectAuthEmulator, getAuth, signInWithCustomToken } from 'firebase/auth';
 import {
-  collection, connectFirestoreEmulator, doc, getDoc, getDocs, getFirestore, orderBy, query, where,
+  collection, connectFirestoreEmulator, doc, getDoc, getDocs, getFirestore, limit, orderBy, query, where,
 } from 'firebase/firestore';
 import { connectFunctionsEmulator, getFunctions, httpsCallable } from 'firebase/functions';
 
@@ -193,6 +193,17 @@ describe('read rules', () => {
     assert.equal((await getDocs(roster)).size, 2);
     const others = query(collection(otherTeacher.fs, 'sessions'), where('teacherUid', '==', 'tteach'));
     assert.equal(await readable(getDocs(others)), false);
+  });
+
+  test("the family app's queries are allowed for the child's family and the child only", async () => {
+    const enrol = (fs, id) => query(collection(fs, `students/${id}/enrolments`), where('status', '==', 'active'));
+    const marks = (fs, id) => query(collection(fs, `students/${id}/attendance`), orderBy('date', 'desc'), limit(60));
+    assert.equal((await getDocs(enrol(guardianC.fs, ids.s1))).size, 1);
+    assert.equal((await getDocs(marks(guardianC.fs, ids.s1))).size, 1);
+    assert.equal((await getDocs(enrol(studentC.fs, ids.s1))).size, 1);
+    assert.equal((await getDocs(marks(studentC.fs, ids.s1))).size, 1);
+    assert.equal(await readable(getDocs(marks(otherGuardian.fs, ids.s1))), false);
+    assert.equal(await readable(getDocs(enrol(studentC.fs, ids.s2))), false);
   });
 
   test('nobody writes these records directly', async () => {

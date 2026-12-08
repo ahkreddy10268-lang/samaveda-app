@@ -41,5 +41,6 @@ class StudentHome extends StatelessWidget {
     data: data ?? dataFor(session),
     onSignOut: onSignOut,
     accountId: session.uid,
+    studentId: session.studentId,
   );
 }
