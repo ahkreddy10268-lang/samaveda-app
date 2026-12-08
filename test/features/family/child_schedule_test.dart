@@ -62,6 +62,8 @@ void main() {
     WidgetTester t,
   ) async {
     final SemanticsHandle h = t.ensureSemantics();
+    // Tall enough that the page needs no scrolling (Coming up adds cards).
+    setViewport(t, logical: const Size(412, 3000));
     final FakeFamily r = FakeFamily(classes: <Enrolment>[violin], marks: marks);
     await t.pumpWidget(page(r));
     await t.pumpAndSettle();
@@ -70,7 +72,6 @@ void main() {
     expect(find.text('Veer'), findsOneWidget);
     expect(find.text('Tue and Thu · 5:30 pm · 45 min'), findsOneWidget);
     expect(find.text('Kondapur Branch'), findsOneWidget);
-    await t.scrollUntilVisible(find.text('Attended'), 200);
     // December only: 2 attended (present + late), 1 late, 1 absent.
     Finder stat(String label) => find.descendant(
       of: find
@@ -81,7 +82,7 @@ void main() {
     expect(t.widget<Text>(stat('Attended').first).data, '2');
     expect(t.widget<Text>(stat('Late').first).data, '1');
     expect(t.widget<Text>(stat('Absent').first).data, '1');
-    await t.scrollUntilVisible(find.text('Thu 26 Nov'), 200);
+    expect(find.text('Thu 26 Nov'), findsOneWidget);
     expect(find.text('Thu 10 Dec'), findsOneWidget);
     h.dispose();
   });
@@ -176,7 +177,7 @@ void main() {
       await tapText(t, 'Schedule and attendance');
       expect(find.byType(ChildSchedule), findsOneWidget);
       expect(family.asked, <String>['s1']);
-      expect(find.text('Violin Beginners A'), findsOneWidget);
+      expect(find.text('Violin Beginners A'), findsWidgets);
     },
   );
 

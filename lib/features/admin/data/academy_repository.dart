@@ -119,6 +119,12 @@ class AcademyRepository {
     (_, Json d) => GuardianLink.fromJson(d),
   );
 
+  /// Make-up requests waiting for a decision, soonest class first.
+  Stream<List<MakeupRequest>> makeupRequests(ActiveSession s) => _list(
+    _scoped('makeupRequests', s).where('status', isEqualTo: 'requested'),
+    MakeupRequest.fromJson,
+  ).map((List<MakeupRequest> l) => l..sort((a, b) => a.date.compareTo(b.date)));
+
   // ----------------------------------------------------------------- writes
 
   Future<Json> _call(String name, Json data) async {
@@ -228,6 +234,17 @@ class AcademyRepository {
             'branchIds': branchIds,
           }))['link']
           as String?;
+
+  /// AE05: confirm or decline a make-up, with an optional note to the family.
+  Future<void> decideMakeup(
+    String requestId, {
+    required bool confirm,
+    String? note,
+  }) => _call('decideMakeup', <String, dynamic>{
+    'requestId': requestId,
+    'action': confirm ? 'confirm' : 'decline',
+    'note': note,
+  });
 
   Future<void> setDisabled(String uid, {required bool disabled}) => _call(
     'setAccountDisabled',

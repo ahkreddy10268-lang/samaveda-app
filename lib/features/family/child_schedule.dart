@@ -4,6 +4,7 @@ import '../admin/presentation/admin_common.dart' show branchName;
 import '../student/blueprint/bp_kit.dart';
 import '../teacher/blueprint/tp_classes.dart' show dayLabel, timeLabel;
 import '../teacher/blueprint/tp_kit.dart';
+import 'child_absence.dart';
 import 'family_repository.dart';
 
 const Map<String, String> _dayNames = <String, String>{
@@ -70,48 +71,83 @@ class ChildSchedule extends StatelessWidget {
           size: 30,
         ),
         const TpSection('Classes'),
-        StreamBuilder<List<Enrolment>>(
-          stream: repository.enrolments(studentId),
-          builder: (BuildContext context, AsyncSnapshot<List<Enrolment>> s) {
-            if (s.hasError) return _note(_loadError);
-            if (!s.hasData) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (s.data!.isEmpty) {
-              return _note(
-                forStudent
-                    ? 'No classes yet. The academy adds you to a class after admission.'
-                    : 'No classes yet. The academy adds $firstName to a class after admission.',
-              );
-            }
-            return Column(
-              children: <Widget>[
-                for (final Enrolment e in s.data!) ...<Widget>[
-                  BpCard(
-                    sand: true,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Text(e.name, style: Bp.serif(18)),
-                        const SizedBox(height: 6),
-                        Text(
-                          '${daysLabel(e.days)} · ${timeLabel(e.startTime)} · ${e.durationMin} min',
-                          style: Bp.sans(14),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${branchName(e.branchId)} Branch',
-                          style: Bp.sans(13, color: Bp.muted),
-                        ),
-                      ],
+        _KeepAlive(
+          child: StreamBuilder<List<Enrolment>>(
+            stream: repository.enrolments(studentId),
+            builder: (BuildContext context, AsyncSnapshot<List<Enrolment>> s) {
+              if (s.hasError) return _note(_loadError);
+              if (!s.hasData) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (s.data!.isEmpty) {
+                return _note(
+                  forStudent
+                      ? 'No classes yet. The academy adds you to a class after admission.'
+                      : 'No classes yet. The academy adds $firstName to a class after admission.',
+                );
+              }
+              return Column(
+                children: <Widget>[
+                  for (final Enrolment e in s.data!) ...<Widget>[
+                    BpCard(
+                      sand: true,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(e.name, style: Bp.serif(18)),
+                          const SizedBox(height: 6),
+                          Text(
+                            '${daysLabel(e.days)} · ${timeLabel(e.startTime)} · ${e.durationMin} min',
+                            style: Bp.sans(14),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${branchName(e.branchId)} Branch',
+                            style: Bp.sans(13, color: Bp.muted),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
+                    const SizedBox(height: 12),
+                  ],
+                  if (!forStudent)
+                    ComingUp(
+                      studentId: studentId,
+                      firstName: firstName,
+                      enrolments: s.data!,
+                      repository: repository,
+                      now: now,
+                    ),
                 ],
-              ],
-            );
-          },
+              );
+            },
+          ),
         ),
+        _KeepAlive(
+          child: StreamBuilder<List<Makeup>>(
+            stream: repository.makeups(studentId),
+            builder: (BuildContext context, AsyncSnapshot<List<Makeup>> m) =>
+                _attendance(context, now, month, m.data ?? const <Makeup>[]),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _attendance(
+    BuildContext context,
+    DateTime now,
+    String month,
+    List<Makeup> makeups,
+  ) {
+    final Set<String> asked = <String>{
+      for (final Makeup m in makeups)
+        if (m.status != 'declined') m.missedSessionId,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        MakeupList(makeups: makeups),
         StreamBuilder<List<AttendanceEntry>>(
           stream: repository.attendance(studentId),
           builder:
@@ -154,7 +190,23 @@ class ChildSchedule extends StatelessWidget {
                     if (all.isNotEmpty) ...<Widget>[
                       const TpSection('Recent classes'),
                       for (final AttendanceEntry a in all.take(10)) ...<Widget>[
-                        _Recent(entry: a),
+                        _Recent(
+                          entry: a,
+                          onMakeup:
+                              forStudent ||
+                                  a.status != 'absent' ||
+                                  asked.contains(a.sessionId)
+                              ? null
+                              : () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => MakeupPage(
+                                      studentId: studentId,
+                                      missed: a,
+                                      repository: repository,
+                                    ),
+                                  ),
+                                ),
+                        ),
                         const SizedBox(height: 8),
                       ],
                     ],
@@ -195,8 +247,9 @@ class _Stat extends StatelessWidget {
 }
 
 class _Recent extends StatelessWidget {
-  const _Recent({required this.entry});
+  const _Recent({required this.entry, this.onMakeup});
   final AttendanceEntry entry;
+  final VoidCallback? onMakeup;
 
   @override
   Widget build(BuildContext context) {
@@ -205,22 +258,57 @@ class _Recent extends StatelessWidget {
       'late' => ('Late', Bp.goldInk, Bp.white),
       _ => ('Present', Bp.success, Bp.successFill),
     };
+    final VoidCallback? makeup = onMakeup;
     return BpCard(
       sand: true,
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(dayLabel(entry.date), style: Bp.sans(15, weight: Bp.semi)),
-                Text(entry.name, style: Bp.sans(13, color: Bp.muted)),
-              ],
-            ),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      dayLabel(entry.date),
+                      style: Bp.sans(15, weight: Bp.semi),
+                    ),
+                    Text(entry.name, style: Bp.sans(13, color: Bp.muted)),
+                  ],
+                ),
+              ),
+              TpPill(label, color: color, fill: fill),
+            ],
           ),
-          TpPill(label, color: color, fill: fill),
+          if (makeup != null) ...<Widget>[
+            const SizedBox(height: 10),
+            BpButton('Ask for a make-up', outlined: true, onPressed: makeup),
+          ],
         ],
       ),
     );
+  }
+}
+
+/// Keeps a stream section alive when the page's lazy list scrolls it away,
+/// so coming back doesn't listen to the same stream twice.
+class _KeepAlive extends StatefulWidget {
+  const _KeepAlive({required this.child});
+  final Widget child;
+
+  @override
+  State<_KeepAlive> createState() => _KeepAliveState();
+}
+
+class _KeepAliveState extends State<_KeepAlive>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }

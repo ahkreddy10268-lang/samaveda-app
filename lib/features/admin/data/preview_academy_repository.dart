@@ -152,6 +152,17 @@ class PreviewAcademyRepository implements AcademyRepository {
   @override
   Stream<List<AuditEntry>> audit() => Stream.value(const <AuditEntry>[]);
 
+  @override
+  Stream<List<MakeupRequest>> makeupRequests(ActiveSession s) =>
+      Stream.value(const <MakeupRequest>[]);
+
+  @override
+  Future<void> decideMakeup(
+    String requestId, {
+    required bool confirm,
+    String? note,
+  }) => Future<void>.error(readOnly);
+
   // ------------------------------------------------- writes: always refused
 
   @override

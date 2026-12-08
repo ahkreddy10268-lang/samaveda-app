@@ -266,3 +266,39 @@ class AuditEntry {
   final String targetId;
   final DateTime? at;
 }
+
+/// A family's make-up class request waiting for the branch (AE04/AE05).
+@immutable
+class MakeupRequest {
+  const MakeupRequest({
+    required this.id,
+    required this.studentName,
+    required this.branchId,
+    required this.className,
+    required this.date,
+    required this.startTime,
+    required this.missedDate,
+  });
+
+  factory MakeupRequest.fromJson(String id, Json d) => MakeupRequest(
+    id: id,
+    studentName: d['studentName'] as String? ?? 'Student',
+    branchId: d['branchId'] as String? ?? '',
+    className: d['className'] as String? ?? 'Class',
+    date: d['date'] as String? ?? '',
+    startTime: d['startTime'] as String? ?? '',
+    missedDate: d['missedDate'] as String? ?? '',
+  );
+
+  final String id;
+  final String studentName;
+  final String branchId;
+  final String className;
+
+  /// The make-up class, YYYY-MM-DD and HH:MM.
+  final String date;
+  final String startTime;
+
+  /// The class the student missed.
+  final String missedDate;
+}

@@ -116,6 +116,19 @@ class FakeRepo implements AcademyRepository {
   Stream<List<StaffRecord>> staff() => Stream.value(const <StaffRecord>[]);
   @override
   Stream<List<AuditEntry>> audit() => Stream.value(const <AuditEntry>[]);
+  List<MakeupRequest> makeupList = <MakeupRequest>[];
+  @override
+  Stream<List<MakeupRequest>> makeupRequests(ActiveSession s) =>
+      Stream.value(makeupList);
+  @override
+  Future<void> decideMakeup(
+    String requestId, {
+    required bool confirm,
+    String? note,
+  }) => _write(
+    'makeup $requestId ${confirm ? 'confirm' : 'decline'} $note',
+    null,
+  );
   @override
   Future<String> createStudent({
     required String firstName,

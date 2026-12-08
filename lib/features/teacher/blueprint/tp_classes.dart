@@ -118,6 +118,24 @@ class ClassSessionRow extends StatelessWidget {
                   '${s.studentIds.length == 1 ? 'student' : 'students'}',
                   style: Bp.sans(13),
                 ),
+                for (final ClassNotice n in s.notices.values) ...<Widget>[
+                  const SizedBox(height: 6),
+                  Text(
+                    '${n.name}: ${n.label}',
+                    style: Bp.sans(
+                      13,
+                      weight: Bp.semi,
+                      color: n.absent ? Bp.danger : Bp.goldInk,
+                    ),
+                  ),
+                ],
+                for (final String name in s.makeupNames.values) ...<Widget>[
+                  const SizedBox(height: 6),
+                  Text(
+                    '$name: joining for a make-up',
+                    style: Bp.sans(13, color: Bp.muted),
+                  ),
+                ],
                 const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
@@ -180,8 +198,12 @@ class _MarkAttendanceState extends State<MarkAttendance> {
   @override
   void initState() {
     super.initState();
+    // Parents' notices set the starting mark; the teacher can still change it.
     for (final String id in widget.session.studentIds) {
-      _marks[id] = Mark.present;
+      final ClassNotice? n = widget.session.notices[id];
+      _marks[id] = n == null
+          ? Mark.present
+          : (n.absent ? Mark.absent : Mark.late);
     }
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
@@ -244,7 +266,9 @@ class _MarkAttendanceState extends State<MarkAttendance> {
         ),
         const SizedBox(height: 12),
         Text(
-          'Everyone starts as present. Tap to change.',
+          s.notices.isEmpty
+              ? 'Everyone starts as present. Tap to change.'
+              : "Everyone starts as present, except parents' notices. Tap to change.",
           style: Bp.sans(14, color: Bp.muted),
         ),
         if (_error case final String e) ...<Widget>[
@@ -268,7 +292,11 @@ class _MarkAttendanceState extends State<MarkAttendance> {
           ),
         for (final String id in s.studentIds) ...<Widget>[
           _MarkRow(
-            name: names[id]?.name ?? 'Student',
+            name:
+                names[id]?.name ??
+                s.makeupNames[id] ??
+                s.notices[id]?.name ??
+                'Student',
             mark: _marks[id] ?? Mark.present,
             onChanged: _saving
                 ? null

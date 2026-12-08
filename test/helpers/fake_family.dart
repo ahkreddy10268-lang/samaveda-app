@@ -9,14 +9,24 @@ class FakeFamily implements FamilyRepository {
     this.tasks = const <PracticeTask>[],
     this.logs = const <PracticeLog>[],
     this.notes = const <Observation>[],
+    this.slots = const <MakeupSlot>[],
+    List<AbsenceNote>? absent,
+    List<Makeup>? makeupList,
     this.fail = false,
-  });
+  }) : absent = absent ?? <AbsenceNote>[],
+       makeupList = makeupList ?? <Makeup>[];
 
   final List<Enrolment> classes;
   final List<AttendanceEntry> marks;
   final List<PracticeTask> tasks;
   final List<PracticeLog> logs;
   final List<Observation> notes;
+  final List<MakeupSlot> slots;
+  final List<AbsenceNote> absent;
+  final List<Makeup> makeupList;
+
+  /// Calls to the write functions, e.g. `reportAbsence s1 unwell true`.
+  final List<String> calls = <String>[];
   final bool fail;
 
   /// Student ids asked about, in order.
@@ -57,4 +67,36 @@ class FakeFamily implements FamilyRepository {
     if (offline) throw const AcademyFailure('offline', code: 'unavailable');
     sent.add((start, minutes));
   }
+
+  @override
+  Stream<List<AbsenceNote>> absences(String id) => _v(absent);
+
+  @override
+  Stream<List<Makeup>> makeups(String id) => _v(makeupList);
+
+  @override
+  Future<void> reportAbsence({
+    required String studentId,
+    required String sessionId,
+    AbsenceReason? reason,
+    bool wantsMakeup = false,
+  }) async {
+    if (offline) throw const AcademyFailure('offline', code: 'unavailable');
+    calls.add('reportAbsence $sessionId ${reason?.name} $wantsMakeup');
+  }
+
+  @override
+  Future<void> undoAbsence(String studentId, String sessionId) async =>
+      calls.add('undoAbsence $sessionId');
+
+  @override
+  Future<void> reportLate(String studentId, String sessionId, int m) async =>
+      calls.add('reportLate $sessionId $m');
+
+  @override
+  Future<List<MakeupSlot>> makeupSlots(String s, String missed) async => slots;
+
+  @override
+  Future<void> requestMakeup(String s, String missed, String session) async =>
+      calls.add('requestMakeup $missed $session');
 }

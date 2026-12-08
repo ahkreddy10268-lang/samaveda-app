@@ -34,6 +34,8 @@ class ClassSession {
     required this.branchId,
     required this.studentIds,
     this.done = false,
+    this.notices = const <String, ClassNotice>{},
+    this.makeupNames = const <String, String>{},
   });
 
   factory ClassSession.fromJson(String id, Json d) => ClassSession(
@@ -50,6 +52,19 @@ class ClassSession {
         if (s is String) s,
     ],
     done: d['status'] == 'done',
+    notices: <String, ClassNotice>{
+      for (final MapEntry<String, dynamic> e
+          in (d['notices'] as Map<String, dynamic>? ?? <String, dynamic>{})
+              .entries)
+        if (e.value is Map<String, dynamic>)
+          e.key: ClassNotice.fromJson(e.value as Map<String, dynamic>),
+    },
+    makeupNames: <String, String>{
+      for (final MapEntry<String, dynamic> e
+          in (d['makeupNames'] as Map<String, dynamic>? ?? <String, dynamic>{})
+              .entries)
+        if (e.value is String) e.key: e.value as String,
+    },
   );
 
   final String id;
@@ -68,11 +83,47 @@ class ClassSession {
   /// Attendance has been marked.
   final bool done;
 
+  /// Absence and running-late notices from parents, by student id (PE03/PE04).
+  final Map<String, ClassNotice> notices;
+
+  /// Students joining for a make-up class, by id → name (AE05).
+  final Map<String, String> makeupNames;
+
   /// The class has started or is in the past (attendance can be marked).
   bool hasStarted(DateTime now) {
     final DateTime start = DateTime.parse('${date}T$startTime:00');
     return !now.isBefore(start.subtract(const Duration(minutes: 15)));
   }
+}
+
+/// A parent's notice for one class: absent (with a reason) or running late.
+@immutable
+class ClassNotice {
+  const ClassNotice({
+    required this.absent,
+    required this.name,
+    this.reason,
+    this.minutes,
+  });
+
+  factory ClassNotice.fromJson(Json d) => ClassNotice(
+    absent: d['kind'] == 'absent',
+    name: d['name'] as String? ?? 'Student',
+    reason: d['reason'] as String?,
+    minutes: (d['minutes'] as num?)?.toInt(),
+  );
+
+  final bool absent;
+  final String name;
+
+  /// unwell · travelling · exams · other.
+  final String? reason;
+  final int? minutes;
+
+  /// "Not coming · unwell", "10 min late".
+  String get label => absent
+      ? (reason == null ? 'Not coming' : 'Not coming · $reason')
+      : '${minutes ?? 0} min late';
 }
 
 /// A student on a class roster.

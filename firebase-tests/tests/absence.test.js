@@ -2,7 +2,7 @@
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deleteApp } from 'firebase/app';
-import { collection, doc, getDoc, getDocs } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
 import { client, db, readable, rejects, seedClass, today } from './helpers.js';
 
 const plus = (days) => new Date(Date.now() + 330 * 60000 + days * 86400000).toISOString().slice(0, 10);
@@ -119,5 +119,17 @@ describe('make-ups', () => {
     assert.equal(m.status, 'declined');
     assert.equal(m.note, 'Please try Saturday.');
     await deleteApp(ravi.app);
+  });
+});
+
+describe("the app's list queries", () => {
+  test('family lists, staff queue', async () => {
+    const id = cls.ids[0];
+    assert.equal(await readable(getDocs(collection(parent.fs, `students/${id}/absences`))), true);
+    assert.equal(await readable(getDocs(query(collection(asha.fs, `students/${id}/makeups`), orderBy('createdAt', 'desc'), limit(20)))), true);
+    const queue = (c, branches) => getDocs(query(collection(c.fs, 'makeupRequests'), where('branchId', 'in', branches), where('status', '==', 'requested')));
+    assert.equal(await readable(queue(staff, ['gachibowli'])), true);
+    assert.equal(await readable(queue(farStaff, ['miyapur'])), true);
+    assert.equal(await readable(queue(farStaff, ['gachibowli'])), false);
   });
 });

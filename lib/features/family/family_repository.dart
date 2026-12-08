@@ -180,6 +180,89 @@ class Observation {
   final String date;
 }
 
+/// Why a child will miss a class (PE03).
+enum AbsenceReason {
+  unwell('Unwell'),
+  travelling('Travelling'),
+  exams('Exams'),
+  other('Other');
+
+  const AbsenceReason(this.label);
+  final String label;
+}
+
+/// An absence the family reported (`students/{id}/absences/{sessionId}`).
+@immutable
+class AbsenceNote {
+  const AbsenceNote({required this.sessionId, required this.wantsMakeup});
+
+  factory AbsenceNote.fromJson(String id, Json d) =>
+      AbsenceNote(sessionId: id, wantsMakeup: d['wantsMakeup'] == true);
+
+  final String sessionId;
+  final bool wantsMakeup;
+}
+
+/// A make-up class request (`students/{id}/makeups/{missedSessionId}`).
+@immutable
+class Makeup {
+  const Makeup({
+    required this.missedSessionId,
+    required this.missedDate,
+    required this.date,
+    required this.startTime,
+    required this.className,
+    required this.status,
+    this.note,
+  });
+
+  factory Makeup.fromJson(String id, Json d) => Makeup(
+    missedSessionId: id,
+    missedDate: d['missedDate'] as String? ?? '',
+    date: d['date'] as String? ?? '',
+    startTime: d['startTime'] as String? ?? '',
+    className: d['className'] as String? ?? 'Class',
+    status: d['status'] as String? ?? 'requested',
+    note: d['note'] as String?,
+  );
+
+  final String missedSessionId;
+  final String missedDate;
+  final String date;
+  final String startTime;
+  final String className;
+
+  /// requested · confirmed · declined.
+  final String status;
+  final String? note;
+}
+
+/// An open place in another class of the same course (PE07).
+@immutable
+class MakeupSlot {
+  const MakeupSlot({
+    required this.sessionId,
+    required this.date,
+    required this.startTime,
+    required this.name,
+    required this.placesLeft,
+  });
+
+  factory MakeupSlot.fromJson(Map<Object?, Object?> d) => MakeupSlot(
+    sessionId: d['sessionId'] as String? ?? '',
+    date: d['date'] as String? ?? '',
+    startTime: d['startTime'] as String? ?? '',
+    name: d['name'] as String? ?? 'Class',
+    placesLeft: (d['placesLeft'] as num?)?.toInt() ?? 0,
+  );
+
+  final String sessionId;
+  final String date;
+  final String startTime;
+  final String name;
+  final int placesLeft;
+}
+
 /// Reads a parent or student may make about one child. Security rules allow
 /// only the child's own family, the child, their teachers and staff.
 abstract interface class FamilyRepository {
@@ -203,6 +286,39 @@ abstract interface class FamilyRepository {
     required int minutes,
     String source = 'timer',
   });
+
+  /// Absences reported for upcoming classes.
+  Stream<List<AbsenceNote>> absences(String studentId);
+
+  /// Make-up requests, newest first.
+  Stream<List<Makeup>> makeups(String studentId);
+
+  /// PE03. [sessionId] is `${batchId}_${date}`.
+  Future<void> reportAbsence({
+    required String studentId,
+    required String sessionId,
+    AbsenceReason? reason,
+    bool wantsMakeup = false,
+  });
+
+  /// PE05: within 10 seconds of reporting.
+  Future<void> undoAbsence(String studentId, String sessionId);
+
+  /// PE04: today's class only; [minutes] is 5, 10, 15 or 20.
+  Future<void> reportLate(String studentId, String sessionId, int minutes);
+
+  /// PE07: open places for a make-up of [missedSessionId].
+  Future<List<MakeupSlot>> makeupSlots(
+    String studentId,
+    String missedSessionId,
+  );
+
+  /// PE08: asks the branch for [sessionId] in place of [missedSessionId].
+  Future<void> requestMakeup(
+    String studentId,
+    String missedSessionId,
+    String sessionId,
+  );
 }
 
 class FirestoreFamilyRepository implements FamilyRepository {
@@ -256,15 +372,87 @@ class FirestoreFamilyRepository implements FamilyRepository {
     required DateTime start,
     required int minutes,
     String source = 'timer',
-  }) async {
+  }) => _call('logPractice', <String, dynamic>{
+    'startMs': start.millisecondsSinceEpoch,
+    'minutes': minutes,
+    'source': source,
+  });
+
+  @override
+  Stream<List<AbsenceNote>> absences(String studentId) => _list(
+    _db.collection('students/$studentId/absences'),
+    AbsenceNote.fromJson,
+  );
+
+  @override
+  Stream<List<Makeup>> makeups(String studentId) => _list(
+    _db
+        .collection('students/$studentId/makeups')
+        .orderBy('createdAt', descending: true)
+        .limit(20),
+    Makeup.fromJson,
+  );
+
+  @override
+  Future<void> reportAbsence({
+    required String studentId,
+    required String sessionId,
+    AbsenceReason? reason,
+    bool wantsMakeup = false,
+  }) => _call('reportAbsence', <String, dynamic>{
+    'studentId': studentId,
+    'sessionId': sessionId,
+    'reason': reason?.name,
+    'wantsMakeup': wantsMakeup,
+  });
+
+  @override
+  Future<void> undoAbsence(String studentId, String sessionId) => _call(
+    'undoAbsence',
+    <String, dynamic>{'studentId': studentId, 'sessionId': sessionId},
+  );
+
+  @override
+  Future<void> reportLate(String studentId, String sessionId, int minutes) =>
+      _call('reportLate', <String, dynamic>{
+        'studentId': studentId,
+        'sessionId': sessionId,
+        'minutes': minutes,
+      });
+
+  @override
+  Future<List<MakeupSlot>> makeupSlots(
+    String studentId,
+    String missedSessionId,
+  ) async {
+    final Object? r = await _call('listMakeupSlots', <String, dynamic>{
+      'studentId': studentId,
+      'missedSessionId': missedSessionId,
+    });
+    final Object? slots = r is Map ? r['slots'] : null;
+    return <MakeupSlot>[
+      for (final Object? x in (slots as List<Object?>? ?? <Object?>[]))
+        if (x is Map) MakeupSlot.fromJson(x),
+    ];
+  }
+
+  @override
+  Future<void> requestMakeup(
+    String studentId,
+    String missedSessionId,
+    String sessionId,
+  ) => _call('requestMakeup', <String, dynamic>{
+    'studentId': studentId,
+    'missedSessionId': missedSessionId,
+    'sessionId': sessionId,
+  });
+
+  Future<Object?> _call(String name, Map<String, dynamic> data) async {
     try {
-      await (_fn ?? Backend.functions).httpsCallable('logPractice').call(
-        <String, dynamic>{
-          'startMs': start.millisecondsSinceEpoch,
-          'minutes': minutes,
-          'source': source,
-        },
-      );
+      final HttpsCallableResult<Object?> r = await (_fn ?? Backend.functions)
+          .httpsCallable(name)
+          .call<Object?>(data);
+      return r.data;
     } on FirebaseFunctionsException catch (e) {
       throw AcademyFailure(e.message ?? 'Something went wrong.', code: e.code);
     } catch (e) {

@@ -18,6 +18,7 @@ import '../data/academy_records.dart';
 import '../data/academy_repository.dart';
 import 'admin_admissions.dart';
 import 'admin_common.dart';
+import 'admin_makeups.dart';
 import 'admin_people.dart';
 import 'admin_setup.dart';
 import 'admin_staff.dart';
@@ -262,6 +263,25 @@ class _HomeTab extends StatelessWidget {
         HomeSection(
           title: 'Quick actions',
           children: <Widget>[
+            StreamBuilder<List<MakeupRequest>>(
+              stream: repo.makeupRequests(s),
+              builder:
+                  (
+                    BuildContext context,
+                    AsyncSnapshot<List<MakeupRequest>> m,
+                  ) => NavRow(
+                    icon: Icons.event_repeat_outlined,
+                    title: 'Make-up requests',
+                    subtitle: switch (m.data?.length) {
+                      null => 'Families asking for another class time',
+                      0 => 'None waiting',
+                      1 => '1 waiting for a decision',
+                      final int n => '$n waiting for a decision',
+                    },
+                    onTap: () =>
+                        openPage(context, MakeupRequestsScreen(ctx: ctx)),
+                  ),
+            ),
             NavRow(
               icon: Icons.person_add_alt_outlined,
               title: 'Add a student',
