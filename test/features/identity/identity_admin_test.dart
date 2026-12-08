@@ -243,17 +243,19 @@ void main() {
       expect(find.byType(GuardianHome), findsOneWidget);
       expect(find.text('Asha Test'), findsOneWidget);
       expect(find.text('Other Child'), findsNothing);
-      await tester.tap(find.text('Profile').last);
+      await tester.tap(find.text('Account').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Settings'));
-      await tester.pumpAndSettle();
-      final Finder signOut = find.text('Sign Out');
-      await tester.scrollUntilVisible(signOut, 300);
+      final Finder signOut = find.text('Sign out');
+      await tester.scrollUntilVisible(
+        signOut,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(signOut);
       await tester.pumpAndSettle();
-      expect(find.text('Sign Out?'), findsOneWidget);
+      expect(find.text('Sign out?'), findsOneWidget);
       expect(identity.calls, isNot(contains('signOut')));
-      await tester.tap(find.text('Sign Out').last);
+      await tester.tap(find.text('Sign out').last);
       await tester.pumpAndSettle();
       expect(identity.calls, contains('signOut'));
     });

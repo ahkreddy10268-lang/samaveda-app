@@ -248,6 +248,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
     final ParentScope scope = ParentScope.of(context);
     final ParentSample? s = scope.sample;
     return TpPage(
+      back: true, // opened from the child profile (D85)
       children: <Widget>[
         Semantics(header: true, child: Text('Attendance', style: Bp.serif(32))),
         if (s == null) ...<Widget>[

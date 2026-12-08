@@ -137,7 +137,8 @@ void main() {
       ),
       parentTabs,
     );
-    expect(n, greaterThan(60));
+    // Four canonical tab roots (D85); the archived Dashboard had more.
+    expect(n, greaterThan(30));
   });
 
   testWidgets('Admin: every control on every tab works', (tester) async {

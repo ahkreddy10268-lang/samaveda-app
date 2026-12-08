@@ -18,13 +18,12 @@ const ActiveSession parent = ActiveSession(
   label: '+919800000101',
 );
 
-/// The Figma bottom navigation (D80).
+/// The canonical bottom navigation (P01–P07, D85).
 const List<String> parentTabs = <String>[
-  'Home',
-  'Progress',
-  'Schedule',
-  'Communication',
-  'Profile',
+  'Family',
+  'Hub',
+  'Discover',
+  'Account',
 ];
 
 const StudentRecord asha = StudentRecord(
@@ -125,53 +124,58 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('Figma navigation: Home, Progress, Schedule, Communication, '
-      'Profile', (tester) async {
+  Future<void> openChild(WidgetTester tester, String name) async {
+    await tester.tap(find.text(name).first);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('canonical navigation: Family, Hub, Discover, Account', (
+    tester,
+  ) async {
     await show(tester);
     for (final String t in parentTabs) {
       expect(find.text(t), findsWidgets);
     }
   });
 
-  testWidgets('no linked children: Dashboard Empty; linking is done by the '
-      'academy, never from the app', (tester) async {
+  testWidgets('no linked children: P02; linking is done by the academy, '
+      'never from the app', (tester) async {
     await show(tester);
-    expect(find.text('No Child Profile Linked'), findsOneWidget);
-    await tester.tap(find.text('Link Child Profile'));
-    await tester.pumpAndSettle();
-    expect(find.text('Linked by the academy'), findsOneWidget);
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Need help? Contact Academy'));
-    await tester.pumpAndSettle();
-    expect(find.text('Help & Support'), findsOneWidget);
-    expect(find.text('No Support Tickets'), findsOneWidget);
+    expect(find.text('No children linked yet'), findsOneWidget);
+    expect(find.textContaining('links your children'), findsOneWidget);
+    expect(find.byType(ButtonStyleButton), findsNothing);
   });
 
   testWidgets('real account: only linked children, no sample data, empty '
-      'states on every tab', (tester) async {
+      'states inside the child profile and Hub', (tester) async {
     repo.studentList = <StudentRecord>[asha, other];
     repo.linkList = const <GuardianLink>[
       GuardianLink(studentId: 's1', guardianId: 'g1', relationship: 'mother'),
     ];
     await show(tester);
     expect(find.text('Asha Testchild'), findsOneWidget);
+    expect(find.text('Gachibowli Branch · Vocal'), findsOneWidget);
     expect(find.textContaining('Other Family'), findsNothing);
     expect(find.textContaining('Priya'), findsNothing);
-    expect(find.text('No class scheduled yet'), findsOneWidget);
-    expect(find.text('Enter Live Classroom'), findsNothing);
 
-    await tab(tester, 'Progress');
-    expect(find.text('No progress shared yet'), findsOneWidget);
-    await tab(tester, 'Schedule');
+    await openChild(tester, 'Asha Testchild');
+    await tapText(tester, 'Schedule and attendance');
     expect(find.text('No Attendance Records'), findsOneWidget);
-    await tab(tester, 'Communication');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tapText(tester, "Asha's progress");
+    expect(find.text('No progress shared yet'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    await tab(tester, 'Hub');
     expect(find.text('No Messages'), findsOneWidget);
     await tester.tap(find.text('Message Teacher'));
     await tester.pumpAndSettle();
     await expectUnavailable(tester);
-
-    // Public Discover content stays reachable from the Parent app.
+    // Public Discover content stays reachable from the Hub.
     await tester.tap(find.text('View Announcements'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Back'), findsWidgets);
@@ -192,7 +196,7 @@ void main() {
     expect(d.sample, isNull);
   });
 
-  testWidgets('Profile: enrollment, link and consent stays disabled', (
+  testWidgets('child profile: consent stays disabled (P04, P09)', (
     tester,
   ) async {
     repo.studentList = <StudentRecord>[asha];
@@ -200,10 +204,9 @@ void main() {
       GuardianLink(studentId: 's1', guardianId: 'g1', relationship: 'mother'),
     ];
     await show(tester);
-    await tab(tester, 'Profile');
-    expect(find.text('Child Profile'), findsOneWidget);
+    await openChild(tester, 'Asha Testchild');
+    expect(find.text('Gachibowli Branch'), findsOneWidget);
     expect(find.text('Vocal'), findsOneWidget);
-    expect(find.text('Mother'), findsOneWidget);
     await tapText(tester, 'Not requested yet');
     expect(find.byType(ConsentLayoutScreen), findsOneWidget);
     final Finder give = find.ancestor(
@@ -213,55 +216,39 @@ void main() {
     expect(tester.widget<ButtonStyleButton>(give).onPressed, isNull);
   });
 
-  testWidgets('two children: switch through the family sheet and dialog', (
-    tester,
-  ) async {
+  testWidgets('two children: each profile shows that child', (tester) async {
     repo.studentList = <StudentRecord>[asha, veer];
     await show(tester);
     expect(find.text('Asha Testchild'), findsOneWidget);
-    await tester.tap(find.text('Asha Testchild'));
-    await tester.pumpAndSettle();
-    expect(find.text('Your Family'), findsOneWidget);
-    await tester.tap(find.text('Veer Testchild'));
-    await tester.pumpAndSettle();
-    expect(find.text('Switch to Veer?'), findsOneWidget);
-    await tester.tap(find.text('Switch to Veer'));
-    await tester.pumpAndSettle();
-    expect(find.text('Veer Testchild'), findsOneWidget);
-    expect(find.text('Asha Testchild'), findsNothing);
-    await tab(tester, 'Progress');
+    await openChild(tester, 'Veer Testchild');
+    expect(find.text('Kondapur Branch'), findsOneWidget);
+    await tapText(tester, "Veer's progress");
     expect(find.text("Veer's Progress"), findsOneWidget);
   });
 
   testWidgets('fees: honest empty state, no payment offered', (tester) async {
     repo.studentList = <StudentRecord>[asha];
     await show(tester);
-    await tapText(tester, 'Fees');
+    await tab(tester, 'Account');
+    await tapText(tester, 'Fees and receipts');
     expect(find.text('Fee details not in the app yet'), findsOneWidget);
     expect(find.text('Pay Now'), findsNothing);
   });
 
-  testWidgets('settings: preferences are not faked; sign out asks first', (
+  testWidgets('account: who is signed in; sign out asks first (P08)', (
     tester,
   ) async {
     repo.studentList = <StudentRecord>[asha];
     await show(tester);
-    await tab(tester, 'Profile');
-    await tester.tap(find.byTooltip('Settings'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('+919800000101'), findsOneWidget);
-    await tester.tap(find.byType(Switch).at(1));
-    await tester.pumpAndSettle();
-    await expectUnavailable(tester);
-
-    await tapText(tester, 'Sign Out');
-    expect(find.text('Sign Out?'), findsOneWidget);
+    await tab(tester, 'Account');
+    expect(find.textContaining('9800000101'), findsWidgets);
+    await tapText(tester, 'Sign out');
+    expect(find.text('Sign out?'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(signOuts, 0);
-    await tester.tap(find.text('Sign Out'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Sign Out').last);
+    await tapText(tester, 'Sign out');
+    await tester.tap(find.text('Sign out').last);
     await tester.pumpAndSettle();
     expect(signOuts, 1);
   });
@@ -296,26 +283,17 @@ void main() {
   });
 
   group('preview (Figma sample, debug only)', () {
-    testWidgets('dashboard follows the frame; joining a class never fakes '
-        'success', (tester) async {
+    testWidgets('family lists the sample children', (tester) async {
       await show(tester, data: ParentData.preview);
-      expect(find.textContaining('Priya'), findsOneWidget);
       expect(find.text('Ananya Sharma'), findsOneWidget);
-      expect(find.text('Vocal Intermediate Group B'), findsOneWidget);
-      await tester.tap(find.text('Enter Live Classroom'));
-      await tester.pumpAndSettle();
-      expect(find.text('Join Live Classroom?'), findsOneWidget);
-      await tester.tap(find.text('Join Now'));
-      await tester.pumpAndSettle();
-      await expectUnavailable(tester);
+      expect(find.text('Arjun Sharma'), findsOneWidget);
     });
 
     testWidgets('payment is never simulated', (tester) async {
       await show(tester, data: ParentData.preview);
-      await tapText(tester, 'Fee Due - Aug 15');
-      expect(find.text('Action Required'), findsOneWidget);
-      await tester.tap(find.text('Pay Now'));
-      await tester.pumpAndSettle();
+      await tab(tester, 'Account');
+      await tapText(tester, 'Fees and receipts');
+      await tapText(tester, 'Pay Now');
       await expectUnavailable(tester);
     });
 
@@ -323,7 +301,8 @@ void main() {
       tester,
     ) async {
       await show(tester, data: ParentData.preview);
-      await tab(tester, 'Schedule');
+      await openChild(tester, 'Ananya Sharma');
+      await tapText(tester, 'Schedule and attendance');
       await tapText(tester, 'Request Leave');
       expect(find.text('Submit Request'), findsOneWidget);
       await tester.tap(find.text('Submit Request'));
@@ -343,7 +322,7 @@ void main() {
       tester,
     ) async {
       await show(tester, data: ParentData.preview);
-      await tab(tester, 'Communication');
+      await tab(tester, 'Hub');
       await tester.tap(find.text('Message').first);
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Namaste Guru ji');
@@ -358,13 +337,8 @@ void main() {
     testWidgets('second child shows empty modules, not the first child\'s '
         'sample', (tester) async {
       await show(tester, data: ParentData.preview);
-      await tester.tap(find.text('Ananya Sharma'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Arjun Sharma'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Switch to Arjun'));
-      await tester.pumpAndSettle();
-      await tab(tester, 'Schedule');
+      await openChild(tester, 'Arjun Sharma');
+      await tapText(tester, 'Schedule and attendance');
       expect(find.text('No Attendance Records'), findsOneWidget);
     });
   });
@@ -404,6 +378,11 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: '$t ${data != null}');
       }
+      await tester.tap(find.text('Family').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(InkWell).first);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull, reason: 'profile ${data != null}');
     }
   });
 }

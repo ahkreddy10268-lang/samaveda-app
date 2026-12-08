@@ -1,0 +1,256 @@
+import 'package:flutter/scheduler.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/brand_page.dart';
+import '../../../core/widgets/detail_page.dart';
+import '../../../core/widgets/nav_row.dart';
+import '../../../core/widgets/pending_feature_card.dart';
+import '../../../core/widgets/section_header.dart';
+import '../../discover/discover_routes.dart';
+import '../../identity/domain/session.dart';
+import '../../identity/presentation/account_tab.dart';
+import '../blueprint/parent_data.dart';
+import '../blueprint/pp_child.dart';
+import '../blueprint/pp_comms.dart';
+import '../blueprint/pp_learning.dart';
+import '../blueprint/pp_schedule.dart';
+import '../blueprint/pp_shell.dart';
+import 'child_profile_screen.dart';
+import 'guardian_widgets.dart';
+
+/// Figma P01 "My Family" (`12704:1808`) and P02 "none linked"
+/// (`12704:1872`): the children the academy linked to this guardian.
+class FamilyTab extends StatelessWidget {
+  const FamilyTab({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final ParentScope scope = ParentScope.of(context);
+    final List<ParentChild> kids = scope.data.children;
+    return BrandPage(
+      title: 'My Family',
+      subtitle: 'Your children at SaMaVeDa Music Academy',
+      children: <Widget>[
+        const SizedBox(height: AppSpace.xl),
+        if (kids.isEmpty)
+          const BrandEmptyState(
+            icon: Icons.family_restroom_outlined,
+            title: 'No children linked yet',
+            message:
+                'The academy links your children to your account at '
+                'admission. Once linked, they appear here.',
+          )
+        else ...<Widget>[
+          if (scope.data.synthetic) ...<Widget>[
+            const TestRecordNotice(),
+            const SizedBox(height: AppSpace.l),
+          ],
+          for (int i = 0; i < kids.length; i++)
+            _ChildCard(
+              child: kids[i],
+              onTap: () {
+                // The pages read the selected child from the shell scope,
+                // so open the profile once the shell has rebuilt.
+                scope.selectChild(i);
+                SchedulerBinding.instance.addPostFrameCallback(
+                  (_) => ppOpen(context, const ParentChildProfile()),
+                );
+              },
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+class _ChildCard extends StatelessWidget {
+  const _ChildCard({required this.child, required this.onTap});
+
+  final ParentChild child;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme text = Theme.of(context).textTheme;
+    final String line = '${child.branch} Branch · ${child.course}';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpace.m),
+      child: Semantics(
+        button: true,
+        label: '${child.name}, $line. Open profile',
+        excludeSemantics: true,
+        child: Material(
+          color: scheme.surfaceContainer,
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.xl),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpace.l),
+              child: Row(
+                children: <Widget>[
+                  InitialsDisc(name: child.firstName, size: 52),
+                  const SizedBox(width: AppSpace.l),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          child.name,
+                          style: text.titleMedium?.copyWith(fontSize: 20),
+                        ),
+                        const SizedBox(height: AppSpace.xs),
+                        Text(
+                          line,
+                          style: text.bodySmall?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Icon(Icons.chevron_right, color: scheme.primary),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Figma P03/P04 "Child profile" (`12704:1927`, `12704:1988`). The archived
+/// Schedule and Progress tabs now open from here (D85).
+class ParentChildProfile extends StatelessWidget {
+  const ParentChildProfile({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final ParentScope scope = ParentScope.of(context);
+    final ParentChild c = scope.current!;
+    return DetailPage(
+      title: c.name,
+      subtitle: '${c.branch} Branch',
+      children: <Widget>[
+        if (scope.data.synthetic) ...<Widget>[
+          const SizedBox(height: AppSpace.l),
+          const TestRecordNotice(),
+        ],
+        const SizedBox(height: AppSpace.xxl),
+        const SectionHeader(title: 'Classes'),
+        const SizedBox(height: AppSpace.m),
+        NavRow(
+          icon: Icons.music_note_outlined,
+          title: c.course,
+          subtitle: 'Course',
+          onTap: () => DiscoverRoutes.courses(context),
+        ),
+        NavRow(
+          icon: Icons.calendar_month_outlined,
+          title: 'Schedule and attendance',
+          subtitle: 'Class times and attendance',
+          onTap: () => ppOpen(context, const AttendanceScreen()),
+        ),
+        const SizedBox(height: AppSpace.xxl),
+        const SectionHeader(title: 'Musical Growth'),
+        const SizedBox(height: AppSpace.m),
+        NavRow(
+          icon: Icons.auto_graph_outlined,
+          title: "${c.firstName}'s progress",
+          subtitle: "The teacher's observations on each part of growth",
+          onTap: () => ppOpen(context, const LearningProgress()),
+        ),
+        const SizedBox(height: AppSpace.xxl),
+        const SectionHeader(title: 'Practice'),
+        const SizedBox(height: AppSpace.m),
+        NavRow(
+          icon: Icons.library_music_outlined,
+          title: 'Practice from the teacher',
+          subtitle: 'What ${c.firstName} should practise between classes',
+          onTap: () => ppOpen(context, const PracticeOverview()),
+        ),
+        const SizedBox(height: AppSpace.xxl),
+        const SectionHeader(title: 'Your consent'),
+        const SizedBox(height: AppSpace.m),
+        _Consent(child: c),
+      ],
+    );
+  }
+}
+
+class _Consent extends StatelessWidget {
+  const _Consent({required this.child});
+
+  final ParentChild child;
+
+  @override
+  Widget build(BuildContext context) {
+    final String? r = child.relationship;
+    final String? version = child.consentVersion;
+    if (r == null) {
+      return const PendingFeatureCard(
+        icon: Icons.link_off_outlined,
+        title: 'Link details unavailable',
+        message: 'Ask the academy to check how you are linked to this child.',
+      );
+    }
+    if (version != null) {
+      return PendingFeatureCard(
+        icon: Icons.check_circle_outline,
+        title: 'Consent given',
+        message: 'Linked as $r. Form version $version.',
+      );
+    }
+    return NavRow(
+      icon: Icons.pending_outlined,
+      title: 'Not requested yet',
+      subtitle:
+          'Linked as $r. The academy will ask for your consent here once its '
+          'consent form is approved.',
+      onTap: () => ppOpen(
+        context,
+        ConsentLayoutScreen(childName: child.firstName, relationship: r),
+      ),
+    );
+  }
+}
+
+/// Figma P07 "Account" (`12704:2211`) with P08 sign-out confirm.
+class ParentAccountTab extends StatelessWidget {
+  const ParentAccountTab({super.key, required this.session});
+
+  final ActiveSession session;
+
+  @override
+  Widget build(BuildContext context) => AccountTab(
+    session: session,
+    roleLabel: 'Parent or guardian',
+    signOutMessage:
+        'You will return to the public app. Sign in again with your phone '
+        'number to see your family.',
+    onSignOut: ParentScope.of(context).onSignOut,
+    extra: <Widget>[
+      NavRow(
+        icon: Icons.notifications_none_outlined,
+        title: 'Notifications',
+        subtitle: 'Reminders, fee alerts, weekly digest',
+        onTap: () => ppOpen(context, const ParentNotifications()),
+      ),
+      NavRow(
+        icon: Icons.receipt_long_outlined,
+        title: 'Fees and receipts',
+        subtitle: 'What’s due and what you’ve paid',
+        onTap: () => ppOpen(context, const ParentFees()),
+      ),
+      NavRow(
+        icon: Icons.support_agent_outlined,
+        title: 'Help and support',
+        subtitle: 'Questions about classes or the app',
+        onTap: () => ppOpen(context, const ParentSupport()),
+      ),
+    ],
+  );
+}

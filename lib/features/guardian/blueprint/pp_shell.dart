@@ -1,14 +1,15 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../discover/discover_tab.dart';
+import '../../identity/domain/session.dart';
 import '../../student/blueprint/bp_kit.dart';
 import '../../teacher/blueprint/tp_kit.dart';
 import 'parent_data.dart';
-import 'pp_child.dart';
 import 'pp_comms.dart';
-import 'pp_home.dart';
 import 'pp_learning.dart';
 import 'pp_schedule.dart';
+import '../presentation/parent_tabs.dart';
 
 /// Data and actions for every Parent Experience screen.
 class ParentScope extends InheritedWidget {
@@ -49,9 +50,18 @@ class ParentScope extends InheritedWidget {
 void ppOpen(BuildContext context, Widget page) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
-/// Returns to the shell and shows [tab].
+/// Returns to the shell and shows [tab]. The archived tabs (negative ids)
+/// are pages inside the child profile now (D85), so they open as pages.
 void ppGo(BuildContext context, int tab) {
   final ParentScope scope = ParentScope.of(context);
+  if (tab < 0) {
+    if (scope.current == null) return;
+    return ppOpen(context, switch (tab) {
+      ParentShell.progress => const LearningProgress(),
+      ParentShell.schedule => const AttendanceScreen(),
+      _ => const ParentChildProfile(),
+    });
+  }
   Navigator.of(context).popUntil((Route<dynamic> r) => r.isFirst);
   scope.selectTab(tab);
 }
@@ -102,23 +112,34 @@ Future<void> ppSignOut(BuildContext context) async {
 /// Home · Progress · Schedule · Communication · Profile, the tab each frame
 /// highlights. Android Back on another tab returns Home.
 class ParentShell extends StatefulWidget {
-  const ParentShell({super.key, required this.data, required this.onSignOut});
+  const ParentShell({
+    super.key,
+    required this.session,
+    required this.data,
+    required this.onSignOut,
+  });
 
+  final ActiveSession session;
   final ParentData data;
   final VoidCallback onSignOut;
 
-  static const int home = 0;
-  static const int progress = 1;
-  static const int schedule = 2;
-  static const int communication = 3;
-  static const int profile = 4;
+  static const int family = 0;
+  static const int hub = 1;
+  static const int discover = 2;
+  static const int account = 3;
+
+  /// Archived tab names kept for the archived screens' links.
+  static const int home = family;
+  static const int communication = hub;
+  static const int progress = -1;
+  static const int schedule = -2;
+  static const int profile = -3;
 
   static const List<(IconData, String)> tabs = <(IconData, String)>[
-    (LucideIcons.house, 'Home'),
-    (LucideIcons.chartColumn, 'Progress'),
-    (LucideIcons.clock, 'Schedule'),
-    (LucideIcons.megaphone, 'Communication'),
-    (LucideIcons.user, 'Profile'),
+    (LucideIcons.users, 'Family'),
+    (LucideIcons.messagesSquare, 'Hub'),
+    (LucideIcons.compass, 'Discover'),
+    (LucideIcons.user, 'Account'),
   ];
 
   @override
@@ -153,12 +174,11 @@ class _ParentShellState extends State<ParentShell> {
           backgroundColor: Bp.canvas,
           body: IndexedStack(
             index: _index,
-            children: const <Widget>[
-              ParentDashboard(),
-              LearningProgress(),
-              AttendanceScreen(),
-              AcademyMessages(),
-              ChildProfile(),
+            children: <Widget>[
+              const FamilyTab(),
+              const AcademyMessages(),
+              const DiscoverTab(),
+              ParentAccountTab(session: widget.session),
             ],
           ),
           bottomNavigationBar: BpNavBar(

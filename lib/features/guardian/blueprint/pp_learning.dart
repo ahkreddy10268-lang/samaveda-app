@@ -80,6 +80,7 @@ class _LearningProgressState extends State<LearningProgress> {
     final ParentSample? s = scope.sample;
     final ParentChild? child = scope.current;
     return TpPage(
+      back: true, // opened from the child profile (D85)
       children: <Widget>[
         Semantics(
           header: true,
