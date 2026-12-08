@@ -22,7 +22,8 @@ class PracticeStore {
   final String _startKey;
   final String _logKey;
 
-  /// Longer sessions are saved only if the student confirms them.
+  /// Longer sessions are saved as timed only if the student confirms them;
+  /// otherwise the student enters the minutes or discards the session.
   static const Duration maxSession = Duration(hours: 3);
   static const int _keep = 100;
 
@@ -50,6 +51,9 @@ class PracticeStore {
     );
     await p.remove(_startKey);
   }
+
+  /// Drops the running session without saving it.
+  Future<void> discard() async => (await _prefs).remove(_startKey);
 
   /// Newest first.
   Future<List<PracticeSession>> sessions() async {

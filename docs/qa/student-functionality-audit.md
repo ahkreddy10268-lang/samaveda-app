@@ -14,7 +14,7 @@ Date: 2026-11-28. Scope: the Student app built from the Figma "AcademyOS — Stu
 - **How:** each control is tapped once, from a freshly opened page, and must raise no exception (crash, overflow or missing route).
 - **Deeper flows:** these have their own tests:
   - `blueprint_modules_test.dart`: no student route reaches a payment screen (static check), the fee notification has no payment buttons, and Me › Membership and fees is pending;
-  - `practice_test.dart`: the practice timer survives a restart, counts by stored start time, and caps sessions over 3 hours;
+  - `practice_test.dart`: the practice timer survives a restart, counts by stored start time, and for sessions over 3 hours asks for the minutes or discards;
   - module roots in preview and real mode;
   - no sample value in real mode.
 - **Large text:** the same file checks every root at 2× text on a 360 dp screen.

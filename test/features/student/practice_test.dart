@@ -96,7 +96,7 @@ void main() {
     sem.dispose();
   });
 
-  testWidgets('over 3 hours asks; declining saves 3 hours', (tester) async {
+  Future<void> overThreeHours(WidgetTester tester) async {
     DateTime now = DateTime(2026, 12, 8, 8);
     await pumpPractice(tester, () => now);
     await tester.tap(find.text('Start practice'));
@@ -106,8 +106,39 @@ void main() {
     await tester.tap(find.text('Stop practice'));
     await tester.pumpAndSettle();
     expect(find.text('Long practice session'), findsOneWidget);
-    await tester.tap(find.text('Save 3 hours'));
+    await tester.tap(find.text('No'));
     await tester.pumpAndSettle();
-    expect(find.text('Today: 180 min'), findsOneWidget);
+    expect(find.text('How long did you practise?'), findsOneWidget);
+  }
+
+  testWidgets('over 3 hours, declined: the entered minutes are saved', (
+    tester,
+  ) async {
+    await overThreeHours(tester);
+    await tester.enterText(find.byType(TextField), '181');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Enter a number of minutes from 1 to 180.'),
+      findsOneWidget,
+    );
+    await tester.enterText(find.byType(TextField), '45');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Today: 45 min'), findsOneWidget);
+    expect(find.text('Start practice'), findsOneWidget);
+    expect(await PracticeStore('a').runningSince(), isNull);
+  });
+
+  testWidgets('over 3 hours, declined: Discard session saves nothing', (
+    tester,
+  ) async {
+    await overThreeHours(tester);
+    await tester.tap(find.text('Discard session'));
+    await tester.pumpAndSettle();
+    expect(find.text('Today: 0 min'), findsOneWidget);
+    expect(find.text('Start practice'), findsOneWidget);
+    expect(await PracticeStore('a').runningSince(), isNull);
+    expect(await PracticeStore('a').sessions(), isEmpty);
   });
 }

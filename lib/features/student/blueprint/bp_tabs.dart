@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -401,13 +402,16 @@ class _PracticeTabState extends State<PracticeTab> with WidgetsBindingObserver {
         context,
         icon: LucideIcons.timer,
         title: 'Long practice session',
-        message:
-            'The timer ran for $ran. Did you practise that long? If you '
-            'forgot to stop it, save 3 hours instead.',
+        message: 'The timer ran for $ran. Did you practise that long?',
         confirm: 'Save $ran',
-        cancel: 'Save 3 hours',
+        cancel: 'No',
       );
-      if (!all) length = PracticeStore.maxSession;
+      if (!all) {
+        if (!mounted) return;
+        final int? minutes = await _askMinutes(context);
+        if (minutes == null) return _discard();
+        length = Duration(minutes: minutes);
+      }
     }
     if (!mounted) return;
     setState(() => _busy = true);
@@ -422,6 +426,19 @@ class _PracticeTabState extends State<PracticeTab> with WidgetsBindingObserver {
           '${PracticeStore.todayMinutes(_sessions, PracticeTab.clock())} minutes.',
         );
       }
+    } catch (_) {
+      _broken = true;
+    }
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _discard() async {
+    setState(() => _busy = true);
+    try {
+      await _store.discard();
+      _since = null;
+      _syncTick();
+      if (mounted) _announce('Practice session discarded');
     } catch (_) {
       _broken = true;
     }
@@ -582,4 +599,79 @@ class _PracticeTabState extends State<PracticeTab> with WidgetsBindingObserver {
       ],
     );
   }
+}
+
+/// "How long did you practise?": whole minutes, 1 to 180. Null discards.
+Future<int?> _askMinutes(BuildContext context) => showDialog<int>(
+  context: context,
+  barrierDismissible: false,
+  builder: (BuildContext ctx) => const _MinutesDialog(),
+);
+
+class _MinutesDialog extends StatefulWidget {
+  const _MinutesDialog();
+
+  @override
+  State<_MinutesDialog> createState() => _MinutesDialogState();
+}
+
+class _MinutesDialogState extends State<_MinutesDialog> {
+  final TextEditingController _text = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final int? m = int.tryParse(_text.text.trim());
+    if (m == null || m < 1 || m > 180) {
+      setState(() => _error = 'Enter a number of minutes from 1 to 180.');
+      return;
+    }
+    Navigator.pop(context, m);
+  }
+
+  @override
+  Widget build(BuildContext context) => Dialog(
+    backgroundColor: Bp.white,
+    insetPadding: const EdgeInsets.symmetric(horizontal: 32),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text('How long did you practise?', style: Bp.serif(20)),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _text,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            inputFormatters: <TextInputFormatter>[
+              FilteringTextInputFormatter.digitsOnly,
+            ],
+            onSubmitted: (_) => _save(),
+            decoration: InputDecoration(
+              labelText: 'Minutes (1 to 180)',
+              errorText: _error,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+          const SizedBox(height: 20),
+          BpButton('Save', onPressed: _save),
+          const SizedBox(height: 8),
+          BpButton(
+            'Discard session',
+            outlined: true,
+            color: Bp.danger,
+            onPressed: () => Navigator.pop(context),
+          ),
+        ],
+      ),
+    ),
+  );
 }
