@@ -553,14 +553,14 @@ class ParentSample {
         (
           'WORKSHOP',
           'Raga Exploration: Shankarabharanam',
-          'Guest teacher: Sri Vidyashankar',
+          'Guest teacher: Vocal teacher 3 (VT-03)',
           'Dec 8 • 10:00 AM — 1:00 PM',
           '12 seats left',
         ),
         (
           'MASTERCLASS',
           'Tala Mastery Masterclass',
-          'Vidwan K. Raghunath',
+          'Violin teacher 2 (VN-02)',
           'Jan 5 • 11:00 AM — 2:00 PM',
           '8 seats left',
         ),

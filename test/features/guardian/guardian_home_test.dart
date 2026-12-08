@@ -351,7 +351,7 @@ void main() {
     repo.studentList = <StudentRecord>[
       const StudentRecord(
         id: 's3',
-        firstName: 'Venkata Testparent One Narasimha',
+        firstName: 'Verylongfirstname Testparent One Middlename',
         lastName: 'Verylonglastname Testchild',
         branchId: 'nallagandla',
         courseIds: <String>['vocal', 'violin', 'keyboard'],

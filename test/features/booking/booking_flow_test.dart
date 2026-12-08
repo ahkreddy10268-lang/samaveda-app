@@ -142,8 +142,8 @@ Future<void> fillDetails(
 }) async {
   if (child) {
     await tapText(tester, 'My child');
-    await type(tester, 'Parent or guardian name', 'Testparent One Rao');
-    await type(tester, "Child's first name", 'Anika');
+    await type(tester, 'Parent or guardian name', 'Testparent Seven');
+    await type(tester, "Child's first name", 'Testchild');
   } else {
     await type(tester, 'Your name', 'Testparent Seven');
   }
@@ -181,7 +181,7 @@ void main() {
 
     test('names', () {
       expect(ContactValidation.name('Testparent Seven', field: 'x'), isNull);
-      expect(ContactValidation.name("D'Souza-Rao", field: 'x'), isNull);
+      expect(ContactValidation.name("O'Testparent-Seven", field: 'x'), isNull);
       expect(ContactValidation.name('', field: 'your name'), 'Enter your name');
       expect(ContactValidation.name('A', field: 'x'), isNotNull);
       expect(ContactValidation.name('R2D2', field: 'x'), isNotNull);
@@ -280,14 +280,14 @@ void main() {
       );
       await fillDetails(tester, child: true);
       expect(find.text('Learner'), findsOneWidget);
-      expect(find.text('Anika'), findsOneWidget);
+      expect(find.text('Testchild'), findsOneWidget);
       expect(find.text('Parent / guardian'), findsOneWidget);
-      expect(find.text('Testparent One Rao'), findsOneWidget);
+      expect(find.text('Testparent Seven'), findsOneWidget);
       await tapText(tester, BookingReviewScreen.sendLabel);
       final DemoRequest r = repo.sent.single;
       expect(r.bookingFor, BookingFor.myChild);
-      expect(r.learnerFirstName, 'Anika');
-      expect(r.contactName, 'Testparent One Rao');
+      expect(r.learnerFirstName, 'Testchild');
+      expect(r.contactName, 'Testparent Seven');
       expect(r.mobile, '9848012345');
       expect(r.toJson().keys, <String>[
         'courseId',

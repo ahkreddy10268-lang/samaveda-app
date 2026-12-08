@@ -24,7 +24,7 @@ PROHIBITED = [
     'Preview Owner', 'owner@preview.test', 'teacher@preview.test', 'SMV-PREVW1', 'Preview Testparent',
     # Test and preview names (no real-sounding names, 2026-12-08)
     'Testchild', 'Testparent', 'Your Vocal teacher', 'Your Violin teacher', 'Your Keyboard teacher',
-    '(VT-01)', '(VT-02)', '(MT-01)', '(VN-01)',
+    '(VT-01)', '(VT-02)', '(VT-03)', '(MT-01)', '(VN-01)', '(VN-02)',
 ]
 
 def main(apk, emulator=False):
