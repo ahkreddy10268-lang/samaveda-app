@@ -1,10 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/features/identity/domain/session.dart';
+import 'package:hemanthreddy/features/student/blueprint/bp_fees.dart';
 import 'package:hemanthreddy/features/student/blueprint/bp_kit.dart';
+import 'package:hemanthreddy/features/student/blueprint/bp_membership.dart';
 import 'package:hemanthreddy/features/student/blueprint/bp_modules.dart';
+import 'package:hemanthreddy/features/student/blueprint/bp_payment.dart';
 import 'package:hemanthreddy/features/student/blueprint/student_data.dart';
 import 'package:hemanthreddy/features/student/presentation/student_home.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/test_app.dart';
 import '../identity/identity_admin_test.dart' show app;
@@ -24,6 +28,21 @@ final Finder tappables = find.byWidgetPredicate(
       (w is IconButton && w.onPressed != null) ||
       (w is Switch && w.onChanged != null) ||
       w is PopupMenuButton,
+);
+
+/// Archived fee, membership and payment screens no student route may reach.
+final Finder paymentScreens = find.byWidgetPredicate(
+  (Widget w) =>
+      w is FeeStatus ||
+      w is PaymentHistory ||
+      w is PaymentDetail ||
+      w is PaymentReview ||
+      w is FeePaymentResult ||
+      w is PaymentProcessing ||
+      w is MembershipOverview ||
+      w is MembershipRenewal ||
+      w is MembershipPayment ||
+      w is MembershipPaymentResult,
 );
 
 Future<void> pumpShell(WidgetTester tester, StudentData data) async {
@@ -70,6 +89,11 @@ Future<int> auditPage(
     FlutterError.onError = old;
     final Object? e = tester.takeException();
     expect(e, isNull, reason: '$name: control #$i "$label" threw $e at $where');
+    expect(
+      paymentScreens,
+      findsNothing,
+      reason: '$name: control #$i "$label" reached a payment screen (D87)',
+    );
   }
   return count;
 }
@@ -85,16 +109,11 @@ Future<void> reset(WidgetTester tester) async {
 Future<void> runAudit(WidgetTester tester, StudentData data) async {
   await pumpShell(tester, data);
   int total = 0;
-  for (final (String tab, int index) in const <(String, int)>[
-    ('Home', 0),
-    ('Progress', 1),
-    ('Schedule', 2),
-    ('Messages', 3),
-    ('Profile', 4),
-  ]) {
+  for (int index = 0; index < BpNavBar.items.length; index++) {
+    final String tab = BpNavBar.items[index].$2;
     total += await auditPage(tester, 'tab $tab', () async {
       await reset(tester);
-      await tester.tap(find.text(BpNavBar.items[index].$2).last);
+      await tester.tap(find.text(tab).last);
     });
   }
   for (final BpModule m in BpModule.values) {
@@ -111,6 +130,8 @@ Future<void> runAudit(WidgetTester tester, StudentData data) async {
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
+
   testWidgets('Fresh Student: every control on every root works', (
     tester,
   ) async {
@@ -155,10 +176,18 @@ void main() {
     expect(find.textContaining('Welcome to SaMaVeDa!'), findsOneWidget);
     expect(find.textContaining('Ananya'), findsNothing);
     expect(find.text('92%'), findsNothing);
-    await tester.tap(find.text('Progress').last);
+    await tester.tap(find.text('This week'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Month'));
     await tester.pumpAndSettle();
     expect(find.text('No Attendance Records Yet'), findsOneWidget);
-    await tester.tap(find.text('Messages').last);
+    await reset(tester);
+    // The old Messages tab: read-only, under Me › Settings › Notifications.
+    await tester.tap(find.text('Me').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Notifications'));
     await tester.pumpAndSettle();
     expect(find.text('No Notifications Yet'), findsOneWidget);
   });

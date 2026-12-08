@@ -44,10 +44,10 @@ void main() {
       }
       for (final String tab in <String>[
         'Home',
-        'Progress',
-        'Schedule',
-        'Messages',
-        'Profile',
+        'Learning',
+        'Practice',
+        'Growth',
+        'Me',
       ]) {
         expect(find.text(tab), findsWidgets);
       }
@@ -60,12 +60,53 @@ void main() {
           reason: 'sample value $p in a real build',
         );
       }
-      await tester.tap(find.text('Progress').last);
+      // No course fields exist yet: Learning shows the pending card and
+      // never the sample enrollment.
+      await tester.tap(find.text('Learning').last);
       await tester.pumpAndSettle();
-      expect(find.text('No Attendance Records Yet'), findsOneWidget);
+      expect(
+        find.textContaining('once the academy links your account'),
+        findsOneWidget,
+      );
+      expect(find.text('Sample data for design review'), findsNothing);
     });
 
-    testWidgets('preview data shows the blueprint sample; Log Out confirms', (
+    test('a real build never loads preview data, whatever the account', () {
+      for (final ActiveSession s in <ActiveSession>[
+        student,
+        const ActiveSession(
+          uid: 'f',
+          role: AppRole.student,
+          studentId: PreviewIdentityService.freshStudentId,
+        ),
+      ]) {
+        final StudentData d = StudentHome.dataFor(s, preview: false);
+        expect(d.synthetic, isFalse);
+        expect(d.enrollment, isEmpty);
+        expect(d.notifications, isEmpty);
+      }
+    });
+
+    testWidgets('preview Learning labels its sample enrollment', (
+      tester,
+    ) async {
+      setViewport(tester, logical: const Size(412, 915));
+      await tester.pumpWidget(
+        app(
+          StudentHome(
+            session: student,
+            data: StudentData.preview,
+            onSignOut: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Learning').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Sample data for design review'), findsOneWidget);
+    });
+
+    testWidgets('preview data shows the blueprint sample; Sign out confirms', (
       tester,
     ) async {
       int signOuts = 0;
@@ -82,10 +123,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Ananya Sharma'), findsOneWidget);
       expect(find.text('ID: SAM-2024-0142'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('Log Out'), 300);
-      await tester.ensureVisible(find.text('Log Out'));
+      await tester.scrollUntilVisible(find.text('Sign out'), 300);
+      await tester.ensureVisible(find.text('Sign out'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Log Out'));
+      await tester.tap(find.text('Sign out'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();

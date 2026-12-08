@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../identity/presentation/privacy_terms_screen.dart';
 import 'bp_kit.dart';
 import 'bp_modules.dart';
+import 'bp_notifications.dart';
 import 'bp_profile.dart';
 import 'bp_shell.dart';
 
@@ -165,8 +166,14 @@ class _SettingsMainState extends State<SettingsMain> {
         ]),
         _group('Preferences', <Widget>[
           BpMenuItem(
-            icon: LucideIcons.bell,
+            icon: LucideIcons.inbox,
             label: 'Notifications',
+            description: 'Messages from the academy',
+            onTap: () => bpOpen(context, const NotificationsCenter()),
+          ),
+          BpMenuItem(
+            icon: LucideIcons.bell,
+            label: 'Notification preferences',
             onTap: () => bpOpen(context, const NotificationPreferences()),
           ),
           BpMenuItem(

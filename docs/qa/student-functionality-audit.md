@@ -13,16 +13,19 @@ Date: 2026-11-28. Scope: the Student app built from the Figma "AcademyOS — Stu
 - **What it taps:** every enabled interactive control (InkWell, button, IconButton, Switch, popup menu) on the five tab roots and the 16 module roots.
 - **How:** each control is tapped once, from a freshly opened page, and must raise no exception (crash, overflow or missing route).
 - **Deeper flows:** these have their own tests:
-  - `blueprint_modules_test.dart`: the full fee payment through processing to success;
+  - `blueprint_modules_test.dart`: no student route reaches a payment screen (static check), the fee notification has no payment buttons, and Me › Membership and fees is pending;
+  - `practice_test.dart`: the practice timer survives a restart, counts by stored start time, and caps sessions over 3 hours;
   - module roots in preview and real mode;
   - no sample value in real mode.
 - **Large text:** the same file checks every root at 2× text on a 360 dp screen.
 
 | Experience | Controls tapped | Result |
 |---|---|---|
-| Fresh | 294 | Pass |
-| Established | 425 | Pass |
-| Real account | 252 | Pass |
+| Fresh | 259 | Pass |
+| Established | 357 | Pass |
+| Real account | 244 | Pass |
+
+Counts as of 2026-12-08 (D87): five canonical tabs (Home · Learning · Practice · Growth · Me) and 13 module roots. They are lower than the 2026-11-28 run (294 / 425 / 252) because the Membership, Fee Status and Review Payment modules were removed from the student routes. Every tap now also asserts that no archived fee, membership or payment screen opens.
 | Large text (2×, 360 dp), Fresh and Established | all roots | Pass |
 
 ## Defects found and fixed by the audit

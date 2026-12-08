@@ -1416,8 +1416,7 @@ Future<bool> showBpDialog(
     ) ??
     false;
 
-/// Student bottom `nav-bar` (Home · Progress · Schedule · Messages ·
-/// Profile): 64 high, #FFFCF7, Manrope 10, maroon when active.
+/// Student bottom `nav-bar` (Home · Learning · Practice · Growth · Me, D87): 64 high, #FFFCF7, Manrope 10, maroon when active.
 class BpNavBar extends StatelessWidget {
   const BpNavBar({
     super.key,
@@ -1434,10 +1433,10 @@ class BpNavBar extends StatelessWidget {
 
   static const List<(IconData, String)> items = <(IconData, String)>[
     (LucideIcons.house, 'Home'),
-    (LucideIcons.chartColumn, 'Progress'),
-    (LucideIcons.clock, 'Schedule'),
-    (LucideIcons.mail, 'Messages'),
-    (LucideIcons.user, 'Profile'),
+    (LucideIcons.bookOpen, 'Learning'),
+    (LucideIcons.mic, 'Practice'),
+    (LucideIcons.sprout, 'Growth'),
+    (LucideIcons.user, 'Me'),
   ];
 
   @override

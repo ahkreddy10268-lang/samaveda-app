@@ -2,11 +2,12 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'bp_attendance.dart';
 import 'bp_kit.dart';
 import 'bp_modules.dart';
-import 'bp_profile.dart';
 import 'bp_shell.dart';
 import 'bp_states.dart';
+import 'bp_tabs.dart';
 import 'student_data.dart';
 
 /// Figma `Dashboard / Home` (`12475:15282`): HeaderCard, QuickStats,
@@ -116,20 +117,38 @@ class DashboardHome extends StatelessWidget {
                         ),
                       ],
               ),
+              const SizedBox(height: 12),
+              BpMenuItem(
+                icon: LucideIcons.calendarDays,
+                label: 'This week',
+                description: 'Your classes and attendance',
+                onTap: () => bpOpen(context, const AttendanceWeekView()),
+              ),
+              const SizedBox(height: 8),
+              BpMenuItem(
+                icon: LucideIcons.messageCircleQuestion,
+                label: 'Ask your teacher',
+                description: 'Your parent can read these questions',
+                onTap: () => bpPending(
+                  context,
+                  'Ask your teacher',
+                  'Questions to your teacher open when teachers are '
+                      'assigned to classes.',
+                ),
+              ),
               const SizedBox(height: 20),
               const BpSectionTitle('Quick Services'),
               const SizedBox(height: 8),
               _QuickServices(services: d.services),
               const SizedBox(height: 20),
-              for (final (IconData, String, String, BpModule) m
+              for (final (IconData, String, String, void Function(BuildContext))
+                  m
                   in _menu) ...<Widget>[
                 BpMenuItem(
                   icon: m.$1,
                   label: m.$2,
                   description: m.$3,
-                  onTap: () => m.$4 == BpModule.profile
-                      ? bpOpen(context, const PersonalInfo())
-                      : openModule(context, m.$4),
+                  onTap: () => m.$4(context),
                 ),
                 const SizedBox(height: 8),
               ],
@@ -139,7 +158,7 @@ class DashboardHome extends StatelessWidget {
                 child: TextButton(
                   onPressed: () => bpSignOut(context),
                   style: TextButton.styleFrom(minimumSize: const Size(96, 48)),
-                  child: Text('Log Out', style: Bp.sans(14, weight: Bp.semi)),
+                  child: Text('Sign out', style: Bp.sans(14, weight: Bp.semi)),
                 ),
               ),
               if (d.synthetic)
@@ -166,45 +185,47 @@ class DashboardHome extends StatelessWidget {
     );
   }
 
-  static const List<(IconData, String, String, BpModule)> _menu =
-      <(IconData, String, String, BpModule)>[
-        (
-          LucideIcons.user,
-          'Personal Information',
-          'Contact, address, parent details',
-          BpModule.profile,
-        ),
-        (
-          LucideIcons.idCard,
-          'Membership',
-          'Enrollment plan & benefits',
-          BpModule.membership,
-        ),
-        (
-          LucideIcons.sparkles,
-          'Achievements',
-          'Practice stats & milestone history',
-          BpModule.achievements,
-        ),
-        (
-          LucideIcons.download,
-          'Downloads',
-          'Invoices, syllabus, study guide PDFs',
-          BpModule.downloads,
-        ),
-        (
-          LucideIcons.settings,
-          'Settings',
-          'Notification & security controls',
-          BpModule.settings,
-        ),
-        (
-          LucideIcons.circleHelp,
-          'Help & Feedback',
-          'Contact center & FAQs',
-          BpModule.helpFeedback,
-        ),
-      ];
+  static void _module(BuildContext c, BpModule m) => openModule(c, m);
+
+  static final List<(IconData, String, String, void Function(BuildContext))>
+  _menu = <(IconData, String, String, void Function(BuildContext))>[
+    (
+      LucideIcons.user,
+      'Personal Information',
+      'Contact, address, parent details',
+      (BuildContext c) => _module(c, BpModule.profile),
+    ),
+    (
+      LucideIcons.idCard,
+      'Membership',
+      'Enrollment plan & benefits',
+      bpFeesPending,
+    ),
+    (
+      LucideIcons.sparkles,
+      'Achievements',
+      'Practice stats & milestone history',
+      (BuildContext c) => _module(c, BpModule.achievements),
+    ),
+    (
+      LucideIcons.download,
+      'Downloads',
+      'Invoices, syllabus, study guide PDFs',
+      (BuildContext c) => _module(c, BpModule.downloads),
+    ),
+    (
+      LucideIcons.settings,
+      'Settings',
+      'Notification & security controls',
+      (BuildContext c) => _module(c, BpModule.settings),
+    ),
+    (
+      LucideIcons.circleHelp,
+      'Help & Feedback',
+      'Contact center & FAQs',
+      (BuildContext c) => _module(c, BpModule.helpFeedback),
+    ),
+  ];
 }
 
 /// `QuickStats`: four white tiles, 8 gap, Cormorant 22 value.
@@ -273,12 +294,22 @@ class _QuickServices extends StatelessWidget {
 
   final List<(String, String)> services;
 
-  static const List<(IconData, BpModule?)> _targets = <(IconData, BpModule?)>[
-    (LucideIcons.calendar, null), // Progress tab
-    (LucideIcons.creditCard, BpModule.fees),
-    (LucideIcons.award, BpModule.certificates),
-    (LucideIcons.headset, BpModule.support),
-  ];
+  static final List<(IconData, void Function(BuildContext))> _targets =
+      <(IconData, void Function(BuildContext))>[
+        (
+          LucideIcons.calendar,
+          (BuildContext c) => bpOpen(c, const AttendanceOverview()),
+        ),
+        (LucideIcons.creditCard, bpFeesPending),
+        (
+          LucideIcons.award,
+          (BuildContext c) => openModule(c, BpModule.certificates),
+        ),
+        (
+          LucideIcons.headset,
+          (BuildContext c) => openModule(c, BpModule.support),
+        ),
+      ];
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -295,13 +326,7 @@ class _QuickServices extends StatelessWidget {
                 sand: true,
                 radius: 12,
                 padding: 12,
-                onTap: () {
-                  final BpModule? m = _targets[i].$2;
-                  m == null
-                      ? StudentScope.of(context)
-                            .selectTab(StudentShell.progress)
-                      : openModule(context, m);
-                },
+                onTap: () => _targets[i].$2(context),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 68),
                   child: Column(

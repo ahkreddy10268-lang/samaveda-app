@@ -103,7 +103,9 @@ class _AttendanceOverviewState extends State<AttendanceOverview> {
       cancel: 'Understood',
     );
     if (schedule && context.mounted) {
-      StudentScope.of(context).selectTab(StudentShell.schedule);
+      await Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(builder: (_) => const AttendanceWeekView()),
+      );
     }
   }
 }
@@ -687,9 +689,10 @@ class _AttendanceWeekViewState extends State<AttendanceWeekView> {
       trailing: a == null ? null : const AttendanceMenu(),
       children: <Widget>[
         _ViewToggle(
-          onMonth: () => widget.tabRoot
-              ? StudentScope.of(context).selectTab(StudentShell.progress)
-              : Navigator.of(context).maybePop(),
+          // Week and month replace each other, so Back returns to Home.
+          onMonth: () => Navigator.of(context).pushReplacement(
+            MaterialPageRoute<void>(builder: (_) => const AttendanceOverview()),
+          ),
         ),
         Row(
           children: <Widget>[
@@ -1921,10 +1924,9 @@ class AttendanceEmpty extends StatelessWidget {
             'Your attendance will appear here once classes begin. Check your '
             'schedule for upcoming classes.',
         primary: 'View Schedule',
-        onPrimary: () {
-          Navigator.of(context).popUntil((Route<dynamic> r) => r.isFirst);
-          StudentScope.of(context).selectTab(StudentShell.schedule);
-        },
+        onPrimary: () => Navigator.of(context).pushReplacement(
+          MaterialPageRoute<void>(builder: (_) => const AttendanceWeekView()),
+        ),
         link: 'Learn about attendance policy',
         onLink: () => bpOpen(context, const AttendancePolicy()),
       ),

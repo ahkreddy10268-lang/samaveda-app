@@ -2,11 +2,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/detail_page.dart' show confirm;
-import 'bp_attendance.dart';
 import 'bp_home.dart';
 import 'bp_kit.dart';
-import 'bp_notifications.dart';
-import 'bp_profile.dart';
+import 'bp_tabs.dart';
 import 'student_data.dart';
 
 /// Data and actions for every Student blueprint screen.
@@ -17,9 +15,13 @@ class StudentScope extends InheritedWidget {
     required this.onSignOut,
     required this.selectTab,
     required super.child,
+    this.accountId = 'preview',
   });
 
   final StudentData data;
+
+  /// Keys what this phone stores for the student (the practice log).
+  final String accountId;
   final VoidCallback onSignOut;
   final ValueChanged<int> selectTab;
 
@@ -60,35 +62,40 @@ Future<void> bpAct(
   );
 }
 
-/// Asks before signing out (blueprint "Log Out" / "Confirm Logout").
+/// Asks before signing out.
 Future<void> bpSignOut(BuildContext context) async {
   final StudentScope scope = StudentScope.of(context);
   final bool ok = await confirm(
     context,
-    title: 'Log out?',
+    title: 'Sign out?',
     message:
         'You will return to the public app. Sign in again to see '
         'your classes.',
-    action: 'Log Out',
+    action: 'Sign out',
   );
   if (ok) scope.onSignOut();
 }
 
-/// The Student app: blueprint bottom nav Home · Progress · Schedule ·
-/// Messages · Profile (D64). Tab roots: Dashboard / Home, Attendance /
-/// Overview, Attendance / Week View, Notifications / Center, Profile /
-/// Personal Info. Android Back on another tab returns to Home.
+/// The Student app: canonical tabs Home · Learning · Practice · Growth · Me
+/// (D87, Figma section 04). Schedule, attendance and notifications are
+/// pages reached from Home and Me. Android Back on another tab returns Home.
 class StudentShell extends StatefulWidget {
-  const StudentShell({super.key, required this.data, required this.onSignOut});
+  const StudentShell({
+    super.key,
+    required this.data,
+    required this.onSignOut,
+    this.accountId = 'preview',
+  });
 
   final StudentData data;
   final VoidCallback onSignOut;
+  final String accountId;
 
   static const int home = 0;
-  static const int progress = 1;
-  static const int schedule = 2;
-  static const int messages = 3;
-  static const int profile = 4;
+  static const int learning = 1;
+  static const int practice = 2;
+  static const int growth = 3;
+  static const int me = 4;
 
   @override
   State<StudentShell> createState() => _StudentShellState();
@@ -110,6 +117,7 @@ class _StudentShellState extends State<StudentShell> {
     data: widget.data,
     onSignOut: widget.onSignOut,
     selectTab: _select,
+    accountId: widget.accountId,
     child: PopScope(
       canPop: _index == 0,
       onPopInvokedWithResult: (bool didPop, _) {
@@ -121,10 +129,10 @@ class _StudentShellState extends State<StudentShell> {
           index: _index,
           children: const <Widget>[
             DashboardHome(),
-            AttendanceOverview(tabRoot: true),
-            AttendanceWeekView(tabRoot: true),
-            NotificationsCenter(tabRoot: true),
-            PersonalInfo(tabRoot: true),
+            LearningTab(),
+            PracticeTab(),
+            GrowthTab(),
+            MeTab(),
           ],
         ),
         bottomNavigationBar: BpNavBar(index: _index, onSelected: _select),

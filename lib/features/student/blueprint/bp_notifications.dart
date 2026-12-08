@@ -1,8 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'bp_attendance.dart';
 import 'bp_kit.dart';
-import 'bp_modules.dart';
 import 'bp_shell.dart';
 import 'student_data.dart';
 
@@ -71,7 +71,7 @@ class _NotificationsCenterState extends State<NotificationsCenter> {
             primary: 'Go to Dashboard',
             onPrimary: () => _toTab(context, StudentShell.home),
             link: 'View Schedule',
-            onLink: () => _toTab(context, StudentShell.schedule),
+            onLink: () => bpOpen(context, const AttendanceWeekView()),
           ),
         ],
       );
@@ -183,7 +183,6 @@ class NotificationDetail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String? note = n.note;
-    final bool fee = n.category == 'Fee Status';
     return BpPage(
       title: 'Notification',
       children: <Widget>[
@@ -220,18 +219,6 @@ class NotificationDetail extends StatelessWidget {
             ],
           ),
         ),
-        if (fee) ...<Widget>[
-          const BpSectionTitle('Quick Actions'),
-          BpButton(
-            'Pay Now',
-            onPressed: () => openModule(context, BpModule.feePayment),
-          ),
-          BpButton(
-            'View Fee Details',
-            outlined: true,
-            onPressed: () => openModule(context, BpModule.fees),
-          ),
-        ],
       ],
     );
   }
