@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/core/theme/app_theme.dart';
@@ -65,6 +66,11 @@ class FakeIdentity implements IdentityService {
 
 class FakeRepo implements AcademyRepository {
   List<StudentRecord> studentList = <StudentRecord>[];
+
+  /// Drives the M06 banner in tests.
+  final ValueNotifier<bool> saved = ValueNotifier<bool>(false);
+  @override
+  ValueListenable<bool> get showingSavedData => saved;
   final List<String> calls = <String>[];
   int reauthFailures = 0;
 

@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../../identity/data/preview_identity_service.dart';
 import '../../identity/domain/session.dart';
 import 'academy_records.dart';
@@ -8,6 +10,11 @@ import 'academy_repository.dart';
 /// preview can look like it succeeded.
 class PreviewAcademyRepository implements AcademyRepository {
   const PreviewAcademyRepository();
+
+  /// Preview data never comes from a server, so it is never "saved data".
+  @override
+  ValueListenable<bool> get showingSavedData => _never;
+  static final ValueNotifier<bool> _never = ValueNotifier<bool>(false);
 
   static const AcademyFailure readOnly = AcademyFailure(
     'Preview mode: changes are not saved.',

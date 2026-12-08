@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/brand_page.dart';
+import '../../../core/widgets/offline_banner.dart';
 import '../../admin/data/academy_repository.dart';
 import '../../admin/presentation/admin_shell.dart';
 import '../../entry/account_state_screen.dart';
@@ -134,15 +135,23 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
               ),
               _ => widget.guest,
             },
-            ActiveSession(role: AppRole.admin || AppRole.staff) => AdminShell(
-              session: session,
-              repository: _repo,
-              service: widget.service,
+            // M06: the screens that read academy records show the offline
+            // strip while those records come from the phone's saved copy.
+            ActiveSession(role: AppRole.admin || AppRole.staff) => OfflineFrame(
+              saved: _repo.showingSavedData,
+              child: AdminShell(
+                session: session,
+                repository: _repo,
+                service: widget.service,
+              ),
             ),
-            ActiveSession(role: AppRole.guardian) => GuardianHome(
-              session: session,
-              repository: _repo,
-              onSignOut: signOut,
+            ActiveSession(role: AppRole.guardian) => OfflineFrame(
+              saved: _repo.showingSavedData,
+              child: GuardianHome(
+                session: session,
+                repository: _repo,
+                onSignOut: signOut,
+              ),
             ),
             ActiveSession(role: AppRole.teacher) => TeacherHome(
               session: session,

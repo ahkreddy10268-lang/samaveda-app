@@ -45,13 +45,24 @@ class AcademyRepository {
     return s.role == AppRole.admin ? q : q.where(field, whereIn: s.branches);
   }
 
+  final SavedDataTracker _saved = SavedDataTracker();
+
+  /// True while the lists on screen come from the phone's saved copy because
+  /// the server can't be reached (M06). Read-only (D89).
+  ValueListenable<bool> get showingSavedData => _saved.showing;
+
   Stream<List<T>> _list<T>(Query<Json> q, T Function(String, Json) map) =>
-      q.snapshots().map(
-        (QuerySnapshot<Json> s) => <T>[
-          for (final QueryDocumentSnapshot<Json> d in s.docs)
-            map(d.id, d.data()),
-        ],
-      );
+      _saved
+          .track(
+            q.snapshots(includeMetadataChanges: true),
+            (QuerySnapshot<Json> s) => s.metadata.isFromCache,
+          )
+          .map(
+            (QuerySnapshot<Json> s) => <T>[
+              for (final QueryDocumentSnapshot<Json> d in s.docs)
+                map(d.id, d.data()),
+            ],
+          );
 
   // ------------------------------------------------------------------ reads
 
