@@ -174,6 +174,30 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Questions and messages (step 6). The teacher's app hides a question
+    // until its deliverAt (quiet hours); that is courtesy, not secrecy.
+    function canReadThread(t) {
+      return isAdmin() && t.kind == 'branch'
+        || (isStaff() && t.kind == 'branch' && inBranch(t.branchId))
+        || (isTeacher() && t.get('staffUid', '') == request.auth.uid)
+        || (isGuardian() && myGuardianId() in t.guardianIds)
+        || (isStudent() && t.kind == 'question' && t.studentId == claim('studentId', ''));
+    }
+    match /threads/{threadId} {
+      allow read: if canReadThread(resource.data);
+      allow write: if false;
+      match /messages/{messageId} {
+        allow read: if canReadThread(get(/databases/$(database)/documents/threads/$(threadId)).data);
+        allow write: if false;
+      }
+    }
+    match /announcements/{id} {
+      allow read: if isAdmin() || (isStaff() && inBranch(resource.data.branchId))
+        || resource.data.sentBy == request.auth.uid
+        || (isGuardian() && myGuardianId() in resource.data.guardianIds);
+      allow write: if false;
+    }
+
     match /practiceAssignments/{assignmentId} {
       allow read: if isAdmin()
         || (isStaff() && inBranch(resource.data.branchId))

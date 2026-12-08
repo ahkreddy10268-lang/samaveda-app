@@ -1019,3 +1019,148 @@ exports.undoPayment = onCall(opts, async (req) => {
     return { ok: true };
   });
 });
+
+// --------------------------------------------- questions, messages, notices
+// D90 step 6. One `threads` collection:
+//   kind 'question' — a student asks their teacher (SE16/TE16); the parent reads.
+//   kind 'teacher'  — a parent and their child's teacher (PH01/TE13).
+//   kind 'branch'   — a parent and the branch desk (PH02).
+// Text only: no calls, no phone numbers (TE16 house rules). A question sent
+// 21:00–07:00 IST carries deliverAt = 07:00 IST; the teacher's app shows it
+// from then (quiet hours for the teacher, not secrecy).
+
+/** 07:00 IST next morning when [now] is 21:00–07:00 IST, else [now]. */
+function deliverAtFor(now) {
+  const ist = new Date(now + IST_MS);
+  const h = ist.getUTCHours();
+  if (h >= 7 && h < 21) return now;
+  const morning = Date.UTC(ist.getUTCFullYear(), ist.getUTCMonth(), ist.getUTCDate() + (h >= 21 ? 1 : 0), 7) - IST_MS;
+  return morning;
+}
+exports._deliverAtFor = deliverAtFor; // ponytail: exported for the unit check only.
+
+const messageText = (v) => text(v, 'text', { max: 1000 });
+
+async function addMessage(threadRef, thread, from, body, deliverAt) {
+  const now = Date.now();
+  const w = db.batch();
+  w.set(threadRef, { ...thread, lastAt: now, lastFrom: from, deliverAt }, { merge: true });
+  w.set(threadRef.collection('messages').doc(), { from, text: body, sentAt: now, deliverAt });
+  await w.commit();
+}
+
+/** SE16: a student asks their teacher. Replies go through sendMessage. */
+exports.askQuestion = onCall(opts, async (req) => {
+  await requireCaller(req, ['student']);
+  const studentId = req.auth.token.studentId;
+  const d = req.data || {};
+  const teacherUid = text(d.teacherUid, 'teacherUid', { max: 128 });
+  const body = messageText(d.text);
+  const s = await db.collection('students').doc(studentId || '_').get();
+  if (!s.exists || !(s.data().teacherUids || []).includes(teacherUid)) fail('permission-denied', 'Not your teacher.');
+  requireSyntheticStudent(s.data());
+  const ref = db.collection('threads').doc(`q_${studentId}_${teacherUid}`);
+  await addMessage(ref, {
+    kind: 'question', studentId, studentName: fullName(s.data()), guardianIds: s.data().guardianIds || [],
+    staffUid: teacherUid, branchId: s.data().branchId, waiting: true,
+  }, 'student', body, deliverAtFor(Date.now()));
+  return { threadId: ref.id };
+});
+
+/**
+ * PH01/PH02/TE14: a message in a thread. A parent starts one with
+ * { to: 'teacher' | 'branch', studentId }; everyone else replies by threadId.
+ */
+exports.sendMessage = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['guardian', 'teacher', 'staff', 'admin', 'student']);
+  const d = req.data || {};
+  const body = messageText(d.text);
+  let ref; let thread = {};
+  if (d.threadId == null) {
+    if (caller.role !== 'guardian') fail('invalid-argument', 'threadId is required.');
+    const to = oneOf(d.to, ['teacher', 'branch'], 'to');
+    const { student } = await requireGuardianOf(req, text(d.studentId, 'studentId', { max: 64 }));
+    const s = student.data();
+    const gid = req.auth.token.guardianId;
+    if (to === 'teacher') {
+      const teacherUid = (s.teacherUids || [])[0];
+      if (!teacherUid) fail('failed-precondition', 'no-teacher-yet');
+      ref = db.collection('threads').doc(`t_${gid}_${teacherUid}`);
+      thread = { kind: 'teacher', staffUid: teacherUid };
+    } else {
+      ref = db.collection('threads').doc(`b_${gid}_${s.branchId}`);
+      thread = { kind: 'branch' };
+    }
+    Object.assign(thread, {
+      guardianIds: [gid], studentId: student.id, studentName: fullName(s), branchId: s.branchId,
+    });
+  } else {
+    ref = db.collection('threads').doc(text(d.threadId, 'threadId', { max: 200 }));
+    const t = await ref.get();
+    if (!t.exists) fail('not-found', 'Conversation not found.');
+    const x = t.data();
+    const ok = {
+      guardian: x.kind !== 'question' && x.guardianIds.includes(req.auth.token.guardianId),
+      student: x.kind === 'question' && x.studentId === req.auth.token.studentId,
+      teacher: x.kind !== 'branch' && x.staffUid === caller.uid,
+      staff: x.kind === 'branch' && caller.branches.includes(x.branchId),
+      admin: x.kind === 'branch',
+    }[caller.role];
+    if (!ok) fail('permission-denied', 'Not your conversation.');
+  }
+  const fromStaff = ['teacher', 'staff', 'admin'].includes(caller.role);
+  thread.waiting = !fromStaff;
+  const deliverAt = caller.role === 'student' ? deliverAtFor(Date.now()) : Date.now();
+  await addMessage(ref, thread, caller.role === 'admin' ? 'staff' : caller.role, body, deliverAt);
+  return { threadId: ref.id };
+});
+
+/** TE15/AE13: a teacher to one class's families, or staff to a branch's families. */
+exports.sendAnnouncement = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['teacher', 'staff', 'admin']);
+  const d = req.data || {};
+  const title = text(d.title, 'title', { min: 3, max: 80 });
+  const body = text(d.body, 'body', { min: 3, max: 1000 });
+  let studentIds; let branchId; let batchId = null; let from;
+  if (caller.role === 'teacher') {
+    batchId = text(d.batchId, 'batchId', { max: 64 });
+    const b = await db.collection('batches').doc(batchId).get();
+    if (!b.exists || b.data().teacherUid !== caller.uid) fail('permission-denied', 'Not your class.');
+    studentIds = b.data().studentIds || [];
+    branchId = b.data().branchId;
+    from = `Your teacher · ${b.data().name}`;
+  } else {
+    branchId = oneOf(d.branchId, BRANCHES, 'branch');
+    requireBranch(caller, branchId);
+    const q = await db.collection('students').where('branchId', '==', branchId).get();
+    studentIds = q.docs.map((x) => x.id);
+    from = `${branchId[0].toUpperCase()}${branchId.slice(1)} Branch`;
+  }
+  const docs = studentIds.length ? await db.getAll(...studentIds.map((id) => db.collection('students').doc(id))) : [];
+  const guardianIds = [...new Set(docs.filter((x) => x.exists && (LIVE_PERSONAL_DATA || x.data().synthetic === true))
+    .flatMap((x) => x.data().guardianIds || []))];
+  if (guardianIds.length === 0) fail('failed-precondition', 'no-families');
+  const ref = await db.collection('announcements').add({
+    title, body, from, branchId, batchId, guardianIds, readCount: 0, sentBy: caller.uid,
+    createdAt: FieldValue.serverTimestamp(), sentAt: Date.now(),
+  });
+  await audit(null, caller, 'announcement.sent', 'announcement', ref.id, { families: guardianIds.length });
+  return { announcementId: ref.id, families: guardianIds.length };
+});
+
+/** TE13 "read by 5 of 6 families": once per family. */
+exports.markAnnouncementRead = onCall(opts, async (req) => {
+  await requireCaller(req, ['guardian']);
+  const gid = req.auth.token.guardianId;
+  const id = text((req.data || {}).announcementId, 'announcementId', { max: 64 });
+  return db.runTransaction(async (tx) => {
+    const ref = db.collection('announcements').doc(id);
+    const a = await tx.get(ref);
+    if (!a.exists || !a.data().guardianIds.includes(gid)) fail('not-found', 'Announcement not found.');
+    const read = ref.collection('reads').doc(gid);
+    if ((await tx.get(read)).exists) return { ok: true };
+    tx.set(read, { readAt: FieldValue.serverTimestamp() });
+    tx.update(ref, { readCount: FieldValue.increment(1) });
+    return { ok: true };
+  });
+});
