@@ -18,6 +18,7 @@ import '../domain/session.dart';
 import 'sign_in_screens.dart';
 import '../../family/family_repository.dart';
 import '../../teacher/data/class_repository.dart';
+import '../../messages/messages.dart';
 
 /// Gives guest screens access to sign-in when a backend is configured.
 class IdentityScope extends InheritedWidget {
@@ -43,6 +44,7 @@ class SessionGate extends StatefulWidget {
     this.repository,
     this.classes,
     this.family,
+    this.messages,
     this.welcome,
   });
 
@@ -58,6 +60,9 @@ class SessionGate extends StatefulWidget {
 
   /// Parent and student reads about a child (D90); same default rule.
   final FamilyRepository? family;
+
+  /// Questions, messages and announcements (D90 step 6); same default rule.
+  final MessagesRepository? messages;
 
   /// Teacher class records; defaults to Firestore when [repository] is the
   /// default too (preview and test builds pass their own or none).
@@ -76,10 +81,21 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
       widget.family ??
       (widget.repository == null ? FirestoreFamilyRepository() : null);
 
+  late final MessagesRepository? _messages =
+      widget.messages ??
+      (widget.repository == null ? FirestoreMessagesRepository() : null);
+
   /// Gives a parent, student or teacher home the child reads, when there are any.
   Widget _withFamily(Widget home) {
     final FamilyRepository? f = _family;
-    return f == null ? home : FamilyHost(repository: f, child: home);
+    return _withMessages(
+      f == null ? home : FamilyHost(repository: f, child: home),
+    );
+  }
+
+  Widget _withMessages(Widget home) {
+    final MessagesRepository? m = _messages;
+    return m == null ? home : MessagesHost(repository: m, child: home);
   }
 
   late final StreamSubscription<Session> _sub;
@@ -163,10 +179,12 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
             // strip while those records come from the phone's saved copy.
             ActiveSession(role: AppRole.admin || AppRole.staff) => OfflineFrame(
               saved: _repo.showingSavedData,
-              child: AdminShell(
-                session: session,
-                repository: _repo,
-                service: widget.service,
+              child: _withMessages(
+                AdminShell(
+                  session: session,
+                  repository: _repo,
+                  service: widget.service,
+                ),
               ),
             ),
             ActiveSession(role: AppRole.guardian) => OfflineFrame(

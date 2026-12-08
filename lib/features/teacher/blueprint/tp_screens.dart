@@ -12,6 +12,8 @@ import 'teacher_data.dart';
 import 'tp_classes.dart';
 import 'tp_kit.dart';
 import 'tp_shell.dart';
+import '../../messages/messages.dart';
+import '../../messages/role_messages.dart';
 
 // Figma page "Teacher Experience" (`12252:6970`), D79. Node ids name the
 // frame each widget implements.
@@ -1522,6 +1524,15 @@ class _AllConversationsState extends State<AllConversations> {
   @override
   Widget build(BuildContext context) {
     final TeacherScope scope = TeacherScope.of(context);
+    final MessagesRepository? messages = MessagesScope.of(context);
+    final ClassRepository? classes = scope.classes;
+    if (classes != null && messages != null && !scope.data.synthetic) {
+      return TeacherInbox(
+        uid: scope.uid,
+        repository: messages,
+        classes: classes,
+      );
+    }
     final List<Conversation> all = scope.data.conversations;
     if (all.isEmpty) {
       return TpPage(

@@ -23,6 +23,8 @@ import 'admin_makeups.dart';
 import 'admin_people.dart';
 import 'admin_setup.dart';
 import 'admin_staff.dart';
+import '../../messages/messages.dart';
+import '../../messages/role_messages.dart';
 
 /// Academy administration for admins (all branches) and branch staff.
 /// Figma has only the admin tab-bar component; these screens are new,
@@ -264,6 +266,21 @@ class _HomeTab extends StatelessWidget {
         HomeSection(
           title: 'Quick actions',
           children: <Widget>[
+            if (MessagesScope.of(context) case final MessagesRepository m)
+              NavRow(
+                icon: Icons.forum_outlined,
+                title: 'Family messages',
+                subtitle: 'Messages to the desk and announcements',
+                onTap: () => openPage(
+                  context,
+                  BranchInbox(
+                    uid: s.uid,
+                    branches: branchesFor(s),
+                    isAdmin: ctx.isAdmin,
+                    repository: m,
+                  ),
+                ),
+              ),
             StreamBuilder<List<MakeupRequest>>(
               stream: repo.makeupRequests(s),
               builder:

@@ -8,6 +8,8 @@ import 'parent_data.dart';
 import 'pp_child.dart';
 import 'pp_home.dart';
 import 'pp_shell.dart';
+import '../../messages/messages.dart';
+import '../../messages/role_messages.dart';
 
 const String _messagingReason =
     'Messaging opens once the academy assigns teachers to classes.';
@@ -41,7 +43,23 @@ class _AcademyMessagesState extends State<AcademyMessages> {
 
   @override
   Widget build(BuildContext context) {
-    final ParentSample? s = ParentScope.of(context).sample;
+    final ParentScope scope = ParentScope.of(context);
+    final MessagesRepository? messages = MessagesScope.of(context);
+    final String? gid = scope.data.guardianId;
+    final ParentChild? child = scope.current;
+    final String? childId = child?.record?.id;
+    if (messages != null &&
+        gid != null &&
+        childId != null &&
+        !scope.data.synthetic) {
+      return FamilyMessages(
+        guardianId: gid,
+        studentId: childId,
+        firstName: child!.name.split(' ').first,
+        repository: messages,
+      );
+    }
+    final ParentSample? s = scope.sample;
     return TpPage(
       children: <Widget>[
         Semantics(

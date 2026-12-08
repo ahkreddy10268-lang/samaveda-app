@@ -19,6 +19,8 @@ import 'bp_profile.dart';
 import 'bp_shell.dart';
 import 'practice_store.dart';
 import 'student_data.dart';
+import '../../messages/messages.dart';
+import '../../messages/role_messages.dart';
 
 /// A feature that needs academy records the app does not have yet: an
 /// honest notice, never a dead tap or a fake screen.
@@ -96,6 +98,8 @@ class LearningTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final StudentData d = StudentScope.of(context).data;
+    final (FamilyRepository, String)? real = realStudent(context);
+    final MessagesRepository? messages = MessagesScope.of(context);
     return BpPage(
       title: 'Learning',
       back: false,
@@ -124,6 +128,21 @@ class LearningTab extends StatelessWidget {
                   style: Bp.sans(12, color: Bp.goldInk),
                 ),
             ],
+          ),
+        if (real != null && messages != null)
+          BpMenuItem(
+            icon: LucideIcons.messageCircleQuestion,
+            label: 'Ask your teacher',
+            description: 'A question about your lessons or practice',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => StudentQuestions(
+                  studentId: real.$2,
+                  family: real.$1,
+                  repository: messages,
+                ),
+              ),
+            ),
           ),
         const BpPendingCard(
           icon: LucideIcons.bookOpen,

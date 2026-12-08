@@ -19,6 +19,7 @@ class Enrolment {
     required this.days,
     required this.startTime,
     required this.durationMin,
+    this.teacherUid,
   });
 
   factory Enrolment.fromJson(String id, Json d) => Enrolment(
@@ -32,6 +33,7 @@ class Enrolment {
     ],
     startTime: d['startTime'] as String? ?? '',
     durationMin: (d['durationMin'] as num?)?.toInt() ?? 45,
+    teacherUid: d['teacherUid'] as String?,
   );
 
   final String batchId;
@@ -45,6 +47,9 @@ class Enrolment {
   /// HH:MM, 24-hour.
   final String startTime;
   final int durationMin;
+
+  /// The class teacher's account (questions go to them); null if none yet.
+  final String? teacherUid;
 }
 
 /// One marked class for a child (`students/{id}/attendance`).
