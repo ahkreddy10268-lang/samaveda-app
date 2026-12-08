@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../design_system/design_system.dart';
 import '../theme/app_tokens.dart';
 import 'section_header.dart';
 
@@ -22,8 +23,7 @@ class HomeGreeting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    final TextTheme text = Theme.of(context).textTheme;
+    final SvColors c = SvColors.of(context);
     final String? sub = subtitle;
     final Widget? end = trailing;
     final Widget heading = Column(
@@ -33,18 +33,12 @@ class HomeGreeting extends StatelessWidget {
           header: true,
           child: Text(
             title,
-            style: text.displaySmall?.copyWith(
-              color: scheme.primary,
-              height: null,
-            ),
+            style: SvType.screenTitle.copyWith(color: c.primary),
           ),
         ),
         if (sub != null) ...<Widget>[
           const SizedBox(height: AppSpace.xs),
-          Text(
-            sub,
-            style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-          ),
+          Text(sub, style: SvType.support.copyWith(color: c.textSecondaryAa)),
         ],
       ],
     );
@@ -87,58 +81,43 @@ class HomeHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme text = Theme.of(context).textTheme;
+    final SvColors c = SvColors.of(context);
     final Widget? act = action;
     final Widget? foot = footer;
     final String? over = eyebrow;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(AppSpace.xxl),
+      padding: const EdgeInsets.all(SvSpace.s20),
       decoration: BoxDecoration(
-        gradient: AppFills.hero,
-        borderRadius: BorderRadius.circular(AppRadius.lg + 4),
-        boxShadow: AppFills.heroShadow,
+        color: c.brandFill,
+        borderRadius: BorderRadius.circular(SvRadius.x2l),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
+          Container(width: 24, height: 2, color: c.accent),
+          const SizedBox(height: SvSpace.s8),
           if (over != null) ...<Widget>[
-            Text(
-              over,
-              style: text.labelSmall?.copyWith(
-                color: AppFills.heroEyebrow,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.2,
-              ),
-            ),
-            const SizedBox(height: AppSpace.m),
-          ] else ...<Widget>[
-            Container(width: 32, height: 3, color: AppFills.heroEyebrow),
-            const SizedBox(height: AppSpace.m),
+            Text(over, style: SvType.label.copyWith(color: c.accentOnBrand)),
+            const SizedBox(height: SvSpace.s8),
           ],
           Semantics(
             header: true,
             child: Text(
               title,
-              style: text.displaySmall?.copyWith(
-                color: Colors.white,
-                fontSize: 28,
-                height: 32 / 28,
-              ),
+              style: SvType.cardTitle.copyWith(color: c.onBrand),
             ),
           ),
-          const SizedBox(height: AppSpace.s),
-          Text(
-            message,
-            style: text.bodyMedium?.copyWith(
-              color: Colors.white.withValues(alpha: 0.88),
-            ),
-          ),
+          const SizedBox(height: SvSpace.s8),
+          Text(message, style: SvType.support.copyWith(color: c.onBrand)),
           if (foot != null) ...<Widget>[
-            const SizedBox(height: AppSpace.m),
+            const SizedBox(height: SvSpace.s12),
             foot,
           ],
-          if (act != null) ...<Widget>[const SizedBox(height: AppSpace.l), act],
+          if (act != null) ...<Widget>[
+            const SizedBox(height: SvSpace.s16),
+            act,
+          ],
         ],
       ),
     );
