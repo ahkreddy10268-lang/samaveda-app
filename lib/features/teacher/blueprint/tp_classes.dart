@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/sound/sound_port.dart';
 import '../../admin/data/academy_repository.dart' show AcademyFailure;
 import '../../admin/presentation/admin_common.dart'
     show branchName, failureMessage;
@@ -266,9 +269,7 @@ class _MarkAttendanceState extends State<MarkAttendance> {
         ),
         const SizedBox(height: 12),
         Text(
-          s.notices.isEmpty
-              ? 'Everyone starts as present. Tap to change.'
-              : "Everyone starts as present, except parents' notices. Tap to change.",
+          s.notices.isEmpty ? 'Everyone starts as present. Tap to change.' : "Everyone starts as present, except parents' notices. Tap to change.",
           style: Bp.sans(14, color: Bp.muted),
         ),
         if (_error case final String e) ...<Widget>[
@@ -537,6 +538,7 @@ class _ObservationSheetState extends State<_ObservationSheet> {
     });
     try {
       await widget.repo.addObservation(widget.student.id, area.name, text);
+      unawaited(Sound.cue(SoundCue.celebrate));
       if (mounted) Navigator.of(context).pop(true);
     } on AcademyFailure catch (f) {
       if (mounted) setState(() => _error = failureMessage(f));

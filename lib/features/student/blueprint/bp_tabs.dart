@@ -5,7 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/sound/sound_port.dart';
 import '../../../design_system/components/sv_buttons.dart' show SvPressScale;
+import '../../sound/sound_screens.dart';
 import '../../courses/data/course_catalog.dart';
 import '../../courses/domain/course.dart';
 import '../../discover/discover_routes.dart';
@@ -405,6 +407,7 @@ class _PracticeTabState extends State<PracticeTab> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _tick?.cancel();
+    Sound.stopDrone(); // leaving Practice (tab change, sign-out)
     super.dispose();
   }
 
@@ -412,6 +415,10 @@ class _PracticeTabState extends State<PracticeTab> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState s) {
     if (s == AppLifecycleState.resumed && mounted) setState(() {});
+    // Locked or another app opened: the drone stops.
+    if (s == AppLifecycleState.paused || s == AppLifecycleState.hidden) {
+      Sound.stopDrone();
+    }
   }
 
   Future<void> _load() async {
@@ -528,6 +535,8 @@ class _PracticeTabState extends State<PracticeTab> with WidgetsBindingObserver {
       _sessions = await _store.sessions();
       _since = null;
       _syncTick();
+      unawaited(Sound.stopDrone());
+      unawaited(Sound.cue(SoundCue.celebrate));
       unawaited(_send());
       if (mounted) {
         _announce(
@@ -547,6 +556,7 @@ class _PracticeTabState extends State<PracticeTab> with WidgetsBindingObserver {
       await _store.discard();
       _since = null;
       _syncTick();
+      unawaited(Sound.stopDrone());
       if (mounted) _announce('Practice session discarded');
     } catch (_) {
       _broken = true;
@@ -685,6 +695,9 @@ class _PracticeTabState extends State<PracticeTab> with WidgetsBindingObserver {
               style: Bp.sans(14, weight: Bp.semi),
             ),
           ],
+        ),
+        DroneCard(
+          onKeyboard: () => bpOpen(context, const SwaraKeyboardScreen()),
         ),
         const BpSectionTitle('Recent sessions'),
         if (_sessions.isEmpty)

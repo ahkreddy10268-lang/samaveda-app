@@ -5,6 +5,7 @@ import '../../design_system/design_system.dart';
 import 'entry_contract.dart';
 import 'entry_widgets.dart';
 import 'sign_in_screens.dart';
+import '../sound/sound_screens.dart';
 
 Future<T?> _push<T>(BuildContext context, Widget screen) =>
     Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: (_) => screen));
@@ -28,10 +29,19 @@ class WelcomeScreen extends StatelessWidget {
             SvSpace.s24,
           ),
           children: <Widget>[
-            if (scope.logo != null) ...<Widget>[
-              Align(alignment: Alignment.centerLeft, child: scope.logo),
-              const SizedBox(height: SvSpace.s24),
-            ],
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: scope.logo ?? const SizedBox.shrink(),
+                  ),
+                ),
+                const SoundToggleButton(),
+              ],
+            ),
+            const SizedBox(height: SvSpace.s24),
             Semantics(
               header: true,
               child: Text(

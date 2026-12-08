@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hemanthreddy/core/sound/sound_port.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/features/identity/domain/session.dart';
 import 'package:hemanthreddy/features/student/blueprint/bp_fees.dart';
@@ -85,6 +86,10 @@ Future<int> auditPage(
       old?.call(d);
     };
     await tester.tap(f.at(i), warnIfMissed: false);
+    // A playing drone animates its bars until stopped; stop it so the page
+    // can settle (the tap itself is what the audit checks).
+    await tester.pump();
+    await Sound.stopDrone();
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     FlutterError.onError = old;
     final Object? e = tester.takeException();

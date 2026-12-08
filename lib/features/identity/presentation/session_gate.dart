@@ -20,6 +20,7 @@ import '../../family/family_repository.dart';
 import '../../teacher/data/class_repository.dart';
 import '../../events/events_data.dart';
 import '../../messages/messages.dart';
+import '../../../core/sound/sound_port.dart';
 
 /// Gives guest screens access to sign-in when a backend is configured.
 class IdentityScope extends InheritedWidget {
@@ -139,6 +140,8 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
     if (_activeUid != null && uid != _activeUid) {
       Navigator.of(context).popUntil((Route<dynamic> r) => r.isFirst);
     }
+    // The role home appears for this account: one soft Sa (if sound is on).
+    if (uid != null && uid != _activeUid) Sound.cue(SoundCue.signedIn);
     _activeUid = uid;
     setState(() {
       _session = s;

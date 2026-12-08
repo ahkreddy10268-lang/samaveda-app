@@ -7,6 +7,7 @@ import 'bp_modules.dart';
 import 'bp_notifications.dart';
 import 'bp_profile.dart';
 import 'bp_shell.dart';
+import '../../sound/sound_screens.dart';
 
 /// Blueprint sections 10 (Settings & Preferences, 20 frames) and 11
 /// (Security Center, 27 frames). Device names, locations and codes are
@@ -165,6 +166,12 @@ class _SettingsMainState extends State<SettingsMain> {
           ),
         ]),
         _group('Preferences', <Widget>[
+          BpMenuItem(
+            icon: LucideIcons.volume2,
+            label: 'Sound',
+            description: 'Swara sounds and your Sa',
+            onTap: () => bpOpen(context, const SoundSettingsScreen()),
+          ),
           BpMenuItem(
             icon: LucideIcons.inbox,
             label: 'Notifications',

@@ -8,6 +8,11 @@ import 'entry_flow_test.dart' show Harness;
 /// Entry & sign-in screens at the Figma frame size (402 × 874) in both
 /// themes, with the real fonts, for side-by-side review against Figma.
 Future<void> _loadFonts() async {
+  // Lucide glyphs (the Welcome speaker button) instead of empty boxes.
+  await (FontLoader('packages/lucide_icons_flutter/Lucide')..addFont(
+        rootBundle.load('packages/lucide_icons_flutter/assets/lucide.ttf'),
+      ))
+      .load();
   for (final (String family, List<String> files) in <(String, List<String>)>[
     (
       'CormorantGaramond',

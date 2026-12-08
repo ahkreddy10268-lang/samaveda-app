@@ -1,6 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/sound/sound_port.dart';
+
 import '../../../core/widgets/detail_page.dart' show confirm;
 import 'bp_home.dart';
 import 'bp_kit.dart';
@@ -110,7 +112,10 @@ class StudentShell extends StatefulWidget {
 class _StudentShellState extends State<StudentShell> {
   int _index = 0;
 
-  void _select(int i) => setState(() => _index = i);
+  void _select(int i) {
+    if (_index == StudentShell.practice && i != _index) Sound.stopDrone();
+    setState(() => _index = i);
+  }
 
   @override
   void dispose() {
