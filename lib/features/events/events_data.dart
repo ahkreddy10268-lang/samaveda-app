@@ -11,6 +11,11 @@ import '../admin/data/academy_repository.dart' show AcademyFailure;
 
 typedef Json = Map<String, dynamic>;
 
+/// How long a waiting-list offer is held. Open owner decision
+/// (docs/academy-decisions.md §6); must equal `WAITLIST_HOLD_HOURS` in
+/// functions/index.js, which a test checks.
+const int waitlistHoldHours = 48;
+
 List<String> _strings(Object? v) => <String>[
   for (final Object? x in (v as List<Object?>? ?? <Object?>[]))
     if (x is String) x,

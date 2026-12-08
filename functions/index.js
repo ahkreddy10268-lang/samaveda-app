@@ -1255,10 +1255,14 @@ exports.confirmPerformer = onCall(opts, async (req) => {
 });
 
 // Waitlist (AX04/AX05, PX02/PX03). Position is counted, not stored. An offer
-// lasts 48 hours; answering after that marks it expired. ponytail: offering
-// the next family after expiry is done by the desk until a scheduled job exists.
+// is held for WAITLIST_HOLD_HOURS; answering after that marks it expired.
+// ponytail: offering the next family after expiry is done by the desk until a
+// scheduled job exists.
 
-const OFFER_MS = 48 * 3600 * 1000;
+/** Open owner decision (docs/academy-decisions.md §6). The app's
+ *  `waitlistHoldHours` must match; a Flutter test checks it. */
+const WAITLIST_HOLD_HOURS = 48;
+const OFFER_MS = WAITLIST_HOLD_HOURS * 3600 * 1000;
 
 exports.addToWaitlist = onCall(opts, async (req) => {
   const caller = await requireCaller(req, ['admin', 'staff']);
@@ -1283,7 +1287,7 @@ exports.addToWaitlist = onCall(opts, async (req) => {
   return { waitlistId: ref.id };
 });
 
-/** AX05: offer the place; the family has 48 hours. */
+/** AX05: offer the place; the family has WAITLIST_HOLD_HOURS to answer. */
 exports.offerPlace = onCall(opts, async (req) => {
   const caller = await requireCaller(req, ['admin', 'staff']);
   const d = req.data || {};
@@ -1298,7 +1302,7 @@ exports.offerPlace = onCall(opts, async (req) => {
   return { ok: true };
 });
 
-/** PX03: the family accepts or declines within 48 hours; the desk then enrols. */
+/** PX03: the family accepts or declines within the hold; the desk then enrols. */
 exports.answerOffer = onCall(opts, async (req) => {
   await requireCaller(req, ['guardian']);
   const d = req.data || {};

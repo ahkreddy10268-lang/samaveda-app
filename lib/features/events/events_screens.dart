@@ -1020,7 +1020,7 @@ class _EventFormState extends State<EventForm> {
   );
 }
 
-/// AX04/AX05: the branch waitlist; offer a place for 48 hours.
+/// AX04/AX05: the branch waitlist; offer a place for [waitlistHoldHours].
 class DeskWaitlist extends StatelessWidget {
   const DeskWaitlist({
     super.key,
@@ -1058,7 +1058,7 @@ class DeskWaitlist extends StatelessWidget {
         const TpHeader(title: 'Waiting list', size: 30),
         const SizedBox(height: 8),
         Text(
-          'First names only. An offer lasts 48 hours; after that, offer the '
+          'First names only. An offer lasts $waitlistHoldHours hours; after that, offer the '
           'place to the next family.',
           style: Bp.sans(13, color: Bp.muted),
         ),
@@ -1096,7 +1096,7 @@ class DeskWaitlist extends StatelessWidget {
                         e.id,
                         dayKey(today.add(const Duration(days: 7))),
                       ),
-                      'Place offered to ${e.childFirstName}’s family for 48 hours.',
+                      'Place offered to ${e.childFirstName}’s family for $waitlistHoldHours hours.',
                     ),
                     child: const Text('Offer a place'),
                   ),

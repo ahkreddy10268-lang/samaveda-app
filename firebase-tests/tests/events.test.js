@@ -3,7 +3,12 @@ import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deleteApp } from 'firebase/app';
 import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
+import { readFileSync } from 'node:fs';
 import { client, db, readable, rejects, seedClass, today } from './helpers.js';
+
+const _WAITLIST_HOLD_HOURS = Number(
+  readFileSync(new URL('../../functions/index.js', import.meta.url), 'utf8')
+    .match(/const WAITLIST_HOLD_HOURS = (\d+);/)[1]);
 
 const plus = (days) => new Date(Date.now() + 330 * 60000 + days * 86400000).toISOString().slice(0, 10);
 let cls; let staff; let farStaff; let adminC; let teacher; let cover; let parent; let otherParent; let testchild1;
@@ -73,8 +78,12 @@ describe('waitlist', () => {
     assert.equal(entries.some((e) => e.waitlistId === first), false, 'never another family');
   });
 
-  test('offer lasts 48 hours; accept or expire', async () => {
+  test('offer is held for WAITLIST_HOLD_HOURS; accept or expire', async () => {
+    const t0 = Date.now();
     await staff.call('offerPlace', { waitlistId: second, startDate: plus(7) });
+    const held = (await db.doc(`waitlist/${second}`).get()).data().expiresAt - t0;
+    const holdMs = _WAITLIST_HOLD_HOURS * 3600 * 1000;
+    assert.ok(held >= holdMs && held < holdMs + 60000, `held ${held} ms`);
     await rejects(otherParent.call('answerOffer', { waitlistId: second, accept: true }), 'not-found');
     await db.doc(`waitlist/${second}`).update({ expiresAt: Date.now() - 1 });
     await rejects(parent.call('answerOffer', { waitlistId: second, accept: true }), 'failed-precondition', /offer-expired/);

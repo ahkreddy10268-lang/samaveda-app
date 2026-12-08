@@ -43,6 +43,7 @@ Blocker types:
 | 3 | Staff invitation and administrator security | Production-release | Not assigned |
 | 4 | Student independent sign-in | Feature-development and production-release | Not assigned |
 | 5 | Teaching structure | Feature-development | Not assigned |
+| 6 | Waiting-list offer hold (open, 48 h for now) | Neither: a default is in place | Owner |
 
 ---
 
@@ -288,6 +289,35 @@ No teacher assignments, class names, timings or availability are assumed here.
 
 - Data model and server functions for assignments, classes and attendance,
   with rules and tests.
+
+---
+
+## 6. Waiting-list offer hold
+
+**Responsible academy decision-maker:** Owner
+**Blocker type:** Neither. The app works with the default; the owner is still
+deciding the final value (logged 2026-12-08).
+
+### Academy decision
+
+| Decision | Why it is needed |
+|---|---|
+| 6.1 How long does a family have to accept an offered place before it can go to the next family? | Sets when an offer expires and what families are told. |
+
+### What happens now
+
+- An offer is held for **48 hours**. The value lives in one constant on each
+  side: `WAITLIST_HOLD_HOURS` in `functions/index.js` (what is enforced) and
+  `waitlistHoldHours` in `lib/features/events/events_data.dart` (what the
+  desk screens say). A Flutter test fails if the two differ.
+- After expiry the desk offers the place to the next family by hand; no
+  scheduled job does it yet.
+
+### Technical follow-up (not academy decisions)
+
+- Change both constants to the chosen value and rerun the backend and Flutter
+  tests. The design-system gallery sample still mentions 48 hours as example
+  copy.
 
 ---
 

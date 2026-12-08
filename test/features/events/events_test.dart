@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/features/admin/data/academy_repository.dart';
@@ -120,6 +122,12 @@ AcademyEvent recital({
 );
 
 void main() {
+  test('waitlist hold matches the backend constant', () {
+    final RegExpMatch? m = RegExp(r'const WAITLIST_HOLD_HOURS = (\d+);')
+        .firstMatch(File('functions/index.js').readAsStringSync());
+    expect(int.parse(m!.group(1)!), waitlistHoldHours);
+  });
+
   testWidgets('family answers an event invitation with guests', (t) async {
     setViewport(t, logical: const Size(412, 1400));
     final FakeEvents ev = FakeEvents()..events = <AcademyEvent>[recital()];
