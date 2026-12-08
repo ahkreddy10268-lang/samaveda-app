@@ -55,6 +55,7 @@ class SvPill extends StatelessWidget {
     this.height = 52,
     this.destructive = false,
     this.busy = false,
+    this.icon,
   });
 
   final String label;
@@ -63,17 +64,44 @@ class SvPill extends StatelessWidget {
   final bool expand;
   final double height;
 
-  /// Dialog destructive tone: error-aa fill with white-role text.
+  /// Destructive tone in error-aa: filled (dialog action, white-role text),
+  /// or with [SvPillStyle.outlined] an error-aa outline and label.
   final bool destructive;
+
+  /// Optional 18 px leading icon, in the label colour.
+  final IconData? icon;
 
   /// Shows a progress indicator and ignores taps while a request runs.
   final bool busy;
+
+  Widget _label(Color color) {
+    final Widget text = Text(
+      label,
+      textAlign: TextAlign.center,
+      style: SvType.button.copyWith(color: color),
+    );
+    final IconData? i = icon;
+    if (i == null) return text;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: <Widget>[
+        Icon(i, size: 18, color: color),
+        const SizedBox(width: SvSpace.s8),
+        Flexible(child: text),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final SvColors c = SvColors.of(context);
     final bool enabled = onPressed != null && !busy;
     final (Color bg, Color fg, BorderSide side) = switch (style) {
+      SvPillStyle.outlined when destructive => (
+        Colors.transparent,
+        c.errorAa,
+        BorderSide(color: c.errorAa, width: 1.5),
+      ),
       _ when destructive => (c.errorAa, c.white, BorderSide.none),
       SvPillStyle.filled => (c.brandFill, c.onBrand, BorderSide.none),
       SvPillStyle.gold => (c.gold700, c.white, BorderSide.none),
@@ -110,13 +138,7 @@ class SvPill extends StatelessWidget {
                         color: fg,
                       ),
                     )
-                  : Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      style: SvType.button.copyWith(
-                        color: enabled ? fg : c.textSecondaryAa,
-                      ),
-                    ),
+                  : _label(enabled ? fg : c.textSecondaryAa),
             ),
           ),
         ),

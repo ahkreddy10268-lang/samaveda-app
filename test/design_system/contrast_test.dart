@@ -50,6 +50,19 @@ void main() {
           ('error-aa on background (field)', c.errorAa, c.background, 4.5),
           ('white-role on gold pill', c.white, c.gold700, 4.5),
           ('white-role on destructive pill', c.white, c.errorAa, 4.5),
+          (
+            'destructive outlined label on background',
+            c.errorAa,
+            c.background,
+            4.5,
+          ),
+          ('destructive outlined label on surface', c.errorAa, c.surface, 4.5),
+          (
+            'destructive outline on background (graphic)',
+            c.errorAa,
+            c.background,
+            3,
+          ),
           ('primary on background pill (hero)', c.primary, c.background, 4.5),
           ('toast text', c.background, c.textPrimary, 4.5),
           (

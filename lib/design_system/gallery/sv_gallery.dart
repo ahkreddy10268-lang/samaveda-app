@@ -127,6 +127,19 @@ class _GalleryHomeState extends State<GalleryHome> {
             SvPill(label: 'Pay now', style: SvPillStyle.gold, onPressed: () {}),
             _gap8,
             const SvPill(label: 'Unavailable', onPressed: null),
+            _gap8,
+            SvPill(
+              label: 'Add a practice log',
+              icon: Icons.add,
+              onPressed: () {},
+            ),
+            _gap8,
+            SvPill(
+              label: 'Delete recording',
+              style: SvPillStyle.outlined,
+              destructive: true,
+              onPressed: () {},
+            ),
             _section('Hero and cards'),
             SvHeroCard(
               eyebrow: 'Next step',

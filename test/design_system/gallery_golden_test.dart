@@ -6,6 +6,10 @@ import 'package:hemanthreddy/design_system/gallery/sv_gallery.dart';
 /// Renders the gallery in both themes for visual review. Real fonts are
 /// loaded so the screenshots show Cormorant and Manrope.
 Future<void> _loadFonts() async {
+  // Icon glyphs (SvPill's leading icon) instead of empty boxes.
+  await (FontLoader(
+    'MaterialIcons',
+  )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
   for (final (String family, List<String> files) in <(String, List<String>)>[
     (
       'CormorantGaramond',

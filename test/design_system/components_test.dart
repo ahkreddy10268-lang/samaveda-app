@@ -37,6 +37,17 @@ Widget catalogue({required ThemeData theme, double textScale = 1}) {
             ),
             SvPill(label: 'Book a Free Demo Class', onPressed: () {}),
             SvPill(
+              label: 'Add a practice log',
+              icon: Icons.add,
+              onPressed: () {},
+            ),
+            SvPill(
+              label: 'Delete recording',
+              style: SvPillStyle.outlined,
+              destructive: true,
+              onPressed: () {},
+            ),
+            SvPill(
               label: 'Continue',
               style: SvPillStyle.outlined,
               onPressed: () {},
@@ -204,6 +215,62 @@ void main() {
       }
     });
   }
+
+  testWidgets('icon pill: one label, icon and text share the colour', (
+    WidgetTester t,
+  ) async {
+    final SemanticsHandle h = t.ensureSemantics();
+    await t.pumpWidget(
+      MaterialApp(
+        theme: SvTheme.light(),
+        home: Scaffold(
+          body: SvPill(
+            label: 'Start',
+            icon: Icons.play_arrow,
+            onPressed: () {},
+          ),
+        ),
+      ),
+    );
+    expect(find.bySemanticsLabel('Start'), findsOneWidget);
+    final Color icon = t.widget<Icon>(find.byIcon(Icons.play_arrow)).color!;
+    expect(t.widget<Text>(find.text('Start')).style!.color, icon);
+    expect(icon, SvColors.light.onBrand);
+    h.dispose();
+  });
+
+  testWidgets('destructive outlined pill: error-aa outline and label', (
+    WidgetTester t,
+  ) async {
+    for (final (ThemeData theme, SvColors c) in <(ThemeData, SvColors)>[
+      (SvTheme.light(), SvColors.light),
+      (SvTheme.dark(), SvColors.dark),
+    ]) {
+      await t.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: Scaffold(
+            body: SvPill(
+              label: 'Delete',
+              style: SvPillStyle.outlined,
+              destructive: true,
+              onPressed: () {},
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final Material m = t.widget<Material>(
+        find.descendant(
+          of: find.byType(SvPill),
+          matching: find.byType(Material),
+        ),
+      );
+      expect(m.color, Colors.transparent);
+      expect((m.shape! as StadiumBorder).side.color, c.errorAa);
+      expect(t.widget<Text>(find.text('Delete')).style!.color, c.errorAa);
+    }
+  });
 
   testWidgets('every icon renders', (WidgetTester t) async {
     await t.pumpWidget(
