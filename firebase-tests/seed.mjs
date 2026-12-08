@@ -53,5 +53,31 @@ await db.doc('demoRequests/enq-1').set({
   reference: 'SMV-SEEDAA',
 });
 await db.doc('demoReferences/SMV-SEEDAA').set({ requestId: 'enq-1', createdAt: new Date() });
+
+// One synthetic class at Kondapur (D90): the seed teacher teaches Veer.
+const day = (i) => new Date(Date.now() + 330 * 60000 + i * 86400000).toISOString().slice(0, 10);
+const batchFields = {
+  name: 'Violin Beginners A', branchId: 'kondapur', courseId: 'violin', level: 'beginners',
+  days: ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'], startTime: '17:30', durationMin: 45,
+};
+await db.doc('batches/bat-violin-a').set({
+  ...batchFields, capacity: 8, teacherUid: 'teacher', studentIds: ['stu-veer'], status: 'active', synthetic: true,
+});
+await db.doc('students/stu-veer').update({ teacherUids: ['teacher'] });
+await db.doc('students/stu-veer/enrolments/bat-violin-a').set({
+  batchId: 'bat-violin-a', ...batchFields, teacherUid: 'teacher', startDate: day(-7), status: 'active',
+});
+for (let i = -2; i < 7; i++) {
+  await db.doc(`sessions/bat-violin-a_${day(i)}`).set({
+    batchId: 'bat-violin-a', date: day(i), ...batchFields, teacherUid: 'teacher', studentIds: ['stu-veer'],
+    status: i < 0 ? 'done' : 'scheduled',
+  });
+  if (i < 0) {
+    await db.doc(`students/stu-veer/attendance/bat-violin-a_${day(i)}`).set({
+      sessionId: `bat-violin-a_${day(i)}`, batchId: 'bat-violin-a', date: day(i), name: batchFields.name,
+      branchId: 'kondapur', teacherUid: 'teacher', status: i === -1 ? 'absent' : 'present', markedBy: 'teacher',
+    });
+  }
+}
 console.log('Seeded synthetic data. Staff password: Test-Only-2026!');
 void now;

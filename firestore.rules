@@ -84,6 +84,41 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Teaching structure (D90). Written only by functions.
+    match /batches/{batchId} {
+      allow read: if isAdmin()
+        || (isStaff() && inBranch(resource.data.branchId))
+        || (isTeacher() && resource.data.teacherUid == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /sessions/{sessionId} {
+      allow read: if isAdmin()
+        || (isStaff() && inBranch(resource.data.branchId))
+        || (isTeacher() && resource.data.teacherUid == request.auth.uid)
+        || (isStudent() && claim('studentId', '') in resource.data.studentIds);
+      allow write: if false;
+    }
+
+    // A child's enrolments and attendance: readable by whoever may read the
+    // child (guardian and student through the student record's link).
+    function canReadChild(studentId) {
+      let s = get(/databases/$(database)/documents/students/$(studentId)).data;
+      return isAdmin()
+        || (isStaff() && inBranch(s.branchId))
+        || (isTeacher() && request.auth.uid in s.get('teacherUids', []))
+        || (isGuardian() && myGuardianId() in s.guardianIds)
+        || (isStudent() && claim('studentId', '') == studentId);
+    }
+    match /students/{studentId}/enrolments/{batchId} {
+      allow read: if canReadChild(studentId);
+      allow write: if false;
+    }
+    match /students/{studentId}/attendance/{sessionId} {
+      allow read: if canReadChild(studentId);
+      allow write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

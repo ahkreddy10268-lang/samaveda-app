@@ -438,3 +438,166 @@ exports.submitDemoRequest = onCall(opts, async (req) => {
   return { reference: created.reference };
 });
 
+
+// ------------------------------------------------------- teaching structure
+// Batches (recurring classes), enrolments, dated sessions and attendance
+// (docs/DATA_MODEL_PROPOSAL.md §2.3–2.4, D90). A child's enrolments and
+// attendance live under students/{id}/… so guardian and student reads reuse
+// the student's own link.
+
+const LEVELS = ['beginners', 'juniors', 'intermediate', 'advanced'];
+const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const MARKS = ['present', 'late', 'absent'];
+const IST_MS = 330 * 60 * 1000;
+
+/** YYYY-MM-DD in India time for [ms]. */
+const istDay = (ms) => new Date(ms + IST_MS).toISOString().slice(0, 10);
+/** mon..sun for a YYYY-MM-DD. */
+const weekday = (day) => DAYS[(new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7];
+
+function int(v, field, min, max) {
+  if (!Number.isInteger(v) || v < min || v > max) fail('invalid-argument', `${field} is invalid.`);
+  return v;
+}
+
+async function requireTeacherFor(branchId, uid) {
+  if (uid == null) return null;
+  const t = await db.collection('users').doc(text(uid, 'teacher', { max: 128 })).get();
+  if (!t.exists || t.data().role !== 'teacher' || !(t.data().branches || []).includes(branchId)) {
+    fail('invalid-argument', 'Choose a teacher who works at this branch.');
+  }
+  return t.id;
+}
+
+/** Admin or branch staff create a batch (AE10). The teacher is optional. */
+exports.createBatch = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['admin', 'staff'], { fresh: true });
+  const d = req.data || {};
+  requireSynthetic(d);
+  const branchId = oneOf(d.branchId, BRANCHES, 'branch');
+  requireBranch(caller, branchId);
+  const days = Array.isArray(d.days) ? [...new Set(d.days)] : [];
+  if (days.length === 0) fail('invalid-argument', 'Choose at least one day.');
+  days.forEach((x) => oneOf(x, DAYS, 'day'));
+  const ref = db.collection('batches').doc();
+  await ref.set({
+    name: text(d.name, 'name', { min: 2, max: 60 }),
+    branchId,
+    courseId: oneOf(d.courseId, COURSES, 'course'),
+    level: oneOf(d.level, LEVELS, 'level'),
+    days: DAYS.filter((x) => days.includes(x)),
+    startTime: text(d.startTime, 'startTime', { min: 5, max: 5, pattern: /^([01]\d|2[0-3]):[0-5]\d$/ }),
+    durationMin: int(d.durationMin, 'durationMin', 15, 180),
+    capacity: int(d.capacity, 'capacity', 1, 30),
+    teacherUid: await requireTeacherFor(branchId, d.teacherUid ?? null),
+    studentIds: [],
+    status: 'active',
+    synthetic: d.synthetic === true,
+    createdBy: caller.uid,
+    createdAt: FieldValue.serverTimestamp(),
+  });
+  await audit(null, caller, 'batch.created', 'batch', ref.id, { branchId });
+  return { batchId: ref.id };
+});
+
+/** Enrols a student of the same branch and course; respects capacity. */
+exports.enrolStudent = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['admin', 'staff'], { fresh: true });
+  const d = req.data || {};
+  const studentId = text(d.studentId, 'studentId', { max: 64 });
+  const batchId = text(d.batchId, 'batchId', { max: 64 });
+  return db.runTransaction(async (tx) => {
+    const bRef = db.collection('batches').doc(batchId);
+    const sRef = db.collection('students').doc(studentId);
+    const upcoming = db.collection('sessions')
+      .where('batchId', '==', batchId).where('date', '>=', istDay(Date.now()));
+    const [b, s, future] = await Promise.all([tx.get(bRef), tx.get(sRef), tx.get(upcoming)]);
+    if (!b.exists || !s.exists) fail('not-found', 'Batch or student not found.');
+    const batch = b.data(); const student = s.data();
+    requireBranch(caller, batch.branchId);
+    if (student.branchId !== batch.branchId) fail('failed-precondition', 'Student is at another branch.');
+    if (!(student.courseIds || []).includes(batch.courseId)) fail('failed-precondition', 'Student is not taking this course.');
+    if (batch.studentIds.includes(studentId)) fail('already-exists', 'Already in this batch.');
+    if (batch.studentIds.length >= batch.capacity) fail('resource-exhausted', 'batch-full');
+    tx.update(bRef, { studentIds: FieldValue.arrayUnion(studentId) });
+    future.docs.forEach((f) => tx.update(f.ref, { studentIds: FieldValue.arrayUnion(studentId) }));
+    if (batch.teacherUid) tx.update(sRef, { teacherUids: FieldValue.arrayUnion(batch.teacherUid) });
+    tx.set(sRef.collection('enrolments').doc(batchId), {
+      batchId, branchId: batch.branchId, courseId: batch.courseId, name: batch.name,
+      days: batch.days, startTime: batch.startTime, durationMin: batch.durationMin,
+      teacherUid: batch.teacherUid, startDate: istDay(Date.now()), status: 'active',
+      createdBy: caller.uid, createdAt: FieldValue.serverTimestamp(),
+    });
+    audit(tx, caller, 'student.enrolled', 'student', studentId, { batchId });
+    return { ok: true };
+  });
+});
+
+/** Creates the batch's dated sessions for the next [weeks] (skips existing). */
+exports.generateSessions = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['admin', 'staff'], { fresh: true });
+  const d = req.data || {};
+  const batchId = text(d.batchId, 'batchId', { max: 64 });
+  const weeks = int(d.weeks, 'weeks', 1, 12);
+  const b = await db.collection('batches').doc(batchId).get();
+  if (!b.exists) fail('not-found', 'Batch not found.');
+  const batch = b.data();
+  requireBranch(caller, batch.branchId);
+  let created = 0;
+  for (let i = 0; i < weeks * 7; i++) {
+    const day = istDay(Date.now() + i * 86400000);
+    if (!batch.days.includes(weekday(day))) continue;
+    try {
+      await db.collection('sessions').doc(`${batchId}_${day}`).create({
+        batchId, date: day, branchId: batch.branchId, courseId: batch.courseId, name: batch.name,
+        startTime: batch.startTime, durationMin: batch.durationMin,
+        teacherUid: batch.teacherUid, studentIds: batch.studentIds, status: 'scheduled',
+        createdAt: FieldValue.serverTimestamp(),
+      });
+      created++;
+    } catch (e) {
+      if (e.code !== 6) throw e; // 6 = ALREADY_EXISTS: keep the existing session
+    }
+  }
+  await audit(null, caller, 'sessions.generated', 'batch', batchId, { weeks, created });
+  return { created };
+});
+
+/**
+ * Marks attendance for a session that has started (T04/TE04). The session's
+ * teacher, admins, or staff of its branch. Everyone not listed stays present.
+ */
+exports.markAttendance = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['admin', 'staff', 'teacher']);
+  const d = req.data || {};
+  const sessionId = text(d.sessionId, 'sessionId', { max: 100 });
+  const marks = d.marks && typeof d.marks === 'object' ? d.marks : {};
+  return db.runTransaction(async (tx) => {
+    const ref = db.collection('sessions').doc(sessionId);
+    const snap = await tx.get(ref);
+    if (!snap.exists) fail('not-found', 'Session not found.');
+    const s = snap.data();
+    if (caller.role === 'teacher') {
+      if (s.teacherUid !== caller.uid) fail('permission-denied', 'Not your class.');
+    } else {
+      requireBranch(caller, s.branchId);
+    }
+    if (s.date > istDay(Date.now())) fail('failed-precondition', 'This class has not happened yet.');
+    for (const [id, m] of Object.entries(marks)) {
+      if (!s.studentIds.includes(id)) fail('invalid-argument', 'Student is not in this class.');
+      oneOf(m, MARKS, 'mark');
+    }
+    const counts = { present: 0, late: 0, absent: 0 };
+    for (const id of s.studentIds) {
+      const status = marks[id] || 'present';
+      counts[status]++;
+      tx.set(db.collection('students').doc(id).collection('attendance').doc(sessionId), {
+        sessionId, batchId: s.batchId, date: s.date, name: s.name, branchId: s.branchId,
+        teacherUid: s.teacherUid, status, markedBy: caller.uid, markedAt: FieldValue.serverTimestamp(),
+      });
+    }
+    tx.update(ref, { status: 'done', counts });
+    audit(tx, caller, 'attendance.marked', 'session', sessionId, counts);
+    return counts;
+  });
+});
