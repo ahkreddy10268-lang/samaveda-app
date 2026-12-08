@@ -717,3 +717,195 @@ exports.addObservation = onCall(opts, async (req) => {
   await audit(null, caller, 'observation.added', 'student', studentId, { area: d.area });
   return { observationId: ref.id };
 });
+
+// ------------------------------------------------------ absence and make-ups
+// D90 step 4 (PE03–PE08, AE04/AE05). Session ids are `${batchId}_${date}`,
+// so a parent names a class by its enrolment and date. Notices for the
+// teacher live on the session (`notices.{studentId}`); the family's copies
+// live under students/{id}/absences and students/{id}/makeups.
+
+const REASONS = ['unwell', 'travelling', 'exams', 'other'];
+const LATE = [5, 10, 15, 20];
+const UNDO_MS = 10 * 1000;
+
+/** The caller must be a guardian linked to [studentId]; returns the student. */
+async function requireGuardianOf(req, studentId) {
+  const caller = await requireCaller(req, ['guardian']);
+  const s = await db.collection('students').doc(studentId).get();
+  if (!s.exists || !(s.data().guardianIds || []).includes(req.auth.token.guardianId)) {
+    fail('permission-denied', 'Not linked to this student.');
+  }
+  requireSyntheticStudent(s.data());
+  return { caller, student: s };
+}
+
+/** A session the student is in, from today on. */
+async function requireUpcoming(sessionId, studentId, { todayOnly = false } = {}) {
+  const snap = await db.collection('sessions').doc(sessionId).get();
+  if (!snap.exists) fail('not-found', 'Class not found.');
+  const s = snap.data();
+  if (!s.studentIds.includes(studentId)) fail('permission-denied', 'Not in this class.');
+  const today = istDay(Date.now());
+  if (s.date < today || (todayOnly && s.date !== today)) fail('failed-precondition', 'This class has already happened.');
+  return snap;
+}
+
+const fullName = (s) => `${s.firstName} ${s.lastName}`.trim();
+
+/** PE03: a parent reports an absence; the teacher sees it at once. */
+exports.reportAbsence = onCall(opts, async (req) => {
+  const d = req.data || {};
+  const studentId = text(d.studentId, 'studentId', { max: 64 });
+  const { caller, student } = await requireGuardianOf(req, studentId);
+  const sessionId = text(d.sessionId, 'sessionId', { max: 100 });
+  const session = await requireUpcoming(sessionId, studentId);
+  const reason = d.reason == null ? null : oneOf(d.reason, REASONS, 'reason');
+  const wantsMakeup = d.wantsMakeup === true;
+  const s = session.data();
+  const record = {
+    studentId, sessionId, batchId: s.batchId, branchId: s.branchId, date: s.date, className: s.name,
+    reason, wantsMakeup, status: 'sent', undoUntil: Date.now() + UNDO_MS,
+    reportedBy: caller.uid, createdAt: FieldValue.serverTimestamp(),
+  };
+  const id = `${sessionId}_${studentId}`;
+  const w = db.batch();
+  w.set(db.collection('absenceReports').doc(id), record);
+  w.set(student.ref.collection('absences').doc(sessionId), record);
+  w.update(session.ref, { [`notices.${studentId}`]: { kind: 'absent', reason, name: fullName(student.data()) } });
+  await w.commit();
+  await audit(null, caller, 'absence.reported', 'student', studentId, { sessionId });
+  return { absenceId: id, undoUntil: record.undoUntil };
+});
+
+/** PE05: undo within 10 seconds. */
+exports.undoAbsence = onCall(opts, async (req) => {
+  const d = req.data || {};
+  const studentId = text(d.studentId, 'studentId', { max: 64 });
+  const { caller, student } = await requireGuardianOf(req, studentId);
+  const sessionId = text(d.sessionId, 'sessionId', { max: 100 });
+  const ref = db.collection('absenceReports').doc(`${sessionId}_${studentId}`);
+  const a = await ref.get();
+  if (!a.exists || a.data().status !== 'sent') fail('not-found', 'Nothing to undo.');
+  if (Date.now() > a.data().undoUntil) fail('failed-precondition', 'undo-expired');
+  const w = db.batch();
+  w.update(ref, { status: 'undone' });
+  w.delete(student.ref.collection('absences').doc(sessionId));
+  w.update(db.collection('sessions').doc(sessionId), { [`notices.${studentId}`]: FieldValue.delete() });
+  await w.commit();
+  await audit(null, caller, 'absence.undone', 'student', studentId, { sessionId });
+  return { ok: true };
+});
+
+/** PE04: running late, today's class only. */
+exports.reportLate = onCall(opts, async (req) => {
+  const d = req.data || {};
+  const studentId = text(d.studentId, 'studentId', { max: 64 });
+  const { caller, student } = await requireGuardianOf(req, studentId);
+  const sessionId = text(d.sessionId, 'sessionId', { max: 100 });
+  const session = await requireUpcoming(sessionId, studentId, { todayOnly: true });
+  const minutes = LATE.includes(d.minutes) ? d.minutes : fail('invalid-argument', 'minutes is invalid.');
+  await session.ref.update({ [`notices.${studentId}`]: { kind: 'late', minutes, name: fullName(student.data()) } });
+  await audit(null, caller, 'late.reported', 'student', studentId, { sessionId, minutes });
+  return { ok: true };
+});
+
+/** Places left in a session for a make-up. */
+const placesLeft = (session, batch) =>
+  Math.max(0, batch.capacity - session.studentIds.length);
+
+/** PE07: open slots of the same course at the child's branch, next 3 weeks. */
+exports.listMakeupSlots = onCall(opts, async (req) => {
+  const d = req.data || {};
+  const studentId = text(d.studentId, 'studentId', { max: 64 });
+  const { student } = await requireGuardianOf(req, studentId);
+  const missedId = text(d.missedSessionId, 'missedSessionId', { max: 100 });
+  const missed = await db.collection('sessions').doc(missedId).get();
+  if (!missed.exists || !missed.data().studentIds.includes(studentId)) fail('not-found', 'Class not found.');
+  const today = istDay(Date.now());
+  const until = istDay(Date.now() + 21 * 86400000);
+  const q = await db.collection('sessions')
+    .where('branchId', '==', student.data().branchId)
+    .where('date', '>=', today).where('date', '<=', until).get();
+  const batches = new Map();
+  const slots = [];
+  for (const doc of q.docs) {
+    const s = doc.data();
+    if (s.courseId !== missed.data().courseId || s.studentIds.includes(studentId) || s.status !== 'scheduled') continue;
+    if (!batches.has(s.batchId)) batches.set(s.batchId, (await db.collection('batches').doc(s.batchId).get()).data());
+    const b = batches.get(s.batchId);
+    const left = b ? placesLeft(s, b) : 0;
+    if (left > 0) {
+      slots.push({ sessionId: doc.id, date: s.date, startTime: s.startTime, durationMin: s.durationMin, name: s.name, placesLeft: left });
+    }
+  }
+  slots.sort((a, b) => `${a.date}${a.startTime}`.localeCompare(`${b.date}${b.startTime}`));
+  return { slots: slots.slice(0, 8) };
+});
+
+/** PE07/PE08: the parent asks for a slot; the branch confirms it. */
+exports.requestMakeup = onCall(opts, async (req) => {
+  const d = req.data || {};
+  const studentId = text(d.studentId, 'studentId', { max: 64 });
+  const { caller, student } = await requireGuardianOf(req, studentId);
+  const missedId = text(d.missedSessionId, 'missedSessionId', { max: 100 });
+  const targetId = text(d.sessionId, 'sessionId', { max: 100 });
+  const [missed, target] = await Promise.all([
+    db.collection('sessions').doc(missedId).get(), db.collection('sessions').doc(targetId).get(),
+  ]);
+  if (!missed.exists || !missed.data().studentIds.includes(studentId)) fail('not-found', 'Class not found.');
+  if (!target.exists) fail('not-found', 'Make-up class not found.');
+  const t = target.data();
+  if (t.branchId !== student.data().branchId || t.courseId !== missed.data().courseId) fail('invalid-argument', 'Choose a class of the same course at your branch.');
+  if (t.date < istDay(Date.now()) || t.studentIds.includes(studentId)) fail('failed-precondition', 'Choose another time.');
+  const ref = db.collection('makeupRequests').doc(`${missedId}_${studentId}`);
+  const prior = await ref.get();
+  if (prior.exists && ['requested', 'confirmed'].includes(prior.data().status)) {
+    fail('already-exists', 'A make-up is already requested for this class.');
+  }
+  const record = {
+    studentId, studentName: fullName(student.data()), branchId: t.branchId, courseId: t.courseId,
+    missedSessionId: missedId, missedDate: missed.data().date,
+    sessionId: targetId, date: t.date, startTime: t.startTime, className: t.name,
+    status: 'requested', requestedBy: caller.uid, createdAt: FieldValue.serverTimestamp(),
+  };
+  const w = db.batch();
+  w.set(ref, record);
+  w.set(student.ref.collection('makeups').doc(missedId), record);
+  await w.commit();
+  await audit(null, caller, 'makeup.requested', 'student', studentId, { sessionId: targetId });
+  return { requestId: ref.id };
+});
+
+/** AE04/AE05: branch staff confirm or decline (with an optional note). */
+exports.decideMakeup = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['admin', 'staff']);
+  const d = req.data || {};
+  const requestId = text(d.requestId, 'requestId', { max: 170 });
+  const action = oneOf(d.action, ['confirm', 'decline'], 'action');
+  const note = d.note == null || d.note === '' ? null : text(d.note, 'note', { max: 300 });
+  return db.runTransaction(async (tx) => {
+    const ref = db.collection('makeupRequests').doc(requestId);
+    const r = await tx.get(ref);
+    if (!r.exists) fail('not-found', 'Request not found.');
+    const m = r.data();
+    requireBranch(caller, m.branchId);
+    if (m.status !== 'requested') fail('failed-precondition', 'Already decided.');
+    const copy = db.collection('students').doc(m.studentId).collection('makeups').doc(m.missedSessionId);
+    if (action === 'confirm') {
+      const sRef = db.collection('sessions').doc(m.sessionId);
+      const s = await tx.get(sRef);
+      const b = await tx.get(db.collection('batches').doc(s.data().batchId));
+      if (placesLeft(s.data(), b.data()) < 1) fail('resource-exhausted', 'class-full');
+      tx.update(sRef, {
+        studentIds: FieldValue.arrayUnion(m.studentId),
+        [`makeupNames.${m.studentId}`]: m.studentName,
+      });
+    }
+    const status = action === 'confirm' ? 'confirmed' : 'declined';
+    const update = { status, note, decidedBy: caller.uid, decidedAt: FieldValue.serverTimestamp() };
+    tx.update(ref, update);
+    tx.update(copy, update);
+    audit(tx, caller, `makeup.${status}`, 'student', m.studentId, { sessionId: m.sessionId });
+    return { status };
+  });
+});

@@ -139,6 +139,24 @@ service cloud.firestore {
       allow read: if isStudent() && claim('studentId', '') == studentId;
       allow write: if false;
     }
+    // Absences and make-ups (step 4): family copies, and the branch queues.
+    match /students/{studentId}/absences/{sessionId} {
+      allow read: if canReadChild(studentId);
+      allow write: if false;
+    }
+    match /students/{studentId}/makeups/{missedSessionId} {
+      allow read: if canReadChild(studentId);
+      allow write: if false;
+    }
+    match /absenceReports/{id} {
+      allow read: if isAdmin() || (isStaff() && inBranch(resource.data.branchId));
+      allow write: if false;
+    }
+    match /makeupRequests/{id} {
+      allow read: if isAdmin() || (isStaff() && inBranch(resource.data.branchId));
+      allow write: if false;
+    }
+
     match /practiceAssignments/{assignmentId} {
       allow read: if isAdmin()
         || (isStaff() && inBranch(resource.data.branchId))
