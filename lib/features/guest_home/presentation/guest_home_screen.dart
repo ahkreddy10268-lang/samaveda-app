@@ -366,7 +366,7 @@ class _Ethos extends StatelessWidget {
           ),
           const SizedBox(height: AppSpace.m),
           Text(
-            'SAMAVEDA ACADEMY ETHOS',
+            'SaMaVeDa Music Academy ethos',
             style: text.labelSmall?.copyWith(
               color: AppTokens.of(context).link,
               letterSpacing: 1,

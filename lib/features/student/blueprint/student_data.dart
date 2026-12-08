@@ -95,7 +95,7 @@ class StudentData {
     status: 'NEW STUDENT',
     welcome:
         'Welcome to SaMaVeDa! Your classes, attendance and Musical Growth '
-        'observations will appear here as your Guru and the academy add '
+        'observations will appear here as your teacher and the academy add '
         'them. Start with Schedule and Messages below.',
     stats: <Stat>[
       Stat('—', 'Attendance', 'No classes yet'),

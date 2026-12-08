@@ -72,7 +72,7 @@ class MembershipCard extends StatelessWidget {
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        'SAAMAVEDA',
+                        'SaMaVeDa',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Bp.serif(14, color: Bp.white),
@@ -219,7 +219,7 @@ class _MembershipOverviewState extends State<MembershipOverview> {
               message:
                   "You don't have an active membership plan yet. Browse "
                   'available plans to start your musical journey with '
-                  'Saamaveda.',
+                  'SaMaVeDa Music Academy.',
               primary: 'Browse Plans',
               onPrimary: () => bpAct(
                 context,
@@ -268,7 +268,7 @@ class _MembershipOverviewState extends State<MembershipOverview> {
           SizedBox(height: 8),
           _Check('Prameya Certificate Level Eligibility'),
           SizedBox(height: 8),
-          _Check('Saamaveda Sangeetham Community Access'),
+          _Check('SaMaVeDa Music Academy Community Access'),
         ],
       ),
     ),
@@ -417,7 +417,7 @@ class BenefitsDetail extends StatelessWidget {
         gap: 8,
         children: <Widget>[
           _Check('Workshop & Concert Ticket Discounts (15% off)'),
-          _Check('Saamaveda Sangeetham Community Access'),
+          _Check('SaMaVeDa Music Academy Community Access'),
           _Check('Annual Recital & Stage Participation'),
         ],
       ),
@@ -474,7 +474,7 @@ class ComparePlans extends StatelessWidget {
                 '7 sessions / week',
                 'Professional Concert Training & Slokas',
                 'Unlimited Studio & Tech Access',
-                '1-on-1 Masterclasses with Gurus',
+                '1-on-1 Masterclasses with Teachers',
                 'Global Performance Platform Exposure',
               ],
               false,
@@ -992,7 +992,7 @@ class ReceiptViewer extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text('SAAMAVEDA', textAlign: TextAlign.center, style: Bp.serif(22)),
+            Text('SaMaVeDa', textAlign: TextAlign.center, style: Bp.serif(22)),
             Text(
               'Music Academy',
               textAlign: TextAlign.center,

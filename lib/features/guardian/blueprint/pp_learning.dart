@@ -608,7 +608,7 @@ class GuidanceOverview extends StatelessWidget {
       children: <Widget>[
         const TpHeader(
           title: 'Supporting Your Child',
-          subtitle: 'Home resources & Guru guidelines',
+          subtitle: 'Home resources & teacher guidelines',
         ),
         const TpSection('Practice Tips at Home'),
         PpGrid(<Widget>[

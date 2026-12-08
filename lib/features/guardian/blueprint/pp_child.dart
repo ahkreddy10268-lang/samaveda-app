@@ -320,7 +320,7 @@ class TeacherDetail extends StatelessWidget {
         const SizedBox(height: 12),
         Text(s.teacherName, textAlign: TextAlign.center, style: Bp.serif(24)),
         Text(
-          'Carnatic Vocal Guru',
+          'Carnatic Vocal Teacher',
           textAlign: TextAlign.center,
           style: Bp.sans(13, color: Bp.muted),
         ),
@@ -354,7 +354,7 @@ class TeacherDetail extends StatelessWidget {
           ],
         ),
         PpCard(
-          title: "Guru's Recent Remark",
+          title: "Teacher's Recent Remark",
           children: <Widget>[
             Text(
               '"${s.guruRemark}"',
@@ -680,7 +680,7 @@ class ParentSupport extends StatelessWidget {
           const PpCaps('OFFICE HOURS'),
           PpTile(
             title: s.teacherName,
-            body: 'Guru - Carnatic Vocal',
+            body: 'Teacher - Carnatic Vocal',
             fill: Bp.sand,
             leading: BpAvatar(size: 40, asset: s.teacherAvatar),
             meta: TextButton(

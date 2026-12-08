@@ -105,7 +105,7 @@ void main() {
       );
       for (final (String role, String title) in <(String, String)>[
         ('Parent or guardian', 'Activate a parent account'),
-        ('Teacher or guru', 'Accept your invitation'),
+        ('Teacher', 'Accept your invitation'),
         ('Admin or owner', 'Admin access'),
       ]) {
         await tester.tap(find.text(role));
@@ -127,7 +127,7 @@ void main() {
     ) async {
       setViewport(tester, logical: const Size(412, 915));
       await tester.pumpWidget(app(const SignInScreen(service: null)));
-      await tester.tap(find.text('Teacher or guru'));
+      await tester.tap(find.text('Teacher'));
       await tester.pumpAndSettle();
       expect(find.text(ActivationGuideScreen.notOpen), findsOneWidget);
       expect(find.text('Go to teacher sign-in'), findsNothing);

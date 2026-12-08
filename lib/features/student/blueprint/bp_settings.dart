@@ -258,7 +258,7 @@ class _SettingsMainState extends State<SettingsMain> {
         _group('About', <Widget>[
           BpMenuItem(
             icon: LucideIcons.info,
-            label: 'About Saamaveda',
+            label: 'About SaMaVeDa Music Academy',
             onTap: () => bpOpen(context, const AboutSaamaveda()),
           ),
           BpMenuItem(
@@ -280,7 +280,7 @@ class _SettingsMainState extends State<SettingsMain> {
           onTap: _delete,
         ),
         Text(
-          'Saamaveda AcademyOS v1.0.0',
+          'SaMaVeDa Music Academy v1.0.0',
           textAlign: TextAlign.center,
           style: Bp.sans(10, color: Bp.muted),
         ),
@@ -303,7 +303,7 @@ class AccountDeleted extends StatelessWidget {
         success: true,
         icon: LucideIcons.userX,
         title: 'Account Deleted',
-        message: 'Preview: nothing was deleted. Your AcademyOS account has been permanently deleted. We hope to see you again on your musical journey.',
+        message: 'Preview: nothing was deleted. Your account has been permanently deleted. We hope to see you again on your musical journey.',
         primary: 'Go to Home',
         onPrimary: () {
           Navigator.of(context).popUntil((Route<dynamic> r) => r.isFirst);
@@ -494,7 +494,7 @@ class PrivacySettings extends StatelessWidget {
       (
         'Data & Analytics',
         <(String, String?, bool)>[
-          ('Analytics Consent', 'Help improve AcademyOS', false),
+          ('Analytics Consent', 'Help improve the app', false),
           ('Marketing Communications', 'Receive promotional content', false),
         ],
       ),
@@ -526,7 +526,7 @@ class AccessibilitySettings extends StatelessWidget {
         ],
       ),
     ],
-    footer: "Text Size follows your phone's font size. AcademyOS follows WCAG 2.1 AA standards.",
+    footer: "Text Size follows your phone's font size. This app follows WCAG 2.1 AA standards.",
   );
 }
 
@@ -624,7 +624,7 @@ class AboutSaamaveda extends StatelessWidget {
         children: <Widget>[
           Image.asset('assets/brand/saamaveda_logo.png', height: 52),
           const SizedBox(height: 12),
-          Text('Saamaveda AcademyOS', style: Bp.serif(22)),
+          Text('SaMaVeDa Music Academy', style: Bp.serif(22)),
           Text('Version 1.0.0', style: Bp.sans(12, color: Bp.muted)),
         ],
       ),
@@ -649,7 +649,7 @@ class AboutSaamaveda extends StatelessWidget {
           label: 'Open Source Licenses',
           onTap: () => showLicensePage(
             context: context,
-            applicationName: 'Saamaveda AcademyOS',
+            applicationName: 'SaMaVeDa Music Academy',
           ),
         ),
       ]),
@@ -661,7 +661,7 @@ class AboutSaamaveda extends StatelessWidget {
         ),
         BpMenuItem(
           icon: LucideIcons.star,
-          label: 'Rate AcademyOS',
+          label: 'Rate SaMaVeDa Music Academy',
           onTap: () => openModule(context, BpModule.rateApp),
         ),
       ]),

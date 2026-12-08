@@ -14,7 +14,7 @@ import 'student_data.dart';
 class DashboardHome extends StatelessWidget {
   const DashboardHome({super.key});
 
-  static const String version = 'Saamaveda AcademyOS v1.0.0';
+  static const String version = 'SaMaVeDa Music Academy v1.0.0';
 
   @override
   Widget build(BuildContext context) {

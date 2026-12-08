@@ -262,7 +262,7 @@ class FacultyProfileScreen extends StatelessWidget {
             SliverToBoxAdapter(
               child: DetailHero(
                 media: FigmaDrafts.profileHero,
-                label: 'Guru',
+                label: 'Teacher',
                 title: guru.name,
                 height: 260,
                 backTooltip: 'Back',
@@ -529,7 +529,7 @@ class ContactDraft extends StatelessWidget {
           card(Icons.call_outlined, 'Phone Support', FigmaDrafts.phone),
           card(Icons.mail_outline, 'Email Address', FigmaDrafts.email),
           const SizedBox(height: AppSpace.s),
-          Text('Our Gurukuls', style: text.titleLarge),
+          Text('Our branches', style: text.titleLarge),
           const SizedBox(height: AppSpace.m),
           for (final (String name, String address) in FigmaDrafts.gurukuls)
             Container(

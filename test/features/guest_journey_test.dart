@@ -110,7 +110,7 @@ void main() {
       expect(demos, 1);
     });
 
-    testWidgets('My Journey → Expert Gurus → Back returns to My Journey', (
+    testWidgets('My Journey → Our Teachers → Back returns to My Journey', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(1206, 2622);
@@ -119,7 +119,7 @@ void main() {
       await launchApp(tester, returningUser: true);
       await tester.tap(find.text('Journey'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Expert Gurus'));
+      await tester.tap(find.text('Our Teachers'));
       await tester.pumpAndSettle();
       expect(find.byType(FacultyScreen), findsOneWidget);
       await tester.tap(find.byTooltip('Back'));

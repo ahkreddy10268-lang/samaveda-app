@@ -84,7 +84,7 @@ class TeacherData {
   /// A real teacher account: only its label is known.
   factory TeacherData.forAccount(String? label) => TeacherData._(
     synthetic: false,
-    name: (label == null || label.isEmpty) ? 'Guru' : label,
+    name: (label == null || label.isEmpty) ? 'Teacher' : label,
   );
 
   static const String _a = 'assets/teacher/';
@@ -560,7 +560,7 @@ class TeacherSample {
     ('24', 'Active Students'),
     ('6', 'Total Batches'),
     ('32 hrs', 'Hrs per Week'),
-    ('4.8 ★', 'Guru Rating'),
+    ('4.8 ★', 'Teacher Rating'),
   ];
   final List<(String, String)> activity = const <(String, String)>[
     ('Marked Attendance for Vocal Intermediate B', 'Today, 4:45 PM'),

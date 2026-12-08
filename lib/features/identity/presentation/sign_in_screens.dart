@@ -39,7 +39,7 @@ enum EntryRole {
     AppRole.guardian,
   ),
   teacher(
-    'Teacher or guru',
+    'Teacher',
     'Sign in with your academy email',
     Icons.school_outlined,
     AppRole.teacher,

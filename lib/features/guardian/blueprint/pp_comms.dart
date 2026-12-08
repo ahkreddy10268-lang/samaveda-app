@@ -356,7 +356,7 @@ class _MessageDetailState extends State<MessageDetail> {
       children: <Widget>[
         Row(
           children: <Widget>[
-            BpAvatar(size: 44, asset: s?.teacherAvatar, name: 'Guru'),
+            BpAvatar(size: 44, asset: s?.teacherAvatar, name: 'Teacher'),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

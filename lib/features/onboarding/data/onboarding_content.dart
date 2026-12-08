@@ -42,8 +42,8 @@ abstract final class OnboardingContent {
       ),
     ),
     OnboardingPage(
-      eyebrow: 'Lineage & Gurus',
-      title: 'Learn from Experienced Gurus',
+      eyebrow: 'Lineage & Teachers',
+      title: 'Learn from Experienced Teachers',
       body:
           'Our esteemed faculty brings decades of rigorous stage performance '
           'and heritage teaching excellence directly to you.',

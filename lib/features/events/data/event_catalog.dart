@@ -26,7 +26,7 @@ abstract final class EventCatalog {
       time: Pending('6:00 PM onwards'),
       venue: Pending('Ravindra Bharathi Auditorium'),
       about: Pending(
-        'Join Saamaveda Academy in celebrating the 176th Thyagaraja '
+        'Join SaMaVeDa Music Academy in celebrating the 176th Thyagaraja '
         'Aradhana. Disciples and legendary maestros gather to render the '
         'famous Pancharatna Kritis in sacred homage.',
       ),

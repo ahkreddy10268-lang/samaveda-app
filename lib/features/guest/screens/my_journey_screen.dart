@@ -148,7 +148,7 @@ class MyJourneyScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpace.xxl),
-        const SectionHeader(title: 'What Saamaveda Offers You'),
+        const SectionHeader(title: 'What SaMaVeDa Music Academy Offers You'),
         const SizedBox(height: AppSpace.m),
         for (final (String title, String body, VoidCallback? go)
             in <(String, String, VoidCallback?)>[
@@ -157,7 +157,7 @@ class MyJourneyScreen extends StatelessWidget {
                 'Vocal, Violin and Keyboard courses',
                 onCourses,
               ),
-              ('Expert Gurus', 'Meet the academy gurus', onFaculty),
+              ('Our Teachers', 'Meet the academy teachers', onFaculty),
               (
                 'Performance Sabhas',
                 'Recitals and events from the academy',
@@ -171,7 +171,7 @@ class MyJourneyScreen extends StatelessWidget {
           const SizedBox(height: AppSpace.m),
           for (final String q in const <String>[
             'What happens in a free demo class?',
-            'What age groups does Saamaveda teach?',
+            'What age groups does SaMaVeDa Music Academy teach?',
             'Do I need prior experience with classical music?',
           ])
             _CompactRow(title: q, onTap: faq),

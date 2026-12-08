@@ -77,7 +77,7 @@ class TeacherDashboard extends StatelessWidget {
       children: <Widget>[
         TpHeader(
           title: 'Pranam, ${d.name}',
-          subtitle: 'Guru Companion • ${d.dateLine ?? _today()}',
+          subtitle: 'Teacher Companion • ${d.dateLine ?? _today()}',
           size: 32,
         ),
         const SizedBox(height: 24),
@@ -157,7 +157,7 @@ class TeacherDashboard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                '“The Guru is the channel through which divine knowledge '
+                '“The teacher is the channel through which divine knowledge '
                 'flows into the heart of the seeker.”',
                 style: Bp.serif(19).copyWith(
                   fontStyle: FontStyle.italic,
@@ -681,7 +681,7 @@ class _StudentProfileState extends State<StudentProfile> {
     ];
     final String t = tags[_journalFilter];
     return <Widget>[
-      const TpEyebrow('Guru Journal'),
+      const TpEyebrow('Teacher Journal'),
       const SizedBox(height: 12),
       BpChips(
         labels: tags,
@@ -776,7 +776,7 @@ class _StudentProfileState extends State<StudentProfile> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          const TpEyebrow('Guru Recommendation'),
+          const TpEyebrow('Teacher Recommendation'),
           const SizedBox(height: 8),
           Text('“${s.recommendation}”', style: Bp.serif(18)),
         ],
@@ -1279,9 +1279,9 @@ class _LiveClassState extends State<LiveClass> {
                     ],
                   ),
                 ),
-                const TpSection('Guru Live Notes'),
+                const TpSection('Teacher Live Notes'),
                 BpTextField(
-                  label: 'Guru Live Notes',
+                  label: 'Teacher Live Notes',
                   hint: s.liveNotesHint,
                   maxLines: 3,
                 ),
@@ -2136,8 +2136,8 @@ class GuruWorkspace extends StatelessWidget {
     return TpPage(
       children: <Widget>[
         TpHeader(
-          eyebrow: 'Guru Companion',
-          title: 'Guru Workspace',
+          eyebrow: 'Teacher Companion',
+          title: 'Teacher Workspace',
           subtitle: '${d.name} • Profile Dashboard',
         ),
         const SizedBox(height: 20),

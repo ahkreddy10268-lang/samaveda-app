@@ -436,7 +436,7 @@ class _FaqArticleState extends State<FaqArticle> {
         ),
         Text(widget.question, style: Bp.serif(24)),
         Text(
-          'Students at Saamaveda Academy can request batch timing changes directly through the support module. Due to strict mentor-to-student ratios, changes are subject to slot availability in target batches.',
+          'Students at SaMaVeDa Music Academy can request batch timing changes directly through the support module. Due to strict mentor-to-student ratios, changes are subject to slot availability in target batches.',
           style: Bp.sans(14),
         ),
         Text('To request a shift:', style: Bp.sans(14, weight: Bp.semi)),
@@ -1381,7 +1381,7 @@ class TicketResolved extends StatelessWidget {
       Text('Resolved on 15 Jan 2025', style: Bp.sans(12, color: Bp.success)),
       const BpSectionTitle('Conversation History'),
       const _Bubble(
-        who: 'AcademyOS Support',
+        who: 'SaMaVeDa Music Academy Support',
         time: '15 Jan, 2:30 PM',
         text: 'The extra transaction amount of ₹4,500 has been rolled back and processed. It should reflect in your bank statement in 3-5 business days. Your transaction reference is TXN987213.',
       ),
@@ -1503,7 +1503,7 @@ class HelpFeedback extends StatelessWidget {
         BpMenuItem(
           icon: LucideIcons.smile,
           label: 'How is your experience?',
-          description: 'Share your thoughts with our Gurus...',
+          description: 'Share your thoughts with our teachers...',
           onTap: () => go(
             const FeedbackForm(kind: FeedbackKind.feedback),
             'Sending feedback',
@@ -1512,7 +1512,7 @@ class HelpFeedback extends StatelessWidget {
         BpMenuItem(
           icon: LucideIcons.lightbulb,
           label: 'Suggest a Feature',
-          description: 'What should Saamaveda build next?',
+          description: 'What should SaMaVeDa Music Academy build next?',
           onTap: () => go(
             const FeedbackForm(kind: FeedbackKind.feature),
             'Suggesting a feature',
@@ -1849,7 +1849,7 @@ class _FeedbackFormState extends State<FeedbackForm> {
         Text(
           widget.kind == FeedbackKind.feature
               ? 'Popular suggestions are reviewed monthly'
-              : 'Your feedback helps us improve AcademyOS',
+              : 'Your feedback helps us improve the app',
           textAlign: TextAlign.center,
           style: Bp.sans(12, color: Bp.muted),
         ),
@@ -1879,7 +1879,7 @@ class FeedbackResult extends StatelessWidget {
         BpResultView(
           success: true,
           title: 'Feedback Submitted!',
-          message: 'Preview: nothing was sent. Thank you for helping us improve AcademyOS. We review all feedback carefully.',
+          message: 'Preview: nothing was sent. Thank you for helping us improve the app. We review all feedback carefully.',
           detailsTitle: 'Submission Details',
           details: <(String, String)>[
             ('Category', category),
@@ -1951,7 +1951,7 @@ class _RateAppState extends State<RateApp> {
 
   @override
   Widget build(BuildContext context) => BpPage(
-    title: 'Rate AcademyOS',
+    title: 'Rate SaMaVeDa Music Academy',
     children: <Widget>[
       Center(
         child: _row(_stars, (int v) => setState(() => _stars = v), size: 36),
@@ -1993,14 +1993,14 @@ class _RateAppState extends State<RateApp> {
                 simulate: () => Navigator.of(context).pushReplacement(
                   MaterialPageRoute<void>(
                     builder: (_) => BpPage(
-                      title: 'Rate AcademyOS',
+                      title: 'Rate SaMaVeDa Music Academy',
                       children: <Widget>[
                         Builder(
                           builder: (BuildContext c) => BpResultView(
                             success: true,
                             icon: LucideIcons.heart,
                             title: 'Thank You!',
-                            message: 'Preview: nothing was sent. Your rating helps us improve AcademyOS for all students.',
+                            message: 'Preview: nothing was sent. Your rating helps us improve the app for all students.',
                             details: <(String, String)>[
                               ('Rating', '$_stars of 5'),
                               if (_review.text.trim().isNotEmpty)
@@ -2027,7 +2027,7 @@ class _RateAppState extends State<RateApp> {
           final bool rate = await showBpDialog(
             context,
             icon: LucideIcons.star,
-            title: 'Rate AcademyOS',
+            title: 'Rate SaMaVeDa Music Academy',
             message: 'Would you like to rate your experience later? We will remind you next time.',
             confirm: 'Rate Now',
             cancel: 'Later',
@@ -2208,7 +2208,7 @@ class FeedbackDetail extends StatelessWidget {
         ],
       ),
       const BpTitledCard(
-        title: 'Response from AcademyOS',
+        title: 'Response from the academy',
         sand: true,
         children: <Widget>[
           Text('16 Jan 2025'),

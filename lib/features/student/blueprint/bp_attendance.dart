@@ -68,7 +68,7 @@ class _AttendanceOverviewState extends State<AttendanceOverview> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text('Guru Remarks', style: Bp.serif(16, color: Bp.goldInk)),
+              Text('Teacher Remarks', style: Bp.serif(16, color: Bp.goldInk)),
               const SizedBox(height: 8),
               Text(a.remark, style: Bp.sans(12)),
             ],
@@ -1148,7 +1148,7 @@ class DayDetail extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
-              'Guru Remarks / Session Notes',
+              'Teacher Remarks / Session Notes',
               style: Bp.serif(18, color: Bp.goldInk),
             ),
             const SizedBox(height: 12),
@@ -1727,7 +1727,7 @@ class LeaveConfirmation extends StatelessWidget {
         title: 'Request Submitted',
         message:
             'Your leave request has been submitted for review. You will be '
-            'notified once a decision has been approved by your guru.',
+            'notified once a decision has been approved by your teacher.',
         detailsTitle: 'Summary Details',
         details: <(String, String)>[
           ('Date requested', date),
@@ -1880,7 +1880,7 @@ class AttendancePolicy extends StatelessWidget {
                 <String>[
                   '• Below 75%: Warning notification sent to student and parent.',
                   '• Below 60%: Course enrollment may be suspended.',
-                  '• 3 consecutive absences: Guru consultation required.',
+                  '• 3 consecutive absences: Teacher consultation required.',
                 ],
               ),
               (

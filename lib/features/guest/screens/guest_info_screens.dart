@@ -37,7 +37,11 @@ class CourseFaqScreen extends StatefulWidget {
               'the date and time with you before the class.',
         ),
         ('Admissions', 'Do I need prior experience in music?', null),
-        ('Admissions', 'What age groups does Saamaveda teach?', null),
+        (
+          'Admissions',
+          'What age groups does SaMaVeDa Music Academy teach?',
+          null,
+        ),
         ('Courses', 'How are classes structured?', null),
         ('Courses', 'What instruments do I need?', null),
         ('Schedule', 'Can I switch between courses?', null),
@@ -261,7 +265,7 @@ class ContactAcademyScreen extends StatelessWidget {
           body: 'WhatsApp opens with a message; you choose the chat.',
         ),
         const SizedBox(height: AppSpace.xxl),
-        const SectionHeader(title: 'Our Gurukuls'),
+        const SectionHeader(title: 'Our branches'),
         const SizedBox(height: AppSpace.m),
         for (final Branch b in BranchCatalog.branches)
           NavRow(

@@ -462,7 +462,7 @@ class CertificateDetail extends StatelessWidget {
               children: <Widget>[
                 Expanded(
                   child: Text(
-                    'SAAMAVEDA ACADEMY',
+                    'SaMaVeDa Music Academy',
                     style: Bp.serif(14, color: Bp.gold),
                   ),
                 ),
@@ -475,7 +475,7 @@ class CertificateDetail extends StatelessWidget {
               style: Bp.serif(22, color: Bp.white),
             ),
             Text(
-              'Awarded June 15, 2024 • Saamaveda Academy',
+              'Awarded June 15, 2024 • SaMaVeDa Music Academy',
               style: Bp.sans(12, color: Bp.white),
             ),
           ],
@@ -550,7 +550,7 @@ class CertificatePreview extends StatelessWidget {
         ),
         child: Column(
           children: <Widget>[
-            Text('Saamaveda Academy', style: Bp.serif(20)),
+            Text('SaMaVeDa Music Academy', style: Bp.serif(20)),
             const SizedBox(height: 8),
             Text(
               'CERTIFICATE OF COMPLETION',
@@ -636,7 +636,7 @@ class _CertificateVerificationState extends State<CertificateVerification> {
   Widget build(BuildContext context) {
     Widget header(IconData i, Color c, String t) => Column(
       children: <Widget>[
-        Text('SAAMAVEDA ACADEMY', style: Bp.serif(16, color: Bp.goldInk)),
+        Text('SaMaVeDa Music Academy', style: Bp.serif(16, color: Bp.goldInk)),
         const SizedBox(height: 16),
         Icon(i, size: 56, color: c),
         const SizedBox(height: 8),
@@ -666,7 +666,7 @@ class _CertificateVerificationState extends State<CertificateVerification> {
                 BpKeyValue('Grade', 'A — Distinction'),
                 BpKeyValue('Issue Date', 'June 15, 2024'),
                 BpKeyValue('Credential ID', 'VER-2024-SAM-0142-M1'),
-                BpKeyValue('Issuing Authority', 'Saamaveda Academy, Kochi'),
+                BpKeyValue('Issuing Authority', 'SaMaVeDa Music Academy'),
               ],
             ),
             Text(
@@ -1230,7 +1230,7 @@ class BadgePreview extends StatelessWidget {
       ),
       Text('First Lesson', textAlign: TextAlign.center, style: Bp.serif(26)),
       Text(
-        'Awarded for completing your very first music lesson at Saamaveda Academy. This marks the beginning of your classical journey.',
+        'Awarded for completing your very first music lesson at SaMaVeDa Music Academy. This marks the beginning of your classical journey.',
         textAlign: TextAlign.center,
         style: Bp.sans(14, color: Bp.muted),
       ),

@@ -264,13 +264,13 @@ class ParentSample {
   ];
   final String teacherName = 'Smt. Lakshmi Devi';
   final String teacherShort = 'Guru Lakshmi';
-  final String teacherRole = 'Carnatic Vocal Guru · 12 Years Experience';
+  final String teacherRole = 'Carnatic Vocal Teacher · 12 Years Experience';
   final String teacherAvatar = 'assets/teacher/preview_guru.jpg';
   final List<(String, String)> teacherDetails = const <(String, String)>[
     ('Experience', '12 Years'),
     ('Specialization', 'Carnatic Vocal'),
     ('Branch', 'Gachibowli Academy'),
-    ('Designation', 'Senior Guru'),
+    ('Designation', 'Senior Teacher'),
     ('Students Taught', '200+'),
   ];
   final String guruRemark =
@@ -425,7 +425,7 @@ class ParentSample {
     ),
     (
       'After Class Follow-up',
-      "Review Guru's remarks together and plan practice slots for the "
+      "Review the teacher's remarks together and plan practice slots for the "
           'upcoming week.',
     ),
     (
@@ -543,7 +543,7 @@ class ParentSample {
         (
           'WORKSHOP',
           'Raga Exploration: Shankarabharanam',
-          'Guest Guru: Sri Vidyashankar',
+          'Guest teacher: Sri Vidyashankar',
           'Dec 8 • 10:00 AM — 1:00 PM',
           '12 seats left',
         ),
@@ -597,7 +597,7 @@ class ParentSample {
       meta: 'Yesterday',
     ),
     (
-      title: 'AcademyOS',
+      title: 'SaMaVeDa Music Academy',
       body:
           'Reminder: Winter Recital registration closes on Nov 15. Reserve '
           'your...',

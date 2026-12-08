@@ -81,7 +81,7 @@ void main() {
     const List<String> claims = <String>[
       'GURU-SHISHYA PARAMPARA',
       'CERTIFIED CLASSICAL',
-      'SAMAVEDA ACADEMY ETHOS',
+      'SaMaVeDa Music Academy ethos',
       'Authentic Guru-Shishya Lineage',
       'Monthly Classical Baithak Series',
       'Call Admissions Desk',

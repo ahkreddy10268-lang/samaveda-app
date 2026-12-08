@@ -104,7 +104,7 @@ void main() {
       tester,
     ) async {
       await showTeacher(tester);
-      expect(find.text('Pranam, Guru'), findsOneWidget);
+      expect(find.text('Pranam, Teacher'), findsOneWidget);
       for (final String t in <String>[
         'Mark Attendance',
         'Review Practice',

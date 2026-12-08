@@ -16,7 +16,7 @@ enum LockedFeature {
         'Lessons, Practice and feedback open to enrolled students after '
         'sign-in.',
     figmaFeatures: Pending(<(String, String)>[
-      ('Weekly Video Lessons', 'Lineage-pure ragas recorded by Gurus'),
+      ('Weekly Video Lessons', 'Lineage-pure ragas recorded by teachers'),
       ('Assignments & Feedback', 'Submit recordings for customized critique'),
       ('Swara Practice Tools', 'Interactive digital shruti tanpura helpers'),
       ('Concert Perform Tracker', 'Stage metrics, Sabha points & progress log'),

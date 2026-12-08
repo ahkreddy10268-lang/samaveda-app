@@ -45,7 +45,7 @@ class DiscoverTab extends StatelessWidget {
     ),
     NavRow(
       icon: Icons.school_outlined,
-      title: 'Our gurus',
+      title: 'Our teachers',
       subtitle: 'The teachers of Vocal, Violin and Keyboard',
       onTap: () => DiscoverRoutes.faculty(context),
     ),

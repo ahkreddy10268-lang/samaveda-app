@@ -196,11 +196,11 @@ abstract final class FigmaDrafts {
   static String get testimonialsSubtitle => kReleaseMode
       ? ''
       : 'Discover how the lineage, precise pedagogy, and spiritual environment '
-            'of Saamaveda inspire mastery.';
+            'of SaMaVeDa Music Academy inspire mastery.';
   static (String, String, String) get featuredTestimonial => kReleaseMode
       ? ('', '', '')
       : (
-          '"Finding Saamaveda was like returning home. The depth of instruction in '
+          '"Finding SaMaVeDa Music Academy was like returning home. The depth of instruction in '
               'Carnatic music has completely transformed my perspective on '
               'sangeetham."',
           'Harika Krishnan',
@@ -266,7 +266,7 @@ abstract final class FigmaDrafts {
       : <(String, String)>[
           (
             'Information We Collect',
-            'We collect personal data you provide directly to Saamaveda Academy, '
+            'We collect personal data you provide directly to SaMaVeDa Music Academy, '
                 'including registration details, contact information, and musical '
                 'experience logs to personalize your traditional gurukul learning '
                 'pathway.',

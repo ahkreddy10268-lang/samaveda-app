@@ -216,7 +216,7 @@ void main() {
       setViewport(tester, logical: const Size(412, 915));
       await tester.pumpWidget(app(SignInScreen(service: FakeIdentity())));
       expect(find.textContaining('Preview mode'), findsNothing);
-      await tester.tap(find.text('Teacher or guru'));
+      await tester.tap(find.text('Teacher'));
       await tester.pumpAndSettle();
       expect(find.text('Teacher sign-in'), findsOneWidget);
       expect(find.text('Sign in to preview'), findsNothing);

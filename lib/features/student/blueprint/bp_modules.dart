@@ -24,7 +24,7 @@ enum BpModule {
   support('Support Center'),
   storage('Storage'),
   security('Security'),
-  rateApp('Rate AcademyOS'),
+  rateApp('Rate SaMaVeDa Music Academy'),
   notifications('Notifications');
 
   const BpModule(this.title);

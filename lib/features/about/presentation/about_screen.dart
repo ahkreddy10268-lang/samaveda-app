@@ -178,7 +178,7 @@ class AboutScreen extends StatelessWidget {
               padded(
                 NavRow(
                   icon: Icons.school_outlined,
-                  title: 'Our gurus',
+                  title: 'Our teachers',
                   subtitle: 'The teachers of Vocal, Violin and Keyboard',
                   onTap: open,
                 ),
