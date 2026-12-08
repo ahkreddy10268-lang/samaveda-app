@@ -6,7 +6,7 @@ import adminApp from 'firebase-admin';
 import { initializeApp, deleteApp } from 'firebase/app';
 import { connectAuthEmulator, getAuth, signInWithCustomToken } from 'firebase/auth';
 import {
-  collection, connectFirestoreEmulator, doc, getDoc, getDocs, getFirestore,
+  collection, connectFirestoreEmulator, doc, getDoc, getDocs, getFirestore, orderBy, query, where,
 } from 'firebase/firestore';
 import { connectFunctionsEmulator, getFunctions, httpsCallable } from 'firebase/functions';
 
@@ -183,6 +183,16 @@ describe('read rules', () => {
     assert.equal(await readable(getDocs(collection(studentC.fs, `students/${ids.s2}/attendance`))), false);
     assert.equal(await readable(getDocs(collection(otherTeacher.fs, `students/${ids.s1}/enrolments`))), false);
     assert.equal(await readable(getDocs(collection(otherStaff.fs, `students/${ids.s1}/attendance`))), false);
+  });
+
+  test("the teacher app's list queries are allowed (Calendar, roster)", async () => {
+    const week = query(collection(teacherC.fs, 'sessions'), where('teacherUid', '==', 'tteach'),
+      where('date', '>=', today), where('date', '<=', '9999-12-31'), orderBy('date'));
+    assert.ok((await getDocs(week)).size >= 1);
+    const roster = query(collection(teacherC.fs, 'students'), where('teacherUids', 'array-contains', 'tteach'));
+    assert.equal((await getDocs(roster)).size, 2);
+    const others = query(collection(otherTeacher.fs, 'sessions'), where('teacherUid', '==', 'tteach'));
+    assert.equal(await readable(getDocs(others)), false);
   });
 
   test('nobody writes these records directly', async () => {

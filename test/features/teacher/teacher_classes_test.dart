@@ -1,0 +1,191 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:hemanthreddy/features/admin/data/academy_repository.dart';
+import 'package:hemanthreddy/features/identity/domain/session.dart';
+import 'package:hemanthreddy/features/teacher/blueprint/tp_classes.dart';
+import 'package:hemanthreddy/features/teacher/data/class_repository.dart';
+import 'package:hemanthreddy/features/teacher/presentation/teacher_home.dart';
+
+import '../identity/identity_admin_test.dart' show app;
+
+class FakeClasses implements ClassRepository {
+  FakeClasses(this.list);
+  final List<ClassSession> list;
+  final List<(String, Map<String, Mark>)> saved =
+      <(String, Map<String, Mark>)>[];
+  Map<String, Mark> earlier = <String, Mark>{};
+  AcademyFailure? failure;
+  final List<(String, String)> queried = <(String, String)>[];
+
+  @override
+  Stream<List<ClassSession>> sessions(String uid, String from, String to) {
+    queried.add((from, to));
+    return Stream<List<ClassSession>>.value(<ClassSession>[
+      for (final ClassSession s in list)
+        if (s.date.compareTo(from) >= 0 && s.date.compareTo(to) <= 0) s,
+    ]);
+  }
+
+  @override
+  Stream<Map<String, RosterStudent>> roster(String uid) =>
+      Stream<Map<String, RosterStudent>>.value(<String, RosterStudent>{
+        's1': const RosterStudent('s1', 'Asha Testchild'),
+        's2': const RosterStudent('s2', 'Ravi Testchild'),
+      });
+
+  @override
+  Future<Map<String, Mark>> marks(ClassSession session) async => earlier;
+
+  @override
+  Future<void> markAttendance(String id, Map<String, Mark> marks) async {
+    if (failure case final AcademyFailure f) throw f;
+    saved.add((id, marks));
+  }
+}
+
+final String today = dayKey(DateTime.now());
+ClassSession session({
+  String date = '',
+  String time = '00:00',
+  bool done = false,
+}) => ClassSession(
+  id: 'b1_${date.isEmpty ? today : date}',
+  name: 'Violin Beginners A',
+  date: date.isEmpty ? today : date,
+  startTime: time,
+  durationMin: 45,
+  branchId: 'kondapur',
+  studentIds: const <String>['s1', 's2'],
+  done: done,
+);
+const ActiveSession teacher = ActiveSession(
+  uid: 't1',
+  role: AppRole.teacher,
+  label: 'Test Teacher',
+);
+
+Future<void> openCalendar(WidgetTester t, FakeClasses repo) async {
+  await t.pumpWidget(
+    app(TeacherHome(session: teacher, onSignOut: () {}, classes: repo)),
+  );
+  await t.pumpAndSettle();
+  await t.tap(find.text('Calendar'));
+  await t.pumpAndSettle();
+}
+
+void main() {
+  testWidgets("Today lists today's real class with Mark attendance", (
+    WidgetTester t,
+  ) async {
+    await t.pumpWidget(
+      app(
+        TeacherHome(
+          session: teacher,
+          onSignOut: () {},
+          classes: FakeClasses(<ClassSession>[session()]),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Violin Beginners A'), findsOneWidget);
+    expect(find.text('Kondapur Branch · 2 students'), findsOneWidget);
+    expect(find.text('Mark attendance'), findsOneWidget);
+  });
+
+  testWidgets('Calendar queries the whole week and marks attendance', (
+    WidgetTester t,
+  ) async {
+    final FakeClasses repo = FakeClasses(<ClassSession>[session()]);
+    await openCalendar(t, repo);
+    final (String from, String to) = repo.queried.firstWhere(
+      ((String, String) q) => q.$1 != q.$2,
+    );
+    expect(DateTime.parse(to).difference(DateTime.parse(from)).inDays, 6);
+    expect(DateTime.parse(from).weekday, DateTime.monday);
+    await t.tap(find.text('Mark attendance'));
+    await t.pumpAndSettle();
+    expect(
+      find.text('Everyone starts as present. Tap to change.'),
+      findsOneWidget,
+    );
+    expect(find.text('Asha Testchild'), findsOneWidget);
+    expect(find.text('Save · 2 present, 0 late, 0 absent'), findsOneWidget);
+    await t.tap(find.byTooltip('Ravi Testchild: Absent'));
+    await t.pump();
+    await t.tap(find.text('Save · 1 present, 0 late, 1 absent'));
+    await t.pumpAndSettle();
+    expect(repo.saved.single.$1, 'b1_$today');
+    expect(repo.saved.single.$2, <String, Mark>{
+      's1': Mark.present,
+      's2': Mark.absent,
+    });
+    expect(find.text('Attendance saved.'), findsOneWidget);
+    expect(
+      find.text('Everyone starts as present. Tap to change.'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('a marked class opens with its saved marks', (
+    WidgetTester t,
+  ) async {
+    final FakeClasses repo = FakeClasses(<ClassSession>[session(done: true)])
+      ..earlier = <String, Mark>{'s1': Mark.late};
+    await openCalendar(t, repo);
+    expect(find.text('Marked'), findsOneWidget);
+    await t.tap(find.text('Change attendance'));
+    await t.pumpAndSettle();
+    expect(find.text('Save · 1 present, 1 late, 0 absent'), findsOneWidget);
+  });
+
+  testWidgets('a refused save shows why and stays open', (
+    WidgetTester t,
+  ) async {
+    final FakeClasses repo = FakeClasses(<ClassSession>[session()])
+      ..failure = const AcademyFailure(
+        'Not your class.',
+        code: 'permission-denied',
+      );
+    await openCalendar(t, repo);
+    await t.tap(find.text('Mark attendance'));
+    await t.pumpAndSettle();
+    await t.tap(find.textContaining('Save ·'));
+    await t.pumpAndSettle();
+    expect(find.text("You don't have permission for this."), findsOneWidget);
+    expect(
+      find.text('Everyone starts as present. Tap to change.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a day with no classes says so', (WidgetTester t) async {
+    await openCalendar(t, FakeClasses(<ClassSession>[]));
+    expect(find.textContaining('No classes on '), findsOneWidget);
+  });
+
+  testWidgets('a class that has not started cannot be marked', (
+    WidgetTester t,
+  ) async {
+    await t.pumpWidget(
+      app(
+        Scaffold(
+          body: ClassSessionRow(
+            session: session(time: '17:30'),
+            now: DateTime.parse('${today}T09:00:00'),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Upcoming'), findsOneWidget);
+    expect(find.text('Mark attendance'), findsNothing);
+  });
+
+  test('time and day labels', () {
+    expect(timeLabel('17:30'), '5:30 pm');
+    expect(timeLabel('00:05'), '12:05 am');
+    expect(timeLabel('12:00'), '12:00 pm');
+    expect(dayLabel('2026-12-10'), 'Thu 10 Dec');
+  });
+}

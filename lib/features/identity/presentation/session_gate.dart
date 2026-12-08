@@ -16,6 +16,7 @@ import '../../guardian/presentation/guardian_home.dart';
 import '../data/identity_service.dart';
 import '../domain/session.dart';
 import 'sign_in_screens.dart';
+import '../../teacher/data/class_repository.dart';
 
 /// Gives guest screens access to sign-in when a backend is configured.
 class IdentityScope extends InheritedWidget {
@@ -39,6 +40,7 @@ class SessionGate extends StatefulWidget {
     required this.service,
     required this.guest,
     this.repository,
+    this.classes,
     this.welcome,
   });
 
@@ -52,12 +54,19 @@ class SessionGate extends StatefulWidget {
   /// Defaults to the Firestore repository.
   final AcademyRepository? repository;
 
+  /// Teacher class records; defaults to Firestore when [repository] is the
+  /// default too (preview and test builds pass their own or none).
+  final ClassRepository? classes;
+
   @override
   State<SessionGate> createState() => _SessionGateState();
 }
 
 class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
   late final AcademyRepository _repo = widget.repository ?? AcademyRepository();
+  late final ClassRepository? _classes =
+      widget.classes ??
+      (widget.repository == null ? FirestoreClassRepository() : null);
   late final StreamSubscription<Session> _sub;
   Session _session = const SessionLoading();
   late bool _showWelcome = widget.welcome != null;
@@ -156,6 +165,7 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
             ActiveSession(role: AppRole.teacher) => TeacherHome(
               session: session,
               onSignOut: signOut,
+              classes: _classes,
             ),
             ActiveSession(role: AppRole.student) => StudentHome(
               session: session,

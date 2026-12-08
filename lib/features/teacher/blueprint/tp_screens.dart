@@ -7,7 +7,9 @@ import '../../discover/discover_routes.dart';
 import '../../identity/presentation/notifications_screen.dart';
 import '../../identity/presentation/privacy_terms_screen.dart';
 import '../../student/blueprint/bp_kit.dart';
+import '../data/class_repository.dart';
 import 'teacher_data.dart';
+import 'tp_classes.dart';
 import 'tp_kit.dart';
 import 'tp_shell.dart';
 
@@ -114,7 +116,9 @@ class TeacherDashboard extends StatelessWidget {
           action: 'VIEW ALL',
           onAction: () => scope.selectTab(TeacherShell.schedule),
         ),
-        if (today.isEmpty)
+        if (scope.classes != null && !d.synthetic)
+          const _TodayClasses()
+        else if (today.isEmpty)
           BpCard(
             sand: true,
             child: Text(
@@ -170,6 +174,52 @@ class TeacherDashboard extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Today's real classes on the Today tab (D90).
+class _TodayClasses extends StatefulWidget {
+  const _TodayClasses();
+
+  @override
+  State<_TodayClasses> createState() => _TodayClassesState();
+}
+
+class _TodayClassesState extends State<_TodayClasses> {
+  Stream<List<ClassSession>>? _today;
+
+  @override
+  Widget build(BuildContext context) {
+    final TeacherScope scope = TeacherScope.of(context);
+    final String key = dayKey(DateTime.now());
+    _today ??= scope.classes!.sessions(scope.uid, key, key);
+    return StreamBuilder<List<ClassSession>>(
+      stream: _today,
+      builder: (BuildContext context, AsyncSnapshot<List<ClassSession>> snap) {
+        final List<ClassSession> list = snap.data ?? const <ClassSession>[];
+        if (list.isEmpty) {
+          return BpCard(
+            sand: true,
+            child: Text(
+              snap.hasError
+                  ? "Your classes couldn't be loaded. Check your connection and try again."
+                  : snap.hasData
+                  ? 'No classes today. Your classes appear here once the academy assigns them to you.'
+                  : 'Loading your classes…',
+              style: Bp.sans(14, color: Bp.muted),
+            ),
+          );
+        }
+        return Column(
+          children: <Widget>[
+            for (final ClassSession c in list) ...<Widget>[
+              ClassSessionRow(session: c),
+              const SizedBox(height: 12),
+            ],
+          ],
+        );
+      },
     );
   }
 }
@@ -852,10 +902,34 @@ class TodaySchedule extends StatefulWidget {
 }
 
 class _TodayScheduleState extends State<TodaySchedule> {
-  static const List<String> _letters = <String>['M', 'T', 'W', 'T', 'F', 'S'];
+  static const List<String> _letters = <String>[
+    'M',
+    'T',
+    'W',
+    'T',
+    'F',
+    'S',
+    'S',
+  ];
   late final DateTime _now = DateUtils.dateOnly(DateTime.now());
   late DateTime _monday = _now.subtract(Duration(days: _now.weekday - 1));
   int? _day;
+
+  // The week's sessions, re-queried only when the week changes.
+  DateTime? _streamWeek;
+  Stream<List<ClassSession>>? _week;
+
+  Stream<List<ClassSession>> _weekOf(TeacherScope scope) {
+    if (_streamWeek != _monday || _week == null) {
+      _streamWeek = _monday;
+      _week = scope.classes!.sessions(
+        scope.uid,
+        dayKey(_monday),
+        dayKey(_monday.add(const Duration(days: 6))),
+      );
+    }
+    return _week!;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -863,7 +937,11 @@ class _TodayScheduleState extends State<TodaySchedule> {
     final TeacherData d = scope.data;
     // The sample is printed for Tuesday 12; real weeks start today.
     final bool sample = d.synthetic;
-    final int selected = _day ?? (sample ? 1 : (_now.weekday - 1).clamp(0, 5));
+    final bool real = !sample && scope.classes != null;
+    // Real weeks show Sunday too (TE02); the sample frame shows Mon–Sat.
+    final int days = real ? 7 : 6;
+    final int selected =
+        _day ?? (sample ? 1 : (_now.weekday - 1).clamp(0, days - 1));
     final bool sampleDay = sample && selected == 1;
     return TpPage(
       children: <Widget>[
@@ -882,7 +960,7 @@ class _TodayScheduleState extends State<TodaySchedule> {
               if (p == null) return;
               setState(() {
                 _monday = p.subtract(Duration(days: p.weekday - 1));
-                _day = (p.weekday - 1).clamp(0, 5);
+                _day = (p.weekday - 1).clamp(0, days - 1);
               });
             },
           ),
@@ -890,8 +968,8 @@ class _TodayScheduleState extends State<TodaySchedule> {
         const SizedBox(height: 20),
         Row(
           children: <Widget>[
-            for (int i = 0; i < 6; i++) ...<Widget>[
-              if (i > 0) const SizedBox(width: 8),
+            for (int i = 0; i < days; i++) ...<Widget>[
+              if (i > 0) SizedBox(width: real ? 6 : 8),
               Expanded(
                 child: _DayChip(
                   letter: _letters[i],
@@ -904,7 +982,50 @@ class _TodayScheduleState extends State<TodaySchedule> {
           ],
         ),
         const SizedBox(height: 20),
-        if (!sampleDay)
+        if (real)
+          StreamBuilder<List<ClassSession>>(
+            stream: _weekOf(scope),
+            builder:
+                (BuildContext context, AsyncSnapshot<List<ClassSession>> snap) {
+                  if (snap.hasError) {
+                    return BpCard(
+                      sand: true,
+                      child: Text(
+                        "Your classes couldn't be loaded. Check your connection and try again.",
+                        style: Bp.sans(14, color: Bp.muted),
+                      ),
+                    );
+                  }
+                  if (!snap.hasData) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  final String key = dayKey(
+                    _monday.add(Duration(days: selected)),
+                  );
+                  final List<ClassSession> list = <ClassSession>[
+                    for (final ClassSession c in snap.data!)
+                      if (c.date == key) c,
+                  ];
+                  if (list.isEmpty) {
+                    return BpCard(
+                      sand: true,
+                      child: Text(
+                        'No classes on ${dayLabel(key)}.',
+                        style: Bp.sans(14, color: Bp.muted),
+                      ),
+                    );
+                  }
+                  return Column(
+                    children: <Widget>[
+                      for (final ClassSession c in list) ...<Widget>[
+                        ClassSessionRow(session: c),
+                        const SizedBox(height: 12),
+                      ],
+                    ],
+                  );
+                },
+          )
+        else if (!sampleDay)
           TpEmpty(
             icon: LucideIcons.shapes,
             title: 'No Classes Today',

@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/widgets/detail_page.dart' show confirm;
 import '../../student/blueprint/bp_kit.dart';
+import '../data/class_repository.dart';
 import 'teacher_data.dart';
 import 'tp_more.dart';
 import 'tp_screens.dart';
@@ -15,11 +18,21 @@ class TeacherScope extends InheritedWidget {
     required this.onSignOut,
     required this.selectTab,
     required super.child,
+    this.classes,
+    this.uid = '',
+    this.roster,
   });
 
   final TeacherData data;
   final VoidCallback onSignOut;
   final ValueChanged<int> selectTab;
+
+  /// Real class records (D90); null in preview builds and without a backend.
+  final ClassRepository? classes;
+  final String uid;
+
+  /// Students assigned to this teacher, by id (null until loaded).
+  final Map<String, RosterStudent>? roster;
 
   /// Pages pushed on the app navigator sit above the shell, so they fall
   /// back to the shell's registered scope.
@@ -30,7 +43,8 @@ class TeacherScope extends InheritedWidget {
       context.dependOnInheritedWidgetOfExactType<TeacherScope>() ?? active!;
 
   @override
-  bool updateShouldNotify(TeacherScope old) => data != old.data;
+  bool updateShouldNotify(TeacherScope old) =>
+      data != old.data || roster != old.roster || classes != old.classes;
 }
 
 /// Pushes a Teacher page.
@@ -76,10 +90,18 @@ Future<void> tpSignOut(BuildContext context) async {
 /// (component `BottomNavigation` `12459:392`). Android Back on another tab
 /// returns to the Dashboard.
 class TeacherShell extends StatefulWidget {
-  const TeacherShell({super.key, required this.data, required this.onSignOut});
+  const TeacherShell({
+    super.key,
+    required this.data,
+    required this.onSignOut,
+    this.classes,
+    this.uid = '',
+  });
 
   final TeacherData data;
   final VoidCallback onSignOut;
+  final ClassRepository? classes;
+  final String uid;
 
   // Canonical T01–T12 (D86); the archived names point at the same tabs.
   static const int today = 0;
@@ -105,11 +127,25 @@ class TeacherShell extends StatefulWidget {
 
 class _TeacherShellState extends State<TeacherShell> {
   int _index = 0;
+  Map<String, RosterStudent>? _roster;
+  StreamSubscription<Map<String, RosterStudent>>? _rosterSub;
 
   void _select(int i) => setState(() => _index = i);
 
   @override
+  void initState() {
+    super.initState();
+    _rosterSub = widget.classes
+        ?.roster(widget.uid)
+        .listen(
+          (Map<String, RosterStudent> r) => setState(() => _roster = r),
+          onError: (Object _) {}, // Names fall back to "Student".
+        );
+  }
+
+  @override
   void dispose() {
+    _rosterSub?.cancel();
     TeacherScope.active = null;
     super.dispose();
   }
@@ -118,6 +154,9 @@ class _TeacherShellState extends State<TeacherShell> {
   Widget build(BuildContext context) => TeacherScope.active = TeacherScope(
     data: widget.data,
     onSignOut: widget.onSignOut,
+    classes: widget.classes,
+    uid: widget.uid,
+    roster: _roster,
     // From a pushed page (e.g. Teacher Workspace) return to the tabs first.
     selectTab: (int i) {
       Navigator.of(context).popUntil((Route<dynamic> r) => r.isFirst);
