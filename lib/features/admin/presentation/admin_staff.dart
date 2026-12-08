@@ -20,70 +20,69 @@ const Map<String, String> staffRoles = <String, String>{
 };
 
 /// Admin only: staff accounts, invitations, roles and access.
-class StaffTab extends StatelessWidget {
-  const StaffTab({super.key, required this.ctx});
+/// Figma A08 Staff, opened from More › Staff (AM01, D84).
+class StaffScreen extends StatelessWidget {
+  const StaffScreen({super.key, required this.ctx});
 
   final AdminContext ctx;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    floatingActionButton: FloatingActionButton.extended(
+  Widget build(BuildContext context) => DetailPage(
+    action: FloatingActionButton.extended(
       heroTag: null,
       onPressed: () => openPage(context, InviteStaffForm(ctx: ctx)),
       icon: const Icon(Icons.person_add_alt),
       label: const Text('Invite staff'),
     ),
-    body: BrandPage(
-      title: 'Staff',
-      subtitle: 'Teachers, branch staff and admins',
-      children: <Widget>[
-        const SizedBox(height: AppSpace.l),
-        StreamBuilder<List<StaffRecord>>(
-          stream: ctx.repository.staff(),
-          builder: (BuildContext c, AsyncSnapshot<List<StaffRecord>> a) {
-            final List<StaffRecord> all = a.data ?? <StaffRecord>[];
-            int n(bool Function(StaffRecord) f) => all.where(f).length;
-            return SummaryStrip(
-              items: <(int, String)>[
-                (n((StaffRecord s) => s.role == 'admin'), 'Admin'),
-                (n((StaffRecord s) => s.role == 'teacher'), 'Teacher'),
-                (n((StaffRecord s) => s.role == 'staff'), 'Branch staff'),
-                (n((StaffRecord s) => s.status == 'invited'), 'Invited'),
-              ],
-            );
-          },
-        ),
-        const SizedBox(height: AppSpace.l),
-        RecordStream<StaffRecord>(
-          stream: ctx.repository.staff(),
-          empty: 'No staff yet. Invite your first team member.',
-          builder: (BuildContext context, List<StaffRecord> list) => Column(
-            children: <Widget>[
-              for (final StaffRecord s in list)
-                RecordTile(
-                  initial: s.displayName.isEmpty ? null : s.displayName[0],
-                  title: s.displayName,
-                  // Role and branches, then email (Figma `12722:1687`).
-                  subtitle:
-                      '${staffRoles[s.role] ?? s.role}'
-                      '${s.branches.isEmpty ? '' : ' · ${s.branches.map(branchName).join(', ')}'}'
-                      '\n${s.email}',
-                  chip: StatusChip(
-                    s.status[0].toUpperCase() + s.status.substring(1),
-                    strong: s.status == 'active',
-                  ),
-                  onTap: s.uid == ctx.session.uid
-                      ? null
-                      : () => _manage(context, s),
-                ),
+    title: 'Staff',
+    subtitle: 'Teachers, branch staff and admins',
+    children: <Widget>[
+      const SizedBox(height: AppSpace.l),
+      StreamBuilder<List<StaffRecord>>(
+        stream: ctx.repository.staff(),
+        builder: (BuildContext c, AsyncSnapshot<List<StaffRecord>> a) {
+          final List<StaffRecord> all = a.data ?? <StaffRecord>[];
+          int n(bool Function(StaffRecord) f) => all.where(f).length;
+          return SummaryStrip(
+            items: <(int, String)>[
+              (n((StaffRecord s) => s.role == 'admin'), 'Admin'),
+              (n((StaffRecord s) => s.role == 'teacher'), 'Teacher'),
+              (n((StaffRecord s) => s.role == 'staff'), 'Branch staff'),
+              (n((StaffRecord s) => s.status == 'invited'), 'Invited'),
             ],
-          ),
+          );
+        },
+      ),
+      const SizedBox(height: AppSpace.l),
+      RecordStream<StaffRecord>(
+        stream: ctx.repository.staff(),
+        empty: 'No staff yet. Invite your first team member.',
+        builder: (BuildContext context, List<StaffRecord> list) => Column(
+          children: <Widget>[
+            for (final StaffRecord s in list)
+              RecordTile(
+                initial: s.displayName.isEmpty ? null : s.displayName[0],
+                title: s.displayName,
+                // Role and branches, then email (Figma `12722:1687`).
+                subtitle:
+                    '${staffRoles[s.role] ?? s.role}'
+                    '${s.branches.isEmpty ? '' : ' · ${s.branches.map(branchName).join(', ')}'}'
+                    '\n${s.email}',
+                chip: StatusChip(
+                  s.status[0].toUpperCase() + s.status.substring(1),
+                  strong: s.status == 'active',
+                ),
+                onTap: s.uid == ctx.session.uid
+                    ? null
+                    : () => _manage(context, s),
+              ),
+          ],
         ),
-        const SizedBox(height: AppSpace.s),
-        const _AdminsOnlyNote(),
-        const SizedBox(height: 80),
-      ],
-    ),
+      ),
+      const SizedBox(height: AppSpace.s),
+      const _AdminsOnlyNote(),
+      const SizedBox(height: 80),
+    ],
   );
 
   Future<void> _manage(BuildContext context, StaffRecord s) async {

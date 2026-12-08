@@ -6,6 +6,8 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_bottom_nav.dart';
 import '../../../core/widgets/brand_button.dart';
 import '../../../core/widgets/brand_page.dart';
+import '../../../core/widgets/pending_feature_card.dart';
+import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/home_widgets.dart';
 import '../../../core/widgets/nav_row.dart';
 import '../../../core/widgets/pill_button.dart';
@@ -43,8 +45,6 @@ class AdminShell extends StatefulWidget {
 class _AdminShellState extends State<AdminShell> {
   int _index = 0;
 
-  bool get _isAdmin => widget.session.role == AppRole.admin;
-
   @override
   Widget build(BuildContext context) {
     final AdminContext ctx = AdminContext(
@@ -69,11 +69,10 @@ class _AdminShellState extends State<AdminShell> {
         const AppNavDestination(label: 'People', icon: Icons.groups_outlined),
         PeopleTab(ctx: ctx),
       ),
-      if (_isAdmin)
-        (
-          const AppNavDestination(label: 'Staff', icon: Icons.badge_outlined),
-          StaffTab(ctx: ctx),
-        ),
+      (
+        const AppNavDestination(label: 'Fees', icon: Icons.payments_outlined),
+        _FeesTab(ctx: ctx),
+      ),
       (
         const AppNavDestination(label: 'More', icon: Icons.more_horiz),
         _MoreTab(ctx: ctx),
@@ -128,7 +127,6 @@ class _HomeTab extends StatelessWidget {
 
   static const int admissionsTab = 1;
   static const int peopleTab = 2;
-  static const int staffTab = 3;
 
   @override
   Widget build(BuildContext context) {
@@ -301,7 +299,7 @@ class _HomeTab extends StatelessWidget {
                         subtitle: st.data == null
                             ? 'Teachers, branch staff and admins'
                             : '${all.length} staff · $invited invited',
-                        onTap: () => onOpenTab(staffTab),
+                        onTap: () => openPage(context, StaffScreen(ctx: ctx)),
                       );
                     },
               ),
@@ -545,37 +543,166 @@ class _CountRow extends StatelessWidget {
   );
 }
 
+/// Figma AE06 "Fees — branch overview" (`12809:6545`). The frame's figures
+/// are design samples; until the fee data model is approved (D82) the tab
+/// shows only what it will hold. No amounts, no sample records.
+class _FeesTab extends StatelessWidget {
+  const _FeesTab({required this.ctx});
+
+  final AdminContext ctx;
+
+  @override
+  Widget build(BuildContext context) => BrandPage(
+    title: 'Fees',
+    subtitle: ctx.isAdmin
+        ? 'All branches'
+        : ctx.session.branches.map(branchName).join(', '),
+    children: const <Widget>[
+      SizedBox(height: AppSpace.xl),
+      PendingFeatureCard(
+        icon: Icons.payments_outlined,
+        title: 'Fees aren’t recorded in the app yet',
+        message:
+            'Each branch will see who has paid, what is due this week and '
+            'what is overdue, and the desk will record payments here.',
+        waitingFor: 'Opens when the fee records are approved.',
+      ),
+    ],
+  );
+}
+
+/// Figma AM01 "More — admin" (`12815:6790`): everything that isn't a daily
+/// task. Rows whose screens are not built yet open a pending card (D84).
 class _MoreTab extends StatelessWidget {
   const _MoreTab({required this.ctx});
 
   final AdminContext ctx;
+
+  static const String _dataModel =
+      'Opens when the academy’s records for it '
+      'are approved.';
+
+  void _pending(
+    BuildContext context,
+    String title,
+    IconData icon,
+    String message, [
+    String waitingFor = _dataModel,
+  ]) => openPage(
+    context,
+    DetailPage(
+      title: title,
+      children: <Widget>[
+        const SizedBox(height: AppSpace.l),
+        PendingFeatureCard(
+          icon: icon,
+          title: 'Not available yet',
+          message: message,
+          waitingFor: waitingFor,
+        ),
+      ],
+    ),
+  );
+
+  NavRow _row(
+    BuildContext context,
+    IconData icon,
+    String title,
+    String subtitle,
+  ) => NavRow(
+    icon: icon,
+    title: title,
+    subtitle: subtitle,
+    onTap: () => _pending(context, title, icon, subtitle),
+  );
 
   @override
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
     return BrandPage(
       title: 'More',
-      subtitle: ctx.session.label,
+      subtitle: 'Everything that isn’t a daily task',
       children: <Widget>[
         const SizedBox(height: AppSpace.xl),
+        const SectionHeader(title: 'People and classes'),
+        if (ctx.isAdmin)
+          NavRow(
+            icon: Icons.badge_outlined,
+            title: 'Staff',
+            subtitle: 'Teachers and front-desk accounts',
+            onTap: () => openPage(context, StaffScreen(ctx: ctx)),
+          ),
+        NavRow(
+          icon: Icons.class_outlined,
+          title: 'Classes and teachers',
+          subtitle: 'Batches, timetables, who teaches what',
+          onTap: () => _pending(
+            context,
+            'Classes and teachers',
+            Icons.class_outlined,
+            'Batches, timetables, who teaches what',
+            'Opens when the teaching structure is set up (decision 5).',
+          ),
+        ),
+        _row(
+          context,
+          Icons.hourglass_empty_outlined,
+          'Waitlist',
+          'Families waiting for a full batch',
+        ),
+        _row(
+          context,
+          Icons.event_busy_outlined,
+          'Teacher leave and cover',
+          'Who is away, which classes need cover',
+        ),
+        const SizedBox(height: AppSpace.l),
+        const SectionHeader(title: 'Families'),
+        _row(
+          context,
+          Icons.celebration_outlined,
+          'Events and recitals',
+          'Plan, invite, consent, performers',
+        ),
+        _row(
+          context,
+          Icons.campaign_outlined,
+          'Tell families',
+          'Announcements to one branch or all',
+        ),
+        _row(
+          context,
+          Icons.notifications_active_outlined,
+          'Fee reminders',
+          'When and how families are reminded',
+        ),
+        const SizedBox(height: AppSpace.l),
+        const SectionHeader(title: 'Academy'),
+        _row(
+          context,
+          Icons.insights_outlined,
+          'Reports',
+          'Attendance and fees by branch',
+        ),
         if (ctx.isAdmin)
           NavRow(
             icon: Icons.history_outlined,
             title: 'Activity log',
-            subtitle: 'Every change, who made it and when',
+            subtitle: 'Who changed what, and when',
             onTap: () => openPage(context, ActivityLogScreen(ctx: ctx)),
           ),
+        NavRow(
+          icon: Icons.rule_outlined,
+          title: 'Academy setup',
+          subtitle: 'Decisions still to make',
+          onTap: () => openPage(context, const AcademySetupScreen()),
+        ),
+        // Not in AM01; kept from D81 so G10 stays reachable.
         NavRow(
           icon: Icons.notifications_none_outlined,
           title: 'Notifications',
           subtitle: 'Academy updates',
           onTap: () => openPage(context, const NotificationsScreen()),
-        ),
-        NavRow(
-          icon: Icons.rule_outlined,
-          title: 'Academy setup',
-          subtitle: 'Decisions waiting for the academy',
-          onTap: () => openPage(context, const AcademySetupScreen()),
         ),
         const SizedBox(height: AppSpace.xxl),
         PillButton.outlined(
@@ -595,7 +722,7 @@ class _MoreTab extends StatelessWidget {
         ),
         const SizedBox(height: AppSpace.s),
         Text(
-          'Signed in as ${ctx.session.role.name}.',
+          'Signed in as ${ctx.session.label ?? ctx.session.role.name}.',
           textAlign: TextAlign.center,
           style: text.bodySmall,
         ),

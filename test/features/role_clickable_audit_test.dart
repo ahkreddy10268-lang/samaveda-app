@@ -149,7 +149,7 @@ void main() {
         repository: const PreviewAcademyRepository(),
         service: PreviewIdentityService(),
       ),
-      <String>['Home', 'Admissions', 'People', 'Staff', 'More'],
+      <String>['Home', 'Admissions', 'People', 'Fees', 'More'],
     );
     expect(n, greaterThan(20));
   });

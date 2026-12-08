@@ -205,7 +205,7 @@ void main() {
         'see Staff', (tester) async {
       await show(tester, admin);
       expect(find.byType(AdminShell), findsOneWidget);
-      expect(find.text('Staff'), findsNWidgets(2)); // tab + Home staff count
+      expect(find.text('Staff'), findsOneWidget); // Home staff count
       identity.controller.add(staff);
       await tester.pumpAndSettle();
       expect(find.byType(AdminShell), findsOneWidget);
