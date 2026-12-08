@@ -79,5 +79,12 @@ for (let i = -2; i < 7; i++) {
     });
   }
 }
+
+// Student sign-in for Asha (role and studentId come from claims).
+try { await auth.deleteUser('student-asha'); } catch {}
+await auth.createUser({ uid: 'student-asha', email: 'asha.student@samaveda.test', displayName: 'Asha Testchild', password: 'Test-Only-2026!' });
+await auth.setCustomUserClaims('student-asha', { role: 'student', studentId: 'stu-asha' });
+await db.doc('users/student-asha').set({ role: 'student', studentId: 'stu-asha', status: 'active' });
+await db.doc('students/stu-asha').update({ authUid: 'student-asha' });
 console.log('Seeded synthetic data. Staff password: Test-Only-2026!');
 void now;
