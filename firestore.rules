@@ -198,6 +198,39 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Events, waitlist, leave (step 7).
+    match /events/{eventId} {
+      allow read: if isAdmin()
+        || ((isStaff() || isTeacher()) && resource.data.branchIds.hasAny(claim('branches', [])))
+        || (isGuardian() && myGuardianId() in resource.data.guardianIds)
+        || (isStudent() && claim('studentId', '') in resource.data.studentIds);
+      allow write: if false;
+      match /performers/{studentId} {
+        allow read: if canReadChild(studentId);
+        allow write: if false;
+      }
+      match /rsvps/{guardianId} {
+        allow read: if isAdmin() || isStaff() || (isGuardian() && myGuardianId() == guardianId);
+        allow write: if false;
+      }
+    }
+    match /waitlist/{id} {
+      allow read: if isAdmin() || (isStaff() && inBranch(resource.data.branchId))
+        || (isGuardian() && myGuardianId() in resource.data.guardianIds);
+      allow write: if false;
+    }
+    match /leaveRequests/{id} {
+      allow read: if isAdmin() || (isStaff() && inBranch(resource.data.branchId))
+        || (isTeacher() && resource.data.staffUid == request.auth.uid);
+      allow write: if false;
+      // The reason: admins and the teacher only (TX01).
+      match /private/{doc} {
+        allow read: if isAdmin()
+          || (isTeacher() && get(/databases/$(database)/documents/leaveRequests/$(id)).data.staffUid == request.auth.uid);
+        allow write: if false;
+      }
+    }
+
     match /practiceAssignments/{assignmentId} {
       allow read: if isAdmin()
         || (isStaff() && inBranch(resource.data.branchId))

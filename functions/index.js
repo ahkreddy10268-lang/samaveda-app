@@ -1164,3 +1164,252 @@ exports.markAnnouncementRead = onCall(opts, async (req) => {
     return { ok: true };
   });
 });
+
+// ----------------------------------------- events, waitlist, leave and cover
+// D90 step 7. Photo consent for events waits for approved consent wording
+// (consent capture stays off), so invitations ask only who is coming.
+
+const EVENT_TYPES = ['recital', 'openPractice', 'workshop', 'holidayNotice'];
+const branchLabel = (b) => `${b[0].toUpperCase()}${b.slice(1)}`;
+
+/** Synthetic (or, once allowed, all) students at [branchIds]. */
+async function branchStudents(branchIds) {
+  const q = await db.collection('students').where('branchId', 'in', branchIds).get();
+  return q.docs.filter((x) => LIVE_PERSONAL_DATA || x.data().synthetic === true);
+}
+
+/** AX01/AX03: create an event and invite the families of its branches. */
+exports.createEvent = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['admin', 'staff']);
+  const d = req.data || {};
+  const branchIds = Array.isArray(d.branchIds) ? [...new Set(d.branchIds)] : [];
+  if (branchIds.length === 0) fail('invalid-argument', 'Choose at least one branch.');
+  branchIds.forEach((b) => { oneOf(b, BRANCHES, 'branch'); requireBranch(caller, b); });
+  const date = day(d.date, 'date');
+  if (date < istDay(Date.now())) fail('invalid-argument', 'date is in the past.');
+  const students = await branchStudents(branchIds);
+  const record = {
+    name: text(d.name, 'name', { min: 3, max: 80 }),
+    type: oneOf(d.type, EVENT_TYPES, 'type'),
+    date, time: text(d.time, 'time', { min: 5, max: 5, pattern: /^([01]\d|2[0-3]):[0-5]\d$/ }),
+    venue: d.venue == null || d.venue === '' ? null : text(d.venue, 'venue', { max: 120 }),
+    branchIds, childrenPerform: d.childrenPerform === true,
+    studentIds: students.map((x) => x.id),
+    guardianIds: [...new Set(students.flatMap((x) => x.data().guardianIds || []))],
+    status: 'invitesSent', createdBy: caller.uid, createdAt: FieldValue.serverTimestamp(),
+  };
+  const ref = await db.collection('events').add(record);
+  await audit(null, caller, 'event.created', 'event', ref.id, { families: record.guardianIds.length });
+  return { eventId: ref.id, families: record.guardianIds.length };
+});
+
+/** PX01: a parent answers for their children; no photo question yet. */
+exports.rsvpEvent = onCall(opts, async (req) => {
+  await requireCaller(req, ['guardian']);
+  const gid = req.auth.token.guardianId;
+  const d = req.data || {};
+  const ref = db.collection('events').doc(text(d.eventId, 'eventId', { max: 64 }));
+  const e = await ref.get();
+  if (!e.exists || !e.data().guardianIds.includes(gid)) fail('not-found', 'Event not found.');
+  const studentIds = Array.isArray(d.studentIds) ? [...new Set(d.studentIds)] : [];
+  const kids = studentIds.length ? await db.getAll(...studentIds.map((id) => db.collection('students').doc(id))) : [];
+  if (kids.some((k) => !k.exists || !(k.data().guardianIds || []).includes(gid))) fail('permission-denied', 'Not your child.');
+  await ref.collection('rsvps').doc(gid).set({
+    studentIds, coming: studentIds.length > 0, guestCount: int(d.guestCount ?? 0, 'guestCount', 0, 4),
+    answeredAt: FieldValue.serverTimestamp(),
+  });
+  return { ok: true };
+});
+
+/** TX04: a teacher proposes one of their students. Nobody is told "not chosen". */
+exports.proposePerformer = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['teacher']);
+  const d = req.data || {};
+  const eRef = db.collection('events').doc(text(d.eventId, 'eventId', { max: 64 }));
+  const studentId = text(d.studentId, 'studentId', { max: 64 });
+  const [e, s] = await Promise.all([eRef.get(), db.collection('students').doc(studentId).get()]);
+  if (!e.exists || !e.data().childrenPerform) fail('not-found', 'Event not found.');
+  if (!s.exists || !(s.data().teacherUids || []).includes(caller.uid) || !e.data().studentIds.includes(studentId)) {
+    fail('permission-denied', 'Not your student.');
+  }
+  await eRef.collection('performers').doc(studentId).set({
+    studentId, studentName: fullName(s.data()), proposedBy: caller.uid,
+    piece: text(d.piece, 'piece', { min: 2, max: 80 }), mode: oneOf(d.mode, ['solo', 'group'], 'mode'),
+    status: 'proposed', branchId: s.data().branchId, eventName: e.data().name, date: e.data().date,
+  });
+  return { ok: true };
+});
+
+/** AX02: the desk confirms a proposed performer; the child and family then see it (SX01). */
+exports.confirmPerformer = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['admin', 'staff']);
+  const d = req.data || {};
+  const ref = db.collection('events').doc(text(d.eventId, 'eventId', { max: 64 }))
+    .collection('performers').doc(text(d.studentId, 'studentId', { max: 64 }));
+  const p = await ref.get();
+  if (!p.exists) fail('not-found', 'Performer not found.');
+  requireBranch(caller, p.data().branchId);
+  await ref.update({ status: 'confirmed', confirmedBy: caller.uid });
+  return { ok: true };
+});
+
+// Waitlist (AX04/AX05, PX02/PX03). Position is counted, not stored. An offer
+// lasts 48 hours; answering after that marks it expired. ponytail: offering
+// the next family after expiry is done by the desk until a scheduled job exists.
+
+const OFFER_MS = 48 * 3600 * 1000;
+
+exports.addToWaitlist = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['admin', 'staff']);
+  const d = req.data || {};
+  const b = await db.collection('batches').doc(text(d.batchId, 'batchId', { max: 64 })).get();
+  if (!b.exists) fail('not-found', 'Class not found.');
+  requireBranch(caller, b.data().branchId);
+  let guardianIds = [];
+  let studentId = null;
+  if (d.studentId) {
+    const s = await db.collection('students').doc(text(d.studentId, 'studentId', { max: 64 })).get();
+    if (!s.exists) fail('not-found', 'Student not found.');
+    requireSyntheticStudent(s.data());
+    studentId = s.id;
+    guardianIds = s.data().guardianIds || [];
+  }
+  const ref = await db.collection('waitlist').add({
+    batchId: b.id, className: b.data().name, branchId: b.data().branchId, courseId: b.data().courseId,
+    childFirstName: text(d.childFirstName, 'childFirstName', { max: 40 }), studentId, guardianIds,
+    status: 'waiting', joinedAt: Date.now(), addedBy: caller.uid,
+  });
+  return { waitlistId: ref.id };
+});
+
+/** AX05: offer the place; the family has 48 hours. */
+exports.offerPlace = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['admin', 'staff']);
+  const d = req.data || {};
+  const ref = db.collection('waitlist').doc(text(d.waitlistId, 'waitlistId', { max: 64 }));
+  const w = await ref.get();
+  if (!w.exists) fail('not-found', 'Entry not found.');
+  requireBranch(caller, w.data().branchId);
+  if (!['waiting', 'expired', 'declined'].includes(w.data().status)) fail('failed-precondition', 'Already offered.');
+  await ref.update({
+    status: 'offered', startDate: day(d.startDate, 'startDate'), expiresAt: Date.now() + OFFER_MS, offeredBy: caller.uid,
+  });
+  return { ok: true };
+});
+
+/** PX03: the family accepts or declines within 48 hours; the desk then enrols. */
+exports.answerOffer = onCall(opts, async (req) => {
+  await requireCaller(req, ['guardian']);
+  const d = req.data || {};
+  const ref = db.collection('waitlist').doc(text(d.waitlistId, 'waitlistId', { max: 64 }));
+  const w = await ref.get();
+  if (!w.exists || !w.data().guardianIds.includes(req.auth.token.guardianId)) fail('not-found', 'Entry not found.');
+  if (w.data().status !== 'offered') fail('failed-precondition', 'No open offer.');
+  if (Date.now() > w.data().expiresAt) {
+    await ref.update({ status: 'expired' });
+    fail('failed-precondition', 'offer-expired');
+  }
+  const accept = d.accept === true;
+  await ref.update({ status: accept ? 'accepted' : 'declined', answeredAt: Date.now() });
+  return { status: accept ? 'accepted' : 'declined' };
+});
+
+/** PX02: a family's own entries with their position in each queue. */
+exports.myWaitlist = onCall(opts, async (req) => {
+  await requireCaller(req, ['guardian']);
+  const gid = req.auth.token.guardianId;
+  const mine = await db.collection('waitlist').where('guardianIds', 'array-contains', gid).get();
+  const out = [];
+  for (const m of mine.docs) {
+    const w = m.data();
+    let position = null;
+    if (w.status === 'waiting') {
+      const ahead = await db.collection('waitlist').where('batchId', '==', w.batchId)
+        .where('status', '==', 'waiting').where('joinedAt', '<', w.joinedAt).count().get();
+      position = ahead.data().count + 1;
+    }
+    out.push({
+      waitlistId: m.id, childFirstName: w.childFirstName, className: w.className, status: w.status,
+      position, startDate: w.startDate || null, expiresAt: w.expiresAt || null,
+    });
+  }
+  return { entries: out };
+});
+
+// Leave and cover (TX01/TX02, AX06/AX07). The reason is admin-only, kept in
+// a private subdocument. Families hear only when cover is confirmed.
+
+const LEAVE_REASONS = ['unwell', 'appointment', 'other'];
+
+exports.requestLeave = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['teacher']);
+  const d = req.data || {};
+  const date = day(d.date, 'date');
+  if (date < istDay(Date.now())) fail('invalid-argument', 'date is in the past.');
+  const sessions = await db.collection('sessions').where('teacherUid', '==', caller.uid).where('date', '==', date).get();
+  if (sessions.empty) fail('failed-precondition', 'no-classes');
+  const ref = db.collection('leaveRequests').doc();
+  const w = db.batch();
+  w.set(ref, {
+    staffUid: caller.uid, branchId: sessions.docs[0].data().branchId, date,
+    notesForCover: d.notesForCover ? text(d.notesForCover, 'notesForCover', { max: 500 }) : null,
+    sessionIds: sessions.docs.map((x) => x.id), classNames: sessions.docs.map((x) => `${x.data().name}, ${x.data().startTime}`),
+    status: 'requested', createdAt: FieldValue.serverTimestamp(),
+  });
+  w.set(ref.collection('private').doc('reason'), { reason: oneOf(d.reason, LEAVE_REASONS, 'reason') });
+  await w.commit();
+  return { leaveId: ref.id, classes: sessions.size };
+});
+
+/** Teachers at a branch, for choosing cover. */
+exports.listBranchTeachers = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['admin', 'staff']);
+  const branchId = oneOf((req.data || {}).branchId, BRANCHES, 'branch');
+  requireBranch(caller, branchId);
+  const q = await db.collection('users').where('role', '==', 'teacher').where('branches', 'array-contains', branchId).get();
+  return { teachers: q.docs.map((x) => ({ uid: x.id, label: x.data().displayName || x.data().email || 'Teacher' })) };
+});
+
+/** AX06/AX07: confirm cover by another teacher, or decline the request. */
+exports.decideLeave = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['admin', 'staff']);
+  const d = req.data || {};
+  const ref = db.collection('leaveRequests').doc(text(d.leaveId, 'leaveId', { max: 64 }));
+  const l = await ref.get();
+  if (!l.exists) fail('not-found', 'Request not found.');
+  const leave = l.data();
+  requireBranch(caller, leave.branchId);
+  if (leave.status !== 'requested') fail('failed-precondition', 'Already decided.');
+  if (d.cover !== true) {
+    await ref.update({ status: 'declined', decidedBy: caller.uid });
+    return { status: 'declined' };
+  }
+  const coverUid = await requireTeacherFor(leave.branchId, text(d.coverUid, 'coverUid', { max: 128 }));
+  if (coverUid === leave.staffUid) fail('invalid-argument', 'Choose another teacher.');
+  const sessions = await db.getAll(...leave.sessionIds.map((id) => db.collection('sessions').doc(id)));
+  const w = db.batch();
+  const guardianIds = new Set();
+  const studentIds = new Set();
+  for (const s of sessions) {
+    if (!s.exists) continue;
+    w.update(s.ref, { teacherUid: coverUid, status: 'covered', coveredFor: leave.staffUid });
+    s.data().studentIds.forEach((x) => studentIds.add(x));
+  }
+  const kids = studentIds.size ? await db.getAll(...[...studentIds].map((id) => db.collection('students').doc(id))) : [];
+  kids.filter((k) => k.exists && (LIVE_PERSONAL_DATA || k.data().synthetic === true))
+    .forEach((k) => (k.data().guardianIds || []).forEach((g) => guardianIds.add(g)));
+  w.update(ref, { status: 'covered', coverUid, decidedBy: caller.uid });
+  if (guardianIds.size) {
+    // AX07's fixed family message, as an announcement.
+    w.set(db.collection('announcements').doc(), {
+      title: `Class on ${leave.date}`,
+      body: 'Your child’s usual teacher is away. Another teacher from the academy will take this class at the usual time.',
+      from: `${branchLabel(leave.branchId)} Branch`, branchId: leave.branchId, batchId: null,
+      guardianIds: [...guardianIds], readCount: 0, sentBy: caller.uid, sentAt: Date.now(),
+      createdAt: FieldValue.serverTimestamp(),
+    });
+  }
+  await w.commit();
+  await audit(null, caller, 'leave.covered', 'leave', ref.id, { sessions: sessions.length });
+  return { status: 'covered', families: guardianIds.size };
+});
