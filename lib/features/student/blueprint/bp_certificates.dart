@@ -509,11 +509,11 @@ class CertificateDetail extends StatelessWidget {
       const BpTitledCard(
         title: 'Credential Details',
         children: <Widget>[
-          BpKeyValue('Student Name', 'Ananya Sharma'),
+          BpKeyValue('Student Name', 'Testchild Five'),
           BpKeyValue('Course', 'Carnatic Vocal'),
           BpKeyValue('Level', 'Foundation'),
           BpKeyValue('Module', 'Module 1 — Basics of Swara'),
-          BpKeyValue('Instructor', 'Lakshmi Gurukkal'),
+          BpKeyValue('Instructor', 'Your Vocal teacher'),
           BpKeyValue('Branch', 'Kochi Main Branch'),
           BpKeyValue('Certificate No.', 'CERT-2024-0142'),
           BpKeyValue('Grade', 'A — Distinction'),
@@ -563,7 +563,7 @@ class CertificatePreview extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'This certifies that Ananya Sharma has successfully completed the course',
+              'This certifies that Testchild Five has successfully completed the course',
               textAlign: TextAlign.center,
               style: Bp.sans(12),
             ),
@@ -581,7 +581,7 @@ class CertificatePreview extends StatelessWidget {
                   child: Column(
                     children: <Widget>[
                       Text(
-                        'Lakshmi Gurukkal',
+                        'Your Vocal teacher',
                         style: Bp.sans(12, weight: Bp.semi),
                       ),
                       Text('Instructor', style: Bp.sans(10, color: Bp.muted)),
@@ -657,7 +657,7 @@ class _CertificateVerificationState extends State<CertificateVerification> {
             const BpTitledCard(
               title: 'Credential',
               children: <Widget>[
-                BpKeyValue('Certificate Holder', 'Ananya Sharma'),
+                BpKeyValue('Certificate Holder', 'Testchild Five'),
                 BpKeyValue(
                   'Course',
                   'Carnatic Vocal — Basics of Swara Module 1',
@@ -699,7 +699,7 @@ class _CertificateVerificationState extends State<CertificateVerification> {
             const BpTitledCard(
               title: 'Credential',
               children: <Widget>[
-                BpKeyValue('Certificate Holder', 'Ananya Sharma'),
+                BpKeyValue('Certificate Holder', 'Testchild Five'),
                 BpKeyValue('Course', 'Carnatic Vocal — Foundation Level'),
                 BpKeyValue('Expiry Date', 'January 15, 2024'),
                 BpKeyValue('Status', 'EXPIRED', valueColor: Bp.danger),
@@ -785,7 +785,7 @@ const List<(String, String, String, String)> _timeline =
         'Jun 15',
         'Certificate',
         'First Certificate Earned',
-        'Awarded by Guru Lakshmi for Swara basics.',
+        'Awarded by your Vocal teacher for Swara basics.',
       ),
       (
         'Jun 15',
@@ -1142,7 +1142,7 @@ class AchievementDetail extends StatelessWidget {
         children: <Widget>[
           BpKeyValue('Achievement Type', 'Skill Badge'),
           BpKeyValue('Course', 'Carnatic Vocal'),
-          BpKeyValue('Instructor', 'Guru Lakshmi'),
+          BpKeyValue('Instructor', 'Your Vocal teacher'),
           BpKeyValue('Branch', 'Kochi Main Branch'),
           BpKeyValue('Date Earned', 'January 15, 2024'),
           BpKeyValue('Level', 'Foundation'),
@@ -1238,7 +1238,7 @@ class BadgePreview extends StatelessWidget {
         title: 'Details',
         children: <Widget>[
           BpKeyValue('Earned on', 'January 15, 2024'),
-          BpKeyValue('Awarded by', 'Guru Lakshmi'),
+          BpKeyValue('Awarded by', 'Your Vocal teacher'),
           BpKeyValue('Category', 'Beginner Milestone'),
         ],
       ),

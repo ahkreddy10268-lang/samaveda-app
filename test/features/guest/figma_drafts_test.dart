@@ -27,9 +27,9 @@ void main() {
   final Map<String, (Widget, String)> screens = <String, (Widget, String)>{
     'Faculty': (
       FacultyScreen(onBack: none, onBookDemo: none, onExploreCourses: none),
-      'Smt. Gayatri Devi',
+      'Vocal teacher 2 (VT-02)',
     ),
-    'Testimonials': (const TestimonialsScreen(), 'Ananya Rao'),
+    'Testimonials': (const TestimonialsScreen(), 'Testchild Nineteen'),
     'Contact': (
       ContactAcademyScreen(onBranchSelected: (_) {}),
       FigmaDrafts.phone,
@@ -70,7 +70,7 @@ void main() {
         ContentPolicy.review,
       ),
     );
-    await tester.tap(find.text('Smt. Gayatri Devi'));
+    await tester.tap(find.text('Vocal teacher 2 (VT-02)'));
     await tester.pumpAndSettle();
     expect(find.byType(FacultyProfileScreen), findsOneWidget);
     expect(find.text('Specializations'), findsOneWidget);

@@ -67,7 +67,7 @@ and password for staff. One must be chosen (academy decision 3).
 | `guardians/{id}` (exists) | `name`, `phone`, `branchIds[]`, `notificationPrefs` (see 2.12) | P07, PN01 |
 | `guardianLinks/{studentId_guardianId}` (exists) | add `relationship` (Mother · Father · Other, A07 / P09) if not already stored | A07, P09 |
 
-A guardian links to many students (P01 Asha + Veer); a student links to
+A guardian links to many students (P01 Testchild One + Testchild Two); a student links to
 one or more guardians (A04 "2 guardians"). No change to that shape.
 
 ### 2.3 Academy structure
@@ -102,7 +102,7 @@ with `makeup: true` (TX03 "make-up student").
 | `practiceAssignments/{id}` **new** | `batchId`, `studentIds[]` (empty = whole class), `title`, `instructions`, `steps[]`, `due`, `askRecording` (bool), `referenceAudioPath?`, `setByStaffId` | TE11, SE05, PE02 "Practice set by the teacher" |
 | `students/{id}/practiceLogs/{id}` **new** | `start`, `minutes`, `assignmentId?`, `whatPractised`, `howItWent` (easy · okay · hard), `note?` (student only), `source` (timer · manual) | SE03, PH03 |
 | `students/{id}/practiceProgress/{assignmentId}` **new** | `stepsDone[]` with dates | SE05 "Done Mon" |
-| `encouragements/{id}` **new** | `studentId`, `fromGuardianId`, `text` | PH03 "Send Asha some encouragement" |
+| `encouragements/{id}` **new** | `studentId`, `fromGuardianId`, `text` | PH03 "Send Testchild One some encouragement" |
 
 Today the timer saves on the phone only (D87). Moving logs to the server is a
 change in who can see them (teacher + parent, PH03 / TE06), so it needs

@@ -32,7 +32,7 @@ committed or merged.
 
 1. Open the app: Splash → Onboarding. Tap **Skip**.
 2. Login shows Student, Parent, Teacher, Admin, **Guest** and **Activate your account**. Open Activate, then Back.
-3. **Teacher or guru** → any email and password → **Sign in to preview**. Dashboard should read "Pranam, Smt. Lakshmi Devi". Tap **Start Session** → tap a student tile (Present/Absent toggles) → scroll → **End Classroom Session** → **End Session** → "Attendance Saved". Then Students → Ananya Sharma → Progress / Journal / Readiness; Messages → Priya Sharma; Profile → **Log Out**.
+3. **Teacher** → any email and password → **Sign in to preview**. Dashboard should read "Pranam, Vocal teacher 1 (VT-01)". Tap **Start Session** → tap a student tile (Present/Absent toggles) → scroll → **End Classroom Session** → **End Session** → "Attendance Saved". Then Students → Testchild Five → Progress / Journal / Readiness; Messages → Testparent Four; Profile → **Log Out**.
 4. More → Sign out → confirm → returns to onboarding.
 5. **Admin or owner** → sign in to preview → scroll Home → **Academy setup** → **Teaching structure**.
 6. Guest → Home, book a demo through all five steps.
@@ -62,8 +62,8 @@ matched to Figma T02.
 - Xiaomi 22101316UP (Android 14, `xowchydixwofbe95`): debug APK `cdb1c9d011c6` installed with `adb install -r` → Success, `lastUpdateTime=2026-11-30 10:59:06`, `firstInstallTime` 2026-11-27 13:49:13 unchanged (data kept, no uninstall). Launched, `MainActivity` focused, 0 Flutter errors. Screenshot `xiaomi-05-parent-build.png` (10:55 install of the same code before the nav-label fix): Sign in with "Parent or guardian" and the Preview badge.
 - Flutter renders of preview screens at 402×874 (widget-test fonts; icons render as boxes there): `parent-dashboard.png`, `parent-child-profile.png`, `parent-messages.png`, `parent-progress.png`, `parent-attendance.png`. Compared with Figma; fixed: right-aligned detail values, nav label clipping. Known difference: "Good Morning, Priya" wraps at 32 pt where Figma's "Good Evening, Priya" fits.
 - **Not yet verified on the phone (taps):** every Parent interaction. Manual checklist:
-  1. Sign in → Parent or guardian → any number and code → Dashboard "Good …, Priya", Ananya Sharma, Today's Class.
-  2. Tap Ananya's card → Your Family → Arjun Sharma → Switch to Arjun → Schedule shows "No Attendance Records"; switch back.
+  1. Sign in → Parent or guardian → any number and code → Dashboard "Good …, Testparent Four", Testchild Five, Today's Class.
+  2. Tap Testchild Five's card → Your Family → Testchild Six → Switch to Testchild Six → Schedule shows "No Attendance Records"; switch back.
   3. Enter Live Classroom → Join Now → "Not available yet".
   4. Progress tab scroll; Schedule → Request Leave → choose date + reason → Leave Request Submitted.
   5. Communication → Message → type and send → bubble appears; Profile → Settings icon → Sign Out → confirm → public app.
@@ -82,7 +82,7 @@ structure and data models; GU04 needs approved answers.
 - Xiaomi 22101316UP (Android 14, `xowchydixwofbe95`): debug APK `d6168232843d` (`PREVIEW_AUTH` + `CONTENT_REVIEW`) installed with `adb install -r` → Success, `lastUpdateTime=2026-12-01 20:14:29`, `firstInstallTime` 2026-11-27 13:49:13 unchanged (no uninstall, data kept). Launched: `MainActivity` focused, process running, 0 Flutter errors or fatal exceptions in logcat. Screenshot `xiaomi-06-admin-build.png`: Onboarding with the Preview badge.
 - **Not yet verified on the phone (taps):** every Admin interaction (MIUI blocks injected taps). Manual checklist:
   1. Skip onboarding → Sign in → **Admin or owner** → sign in to preview → Home "Academy Overview", Staff tile shows 2.
-  2. Admissions → Diya card shows a masked number → **Details** → full number and "not a confirmed class" → back.
-  3. People → Meera Sample → "No guardian linked" → **Link guardian** → sheet → **Link guardian** → "Preview mode: changes are not saved."
+  2. Admissions → Testchild Four card shows a masked number → **Details** → full number and "not a confirmed class" → back.
+  3. People → Testchild Three → "No guardian linked" → **Link guardian** → sheet → **Link guardian** → "Preview mode: changes are not saved."
   4. Staff → Preview Teacher → **Disable** → confirm → preview refusal message; nothing changes.
   5. More → **Activity log** (empty in preview) → back → **Notifications** → back → **Sign out** → confirm.

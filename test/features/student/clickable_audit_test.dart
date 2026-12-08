@@ -174,7 +174,7 @@ void main() {
       expect(find.text(t), findsOneWidget, reason: t);
     }
     expect(find.textContaining('Welcome to SaMaVeDa!'), findsOneWidget);
-    expect(find.textContaining('Ananya'), findsNothing);
+    expect(find.textContaining('Testchild Five'), findsNothing);
     expect(find.text('92%'), findsNothing);
     await tester.tap(find.text('This week'));
     await tester.pumpAndSettle();

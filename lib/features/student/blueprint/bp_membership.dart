@@ -237,7 +237,7 @@ class _MembershipOverviewState extends State<MembershipOverview> {
 
   List<Widget> _active(BuildContext context) => <Widget>[
     const MembershipCard(
-      title: 'Ananya Sharma',
+      title: 'Testchild Five',
       facts: <(String, String)>[
         ('COURSE', 'Carnatic Vocal'),
         ('VALID THROUGH', 'Aug 2025'),
@@ -329,7 +329,7 @@ class _MembershipOverviewState extends State<MembershipOverview> {
   List<Widget> _lapsing(BuildContext context, {required bool expired}) =>
       <Widget>[
         MembershipCard(
-          title: 'Ananya Sharma',
+          title: 'Testchild Five',
           badge: expired ? 'Expired' : 'Expiring in 7 days',
           facts: const <(String, String)>[
             ('COURSE', 'Carnatic Vocal'),
@@ -681,7 +681,7 @@ class _MembershipRenewalState extends State<MembershipRenewal> {
       const MembershipCard(
         corner: 'RENEWAL PORTAL',
         title: 'Vocal Foundation',
-        subtitle: 'Ananya Sharma',
+        subtitle: 'Testchild Five',
       ),
       const BpTitledCard(
         title: 'Current Plan',
@@ -936,7 +936,7 @@ class InvoiceDetail extends StatelessWidget {
             Text('#INV-2025-0142', style: Bp.serif(22)),
             const SizedBox(height: 4),
             Text('Date: January 15, 2025', style: Bp.sans(12, color: Bp.muted)),
-            Text('Ananya Sharma', style: Bp.sans(12, weight: Bp.semi)),
+            Text('Testchild Five', style: Bp.sans(12, weight: Bp.semi)),
           ],
         ),
       ),
@@ -1004,7 +1004,7 @@ class ReceiptViewer extends StatelessWidget {
             for (final (String k, String v) in const <(String, String)>[
               ('Receipt No', '#RCP-2025-0142'),
               ('Date', 'January 15, 2025'),
-              ('Received From', 'Ananya Sharma'),
+              ('Received From', 'Testchild Five'),
               ('Amount', '₹67,800'),
             ]) ...<Widget>[
               BpKeyValue(k, v, size: 14),

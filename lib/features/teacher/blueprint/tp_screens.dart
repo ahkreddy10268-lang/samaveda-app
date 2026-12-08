@@ -539,7 +539,7 @@ class _StudentProfileState extends State<StudentProfile> {
         ],
       );
     }
-    final String first = st.name.split(' ').first;
+    final String first = st.name;
     return TpPage(
       back: true,
       children: <Widget>[

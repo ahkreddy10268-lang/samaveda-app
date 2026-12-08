@@ -588,7 +588,7 @@ class _ObservationSheetState extends State<_ObservationSheet> {
             decoration: const InputDecoration(labelText: 'What you noticed'),
           ),
           Text(
-            '${widget.student.name.split(' ').first} and their parent will see '
+            '${widget.student.name} and their parent will see '
             'this in their apps. Write it as you’d say it to them: no marks or '
             'scores.',
             style: Bp.sans(12, color: Bp.muted),

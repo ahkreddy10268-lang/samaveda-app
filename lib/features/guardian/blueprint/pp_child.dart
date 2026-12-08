@@ -435,14 +435,14 @@ class _ParentSettingsState extends State<ParentSettings> {
           children: <Widget>[
             Row(
               children: <Widget>[
-                BpAvatar(size: 52, name: preview ? 'Priya Sharma' : null),
+                BpAvatar(size: 52, name: preview ? 'Testparent Four' : null),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        preview ? 'Priya Sharma' : 'Parent or guardian',
+                        preview ? 'Testparent Four' : 'Parent or guardian',
                         style: Bp.serif(20),
                       ),
                       Text(

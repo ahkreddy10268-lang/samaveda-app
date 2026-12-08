@@ -187,7 +187,7 @@ void main() {
             minutes: 10,
           ),
         },
-        makeupNames: const <String, String>{'s9': 'Kiran Visitor'},
+        makeupNames: const <String, String>{'s9': 'Testchild Visitor'},
       ),
     ]);
     await t.pumpWidget(
@@ -196,10 +196,10 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Testchild One: Not coming · unwell'), findsOneWidget);
     expect(find.text('Testparent Two Testchild: 10 min late'), findsOneWidget);
-    expect(find.text('Kiran Visitor: joining for a make-up'), findsOneWidget);
+    expect(find.text('Testchild Visitor: joining for a make-up'), findsOneWidget);
     await tapText(t, 'Mark attendance');
     expect(find.text('Save · 1 present, 1 late, 1 absent'), findsOneWidget);
-    expect(find.text('Kiran Visitor'), findsOneWidget);
+    expect(find.text('Testchild Visitor'), findsOneWidget);
   });
 
   testWidgets('branch staff confirm a make-up', (t) async {

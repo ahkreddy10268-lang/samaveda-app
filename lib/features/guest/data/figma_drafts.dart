@@ -113,14 +113,14 @@ abstract final class FigmaDrafts {
       ? const <DraftGuru>[]
       : <DraftGuru>[
           DraftGuru(
-            name: 'Guru Ravikiran',
+            name: 'Vocal teacher 1 (VT-01)',
             role: 'Chitravina & Vocalist',
             shortRole: 'Chitravina Master',
             years: '40+ Years Experience',
             photo: _img('faculty_ravikiran'),
           ),
           DraftGuru(
-            name: 'Smt. Gayatri Devi',
+            name: 'Vocal teacher 2 (VT-02)',
             role: 'Senior Carnatic Vocalist',
             shortRole: 'Senior Vocalist',
             years: '25+ Years Experience',
@@ -132,8 +132,8 @@ abstract final class FigmaDrafts {
                   'lifetime devotion to microtonal purity and classical spiritual '
                   'resonance."',
               about:
-                  'Smt. Gayatri Devi is an acclaimed exponent of the Semmangudi '
-                  'lineage. Known for her impeccable raga alapana and pristine '
+                  'Vocal teacher 2 (VT-02) is an acclaimed Carnatic vocalist. '
+                  'Known for her impeccable raga alapana and pristine '
                   'pronunciation, she has mentored hundreds of disciples globally.',
               specializations: <String>[
                 'Carnatic Vocal',
@@ -147,14 +147,14 @@ abstract final class FigmaDrafts {
             ),
           ),
           DraftGuru(
-            name: 'Vidwan Vignesh',
+            name: 'Mridangam teacher 1 (MT-01)',
             role: 'Mridangam Percussionist',
             shortRole: 'Mridangam Percussionist',
             years: '20+ Years Experience',
             photo: _img('faculty_vignesh'),
           ),
           DraftGuru(
-            name: 'Kum. Srividya',
+            name: 'Violin teacher 1 (VN-01)',
             role: 'Classical Violinist',
             shortRole: 'Classical Violinist',
             years: '15+ Years Experience',
@@ -184,7 +184,7 @@ abstract final class FigmaDrafts {
       kReleaseMode ? _none : _img('recital_violin');
   static MediaRef get recitalVocal =>
       kReleaseMode ? _none : _img('recital_vocal');
-  static MediaRef get avatarHarika =>
+  static MediaRef get avatarTestimonial =>
       kReleaseMode ? _none : _img('avatar_harika');
   static MediaRef get eventAradhana =>
       kReleaseMode ? _none : _img('event_aradhana');
@@ -203,7 +203,7 @@ abstract final class FigmaDrafts {
           '"Finding SaMaVeDa Music Academy was like returning home. The depth of instruction in '
               'Carnatic music has completely transformed my perspective on '
               'sangeetham."',
-          'Harika Krishnan',
+          'Testchild Twenty',
           'Vocal Student • 2 Years',
         );
   static List<(String, String, String)> get testimonials => kReleaseMode
@@ -212,19 +212,19 @@ abstract final class FigmaDrafts {
           (
             '"Learning the intricate gamakas on the Veena seemed daunting, but '
                 'the structured syllabus here makes it natural and divine."',
-            'Ananya Rao',
+            'Testchild Nineteen',
             'Veena • 1 Year',
           ),
           (
             '"The focus on voice culture and rigorous Sruti alignment has '
                 'completely elevated my performance range."',
-            'Srinivas Murthy',
+            'Testparent Nine',
             'Vocal • 3 Years',
           ),
           (
             '"Even as a beginner, the personal attention to fingering and '
                 'bowing techniques has built an incredibly solid foundation."',
-            'Priya Sharma',
+            'Testparent Four',
             'Violin • 6 Months',
           ),
         ];
@@ -254,7 +254,7 @@ abstract final class FigmaDrafts {
   // 07 — FAQ (`12652:21903`): Figma writes out only the first answer.
   static String get faqDemoAnswer => kReleaseMode
       ? ''
-      : "You'll meet one of our lineage gurus for a 30-minute session. We'll "
+      : "You'll meet one of our teachers for a 30-minute session. We'll "
             'assess your vocal/instrumental register, introduce basic swaras, and '
             'discuss your custom learning pathway.';
 
@@ -274,7 +274,7 @@ abstract final class FigmaDrafts {
           (
             'How We Use Your Information',
             'Your details help us manage class bookings, coordinate customized '
-                'guru evaluations, maintain attendance, and send program schedules. '
+                'teacher evaluations, maintain attendance, and send program schedules. '
                 'We hold heritage preservation and learner journey tracking above '
                 'administrative compromises.',
           ),
@@ -321,7 +321,7 @@ class DraftGuru {
   final DraftProfile? profile;
 }
 
-/// The Figma profile frame's content (only Smt. Gayatri Devi has one).
+/// The Figma profile frame's content (only Vocal teacher 2 (VT-02) has one).
 class DraftProfile {
   const DraftProfile({
     required this.years,

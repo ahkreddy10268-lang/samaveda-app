@@ -19,9 +19,9 @@ const ActiveSession student = ActiveSession(uid: 's', role: AppRole.student);
 /// Blueprint sample values that must never reach a real account.
 const List<String> samples = <String>[
   '₹',
-  'Ananya',
-  'Guru Lakshmi',
-  'Lakshmi Gurukkal',
+  'Testchild Five',
+  'Your Vocal teacher',
+  'Your Vocal teacher',
   'Kochi',
   '+91 40 1234 5678',
   'support@saamaveda.academy',

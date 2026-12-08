@@ -207,8 +207,8 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Community highlights coming soon'), findsOneWidget);
-      expect(find.textContaining('Harika'), findsNothing);
-      expect(find.textContaining('Ananya'), findsNothing);
+      expect(find.textContaining('Testchild Twenty'), findsNothing);
+      expect(find.textContaining('Testchild Five'), findsNothing);
       expect(find.text(CommunityScreen.membersTitle), findsOneWidget);
       expect(draftLabel, findsNothing);
       await tester.tap(find.text('See Events'));
@@ -340,7 +340,7 @@ void main() {
           policy: ContentPolicy.review,
         ),
       );
-      expect(find.text('Guru Ravikiran'), findsOneWidget);
+      expect(find.text('Vocal teacher 1 (VT-01)'), findsOneWidget);
       expect(find.textContaining('Figma sample event'), findsNothing); // D76
     });
   });

@@ -237,7 +237,7 @@ class FacultyDraftList extends StatelessWidget {
   }
 }
 
-/// Figma `screen-faculty-profile` (`12652:21304`). Only Smt. Gayatri Devi
+/// Figma `screen-faculty-profile` (`12652:21304`). Only Vocal teacher 2 (VT-02)
 /// has profile copy in Figma; the others show their row details.
 class FacultyProfileScreen extends StatelessWidget {
   const FacultyProfileScreen({super.key, required this.guru});
@@ -362,7 +362,7 @@ class TestimonialsDraft extends StatelessWidget {
             quote: q,
             name: n,
             role: r,
-            avatar: FigmaDrafts.avatarHarika,
+            avatar: FigmaDrafts.avatarTestimonial,
           ),
           const SizedBox(height: AppSpace.l),
           for (final (String quote, String name, String meta)

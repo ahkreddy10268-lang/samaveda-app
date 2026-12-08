@@ -142,7 +142,7 @@ class PreviewAcademyRepository implements AcademyRepository {
     ),
     StaffRecord(
       uid: 'preview-teacher',
-      displayName: 'Preview Teacher',
+      displayName: 'Vocal teacher 1 (VT-01)',
       email: 'teacher@preview.test',
       role: 'teacher',
       status: 'invited',

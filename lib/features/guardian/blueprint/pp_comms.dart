@@ -55,7 +55,7 @@ class _AcademyMessagesState extends State<AcademyMessages> {
       return FamilyMessages(
         guardianId: gid,
         studentId: childId,
-        firstName: child!.name.split(' ').first,
+        firstName: child!.firstName,
         repository: messages,
       );
     }
@@ -98,7 +98,7 @@ class _AcademyMessagesState extends State<AcademyMessages> {
   }
 
   List<Widget> _sample(BuildContext context, ParentSample s) {
-    bool teacher(PpItem c) => c.title.startsWith('Guru');
+    bool teacher(PpItem c) => c.title.startsWith('Your Vocal teacher');
     final List<PpItem> convs = <PpItem>[
       for (final PpItem c in s.conversations)
         if ((_chip == 0 ||

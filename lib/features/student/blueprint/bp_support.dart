@@ -1329,7 +1329,7 @@ class _TicketDetailState extends State<TicketDetail> {
         mine: true,
       ),
       const _Bubble(
-        who: 'Srinivas (Support)',
+        who: 'Academy support',
         time: '11:15 AM',
         text: 'Namaste! We can help move you to the Saturday morning batch (10 AM - 12 PM). Would that work for you?',
       ),

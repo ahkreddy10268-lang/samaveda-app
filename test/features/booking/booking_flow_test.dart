@@ -145,7 +145,7 @@ Future<void> fillDetails(
     await type(tester, 'Parent or guardian name', 'Testparent One Rao');
     await type(tester, "Child's first name", 'Anika');
   } else {
-    await type(tester, 'Your name', 'Ravi Kumar');
+    await type(tester, 'Your name', 'Testparent Seven');
   }
   await type(tester, 'Mobile number', mobile);
   await tapText(tester, 'Review Request');
@@ -180,7 +180,7 @@ void main() {
     });
 
     test('names', () {
-      expect(ContactValidation.name('Ravi Kumar', field: 'x'), isNull);
+      expect(ContactValidation.name('Testparent Seven', field: 'x'), isNull);
       expect(ContactValidation.name("D'Souza-Rao", field: 'x'), isNull);
       expect(ContactValidation.name('', field: 'your name'), 'Enter your name');
       expect(ContactValidation.name('A', field: 'x'), isNotNull);
@@ -318,7 +318,7 @@ void main() {
         'Miyapur',
         dayLabel(tomorrow()),
         'Evening',
-        'Ravi Kumar',
+        'Testparent Seven',
         '+91 98480 12345',
       ]) {
         expect(find.text(s), findsOneWidget, reason: s);
@@ -407,7 +407,7 @@ void main() {
       expect(await tester.binding.handlePopRoute(), isTrue); // → details
       await tester.pumpAndSettle();
       expect(find.byType(BookingDetailsScreen), findsOneWidget);
-      expect(find.text('Ravi Kumar'), findsOneWidget);
+      expect(find.text('Testparent Seven'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Back')); // → class
       await tester.pumpAndSettle();
@@ -554,7 +554,7 @@ void main() {
           courseId: 'violin',
           branchId: 'miyapur',
           bookingFor: BookingFor.myself,
-          contactName: 'Ravi Kumar',
+          contactName: 'Testparent Seven',
           mobile: '9848012345',
         ),
         'SMV-ABC234',

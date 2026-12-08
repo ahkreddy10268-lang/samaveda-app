@@ -51,7 +51,7 @@ void main() {
       ]) {
         expect(find.text(tab), findsWidgets);
       }
-      for (final Pattern p in <Pattern>['₹', 'Ananya', 'Guru Lakshmi', '92%']) {
+      for (final Pattern p in <Pattern>['₹', 'Testchild Five', 'Your Vocal teacher', '92%']) {
         expect(
           find.byWidgetPredicate(
             (Widget w) => w is Text && (w.data ?? '').contains(p),
@@ -121,7 +121,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Ananya Sharma'), findsOneWidget);
+      expect(find.text('Testchild Five'), findsOneWidget);
       expect(find.text('ID: SAM-2024-0142'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Sign out'), 300);
       await tester.ensureVisible(find.text('Sign out'));
@@ -159,8 +159,8 @@ void main() {
       expect(find.textContaining('No batches assigned yet'), findsOneWidget);
       for (final Pattern p in <Pattern>[
         'Testparent One',
-        'Ananya',
-        'Aditya',
+        'Testchild Five',
+        'Testchild Eight',
         'Veena',
       ]) {
         expect(find.textContaining(p), findsNothing, reason: '$p leaked');
@@ -226,17 +226,17 @@ void main() {
     testWidgets('preview: sample batches, Start Session → live class → '
         'End → Attendance Saved → Back to Schedule', (tester) async {
       await showTeacher(tester, data: TeacherData.preview);
-      expect(find.text('Pranam, Smt. Lakshmi Devi'), findsOneWidget);
+      expect(find.text('Pranam, Vocal teacher 1 (VT-01)'), findsOneWidget);
       expect(find.text('VIOLIN ADVANCED'), findsOneWidget);
       expect(find.textContaining('Veena'), findsNothing);
       await tester.tap(find.text('Start Session'));
       await tester.pumpAndSettle(const Duration(milliseconds: 300));
       expect(find.text('Active Attendance'), findsOneWidget);
       // Testchild Three is absent in the frame; mark her present, then select all.
-      await tester.tap(find.bySemanticsLabel(RegExp('^Meera S, absent')));
+      await tester.tap(find.bySemanticsLabel(RegExp('^Testchild Nine, absent')));
       await tester.pump();
       expect(
-        find.bySemanticsLabel(RegExp('^Meera S, present')),
+        find.bySemanticsLabel(RegExp('^Testchild Nine, present')),
         findsOneWidget,
       );
       await tester.scrollUntilVisible(
@@ -270,24 +270,24 @@ void main() {
       await showTeacher(tester, data: TeacherData.preview);
       await tester.tap(find.text('Students').last);
       await tester.pumpAndSettle();
-      expect(find.text('Ananya Sharma'), findsOneWidget);
+      expect(find.text('Testchild Five'), findsOneWidget);
       await tester.tap(find.text('Violin').first);
       await tester.pumpAndSettle();
-      expect(find.text('Ananya Sharma'), findsNothing);
-      expect(find.text('Sai Prashant'), findsOneWidget);
+      expect(find.text('Testchild Five'), findsNothing);
+      expect(find.text('Testchild Seven'), findsOneWidget);
       await tester.tap(find.text('All'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'zzz');
       await tester.pumpAndSettle();
       expect(find.text('No students found'), findsOneWidget);
-      await tester.enterText(find.byType(TextField), 'Ananya');
+      await tester.enterText(find.byType(TextField), 'Five');
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Ananya Sharma'));
+      await tester.tap(find.text('Testchild Five'));
       await tester.pumpAndSettle();
       expect(find.text('Lesson 12: Shankarabharanam'), findsOneWidget);
       await tester.tap(find.text('Progress'));
       await tester.pumpAndSettle();
-      expect(find.text("Ananya's Journey"), findsOneWidget);
+      expect(find.text("Testchild Five's Journey"), findsOneWidget);
       await tester.tap(find.text('Readiness'));
       await tester.pumpAndSettle();
       expect(find.text('Skill Assessment Matrix'), findsOneWidget);
@@ -376,7 +376,7 @@ void main() {
 
   group('Teacher tabs fit at 360 dp and 2× text', () {
     for (final (String name, TeacherData data) in <(String, TeacherData)>[
-      ('real', TeacherData.forAccount('Guru')),
+      ('real', TeacherData.forAccount('Test Teacher')),
       ('preview', TeacherData.preview),
     ]) {
       testWidgets(name, (tester) async {

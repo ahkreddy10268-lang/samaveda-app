@@ -83,32 +83,32 @@ class ParentData {
   /// Figma "Parent Experience" sample (debug preview only).
   static const ParentData preview = ParentData._(
     synthetic: true,
-    parentName: 'Priya',
+    parentName: 'Testparent Four',
     account: 'parent.sharma@example.com',
     sample: ParentSample(),
     children: <ParentChild>[
       ParentChild(
-        name: 'Ananya Sharma',
-        firstName: 'Ananya',
+        name: 'Testchild Five',
+        firstName: 'Testchild Five',
         course: 'Carnatic Vocal — Foundation',
         level: 'Carnatic Vocal — Intermediate',
         branch: 'Gachibowli',
         batch: 'Batch B',
         slot: 'Saturday Morning',
-        teacher: 'Guru Lakshmi',
+        teacher: 'Your Vocal teacher',
         progress: 0.68,
         avatar: '${_a}preview_student_girl.jpg',
         relationship: 'Mother',
       ),
       ParentChild(
-        name: 'Arjun Sharma',
-        firstName: 'Arjun',
+        name: 'Testchild Six',
+        firstName: 'Testchild Six',
         course: 'Keyboard — Beginner',
         level: 'Keyboard — Beginner',
         branch: 'Kondapur',
         batch: 'Batch A',
         slot: 'Sunday Afternoon',
-        teacher: 'Guru Lakshmi',
+        teacher: 'Your Vocal teacher',
         progress: 0.24,
         avatar: '${_a}preview_student_boy.jpg',
         relationship: 'Mother',
@@ -212,9 +212,9 @@ class ParentSample {
   final List<String> actionDetails = const <String>[
     'Quarterly tuition of ₹12,500 is due on August 15. Pay online or at the '
         'academy office to avoid late charges.',
-    'Raag Yaman notation practice assigned by Guru Lakshmi. Practice the '
+    'Raag Yaman notation practice assigned by your Vocal teacher. Practice the '
         'aaroh-avroh and submit recording.',
-    "Parent-Teacher Meeting scheduled with Smt. Lakshmi Devi. Review Ananya's "
+    "Parent-Teacher Meeting scheduled with your Vocal teacher. Review Testchild Five's "
         'progress and upcoming assessments.',
   ];
   final List<PpItem> activity = const <PpItem>[
@@ -225,17 +225,17 @@ class ParentSample {
   ];
   final List<(String, String, String, String)> upcoming =
       const <(String, String, String, String)>[
-        ('20', 'AUG', 'Parent-Teacher Meeting', 'With Guru Lakshmi • 4:00 PM'),
+        ('20', 'AUG', 'Parent-Teacher Meeting', 'With your Vocal teacher • 4:00 PM'),
         ('25', 'AUG', 'Summer Sabha', 'Annual Recital • Auditorium B'),
       ];
   final String insight =
-      "Ananya's attendance improved by 12% this month. Consistent Riyaz is "
+      "Testchild Five's attendance improved by 12% this month. Consistent Riyaz is "
       'building strong foundations!';
   final List<(String, String)> classDetail = const <(String, String)>[
     ('Time', '5:00 PM — 6:00 PM'),
     ('Duration', '60 minutes'),
     ('Mode', 'Online — Live'),
-    ('Teacher', 'Smt. Lakshmi Devi'),
+    ('Teacher', 'Your Vocal teacher'),
     ('Batch', 'Group B — Intermediate'),
     ('Room', 'Virtual Classroom 3'),
   ];
@@ -246,7 +246,7 @@ class ParentSample {
     ('Course', 'Carnatic Vocal Foundation'),
     ('Current Level', 'Intermediate — Month 8'),
     ('Branch', 'Gachibowli Academy'),
-    ('Teacher', 'Smt. Lakshmi Devi'),
+    ('Teacher', 'Your Vocal teacher'),
     ('Current Batch', 'Saturday Morning — Batch A'),
     ('Joining Date', '12 March 2024'),
     ('Enrollment Status', 'Active — Enrolled'),
@@ -267,8 +267,8 @@ class ParentSample {
     'Weekly Focus: Tala patterns in Adi',
     'Practice Target: 140 mins/week',
   ];
-  final String teacherName = 'Smt. Lakshmi Devi';
-  final String teacherShort = 'Guru Lakshmi';
+  final String teacherName = 'Your Vocal teacher';
+  final String teacherShort = 'Your Vocal teacher';
   final String teacherRole = 'Carnatic Vocal Teacher · 12 Years Experience';
   final String teacherAvatar = 'assets/teacher/preview_guru.jpg';
   final List<(String, String)> teacherDetails = const <(String, String)>[
@@ -467,11 +467,11 @@ class ParentSample {
   ];
   final List<(String, String, bool)> recentClasses =
       const <(String, String, bool)>[
-        ('Oct 13 - Saturday 10:00 AM', 'Guru Lakshmi', true),
-        ('Oct 12 - Friday 4:30 PM', 'Guru Lakshmi', true),
-        ('Oct 11 - Thursday 4:30 PM', 'Guru Lakshmi', true),
-        ('Oct 6 - Saturday 10:00 AM', 'Guru Lakshmi', true),
-        ('Oct 5 - Friday 4:30 PM', 'Guru Lakshmi', false),
+        ('Oct 13 - Saturday 10:00 AM', 'Your Vocal teacher', true),
+        ('Oct 12 - Friday 4:30 PM', 'Your Vocal teacher', true),
+        ('Oct 11 - Thursday 4:30 PM', 'Your Vocal teacher', true),
+        ('Oct 6 - Saturday 10:00 AM', 'Your Vocal teacher', true),
+        ('Oct 5 - Friday 4:30 PM', 'Your Vocal teacher', false),
       ];
   final List<(String, double)> trends = const <(String, double)>[
     ('Jul', 0.88),
@@ -505,8 +505,8 @@ class ParentSample {
     ),
     (
       'Teacher Observation',
-      '"Ananya\'s regular attendance has allowed for continuous skill '
-          'progression. Recommending advanced track." - Guru Lakshmi',
+      '"Testchild Five\'s regular attendance has allowed for continuous skill '
+          'progression. Recommending advanced track." - your Vocal teacher',
     ),
   ];
 
@@ -581,7 +581,7 @@ class ParentSample {
   // ------------------------------------------------------- Communication
   final List<PpItem> conversations = const <PpItem>[
     (
-      title: 'Guru Lakshmi',
+      title: 'Your Vocal teacher',
       body:
           'Great progress on Raga Yaman today! Please practice the arohi '
           'pattern...',
@@ -595,9 +595,9 @@ class ParentSample {
       meta: '5h ago',
     ),
     (
-      title: 'Guru Lakshmi',
+      title: 'Your Vocal teacher',
       body:
-          'Monthly progress report for September is ready. Ananya has '
+          'Monthly progress report for September is ready. Testchild Five has '
           'shown...',
       meta: 'Yesterday',
     ),
@@ -609,9 +609,9 @@ class ParentSample {
       meta: '2 days ago',
     ),
     (
-      title: 'Guru Lakshmi',
+      title: 'Your Vocal teacher',
       body:
-          'Please ensure Ananya completes the Raga identification exercise '
+          'Please ensure Testchild Five completes the Raga identification exercise '
           'before...',
       meta: '3 days ago',
     ),
@@ -656,7 +656,7 @@ class ParentSample {
       '2:30 PM',
     ),
     (
-      "Thank you, Guru ji! Ananya really enjoyed today's session. She will "
+      "Thank you! Testchild Five really enjoyed today's session. She will "
           'practice the arohi pattern. Should she also continue with the '
           'alaap exercises?',
       true,
@@ -678,14 +678,14 @@ class ParentSample {
         (
           'Alerts',
           'Attendance Alert',
-          'Ananya was marked absent for Oct 15 Vocal class. Contact teacher '
+          'Testchild Five was marked absent for Oct 15 Vocal class. Contact teacher '
               'if this is incorrect.',
           '2 hours ago',
           'TODAY',
         ),
         (
           'Messages',
-          'New Message from Guru Lakshmi',
+          'New Message from your Vocal teacher',
           'Great progress on Raga Yaman today! Please practice the arohanam '
               'pattern at least 3 times.',
           '3 hours ago',
@@ -725,7 +725,7 @@ class ParentSample {
         (
           'Alerts',
           'Assessment Results',
-          'Module 4 assessment results published. Ananya scored 87/100 in '
+          'Module 4 assessment results published. Testchild Five scored 87/100 in '
               'Raga identification.',
           'Yesterday, 11:00 AM',
           'YESTERDAY',
@@ -749,16 +749,16 @@ class ParentSample {
         (
           'Alerts',
           'Progress Milestone',
-          'Ananya reached Intermediate Level 2 in vocal training. View '
+          'Testchild Five reached Intermediate Level 2 in vocal training. View '
               'achievement details.',
           'Oct 10, 10:00 AM',
           'EARLIER THIS WEEK',
         ),
       ];
   final List<(String, String)> alertDetail = const <(String, String)>[
-    ('Student', 'Ananya Sharma'),
+    ('Student', 'Testchild Five'),
     ('Class', 'Vocal - Intermediate'),
-    ('Teacher', 'Guru Lakshmi'),
+    ('Teacher', 'Your Vocal teacher'),
     ('Date', 'October 15, 2024'),
     ('Time', '3:00 PM - 4:30 PM'),
     ('Status', 'Absent (Unexcused)'),
@@ -832,7 +832,7 @@ class ParentSample {
   final List<String> recentSearches = const <String>[
     'Attendance records November',
     'Riyaz daily targets setup',
-    'Smt. Lakshmi feedback reviews',
+    'Your Vocal teacher feedback reviews',
     'Gachibowli branch schedules',
   ];
 }

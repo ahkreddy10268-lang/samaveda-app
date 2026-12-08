@@ -173,7 +173,7 @@ class _LeaveSubmitted extends StatelessWidget {
       TpSuccess(
         title: 'Leave Request Submitted',
         message:
-            'Your leave request for $date has been sent to Guru Lakshmi for '
+            'Your leave request for $date has been sent to your Vocal teacher for '
             'approval.',
         eyebrow: 'Preview',
         heading: 'Nothing was sent',
@@ -376,7 +376,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
         PpTile(
           title: 'Oct 18, Friday 4:30 PM',
           body:
-              'Guru Lakshmi - Raga Yaman Practice\nMakeup class eligible - Oct '
+              'your Vocal teacher - Raga Yaman Practice\nMakeup class eligible - Oct '
               '20, Sat 11:00 AM',
           fill: _absentFill,
           meta: const TpPill('Medical', color: Bp.danger, fill: Bp.white),

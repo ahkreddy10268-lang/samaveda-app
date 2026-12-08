@@ -573,7 +573,7 @@ void main() {
             find.byType(TextFormField).at(0),
             'kavya@samaveda.test',
           );
-          await tester.enterText(find.byType(TextFormField).at(1), 'Kavya T');
+          await tester.enterText(find.byType(TextFormField).at(1), 'Testparent Eight');
           await tester.tap(find.text('Kondapur'));
           await tester.tap(find.text('Save invitation'));
           await tester.pumpAndSettle();

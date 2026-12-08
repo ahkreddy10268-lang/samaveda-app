@@ -32,9 +32,9 @@ class BundledCommunityRepository implements PublicCommunityRepository {
 abstract final class CommunityCatalog {
   static const List<CommunityPost> posts = <CommunityPost>[
     CommunityPost(
-      id: 'figma-recital-ananya',
+      id: 'figma-recital-violin',
       kind: CommunityPostKind.recital,
-      title: "Ananya's Violin Solo",
+      title: "Testchild Five's Violin Solo",
       body: 'Raaga Kalyani • Talam Adi',
       // Figma reference photo: review builds only (unverified post).
       image: MediaRef(
@@ -43,9 +43,9 @@ abstract final class CommunityCatalog {
       ),
     ),
     CommunityPost(
-      id: 'figma-recital-srinivas',
+      id: 'figma-recital-vocal',
       kind: CommunityPostKind.recital,
-      title: "Srinivas' Vocal Debut",
+      title: "Testparent Nine's Vocal Debut",
       body: 'Raaga Bhairavi • Varnam',
       // Figma reference photo: review builds only (unverified post).
       image: MediaRef(
@@ -54,11 +54,11 @@ abstract final class CommunityCatalog {
       ),
     ),
     CommunityPost(
-      id: 'figma-testimonial-harika',
+      id: 'figma-testimonial-vocal',
       kind: CommunityPostKind.testimonial,
-      title: 'Harika Krishnan',
+      title: 'Testchild Twenty',
       body:
-          "Under Guru Ravikiran's instruction, my understanding of classical "
+          "Under my Vocal teacher's instruction, my understanding of classical "
           'raaga structures transformed completely. Truly a sacred '
           'experience.',
       attribution: 'Vocal Student • 2 Years',

@@ -123,20 +123,20 @@ class StudentData {
   static const StudentData preview = StudentData(
     synthetic: true,
     experience: StudentExperience.established,
-    name: 'Ananya Sharma',
+    name: 'Testchild Five',
     studentId: 'SAM-2024-0142',
     status: 'ACTIVE STUDENT',
     avatarHome: 'assets/student/preview_avatar_home.jpg',
     avatarProfile: 'assets/student/preview_avatar_profile.jpg',
     profile: <ProfileField>[
-      ProfileField('Name', 'Ananya Sharma', ProfileIcon.user),
+      ProfileField('Name', 'Testchild Five', ProfileIcon.user),
       ProfileField('Date of Birth', 'March 15, 2012', ProfileIcon.calendar),
       ProfileField('Gender', 'Female', ProfileIcon.user),
       ProfileField('Phone', '+91 98765 43210', ProfileIcon.phone),
       ProfileField('Email', 'ananya@email.com', ProfileIcon.mail),
       ProfileField(
         'Emergency Contact (Parent)',
-        'Rajesh Sharma (+91 98765 43211)',
+        'Testparent Five (+91 98765 43211)',
         ProfileIcon.phone,
       ),
       ProfileField(
@@ -145,8 +145,8 @@ class StudentData {
         ProfileIcon.mapPin,
       ),
     ],
-    father: 'Rajesh Sharma',
-    mother: 'Priya Sharma',
+    father: 'Testparent Five',
+    mother: 'Testparent Four',
     stats: <Stat>[
       Stat('92%', 'Attendance', 'Excellent'),
       Stat('7 Days', 'Streak', 'Active'),
@@ -156,7 +156,7 @@ class StudentData {
     enrollment: <(String, String)>[
       ('Course', 'Carnatic Vocal'),
       ('Batch', 'Foundation A'),
-      ('Teacher', 'Guru Lakshmi'),
+      ('Teacher', 'Your Vocal teacher'),
       ('Branch', 'Gachibowli'),
     ],
     services: <(String, String)>[
@@ -365,7 +365,7 @@ class AttendanceData {
     missed: '2',
     holidays: '4',
     insight: 'Insight: Your attendance improved 5% compared to last month!',
-    remark: '"Consistent attendance. Keep it up! — Guru Lakshmi"',
+    remark: '"Consistent attendance. Keep it up! — your Vocal teacher"',
     trend: <(String, int)>[('May', 88), ('Jun', 90), ('Jul', 92)],
     log: <SessionRecord>[
       SessionRecord(

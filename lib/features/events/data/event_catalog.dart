@@ -36,8 +36,8 @@ abstract final class EventCatalog {
         'Interactive panel on Raga structures and math rhythms in Carnatic.',
       ]),
       performers: Pending(<(String, String)>[
-        ('Guru Ravikiran', 'Chitravina Master'),
-        ('Gayatri Devi', 'Senior Vocalist'),
+        ('Vocal teacher 1 (VT-01)', 'Chitravina Master'),
+        ('Vocal teacher 2 (VT-02)', 'Senior Vocalist'),
       ]),
     ),
     AcademyEvent(

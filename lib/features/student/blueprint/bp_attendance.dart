@@ -577,7 +577,7 @@ Future<void> showSessionSummarySheet(
     for (final (String k, String v) in const <(String, String)>[
       ('COURSE', 'Carnatic Vocal — Grade 3'),
       ('TIME', '10:00 AM – 11:30 AM (1h 30m)'),
-      ('TEACHER', 'Guru Lakshmi'),
+      ('TEACHER', 'Your Vocal teacher'),
     ]) ...<Widget>[
       Text(
         k,
@@ -1134,7 +1134,7 @@ class DayDetail extends StatelessWidget {
             const SizedBox(height: 16),
             for (final (IconData i, String k, String v)
                 in const <(IconData, String, String)>[
-                  (LucideIcons.user, 'Teacher', 'Guru Lakshmi'),
+                  (LucideIcons.user, 'Teacher', 'Your Vocal teacher'),
                   (LucideIcons.clock, 'Time', '10:00 AM – 11:30 AM (1h 30m)'),
                   (LucideIcons.mapPin, 'Branch / Location', 'Jayanagar Branch'),
                   (LucideIcons.qrCode, 'Verification Method', 'QR Code Scan'),
@@ -1262,7 +1262,7 @@ class SessionDetail extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text('Teacher', style: Bp.sans(12, color: Bp.muted)),
-                    Text('Guru Lakshmi', style: Bp.sans(14, weight: Bp.semi)),
+                    Text('Your Vocal teacher', style: Bp.sans(14, weight: Bp.semi)),
                   ],
                 ),
               ],
@@ -1471,7 +1471,7 @@ class CourseAttendance extends StatelessWidget {
                 children: <Widget>[
                   Text(course, style: Bp.serif(20, color: Bp.white)),
                   const SizedBox(height: 4),
-                  Text('Guru Lakshmi', style: Bp.sans(12, color: Bp.white)),
+                  Text('Your Vocal teacher', style: Bp.sans(12, color: Bp.white)),
                 ],
               ),
             ),

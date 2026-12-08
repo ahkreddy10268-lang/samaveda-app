@@ -287,8 +287,8 @@ void main() {
   group('preview (Figma sample, debug only)', () {
     testWidgets('family lists the sample children', (tester) async {
       await show(tester, data: ParentData.preview);
-      expect(find.text('Ananya Sharma'), findsOneWidget);
-      expect(find.text('Arjun Sharma'), findsOneWidget);
+      expect(find.text('Testchild Five'), findsOneWidget);
+      expect(find.text('Testchild Six'), findsOneWidget);
     });
 
     testWidgets('payment is never simulated', (tester) async {
@@ -303,7 +303,7 @@ void main() {
       tester,
     ) async {
       await show(tester, data: ParentData.preview);
-      await openChild(tester, 'Ananya Sharma');
+      await openChild(tester, 'Testchild Five');
       await tapText(tester, 'Schedule and attendance');
       await tapText(tester, 'Request Leave');
       expect(find.text('Submit Request'), findsOneWidget);
@@ -327,19 +327,19 @@ void main() {
       await tab(tester, 'Hub');
       await tester.tap(find.text('Message').first);
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'Namaste Guru ji');
+      await tester.enterText(find.byType(TextField), 'Namaste, teacher');
       await tester.tap(find.byTooltip('Send'));
       await tester.pumpAndSettle();
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -2000));
       await tester.pumpAndSettle();
-      expect(find.text('Namaste Guru ji'), findsOneWidget);
+      expect(find.text('Namaste, teacher'), findsOneWidget);
       expect(find.text('Just now'), findsOneWidget);
     });
 
     testWidgets('second child shows empty modules, not the first child\'s '
         'sample', (tester) async {
       await show(tester, data: ParentData.preview);
-      await openChild(tester, 'Arjun Sharma');
+      await openChild(tester, 'Testchild Six');
       await tapText(tester, 'Schedule and attendance');
       expect(find.text('No Attendance Records'), findsOneWidget);
     });
@@ -352,7 +352,7 @@ void main() {
       const StudentRecord(
         id: 's3',
         firstName: 'Venkata Testparent One Narasimha',
-        lastName: 'Subrahmanyam Testchild',
+        lastName: 'Verylonglastname Testchild',
         branchId: 'nallagandla',
         courseIds: <String>['vocal', 'violin', 'keyboard'],
         guardianIds: <String>['g1'],
