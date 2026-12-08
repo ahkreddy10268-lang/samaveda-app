@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/events/events_data.dart' show waitlistHoldHours;
 import '../design_system.dart';
 
 /// Dev-only review screen for the design system. Not linked from
@@ -298,7 +299,7 @@ class _GalleryHomeState extends State<GalleryHome> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'The family has 48 hours to accept before the offer moves on.',
+                        'The family has $waitlistHoldHours hours to accept before the offer moves on.',
                         style: SvType.support.copyWith(
                           color: c.textSecondaryAa,
                         ),

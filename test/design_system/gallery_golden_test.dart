@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:hemanthreddy/features/events/events_data.dart'
+    show waitlistHoldHours;
 import 'package:hemanthreddy/design_system/gallery/sv_gallery.dart';
 
 /// Renders the gallery in both themes for visual review. Real fonts are
@@ -52,6 +54,15 @@ void main() {
       await expectLater(
         find.byType(GalleryHome),
         matchesGoldenFile('goldens/gallery_${mode.name}.png'),
+      );
+      await t.tap(find.text('Open sheet'));
+      await t.pump(const Duration(seconds: 1));
+      expect(
+        find.text(
+          'The family has $waitlistHoldHours hours to accept before the offer moves on.',
+        ),
+        findsOneWidget,
+        reason: 'gallery sample reads the shared hold setting',
       );
     });
   }
