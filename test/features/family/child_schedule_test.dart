@@ -7,33 +7,9 @@ import 'package:hemanthreddy/features/guardian/presentation/guardian_home.dart';
 import 'package:hemanthreddy/features/identity/domain/session.dart';
 import 'package:hemanthreddy/features/student/presentation/student_home.dart';
 
+import '../../helpers/fake_family.dart';
 import '../../helpers/test_app.dart';
 import '../identity/identity_admin_test.dart' show FakeRepo, app;
-
-class FakeFamily implements FamilyRepository {
-  FakeFamily({
-    this.classes = const <Enrolment>[],
-    this.marks = const <AttendanceEntry>[],
-    this.fail = false,
-  });
-  final List<Enrolment> classes;
-  final List<AttendanceEntry> marks;
-  final bool fail;
-  final List<String> asked = <String>[];
-
-  @override
-  Stream<List<Enrolment>> enrolments(String id) {
-    asked.add(id);
-    return fail
-        ? Stream<List<Enrolment>>.error(Exception('x'))
-        : Stream<List<Enrolment>>.value(classes);
-  }
-
-  @override
-  Stream<List<AttendanceEntry>> attendance(String id, {int limit = 60}) => fail
-      ? Stream<List<AttendanceEntry>>.error(Exception('x'))
-      : Stream<List<AttendanceEntry>>.value(marks);
-}
 
 const Enrolment violin = Enrolment(
   batchId: 'b1',

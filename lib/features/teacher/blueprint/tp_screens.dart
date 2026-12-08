@@ -406,7 +406,11 @@ class _MyStudentsState extends State<MyStudents> {
 
   @override
   Widget build(BuildContext context) {
-    final List<TeacherStudent> all = TeacherScope.of(context).data.students;
+    final TeacherScope scope = TeacherScope.of(context);
+    if (scope.classes != null && !scope.data.synthetic) {
+      return const TeacherStudentsReal();
+    }
+    final List<TeacherStudent> all = scope.data.students;
     if (all.isEmpty) {
       return TpPage(
         children: <Widget>[

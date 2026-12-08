@@ -8,6 +8,8 @@ import '../../../core/widgets/nav_row.dart';
 import '../../../core/widgets/pending_feature_card.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../discover/discover_routes.dart';
+import '../../family/child_growth.dart';
+import '../../family/child_practice.dart';
 import '../../family/child_schedule.dart';
 import '../../family/family_repository.dart';
 import '../../identity/domain/session.dart';
@@ -124,6 +126,19 @@ class _ChildCard extends StatelessWidget {
   }
 }
 
+/// The real-records page for the selected child, or null in preview builds
+/// and without a backend (the archived Figma screens open instead).
+Widget? _real(
+  BuildContext context,
+  Widget Function(String studentId, FamilyRepository repository) page,
+) {
+  final ParentScope scope = ParentScope.of(context);
+  final FamilyRepository? family = FamilyScope.of(context);
+  final String? id = scope.current?.record?.id;
+  if (family == null || id == null || scope.data.synthetic) return null;
+  return page(id, family);
+}
+
 /// Figma P03/P04 "Child profile" (`12704:1927`, `12704:1988`). The archived
 /// Schedule and Progress tabs now open from here (D85).
 class ParentChildProfile extends StatelessWidget {
@@ -154,20 +169,18 @@ class ParentChildProfile extends StatelessWidget {
           icon: Icons.calendar_month_outlined,
           title: 'Schedule and attendance',
           subtitle: 'Class times and attendance',
-          onTap: () {
-            final FamilyRepository? family = FamilyScope.of(context);
-            final String? id = c.record?.id;
-            ppOpen(
-              context,
-              family != null && id != null && !scope.data.synthetic
-                  ? ChildSchedule(
-                      studentId: id,
-                      firstName: c.firstName,
-                      repository: family,
-                    )
-                  : const AttendanceScreen(),
-            );
-          },
+          onTap: () => ppOpen(
+            context,
+            _real(
+                  context,
+                  (String id, FamilyRepository f) => ChildSchedule(
+                    studentId: id,
+                    firstName: c.firstName,
+                    repository: f,
+                  ),
+                ) ??
+                const AttendanceScreen(),
+          ),
         ),
         const SizedBox(height: AppSpace.xxl),
         const SectionHeader(title: 'Musical Growth'),
@@ -176,7 +189,18 @@ class ParentChildProfile extends StatelessWidget {
           icon: Icons.auto_graph_outlined,
           title: "${c.firstName}'s progress",
           subtitle: "The teacher's observations on each part of growth",
-          onTap: () => ppOpen(context, const LearningProgress()),
+          onTap: () => ppOpen(
+            context,
+            _real(
+                  context,
+                  (String id, FamilyRepository f) => ChildGrowth(
+                    studentId: id,
+                    firstName: c.firstName,
+                    repository: f,
+                  ),
+                ) ??
+                const LearningProgress(),
+          ),
         ),
         const SizedBox(height: AppSpace.xxl),
         const SectionHeader(title: 'Practice'),
@@ -185,7 +209,18 @@ class ParentChildProfile extends StatelessWidget {
           icon: Icons.library_music_outlined,
           title: 'Practice from the teacher',
           subtitle: 'What ${c.firstName} should practise between classes',
-          onTap: () => ppOpen(context, const PracticeOverview()),
+          onTap: () => ppOpen(
+            context,
+            _real(
+                  context,
+                  (String id, FamilyRepository f) => ChildPractice(
+                    studentId: id,
+                    firstName: c.firstName,
+                    repository: f,
+                  ),
+                ) ??
+                const PracticeOverview(),
+          ),
         ),
         const SizedBox(height: AppSpace.xxl),
         const SectionHeader(title: 'Your consent'),

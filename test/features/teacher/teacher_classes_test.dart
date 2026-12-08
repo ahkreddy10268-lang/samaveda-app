@@ -43,6 +43,41 @@ class FakeClasses implements ClassRepository {
     if (failure case final AcademyFailure f) throw f;
     saved.add((id, marks));
   }
+
+  final List<Map<String, Object?>> practiceSent = <Map<String, Object?>>[];
+  final List<(String, String, String)> observed = <(String, String, String)>[];
+
+  @override
+  Future<void> setPractice({
+    required String batchId,
+    required String title,
+    required String instructions,
+    required List<String> steps,
+    String? due,
+    List<String> studentIds = const <String>[],
+    bool askRecording = false,
+  }) async {
+    if (failure case final AcademyFailure f) throw f;
+    practiceSent.add(<String, Object?>{
+      'batchId': batchId,
+      'title': title,
+      'instructions': instructions,
+      'steps': steps,
+      'due': due,
+      'studentIds': studentIds,
+      'askRecording': askRecording,
+    });
+  }
+
+  @override
+  Future<void> addObservation(
+    String studentId,
+    String area,
+    String text,
+  ) async {
+    if (failure case final AcademyFailure f) throw f;
+    observed.add((studentId, area, text));
+  }
 }
 
 final String today = dayKey(DateTime.now());

@@ -76,7 +76,7 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
       widget.family ??
       (widget.repository == null ? FirestoreFamilyRepository() : null);
 
-  /// Gives a parent or student home the family reads, when there are any.
+  /// Gives a parent, student or teacher home the child reads, when there are any.
   Widget _withFamily(Widget home) {
     final FamilyRepository? f = _family;
     return f == null ? home : FamilyHost(repository: f, child: home);
@@ -179,10 +179,12 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
                 ),
               ),
             ),
-            ActiveSession(role: AppRole.teacher) => TeacherHome(
-              session: session,
-              onSignOut: signOut,
-              classes: _classes,
+            ActiveSession(role: AppRole.teacher) => _withFamily(
+              TeacherHome(
+                session: session,
+                onSignOut: signOut,
+                classes: _classes,
+              ),
             ),
             ActiveSession(role: AppRole.student) => _withFamily(
               StudentHome(session: session, onSignOut: signOut),

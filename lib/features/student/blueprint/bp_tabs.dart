@@ -9,6 +9,9 @@ import '../../../design_system/components/sv_buttons.dart' show SvPressScale;
 import '../../courses/data/course_catalog.dart';
 import '../../courses/domain/course.dart';
 import '../../discover/discover_routes.dart';
+import '../../family/child_growth.dart';
+import '../../family/child_practice.dart';
+import '../../family/family_repository.dart';
 import '../../identity/presentation/privacy_terms_screen.dart';
 import 'bp_kit.dart';
 import 'bp_modules.dart';
@@ -163,7 +166,32 @@ class GrowthTab extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) => BpPage(
+  Widget build(BuildContext context) {
+    final (FamilyRepository, String)? real = realStudent(context);
+    if (real != null) {
+      return BpPage(
+        title: 'Musical Growth',
+        back: false,
+        gap: 12,
+        children: <Widget>[
+          _subtitle('Six areas your teacher observes'),
+          Text(
+            'Your teacher writes observations on each area in words. There '
+            'are no marks or scores.',
+            style: Bp.sans(12, color: Bp.muted),
+          ),
+          ObservationsOf(
+            repository: real.$1,
+            studentId: real.$2,
+            builder: (List<Observation> o) => GrowthAreas(observations: o),
+          ),
+        ],
+      );
+    }
+    return _sample(context);
+  }
+
+  Widget _sample(BuildContext context) => BpPage(
     title: 'Musical Growth',
     back: false,
     gap: 12,
@@ -297,6 +325,16 @@ class MeTab extends StatelessWidget {
   }
 }
 
+/// The academy's records for a real student, or null in preview builds and
+/// without a backend.
+(FamilyRepository, String)? realStudent(BuildContext context) {
+  final StudentScope s = StudentScope.of(context);
+  final FamilyRepository? f = FamilyScope.of(context);
+  final String? id = s.studentId;
+  if (f == null || id == null || s.data.synthetic) return null;
+  return (f, id);
+}
+
 /// Figma `Student / Practice` (`12740:1721`): a timer kept on this phone.
 class PracticeTab extends StatefulWidget {
   const PracticeTab({super.key});
@@ -354,6 +392,41 @@ class _PracticeTabState extends State<PracticeTab> with WidgetsBindingObserver {
       _syncTick();
     } catch (_) {
       if (mounted) setState(() => _broken = true);
+    }
+    await _send();
+  }
+
+  /// Sessions waiting to reach the academy (real accounts only).
+  int _waiting = 0;
+
+  /// Sends finished sessions the academy hasn't received; stops at the first
+  /// failure (usually offline) and tries again on the next open or save.
+  Future<void> _send() async {
+    final (FamilyRepository, String)? real = mounted
+        ? realStudent(context)
+        : null;
+    if (real == null) return;
+    try {
+      final List<PracticeSession> todo = await _store.unsynced(
+        PracticeTab.clock(),
+      );
+      int left = todo.length;
+      for (final PracticeSession s in todo) {
+        await real.$1.logPractice(
+          start: s.start,
+          minutes: PracticeStore.minutesToSend(s.length),
+        );
+        await _store.markSynced(s.start);
+        left--;
+      }
+      if (mounted) setState(() => _waiting = left);
+    } catch (_) {
+      final int left =
+          (await _store
+                  .unsynced(PracticeTab.clock())
+                  .catchError((Object _) => <PracticeSession>[]))
+              .length;
+      if (mounted) setState(() => _waiting = left);
     }
   }
 
@@ -420,6 +493,7 @@ class _PracticeTabState extends State<PracticeTab> with WidgetsBindingObserver {
       _sessions = await _store.sessions();
       _since = null;
       _syncTick();
+      unawaited(_send());
       if (mounted) {
         _announce(
           'Practice saved. ${length.inMinutes} minutes. Today: '
@@ -548,8 +622,13 @@ class _PracticeTabState extends State<PracticeTab> with WidgetsBindingObserver {
               Text(
                 _broken
                     ? 'Practice can’t be saved on this phone right now.'
-                    : 'Saved on this phone only. Your teacher doesn’t see it '
-                          'yet.',
+                    : realStudent(context) == null
+                    ? 'Saved on this phone only. Your teacher doesn’t see it '
+                          'yet.'
+                    : _waiting > 0
+                    ? '$_waiting ${_waiting == 1 ? 'session is' : 'sessions are'} '
+                          'waiting to send. They send when you’re online.'
+                    : 'Your teacher and parent see your practice minutes.',
                 textAlign: TextAlign.center,
                 style: Bp.sans(12, color: _broken ? Bp.danger : Bp.muted),
               ),
@@ -582,19 +661,47 @@ class _PracticeTabState extends State<PracticeTab> with WidgetsBindingObserver {
           for (final PracticeSession s in _sessions.take(5))
             BpKeyValue(_day(s.start), _hm(s.length)),
         const BpSectionTitle('From your teacher'),
-        const BpPendingCard(
-          icon: LucideIcons.music,
-          title: 'Practice from your teacher',
-          body:
-              'What to practise before your next class, with your teacher’s '
-              'notes on it.',
-          opens: 'Opens when teachers are assigned to classes.',
-        ),
+        if (realStudent(context) case (
+          final FamilyRepository f,
+          final String id,
+        ))
+          StreamBuilder<List<PracticeTask>>(
+            stream: f.practice(id),
+            builder: (BuildContext context, AsyncSnapshot<List<PracticeTask>> s) {
+              final List<PracticeTask> tasks = s.data ?? const <PracticeTask>[];
+              if (tasks.isEmpty) {
+                return Text(
+                  s.hasError
+                      ? 'Practice from your teacher couldn’t be loaded.'
+                      : 'Nothing set yet. When your teacher sets practice, it '
+                            'appears here.',
+                  style: Bp.sans(12, color: Bp.muted),
+                );
+              }
+              return Column(
+                children: <Widget>[
+                  for (final PracticeTask t in tasks) ...<Widget>[
+                    PracticeTaskCard(task: t),
+                    const SizedBox(height: 12),
+                  ],
+                ],
+              );
+            },
+          )
+        else
+          const BpPendingCard(
+            icon: LucideIcons.music,
+            title: 'Practice from your teacher',
+            body:
+                'What to practise before your next class, with your teacher’s '
+                'notes on it.',
+            opens: 'Opens when teachers are assigned to classes.',
+          ),
         const BpPendingCard(
           icon: LucideIcons.mic,
           title: 'Send your practice',
           body: 'Share a recording or a note so your teacher can review it.',
-          opens: 'Opens when teachers are assigned to classes.',
+          opens: 'Opens when the academy sets up file storage.',
         ),
       ],
     );

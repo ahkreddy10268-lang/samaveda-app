@@ -2,7 +2,7 @@
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deleteApp } from 'firebase/app';
-import { collection, doc, getDoc, getDocs, orderBy, query, where } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
 import { client, db, readable, rejects, seedClass, today } from './helpers.js';
 
 let teacher; let other; let staff; let asha; let ravi; let parent; let otherParent; let adminC;
@@ -114,6 +114,18 @@ describe('read rules', () => {
     assert.ok(await readable(sub(staff.fs, cls.ids[0], 'practice')));
     assert.equal(await readable(sub(staff.fs, cls.ids[0], 'practiceLogs')), false);
     assert.equal(await readable(sub(staff.fs, cls.ids[0], 'observations')), false);
+  });
+
+  test("the family app's exact queries are allowed", async () => {
+    const id = cls.ids[0];
+    for (const c of [parent, asha, teacher]) {
+      const tasks = query(collection(c.fs, `students/${id}/practice`), where('status', '==', 'active'), orderBy('createdAt', 'desc'), limit(20));
+      assert.ok((await getDocs(tasks)).size >= 2);
+      const logs = query(collection(c.fs, `students/${id}/practiceLogs`), orderBy('startMs', 'desc'), limit(30));
+      assert.equal((await getDocs(logs)).size, 1);
+      const obs = query(collection(c.fs, `students/${id}/observations`), orderBy('createdAt', 'desc'), limit(60));
+      assert.equal((await getDocs(obs)).size, 1);
+    }
   });
 
   test('practice notes: the student only', async () => {

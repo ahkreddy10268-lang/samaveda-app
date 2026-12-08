@@ -80,6 +80,20 @@ for (let i = -2; i < 7; i++) {
   }
 }
 
+// Step 3 sample: one practice task and one observation for Veer.
+const task = {
+  batchId: 'bat-violin-a', branchId: 'kondapur', courseId: 'violin', className: batchFields.name,
+  teacherUid: 'teacher', title: 'Open strings, slow bows', instructions: 'Full bows on each open string. Ten minutes a day.',
+  steps: ['G and D strings, 4 slow bows each', 'A and E strings, 4 slow bows each'], due: day(7), askRecording: false,
+  status: 'active', createdBy: 'teacher', createdAt: new Date(),
+};
+await db.doc('practiceAssignments/pa-veer-1').set({ ...task, studentIds: ['stu-veer'] });
+await db.doc('students/stu-veer/practice/pa-veer-1').set(task);
+await db.doc('students/stu-veer/observations/ob-veer-1').set({
+  area: 'technique', text: 'Bowing is steadier; keep the wrist loose on the E string.',
+  teacherUid: 'teacher', date: day(-1), createdAt: new Date(),
+});
+
 // Student sign-in for Asha (role and studentId come from claims).
 try { await auth.deleteUser('student-asha'); } catch {}
 await auth.createUser({ uid: 'student-asha', email: 'asha.student@samaveda.test', displayName: 'Asha Testchild', password: 'Test-Only-2026!' });

@@ -1,5 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/widgets.dart';
+
+import '../../core/backend/backend.dart';
+import '../../core/backend/offline.dart';
+import '../admin/data/academy_repository.dart' show AcademyFailure;
 
 typedef Json = Map<String, dynamic>;
 
@@ -69,6 +74,112 @@ class AttendanceEntry {
   final String status;
 }
 
+List<String> _strings(Object? v) => <String>[
+  for (final Object? x in (v as List<Object?>? ?? <Object?>[]))
+    if (x is String) x,
+];
+
+/// The six areas a teacher observes (TE12). Words, never marks.
+enum GrowthArea {
+  shruti('Shruti', 'Staying in tune with the drone'),
+  laya('Laya', 'Keeping time'),
+  technique('Technique', 'How the instrument or voice is used'),
+  expression('Expression', 'Feeling and phrasing'),
+  confidence('Confidence', 'Playing or singing without hesitation'),
+  overall('Overall growth', 'The whole picture');
+
+  const GrowthArea(this.label, this.hint);
+  final String label;
+  final String hint;
+
+  static GrowthArea? parse(Object? v) {
+    for (final GrowthArea a in values) {
+      if (a.name == v) return a;
+    }
+    return null;
+  }
+}
+
+/// Practice set by the teacher (`students/{id}/practice`, TE11/SE05).
+@immutable
+class PracticeTask {
+  const PracticeTask({
+    required this.id,
+    required this.title,
+    required this.instructions,
+    required this.steps,
+    required this.className,
+    this.due,
+    this.askRecording = false,
+  });
+
+  factory PracticeTask.fromJson(String id, Json d) => PracticeTask(
+    id: id,
+    title: d['title'] as String? ?? 'Practice',
+    instructions: d['instructions'] as String? ?? '',
+    steps: _strings(d['steps']),
+    className: d['className'] as String? ?? '',
+    due: d['due'] as String?,
+    askRecording: d['askRecording'] == true,
+  );
+
+  final String id;
+  final String title;
+  final String instructions;
+  final List<String> steps;
+  final String className;
+
+  /// YYYY-MM-DD or null.
+  final String? due;
+  final bool askRecording;
+}
+
+/// A practice session the student logged (`students/{id}/practiceLogs`).
+@immutable
+class PracticeLog {
+  const PracticeLog({
+    required this.id,
+    required this.date,
+    required this.minutes,
+    this.whatPractised,
+    this.howItWent,
+  });
+
+  factory PracticeLog.fromJson(String id, Json d) => PracticeLog(
+    id: id,
+    date: d['date'] as String? ?? '',
+    minutes: (d['minutes'] as num?)?.toInt() ?? 0,
+    whatPractised: d['whatPractised'] as String?,
+    howItWent: d['howItWent'] as String?,
+  );
+
+  final String id;
+  final String date;
+  final int minutes;
+  final String? whatPractised;
+  final String? howItWent;
+}
+
+/// A teacher's observation (`students/{id}/observations`).
+@immutable
+class Observation {
+  const Observation({
+    required this.area,
+    required this.text,
+    required this.date,
+  });
+
+  factory Observation.fromJson(String id, Json d) => Observation(
+    area: GrowthArea.parse(d['area']) ?? GrowthArea.overall,
+    text: d['text'] as String? ?? '',
+    date: d['date'] as String? ?? '',
+  );
+
+  final GrowthArea area;
+  final String text;
+  final String date;
+}
+
 /// Reads a parent or student may make about one child. Security rules allow
 /// only the child's own family, the child, their teachers and staff.
 abstract interface class FamilyRepository {
@@ -76,13 +187,93 @@ abstract interface class FamilyRepository {
 
   /// Newest first, latest [limit].
   Stream<List<AttendanceEntry>> attendance(String studentId, {int limit = 60});
+
+  /// Active practice set by the teacher, newest first.
+  Stream<List<PracticeTask>> practice(String studentId);
+
+  /// The last 30 logged sessions, newest first.
+  Stream<List<PracticeLog>> practiceLogs(String studentId);
+
+  /// Newest first.
+  Stream<List<Observation>> observations(String studentId);
+
+  /// The signed-in student logs a session (one log per start time).
+  Future<void> logPractice({
+    required DateTime start,
+    required int minutes,
+    String source = 'timer',
+  });
 }
 
 class FirestoreFamilyRepository implements FamilyRepository {
-  FirestoreFamilyRepository({FirebaseFirestore? firestore})
-    : _db = firestore ?? FirebaseFirestore.instance;
+  FirestoreFamilyRepository({
+    FirebaseFirestore? firestore,
+    FirebaseFunctions? functions,
+  }) : _db = firestore ?? FirebaseFirestore.instance,
+       _fn = functions;
 
   final FirebaseFirestore _db;
+  final FirebaseFunctions? _fn;
+
+  Stream<List<T>> _list<T>(Query<Json> q, T Function(String, Json) map) =>
+      q.snapshots().map(
+        (QuerySnapshot<Json> s) => <T>[
+          for (final QueryDocumentSnapshot<Json> d in s.docs)
+            map(d.id, d.data()),
+        ],
+      );
+
+  @override
+  Stream<List<PracticeTask>> practice(String studentId) => _list(
+    _db
+        .collection('students/$studentId/practice')
+        .where('status', isEqualTo: 'active')
+        .orderBy('createdAt', descending: true)
+        .limit(20),
+    PracticeTask.fromJson,
+  );
+
+  @override
+  Stream<List<PracticeLog>> practiceLogs(String studentId) => _list(
+    _db
+        .collection('students/$studentId/practiceLogs')
+        .orderBy('startMs', descending: true)
+        .limit(30),
+    PracticeLog.fromJson,
+  );
+
+  @override
+  Stream<List<Observation>> observations(String studentId) => _list(
+    _db
+        .collection('students/$studentId/observations')
+        .orderBy('createdAt', descending: true)
+        .limit(60),
+    Observation.fromJson,
+  );
+
+  @override
+  Future<void> logPractice({
+    required DateTime start,
+    required int minutes,
+    String source = 'timer',
+  }) async {
+    try {
+      await (_fn ?? Backend.functions).httpsCallable('logPractice').call(
+        <String, dynamic>{
+          'startMs': start.millisecondsSinceEpoch,
+          'minutes': minutes,
+          'source': source,
+        },
+      );
+    } on FirebaseFunctionsException catch (e) {
+      throw AcademyFailure(e.message ?? 'Something went wrong.', code: e.code);
+    } catch (e) {
+      throw AcademyFailure(
+        "Couldn't reach the academy server. Try again.",
+        code: isOfflineError(e) ? 'unavailable' : null,
+      );
+    }
+  }
 
   @override
   Stream<List<Enrolment>> enrolments(String studentId) => _db

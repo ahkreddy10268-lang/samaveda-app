@@ -26,6 +26,7 @@ enum Mark {
 class ClassSession {
   const ClassSession({
     required this.id,
+    this.batchId = '',
     required this.name,
     required this.date,
     required this.startTime,
@@ -37,6 +38,7 @@ class ClassSession {
 
   factory ClassSession.fromJson(String id, Json d) => ClassSession(
     id: id,
+    batchId: d['batchId'] as String? ?? '',
     name: d['name'] as String? ?? 'Class',
     date: d['date'] as String? ?? '',
     startTime: d['startTime'] as String? ?? '',
@@ -51,6 +53,7 @@ class ClassSession {
   );
 
   final String id;
+  final String batchId;
   final String name;
 
   /// YYYY-MM-DD, India time.
@@ -98,6 +101,20 @@ abstract interface class ClassRepository {
 
   /// Saves attendance; students not listed are present.
   Future<void> markAttendance(String sessionId, Map<String, Mark> marks);
+
+  /// TE11: practice for the whole class (empty [studentIds]) or some students.
+  Future<void> setPractice({
+    required String batchId,
+    required String title,
+    required String instructions,
+    required List<String> steps,
+    String? due,
+    List<String> studentIds = const <String>[],
+    bool askRecording = false,
+  });
+
+  /// TE12: an observation in words. [area] is a `GrowthArea` name.
+  Future<void> addObservation(String studentId, String area, String text);
 }
 
 class FirestoreClassRepository implements ClassRepository {
@@ -166,15 +183,45 @@ class FirestoreClassRepository implements ClassRepository {
   }
 
   @override
-  Future<void> markAttendance(String sessionId, Map<String, Mark> marks) async {
-    try {
-      await _fn.httpsCallable('markAttendance').call(<String, dynamic>{
+  Future<void> markAttendance(String sessionId, Map<String, Mark> marks) =>
+      _call('markAttendance', <String, dynamic>{
         'sessionId': sessionId,
         'marks': <String, String>{
           for (final MapEntry<String, Mark> e in marks.entries)
             if (e.value != Mark.present) e.key: e.value.name,
         },
       });
+
+  @override
+  Future<void> setPractice({
+    required String batchId,
+    required String title,
+    required String instructions,
+    required List<String> steps,
+    String? due,
+    List<String> studentIds = const <String>[],
+    bool askRecording = false,
+  }) => _call('setPractice', <String, dynamic>{
+    'batchId': batchId,
+    'title': title,
+    'instructions': instructions,
+    'steps': steps,
+    'due': due,
+    'studentIds': studentIds,
+    'askRecording': askRecording,
+  });
+
+  @override
+  Future<void> addObservation(String studentId, String area, String text) =>
+      _call('addObservation', <String, dynamic>{
+        'studentId': studentId,
+        'area': area,
+        'text': text,
+      });
+
+  Future<void> _call(String name, Map<String, dynamic> data) async {
+    try {
+      await _fn.httpsCallable(name).call(data);
     } on FirebaseFunctionsException catch (e) {
       throw AcademyFailure(e.message ?? 'Something went wrong.', code: e.code);
     } catch (e) {
