@@ -5,13 +5,13 @@ import { deleteApp } from 'firebase/app';
 import { collection, doc, getDoc, getDocs, orderBy, query, where } from 'firebase/firestore';
 import { client, db, readable, rejects, seedClass } from './helpers.js';
 
-let cls; let asha; let ravi; let parent; let otherParent; let teacher; let other; let staff; let farStaff;
+let cls; let testchild1; let testparent2; let parent; let otherParent; let teacher; let other; let staff; let farStaff;
 
 before(async () => {
-  cls = await seedClass('ms', 'mteach', ['asha', 'ravi']);
+  cls = await seedClass('ms', 'mteach', ['testchild1', 'testparent2']);
   await db.doc('users/mteach2').set({ role: 'teacher', branches: ['gachibowli'] });
-  asha = await client('masha', { role: 'student', studentId: cls.ids[0] });
-  ravi = await client('mravi', { role: 'student', studentId: cls.ids[1] });
+  testchild1 = await client('masha', { role: 'student', studentId: cls.ids[0] });
+  testparent2 = await client('mravi', { role: 'student', studentId: cls.ids[1] });
   parent = await client('mparent', { role: 'guardian', guardianId: `g-${cls.ids[0]}` });
   otherParent = await client('mparent2', { role: 'guardian', guardianId: `g-${cls.ids[1]}` });
   teacher = await client('mteach', { role: 'teacher', branches: ['gachibowli'] });
@@ -20,27 +20,29 @@ before(async () => {
   farStaff = await client('mstaff2', { role: 'staff', branches: ['miyapur'] });
 });
 after(async () => {
-  for (const c of [asha, ravi, parent, otherParent, teacher, other, staff, farStaff]) await deleteApp(c.app);
+  for (const c of [testchild1, testparent2, parent, otherParent, teacher, other, staff, farStaff]) await deleteApp(c.app);
 });
 
 const msgs = (c, id) => getDocs(query(collection(c.fs, `threads/${id}/messages`), orderBy('sentAt')));
 
 describe('questions', () => {
   test('a student asks their own teacher; parent reads, cannot write', async () => {
-    await rejects(asha.call('askQuestion', { teacherUid: 'mteach2', text: 'Hi' }), 'permission-denied');
+    await rejects(testchild1.call('askQuestion', { teacherUid: 'mteach2', text: 'Hi' }), 'permission-denied');
     await rejects(parent.call('askQuestion', { teacherUid: 'mteach', text: 'Hi' }), 'permission-denied');
-    const { threadId } = await asha.call('askQuestion', { teacherUid: 'mteach', text: 'Is Sarali 4 fast or slow?' });
+    const { threadId } = await testchild1.call('askQuestion', { teacherUid: 'mteach', text: 'Is Sarali 4 fast or slow?' });
     assert.equal(threadId, `q_${cls.ids[0]}_mteach`);
     const t = (await db.doc(`threads/${threadId}`).get()).data();
     assert.equal(t.kind, 'question');
     assert.equal(t.waiting, true);
+    assert.equal(t.studentFirstName, (await db.doc(`students/${cls.ids[0]}`).get()).data().firstName);
+    assert.ok(t.studentFirstName);
     assert.equal((await msgs(parent, threadId)).size, 1);
     const own = (c, id) => getDocs(query(collection(c.fs, 'threads'), where('kind', '==', 'question'), where('studentId', '==', id)));
-    assert.equal((await own(asha, cls.ids[0])).size, 1);
-    assert.equal(await readable(own(ravi, cls.ids[0])), false);
+    assert.equal((await own(testchild1, cls.ids[0])).size, 1);
+    assert.equal(await readable(own(testparent2, cls.ids[0])), false);
     await rejects(parent.call('sendMessage', { threadId, text: 'Me too' }), 'permission-denied');
     assert.equal(await readable(msgs(otherParent, threadId)), false);
-    assert.equal(await readable(msgs(ravi, threadId)), false);
+    assert.equal(await readable(msgs(testparent2, threadId)), false);
     assert.equal(await readable(msgs(other, threadId)), false);
     assert.equal(await readable(msgs(staff, threadId)), false);
   });
@@ -57,7 +59,7 @@ describe('questions', () => {
 
 describe('family messages', () => {
   test('parent → teacher and parent → branch', async () => {
-    const t = await parent.call('sendMessage', { to: 'teacher', studentId: cls.ids[0], text: 'Asha has exams next week.' });
+    const t = await parent.call('sendMessage', { to: 'teacher', studentId: cls.ids[0], text: 'Testchild One has exams next week.' });
     assert.equal(t.threadId, `t_g-${cls.ids[0]}_mteach`);
     const b = await parent.call('sendMessage', { to: 'branch', studentId: cls.ids[0], text: 'Can we change to Saturday?' });
     assert.equal(b.threadId, `b_g-${cls.ids[0]}_gachibowli`);
@@ -87,6 +89,6 @@ describe('announcements', () => {
     await parent.call('markAnnouncementRead', { announcementId: a.announcementId });
     const sent = await getDocs(query(collection(teacher.fs, 'announcements'), where('sentBy', '==', 'mteach')));
     assert.equal(sent.docs[0].data().readCount, 1);
-    assert.equal(await readable(getDocs(query(collection(asha.fs, 'announcements'), where('guardianIds', 'array-contains', `g-${cls.ids[0]}`)))), false);
+    assert.equal(await readable(getDocs(query(collection(testchild1.fs, 'announcements'), where('guardianIds', 'array-contains', `g-${cls.ids[0]}`)))), false);
   });
 });

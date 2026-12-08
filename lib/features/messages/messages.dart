@@ -23,6 +23,7 @@ class Thread {
     required this.kind,
     required this.studentName,
     required this.branchId,
+    this.studentFirstName = '',
     required this.lastAt,
     required this.lastFrom,
     required this.deliverAt,
@@ -34,6 +35,7 @@ class Thread {
     id: id,
     kind: d['kind'] as String? ?? 'teacher',
     studentName: d['studentName'] as String? ?? '',
+    studentFirstName: d['studentFirstName'] as String? ?? '',
     studentId: d['studentId'] as String? ?? '',
     branchId: d['branchId'] as String? ?? '',
     lastAt: (d['lastAt'] as num?)?.toInt() ?? 0,
@@ -47,6 +49,13 @@ class Thread {
   /// question · teacher · branch.
   final String kind;
   final String studentName;
+
+  /// Empty on threads made before it was stored; [firstName] falls back.
+  final String studentFirstName;
+
+  String get firstName => studentFirstName.isNotEmpty
+      ? studentFirstName
+      : studentName.split(' ').first;
   final String studentId;
   final String branchId;
 
@@ -359,9 +368,9 @@ String whenLabel(int ms, {DateTime? now}) {
 
 /// What a family member sees as the thread's name. No faculty names.
 String familyThreadTitle(Thread t) => switch (t.kind) {
-  'question' => '${t.studentName.split(' ').first}’s questions',
+  'question' => '${t.firstName}’s questions',
   'branch' => 'Branch desk',
-  _ => '${t.studentName.split(' ').first}’s teacher',
+  _ => '${t.firstName}’s teacher',
 };
 
 /// What a teacher or the desk sees as the thread's name.

@@ -1061,7 +1061,7 @@ exports.askQuestion = onCall(opts, async (req) => {
   requireSyntheticStudent(s.data());
   const ref = db.collection('threads').doc(`q_${studentId}_${teacherUid}`);
   await addMessage(ref, {
-    kind: 'question', studentId, studentName: fullName(s.data()), guardianIds: s.data().guardianIds || [],
+    kind: 'question', studentId, studentName: fullName(s.data()), studentFirstName: s.data().firstName || '', guardianIds: s.data().guardianIds || [],
     staffUid: teacherUid, branchId: s.data().branchId, waiting: true,
   }, 'student', body, deliverAtFor(Date.now()));
   return { threadId: ref.id };
@@ -1092,7 +1092,8 @@ exports.sendMessage = onCall(opts, async (req) => {
       thread = { kind: 'branch' };
     }
     Object.assign(thread, {
-      guardianIds: [gid], studentId: student.id, studentName: fullName(s), branchId: s.branchId,
+      guardianIds: [gid], studentId: student.id, studentName: fullName(s), studentFirstName: s.firstName || '',
+      branchId: s.branchId,
     });
   } else {
     ref = db.collection('threads').doc(text(d.threadId, 'threadId', { max: 200 }));

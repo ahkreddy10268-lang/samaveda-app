@@ -71,8 +71,9 @@ Thread thread(String id, String kind, {int? deliverAt, bool waiting = true}) =>
     Thread(
       id: id,
       kind: kind,
-      studentName: 'Veer Testchild',
-      studentId: 'stu-veer',
+      studentName: 'Testchild Two',
+      studentFirstName: 'Testchild Two',
+      studentId: 'stu-testchild2',
       branchId: 'kondapur',
       lastAt: nowMs,
       lastFrom: 'guardian',
@@ -88,8 +89,8 @@ void main() {
       app(
         FamilyMessages(
           guardianId: 'gd',
-          studentId: 'stu-veer',
-          firstName: 'Veer',
+          studentId: 'stu-testchild2',
+          firstName: 'Testchild Two',
           repository: m,
         ),
       ),
@@ -97,13 +98,16 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('No messages yet.'), findsOneWidget);
     expect(find.text('No announcements yet.'), findsOneWidget);
-    await t.tap(find.text('Message Veer’s teacher'));
+    await t.tap(find.text('Message Testchild Two’s teacher'));
     await t.pumpAndSettle();
-    await t.enterText(find.byType(TextField), 'Veer has exams next week.');
+    await t.enterText(
+      find.byType(TextField),
+      'Testchild Two has exams next week.',
+    );
     await t.tap(find.text('Send'));
     await t.pumpAndSettle();
     expect(m.calls, <String>[
-      'send teacher stu-veer Veer has exams next week.',
+      'send teacher stu-testchild2 Testchild Two has exams next week.',
     ]);
   });
 
@@ -134,8 +138,8 @@ void main() {
       app(
         FamilyMessages(
           guardianId: 'gd',
-          studentId: 'stu-veer',
-          firstName: 'Veer',
+          studentId: 'stu-testchild2',
+          firstName: 'Testchild Two',
           repository: m,
         ),
       ),
@@ -143,7 +147,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('No class Friday'), findsOneWidget);
     expect(m.calls, contains('read a1'));
-    await t.tap(find.text('Veer’s questions'));
+    await t.tap(find.text('Testchild Two’s questions'));
     await t.pumpAndSettle();
     expect(find.text('Is Sarali 4 slow?'), findsOneWidget);
     expect(find.text('Send'), findsNothing);
@@ -166,8 +170,8 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    expect(find.text('Veer Testchild · question'), findsNothing);
-    expect(find.text('Veer Testchild’s family'), findsOneWidget);
+    expect(find.text('Testchild Two · question'), findsNothing);
+    expect(find.text('Testchild Two’s family'), findsOneWidget);
     expect(find.text('Needs a reply'), findsOneWidget);
   });
 
@@ -224,7 +228,9 @@ void main() {
       ],
     );
     await t.pumpWidget(
-      app(StudentQuestions(studentId: 'stu-veer', family: f, repository: m)),
+      app(
+        StudentQuestions(studentId: 'stu-testchild2', family: f, repository: m),
+      ),
     );
     await t.pumpAndSettle();
     expect(
@@ -241,7 +247,7 @@ void main() {
     await t.pumpWidget(
       app(
         StudentQuestions(
-          studentId: 'stu-veer',
+          studentId: 'stu-testchild2',
           family: FakeFamily(),
           repository: FakeMessages(),
         ),

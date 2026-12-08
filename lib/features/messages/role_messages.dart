@@ -103,7 +103,7 @@ class FamilyMessages extends StatelessWidget {
                         canWrite: t.kind != 'question',
                         note: t.kind == 'question' ? null : _houseRules,
                         readOnlyNote: t.kind == 'question'
-                            ? 'You can read ${t.studentName.split(' ').first}’s '
+                            ? 'You can read ${t.firstName}’s '
                                   'questions and the teacher’s answers.'
                             : null,
                       ),
