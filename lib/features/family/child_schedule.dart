@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../design_system/design_system.dart';
+
 import '../admin/presentation/admin_common.dart' show branchName;
 import '../student/blueprint/bp_kit.dart';
 import '../teacher/blueprint/tp_classes.dart' show dayLabel, timeLabel;
@@ -108,7 +110,7 @@ class ChildSchedule extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: SvSpace.s12),
                   ],
                   if (!forStudent)
                     ComingUp(
@@ -207,7 +209,7 @@ class ChildSchedule extends StatelessWidget {
                                   ),
                                 ),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: SvSpace.s8),
                       ],
                     ],
                   ],

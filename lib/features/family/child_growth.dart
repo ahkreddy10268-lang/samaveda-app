@@ -1,6 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../design_system/design_system.dart';
+
 import '../student/blueprint/bp_kit.dart';
 import '../teacher/blueprint/tp_classes.dart' show dayLabel;
 import '../teacher/blueprint/tp_kit.dart';
@@ -46,7 +48,7 @@ class GrowthAreas extends StatelessWidget {
             );
           },
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SvSpace.s12),
       ],
     ],
   );
@@ -68,7 +70,7 @@ class GrowthAreaPage extends StatelessWidget {
     back: true,
     children: <Widget>[
       TpHeader(title: area.label, subtitle: area.hint, size: 30),
-      const SizedBox(height: 16),
+      const SizedBox(height: SvSpace.s16),
       if (observations.isEmpty)
         BpCard(
           sand: true,
@@ -90,7 +92,7 @@ class GrowthAreaPage extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SvSpace.s12),
       ],
     ],
   );
@@ -147,13 +149,13 @@ class ChildGrowth extends StatelessWidget {
     back: true,
     children: <Widget>[
       TpHeader(title: 'Musical Growth', subtitle: firstName, size: 30),
-      const SizedBox(height: 8),
+      const SizedBox(height: SvSpace.s8),
       Text(
         "$firstName's teacher writes observations on each area in words. "
         'There are no marks or scores.',
         style: Bp.sans(14, color: Bp.muted),
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: SvSpace.s16),
       ObservationsOf(
         repository: repository,
         studentId: studentId,

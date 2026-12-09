@@ -46,14 +46,10 @@
  "lib/core/widgets/home_widgets.dart": {
   "material-button": 4,
   "font-weight": 5,
-  "colors": 4,
-  "radius-number": 1
+  "colors": 4
  },
  "lib/core/widgets/nav_row.dart": {
   "gap-number": 2
- },
- "lib/core/widgets/offline_banner.dart": {
-  "insets-number": 1
  },
  "lib/core/widgets/pending_feature_card.dart": {
   "insets-number": 1,
@@ -160,8 +156,8 @@
   "insets-number": 1
  },
  "lib/features/events/events_screens.dart": {
-  "insets-number": 4,
-  "gap-number": 30,
+  "insets-number": 2,
+  "gap-number": 4,
   "material-button": 2
  },
  "lib/features/events/presentation/widgets/event_card.dart": {
@@ -170,23 +166,21 @@
   "font-size": 3
  },
  "lib/features/family/child_absence.dart": {
-  "gap-number": 16,
-  "insets-number": 2
- },
- "lib/features/family/child_growth.dart": {
   "gap-number": 6
  },
+ "lib/features/family/child_growth.dart": {
+  "gap-number": 1
+ },
  "lib/features/family/child_practice.dart": {
-  "gap-number": 8,
-  "insets-number": 1
+  "gap-number": 3
  },
  "lib/features/family/child_schedule.dart": {
-  "gap-number": 5,
+  "gap-number": 3,
   "insets-number": 1,
   "radius-number": 1
  },
  "lib/features/family/family_fees.dart": {
-  "gap-number": 6,
+  "gap-number": 3,
   "insets-number": 1
  },
  "lib/features/guardian/blueprint/pp_child.dart": {

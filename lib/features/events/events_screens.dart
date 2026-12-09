@@ -87,7 +87,7 @@ class FamilyEvents extends StatelessWidget {
     back: true,
     children: <Widget>[
       const TpHeader(title: 'Events', size: 30),
-      const SizedBox(height: 16),
+      const SizedBox(height: SvSpace.s16),
       _streamList<AcademyEvent>(
         repository.familyEvents(guardianId),
         'No events yet. Recitals and workshops appear here when the academy '
@@ -164,7 +164,7 @@ class FamilyEvents extends StatelessWidget {
           ),
         ),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: SvSpace.s8),
       Text(
         'Photo permission for events is asked separately once the academy '
         'approves its consent form.',
@@ -210,13 +210,18 @@ class _RsvpSheetState extends State<_RsvpSheet> {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+    padding: const EdgeInsets.fromLTRB(
+      SvSpace.s20,
+      SvSpace.s0,
+      SvSpace.s20,
+      SvSpace.s20,
+    ),
     child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text(widget.event.name, style: Bp.serif(22)),
-        const SizedBox(height: 12),
+        const SizedBox(height: SvSpace.s12),
         Text('Who is coming?', style: Bp.sans(14, weight: Bp.semi)),
         Wrap(
           spacing: 8,
@@ -230,7 +235,7 @@ class _RsvpSheetState extends State<_RsvpSheet> {
               ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SvSpace.s12),
         Text('Family guests', style: Bp.sans(14, weight: Bp.semi)),
         Wrap(
           spacing: 8,
@@ -243,7 +248,7 @@ class _RsvpSheetState extends State<_RsvpSheet> {
               ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         BpButton(
           _busy
               ? 'Saving…'
@@ -298,7 +303,7 @@ class _FamilyWaitlistState extends State<FamilyWaitlist> {
       back: true,
       children: <Widget>[
         const TpHeader(title: 'Waiting list', size: 30),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         FutureBuilder<List<WaitlistEntry>>(
           future: _entries,
           builder: (BuildContext context, AsyncSnapshot<List<WaitlistEntry>> s) {
@@ -342,7 +347,7 @@ class _FamilyWaitlistState extends State<FamilyWaitlist> {
                             'Accept the place',
                             onPressed: () => _answer(e, true),
                           ),
-                          const SizedBox(height: 8),
+                          const SizedBox(height: SvSpace.s8),
                           BpButton(
                             'Decline',
                             outlined: true,
@@ -381,7 +386,7 @@ class StudentEvents extends StatelessWidget {
     back: true,
     children: <Widget>[
       const TpHeader(title: 'Events', size: 30),
-      const SizedBox(height: 16),
+      const SizedBox(height: SvSpace.s16),
       _streamList<AcademyEvent>(
         repository.studentEvents(studentId),
         'No events yet.',
@@ -511,7 +516,7 @@ class _TeacherLeaveState extends State<TeacherLeave> {
             );
           },
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SvSpace.s12),
         Text(
           'Reason (only the admin sees it)',
           style: Bp.sans(14, weight: Bp.semi),
@@ -594,13 +599,13 @@ class TeacherPerformers extends StatelessWidget {
     back: true,
     children: <Widget>[
       const TpHeader(title: 'Recital performers', size: 30),
-      const SizedBox(height: 8),
+      const SizedBox(height: SvSpace.s8),
       Text(
         'Propose your students. The branch confirms; students who aren’t '
         'chosen are never told.',
         style: Bp.sans(13, color: Bp.muted),
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: SvSpace.s16),
       _streamList<AcademyEvent>(
         repository
             .branchEvents(branches)
@@ -630,7 +635,7 @@ class TeacherPerformers extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: SvSpace.s8),
               BpButton(
                 'Propose a student',
                 outlined: true,
@@ -714,7 +719,7 @@ class _ProposeSheetState extends State<_ProposeSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Text('Propose a performer', style: Bp.serif(22)),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         if (widget.students.isEmpty)
           _note('None of your students are invited to this event.'),
         Wrap(
@@ -745,7 +750,7 @@ class _ProposeSheetState extends State<_ProposeSheet> {
               ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SvSpace.s12),
         BpButton('Propose', onPressed: _send),
       ],
     ),
@@ -770,7 +775,7 @@ class DeskEvents extends StatelessWidget {
     back: true,
     children: <Widget>[
       const TpHeader(title: 'Events', size: 30),
-      const SizedBox(height: 12),
+      const SizedBox(height: SvSpace.s12),
       BpButton(
         'New event',
         onPressed: () => _open(
@@ -778,7 +783,7 @@ class DeskEvents extends StatelessWidget {
           EventForm(branches: branches, repository: repository),
         ),
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: SvSpace.s16),
       _streamList<AcademyEvent>(
         repository.branchEvents(branches),
         'No events yet.',
@@ -951,7 +956,7 @@ class _EventFormState extends State<EventForm> {
             ),
         ],
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: SvSpace.s12),
       Wrap(
         spacing: 8,
         children: <Widget>[
@@ -964,7 +969,7 @@ class _EventFormState extends State<EventForm> {
             ),
         ],
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: SvSpace.s12),
       BpButton(
         'Date: ${dayLabel(dayKey(_date))}',
         outlined: true,
@@ -978,7 +983,7 @@ class _EventFormState extends State<EventForm> {
           if (d != null) setState(() => _date = d);
         },
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: SvSpace.s8),
       BpButton(
         'Time: ${_time.format(context)}',
         outlined: true,
@@ -1044,15 +1049,15 @@ class DeskWaitlist extends StatelessWidget {
       back: true,
       children: <Widget>[
         const TpHeader(title: 'Waiting list', size: 30),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         Text(
           'First names only. An offer lasts $waitlistHoldHours hours; after that, offer the '
           'place to the next family.',
           style: Bp.sans(13, color: Bp.muted),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SvSpace.s12),
         BpButton('Add to the waiting list', onPressed: () => _add(context)),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         _streamList<WaitlistEntry>(
           repository.branchWaitlist(isAdmin ? null : branches),
           'Nobody is waiting.',
@@ -1194,7 +1199,12 @@ class DeskLeave extends StatelessWidget {
       showDragHandle: true,
       builder: (BuildContext c) => ListView(
         shrinkWrap: true,
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        padding: const EdgeInsets.fromLTRB(
+          SvSpace.s20,
+          SvSpace.s0,
+          SvSpace.s20,
+          SvSpace.s20,
+        ),
         children: <Widget>[
           Text('Who covers ${dayLabel(l.date)}?', style: Bp.serif(22)),
           for (final (String id, String label) in teachers)
@@ -1215,12 +1225,12 @@ class DeskLeave extends StatelessWidget {
     back: true,
     children: <Widget>[
       const TpHeader(title: 'Leave and cover', size: 30),
-      const SizedBox(height: 8),
+      const SizedBox(height: SvSpace.s8),
       Text(
         'Families hear about a change only when you confirm the cover.',
         style: Bp.sans(13, color: Bp.muted),
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: SvSpace.s16),
       _streamList<LeaveRequest>(
         repository.branchLeave(isAdmin ? null : branches),
         'No leave requests.',
@@ -1237,10 +1247,10 @@ class DeskLeave extends StatelessWidget {
                 Text(c, style: Bp.sans(13, color: Bp.muted)),
               if (l.notesForCover case final String n)
                 Text('Notes for cover: $n', style: Bp.sans(13)),
-              const SizedBox(height: 8),
+              const SizedBox(height: SvSpace.s8),
               if (l.status == 'requested') ...<Widget>[
                 BpButton('Choose cover', onPressed: () => _cover(context, l)),
-                const SizedBox(height: 8),
+                const SizedBox(height: SvSpace.s8),
                 BpButton(
                   'Decline',
                   outlined: true,

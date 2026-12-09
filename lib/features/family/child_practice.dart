@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../design_system/design_system.dart';
+
 import '../student/blueprint/bp_kit.dart';
 import '../teacher/blueprint/tp_classes.dart' show dayLabel;
 import '../teacher/blueprint/tp_kit.dart';
@@ -20,7 +22,7 @@ class PracticeTaskCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(task.title, style: Bp.serif(19)),
-          const SizedBox(height: 4),
+          const SizedBox(height: SvSpace.s4),
           Text(
             <String>[
               if (task.className.isNotEmpty) task.className,
@@ -31,16 +33,16 @@ class PracticeTaskCard extends StatelessWidget {
           if (task.instructions.isNotEmpty) ...<Widget>[
             const SizedBox(height: 10),
             const TpEyebrow("TEACHER'S NOTE"),
-            const SizedBox(height: 4),
+            const SizedBox(height: SvSpace.s4),
             Text(task.instructions, style: Bp.sans(14)),
           ],
           if (task.steps.isNotEmpty) ...<Widget>[
             const SizedBox(height: 10),
             const TpEyebrow('STEPS'),
-            const SizedBox(height: 4),
+            const SizedBox(height: SvSpace.s4),
             for (int i = 0; i < task.steps.length; i++)
               Padding(
-                padding: const EdgeInsets.only(top: 4),
+                padding: const EdgeInsets.only(top: SvSpace.s4),
                 child: Text('${i + 1}. ${task.steps[i]}', style: Bp.sans(14)),
               ),
           ],
@@ -129,7 +131,7 @@ class ChildPractice extends StatelessWidget {
                 '${w.minutes} min on ${w.days} of the last 7 days',
                 style: Bp.serif(22),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: SvSpace.s12),
               if (s.data!.isEmpty)
                 _note('No practice logged yet.')
               else
@@ -160,7 +162,7 @@ class ChildPractice extends StatelessWidget {
             children: <Widget>[
               for (final PracticeTask t in s.data!) ...<Widget>[
                 PracticeTaskCard(task: t),
-                const SizedBox(height: 12),
+                const SizedBox(height: SvSpace.s12),
               ],
             ],
           );

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../../core/widgets/draft_content.dart';
 
 import '../../../core/content/pending.dart';
@@ -42,7 +44,7 @@ class BranchesScreen extends StatelessWidget {
             AppSpace.s,
             AppSpace.s,
             AppSpace.l,
-            0,
+            SvSpace.s0,
           ),
           sliver: SliverToBoxAdapter(
             child: Column(

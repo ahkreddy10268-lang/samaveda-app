@@ -17,7 +17,12 @@ class OfflineBanner extends StatelessWidget {
     child: const SafeArea(
       bottom: false,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(SvSpace.s16, SvSpace.s8, SvSpace.s16, 0),
+        padding: EdgeInsets.fromLTRB(
+          SvSpace.s16,
+          SvSpace.s8,
+          SvSpace.s16,
+          SvSpace.s0,
+        ),
         child: SvOfflineBanner(),
       ),
     ),

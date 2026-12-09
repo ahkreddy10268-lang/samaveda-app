@@ -1,6 +1,8 @@
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/brand_button.dart';
 import '../../../core/widgets/draft_content.dart';
@@ -80,7 +82,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
             AppSpace.l,
             AppSpace.l,
             AppSpace.l,
-            0,
+            SvSpace.s0,
           ),
           sliver: SliverList.list(
             children: <Widget>[
@@ -150,7 +152,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
               AppSpace.l,
-              0,
+              SvSpace.s0,
               AppSpace.l,
               AppSpace.xxl,
             ),
@@ -169,7 +171,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
               AppSpace.l,
-              0,
+              SvSpace.s0,
               AppSpace.l,
               AppSpace.xxl,
             ),

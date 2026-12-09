@@ -251,7 +251,12 @@ class _AbsenceSheetState extends State<_AbsenceSheet> {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+    padding: const EdgeInsets.fromLTRB(
+      SvSpace.s20,
+      SvSpace.s0,
+      SvSpace.s20,
+      SvSpace.s20,
+    ),
     child: SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -265,9 +270,9 @@ class _AbsenceSheetState extends State<_AbsenceSheet> {
             '${widget.upcoming.enrolment.name} · ${dayLabel(widget.upcoming.date)}',
             style: Bp.sans(14, color: Bp.muted),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: SvSpace.s16),
           Text('Reason (optional)', style: Bp.sans(14, weight: Bp.semi)),
-          const SizedBox(height: 8),
+          const SizedBox(height: SvSpace.s8),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -282,7 +287,7 @@ class _AbsenceSheetState extends State<_AbsenceSheet> {
                 ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: SvSpace.s8),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             value: _makeup,
@@ -299,7 +304,7 @@ class _AbsenceSheetState extends State<_AbsenceSheet> {
             ),
           ),
           if (_error case final String e) ...<Widget>[
-            const SizedBox(height: 8),
+            const SizedBox(height: SvSpace.s8),
             Semantics(
               liveRegion: true,
               child: Text(
@@ -308,7 +313,7 @@ class _AbsenceSheetState extends State<_AbsenceSheet> {
               ),
             ),
           ],
-          const SizedBox(height: 16),
+          const SizedBox(height: SvSpace.s16),
           BpButton(
             _sending ? 'Sending…' : 'Tell the teacher',
             onPressed: _sending ? null : _send,
@@ -325,7 +330,12 @@ class _LateSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+    padding: const EdgeInsets.fromLTRB(
+      SvSpace.s20,
+      SvSpace.s0,
+      SvSpace.s20,
+      SvSpace.s20,
+    ),
     child: Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -334,7 +344,7 @@ class _LateSheet extends StatelessWidget {
           header: true,
           child: Text('How late will $firstName be?', style: Bp.serif(24)),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -413,14 +423,14 @@ class _MakeupPageState extends State<MakeupPage> {
             'For ${widget.missed.name} on ${dayLabel(widget.missed.date)}',
         size: 30,
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: SvSpace.s12),
       Text(
         'Classes of the same course at your branch with a free place, '
         'in the next three weeks.',
         style: Bp.sans(14, color: Bp.muted),
       ),
       if (_error case final String e) ...<Widget>[
-        const SizedBox(height: 12),
+        const SizedBox(height: SvSpace.s12),
         Semantics(
           liveRegion: true,
           child: Text(
@@ -429,7 +439,7 @@ class _MakeupPageState extends State<MakeupPage> {
           ),
         ),
       ],
-      const SizedBox(height: 16),
+      const SizedBox(height: SvSpace.s16),
       FutureBuilder<List<MakeupSlot>>(
         future: _slots,
         builder: (BuildContext context, AsyncSnapshot<List<MakeupSlot>> s) {
@@ -438,7 +448,7 @@ class _MakeupPageState extends State<MakeupPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 _note("Times couldn't be loaded. Check your connection."),
-                const SizedBox(height: 12),
+                const SizedBox(height: SvSpace.s12),
                 BpButton(
                   'Try again',
                   outlined: true,

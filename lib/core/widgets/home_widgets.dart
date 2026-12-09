@@ -319,7 +319,7 @@ class HomeTag extends StatelessWidget {
         color: onDark
             ? Colors.white.withValues(alpha: 0.12)
             : scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(SvRadius.full),
       ),
       child: Text(
         label,

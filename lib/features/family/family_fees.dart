@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../design_system/design_system.dart';
+
 import '../admin/presentation/admin_common.dart' show branchName;
 import '../student/blueprint/bp_kit.dart';
 import '../teacher/blueprint/tp_classes.dart' show dayKey, dayLabel;
@@ -83,7 +85,7 @@ class FamilyFees extends StatelessWidget {
                   _DueCard(fee: f, overdue: f.dueDate.compareTo(now) < 0),
                   const SizedBox(height: 10),
                 ],
-                const SizedBox(height: 4),
+                const SizedBox(height: SvSpace.s4),
                 Text(
                   'Pay at your branch desk by cash, card or UPI. Your receipt '
                   'appears here straight away. Online payment isn’t available '
@@ -218,14 +220,14 @@ class ReceiptPage extends StatelessWidget {
       back: true,
       children: <Widget>[
         TpHeader(title: 'Receipt', subtitle: r.number, size: 30),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         BpCard(
           sand: true,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(rupees(r.amountPaise), style: Bp.serif(32)),
-              const SizedBox(height: 8),
+              const SizedBox(height: SvSpace.s8),
               row('Student', r.studentName),
               row('For', '${r.label}, ${monthLabel(r.period)}'),
               row('Paid on', dayLabel(r.paidOn)),
