@@ -22,7 +22,7 @@ final Branch gachibowli = branches.first;
 Finder get branchCards => find.byType(BranchCard);
 Finder get listing => find.byType(BranchesScreen);
 Finder get detail => find.byType(BranchDetailScreen);
-Finder get entry => find.bySemanticsLabel('Our Branches');
+Finder get entry => find.bySemanticsLabel('Our five branches');
 Finder get draftLabel => find.text('DRAFT · NOT VERIFIED');
 
 Future<void> back(WidgetTester tester) async {

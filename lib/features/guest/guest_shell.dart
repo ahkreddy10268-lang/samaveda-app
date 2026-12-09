@@ -104,6 +104,7 @@ class _GuestTabsState extends State<GuestTabs> {
     _homeTab: <_TabPage>[],
     _coursesTab: <_TabPage>[],
     _eventsTab: <_TabPage>[],
+    _communityTab: <_TabPage>[],
     _journeyTab: <_TabPage>[],
   };
   final Map<int, int> _returnTab = <int, int>{};
@@ -290,6 +291,7 @@ class _GuestTabsState extends State<GuestTabs> {
               _tab(
                 _coursesTab,
                 CoursesScreen(
+                  onBookDemo: () => _bookDemo(),
                   onCourseSelected: (c) => _openCourse(c.id, from: _coursesTab),
                   onBranchesSelected: () => _push(
                     const _BranchesPage(),
@@ -298,56 +300,36 @@ class _GuestTabsState extends State<GuestTabs> {
                   ),
                 ),
               ),
-              // Figma: the Events tab opens the Community Hub (D74).
+              // Canonical Figma "Guest · Events" (12723:1673) is the tab root (D98).
               _tab(
                 _eventsTab,
-                CommunityScreen(
+                EventsScreen(
                   onBookDemo: () => _bookDemo(),
                   onEventSelected: (e) => _openEvent(e, from: _eventsTab),
-                  onViewEvents: () => _push(
-                    _InfoPage(
-                      () => EventsScreen(
-                        onBookDemo: () => _bookDemo(),
-                        onEventSelected: (e) => _openEvent(e, from: _eventsTab),
-                        onViewBranches: () => _push(
-                          const _BranchesPage(),
-                          tab: _coursesTab,
-                          from: _eventsTab,
-                        ),
-                      ),
-                    ),
-                    tab: _eventsTab,
+                  onViewBranches: () => _push(
+                    const _BranchesPage(),
+                    tab: _coursesTab,
                     from: _eventsTab,
+                  ),
+                  onViewCommunity: () => _select(_communityTab),
+                ),
+              ),
+              _tab(
+                _communityTab,
+                CommunityScreen(
+                  onBookDemo: () => _bookDemo(),
+                  onEventSelected: (e) => _openEvent(e, from: _communityTab),
+                  onViewEvents: () => _select(_eventsTab),
+                  onAbout: () => _push(
+                    const _AboutPage(),
+                    tab: _communityTab,
+                    from: _communityTab,
                   ),
                   onOpenMoments: () => _push(
                     _InfoPage(() => const AcademyMomentsScreen()),
-                    tab: _eventsTab,
-                    from: _eventsTab,
+                    tab: _communityTab,
+                    from: _communityTab,
                   ),
-                ),
-              ),
-              CommunityScreen(
-                onBookDemo: () => _bookDemo(),
-                onEventSelected: (e) => _openEvent(e, from: _communityTab),
-                onViewEvents: () => _push(
-                  _InfoPage(
-                    () => EventsScreen(
-                      onBookDemo: () => _bookDemo(),
-                      onEventSelected: (e) => _openEvent(e, from: _eventsTab),
-                      onViewBranches: () => _push(
-                        const _BranchesPage(),
-                        tab: _coursesTab,
-                        from: _eventsTab,
-                      ),
-                    ),
-                  ),
-                  tab: _eventsTab,
-                  from: _communityTab,
-                ),
-                onOpenMoments: () => _push(
-                  _InfoPage(() => const AcademyMomentsScreen()),
-                  tab: _eventsTab,
-                  from: _communityTab,
                 ),
               ),
               _tab(
@@ -355,18 +337,6 @@ class _GuestTabsState extends State<GuestTabs> {
                 MyJourneyScreen(
                   onBookDemo: () => _bookDemo(),
                   onViewIntroduction: () => replayOnboarding(context),
-                  onCourses: () => _select(_coursesTab),
-                  onFaculty: () => _push(
-                    const _FacultyPage(),
-                    tab: _journeyTab,
-                    from: _journeyTab,
-                  ),
-                  onCommunity: () => _select(_communityTab),
-                  onFaq: () => _push(
-                    _InfoPage(() => const CourseFaqScreen()),
-                    tab: _journeyTab,
-                    from: _journeyTab,
-                  ),
                   onAbout: () => _push(
                     const _AboutPage(),
                     tab: _journeyTab,

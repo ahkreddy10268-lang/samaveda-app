@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../../core/content/media_ref.dart';
 import '../../guest/screens/figma_draft_views.dart';
 
@@ -16,7 +18,8 @@ import '../../events/presentation/widgets/event_card.dart';
 import '../data/community_repository.dart';
 import '../domain/community_post.dart';
 
-/// Public Community Hub (Figma `screen-community`, node 12652:21543).
+/// Public Community (canonical Figma "Guest · Community", node 12724:1555;
+/// D98).
 ///
 /// Sections: announcements, featured recitals, upcoming public events and
 /// testimonials — each built from PUBLIC, published content only. Nothing
@@ -29,6 +32,7 @@ class CommunityScreen extends StatelessWidget {
     this.onEventSelected,
     this.onViewEvents,
     this.onOpenMoments,
+    this.onAbout,
     this.repository = const BundledCommunityRepository(),
     this.events = const BundledEventRepository(),
     this.today,
@@ -38,8 +42,11 @@ class CommunityScreen extends StatelessWidget {
   final ValueChanged<AcademyEvent>? onEventSelected;
   final VoidCallback? onViewEvents;
 
-  /// Figma "Academy Moments" tile → `screen-gallery` (D74).
+  /// The Figma photo grid, shown only in content-review builds (D75).
   final VoidCallback? onOpenMoments;
+
+  /// "About us" in the empty card.
+  final VoidCallback? onAbout;
   final PublicCommunityRepository repository;
   final EventRepository events;
   final DateTime? today;
@@ -51,8 +58,8 @@ class CommunityScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => BrandPage(
-    title: 'Community Hub',
-    subtitle: 'Explore life, performance & student devotion.',
+    title: 'Community',
+    subtitle: 'Highlights from the SaMaVeDa Music Academy community.',
     children: <Widget>[
       if (onOpenMoments case final VoidCallback moments
           when FigmaDraftViews.on(context)) ...<Widget>[
@@ -61,39 +68,6 @@ class CommunityScreen extends StatelessWidget {
         const SectionHeader(title: 'Academy Moments'),
         const SizedBox(height: AppSpace.m),
         MomentsDraftGrid(onOpen: moments),
-      ] else if (onOpenMoments case final VoidCallback moments) ...<Widget>[
-        const SizedBox(height: AppSpace.xl),
-        Material(
-          color: Theme.of(context).colorScheme.primary,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-            onTap: moments,
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpace.xl),
-              child: Row(
-                children: <Widget>[
-                  Icon(
-                    Icons.photo_library_outlined,
-                    color: AppTokens.of(context).onHero,
-                  ),
-                  const SizedBox(width: AppSpace.m),
-                  Expanded(
-                    child: Text(
-                      'Academy Moments',
-                      style: Theme.of(context).textTheme.titleLarge
-                          ?.copyWith(color: AppTokens.of(context).onHero),
-                    ),
-                  ),
-                  Icon(
-                    Icons.chevron_right,
-                    color: AppTokens.of(context).onHero,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
       ],
       AsyncContent<(List<CommunityPost>, List<AcademyEvent>)>(
         load: _load,
@@ -129,7 +103,6 @@ class CommunityScreen extends StatelessWidget {
         quotes.isEmpty &&
         upcoming.isEmpty) {
       return BrandEmptyState(
-        icon: Icons.groups_outlined,
         title: 'Community highlights coming soon',
         message:
             'Public highlights from SaMaVeDa Music Academy will be shared '
@@ -137,8 +110,10 @@ class CommunityScreen extends StatelessWidget {
         actionLabel: onBookDemo == null ? null : 'Book a Free Demo Class',
         onAction: onBookDemo,
         demoAction: true,
-        secondaryLabel: onViewEvents == null ? null : 'See Events',
+        secondaryLabel: onViewEvents == null ? null : 'See events',
         onSecondary: onViewEvents,
+        thirdLabel: onAbout == null ? null : 'About us',
+        onThird: onAbout,
       );
     }
 
@@ -387,14 +362,12 @@ class _MembersCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(AppSpace.l),
           decoration: BoxDecoration(
+            color: SvColors.of(context).white,
             borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(color: scheme.surfaceContainer, width: 1.5),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Icon(Icons.lock_outline, color: scheme.secondary),
-              const SizedBox(width: AppSpace.m),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -411,6 +384,8 @@ class _MembersCard extends StatelessWidget {
                   ],
                 ),
               ),
+              const SizedBox(width: AppSpace.m),
+              Icon(Icons.lock_outline, size: 18, color: scheme.secondary),
             ],
           ),
         ),

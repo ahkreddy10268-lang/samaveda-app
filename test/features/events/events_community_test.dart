@@ -197,13 +197,19 @@ void main() {
       expect(booked, 1);
     });
 
-    testWidgets('Community: empty state, See Events link, members card', (
-      tester,
-    ) async {
+    testWidgets('Community: empty state, See events and About us, members '
+        'card', (tester) async {
       setViewport(tester, logical: const Size(412, 1400));
       int events = 0;
+      int about = 0;
       await tester.pumpWidget(
-        host(CommunityScreen(onBookDemo: () {}, onViewEvents: () => events++)),
+        host(
+          CommunityScreen(
+            onBookDemo: () {},
+            onViewEvents: () => events++,
+            onAbout: () => about++,
+          ),
+        ),
       );
       await tester.pumpAndSettle();
       expect(find.text('Community highlights coming soon'), findsOneWidget);
@@ -211,8 +217,9 @@ void main() {
       expect(find.textContaining('Testchild Five'), findsNothing);
       expect(find.text(CommunityScreen.membersTitle), findsOneWidget);
       expect(draftLabel, findsNothing);
-      await tester.tap(find.text('See Events'));
-      expect(events, 1);
+      await tester.tap(find.text('See events'));
+      await tester.tap(find.text('About us'));
+      expect((events, about), (1, 1));
     });
   });
 
@@ -367,20 +374,21 @@ void main() {
       await launchReview(tester);
       await tester.tap(find.text('Events'));
       await tester.pumpAndSettle();
-      // Figma: the Events tab is the Community Hub; SEE ALL lists events.
-      final Finder seeAll = find.bySemanticsLabel('See all events').first;
+      // Canonical Figma: the Events tab lists the events (D98).
+      final Finder card = find.widgetWithText(
+        EventCard,
+        'Saraswati Puja Recital',
+      );
       await tester.scrollUntilVisible(
-        seeAll,
+        card,
         300,
         scrollable: find
             .descendant(
-              of: find.byType(CommunityScreen).first,
+              of: find.byType(EventsScreen).first,
               matching: find.byType(Scrollable),
             )
             .first,
       );
-      await tester.pumpAndSettle();
-      await tester.tap(seeAll);
       await tester.pumpAndSettle();
       await tester.tap(
         find.widgetWithText(EventCard, 'Saraswati Puja Recital'),
@@ -416,10 +424,7 @@ void main() {
       await tester.binding.handlePopRoute(); // → Events
       await tester.pumpAndSettle();
       expect(detail, findsNothing);
-      expect(find.text('Events'), findsWidgets);
-      await tester.binding.handlePopRoute(); // → Community Hub (Events tab)
-      await tester.pumpAndSettle();
-      expect(find.text('Community Hub'), findsOneWidget);
+      expect(find.byType(EventsScreen), findsOneWidget);
       await tester.binding.handlePopRoute(); // → Home
       await tester.pumpAndSettle();
       expect(find.text(GuestHomeScreen.heroTitle), findsOneWidget);

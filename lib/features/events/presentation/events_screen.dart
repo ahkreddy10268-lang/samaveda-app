@@ -21,6 +21,7 @@ class EventsScreen extends StatefulWidget {
     this.onBookDemo,
     this.onEventSelected,
     this.onViewBranches,
+    this.onViewCommunity,
     this.repository = const BundledEventRepository(),
     this.today,
   });
@@ -30,6 +31,9 @@ class EventsScreen extends StatefulWidget {
 
   /// Empty state: a way to the branches, where events happen.
   final VoidCallback? onViewBranches;
+
+  /// "Community" in the empty card (canonical Figma 12723:1673).
+  final VoidCallback? onViewCommunity;
   final EventRepository repository;
 
   /// Defaults to now; injectable for tests.
@@ -61,20 +65,19 @@ class _EventsScreenState extends State<EventsScreen> {
     ];
     if (visible.isEmpty) {
       return BrandEmptyState(
-        icon: Icons.event_outlined,
         title: 'No upcoming events yet',
         message:
-            "Academy events and workshops will appear here as they're "
-            'announced.',
+            'Events and workshops appear here as the academy announces '
+            'them. Until then, meet us at a branch or hear a class.',
         actionLabel: widget.onBookDemo == null
             ? null
             : 'Book a Free Demo Class',
         onAction: widget.onBookDemo,
         demoAction: true,
-        secondaryLabel: widget.onViewBranches == null
-            ? null
-            : 'See our branches',
+        secondaryLabel: widget.onViewBranches == null ? null : 'See branches',
         onSecondary: widget.onViewBranches,
+        thirdLabel: widget.onViewCommunity == null ? null : 'Community',
+        onThird: widget.onViewCommunity,
       );
     }
     final DateTime today = widget.today ?? DateTime.now();
