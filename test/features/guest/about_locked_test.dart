@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/core/content/media_ref.dart';
 import 'package:hemanthreddy/core/theme/app_theme.dart';
 import 'package:hemanthreddy/core/widgets/app_bottom_nav.dart';
-import 'package:hemanthreddy/features/about/data/about_content.dart';
 import 'package:hemanthreddy/features/about/presentation/about_screen.dart';
 import 'package:hemanthreddy/features/branches/presentation/branch_detail_screen.dart';
 import 'package:hemanthreddy/features/guest/screens/locked_feature_screen.dart';
@@ -60,8 +59,8 @@ void main() {
         '500+',
         'Awards',
         'Akademi',
-        AboutContent.phone.value,
-        AboutContent.email.value,
+        '98480',
+        'saamaveda.com',
       ]) {
         expect(find.textContaining(s), findsNothing, reason: s);
       }
@@ -74,7 +73,7 @@ void main() {
       setViewport(tester, logical: const Size(412, 3200));
       await tester.pumpWidget(host(about(), policy: ContentPolicy.review));
       expect(find.textContaining('Founded in 2011'), findsOneWidget);
-      expect(find.text('500+'), findsOneWidget);
+      expect(find.text('500+'), findsNothing); // claims removed (D96)
       expect(draftLabel, findsNothing); // D76: no badge
       expect(find.textContaining('Saamaveda'), findsNothing);
     });

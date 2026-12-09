@@ -84,7 +84,7 @@ class ParentData {
   static const ParentData preview = ParentData._(
     synthetic: true,
     parentName: 'Testparent Four',
-    account: 'parent.sharma@example.com',
+    account: 'testparent4@samaveda.test',
     sample: ParentSample(),
     children: <ParentChild>[
       ParentChild(
@@ -383,7 +383,7 @@ class ParentSample {
   ];
   final List<PpItem> achievements = const <PpItem>[
     (
-      title: 'Foundation Level 1 Certified',
+      title: 'Foundation Level 1 Completed',
       body: 'Completed all 12 beginner lessons',
       meta: 'Jul 2024',
     ),
@@ -808,19 +808,8 @@ class ParentSample {
 
   // ------------------------------------------------------------- Support
   final List<(String, String, String)> contacts =
-      const <(String, String, String)>[
-        ('Call Academy', 'Talk directly to administration', '+91 94120 12044'),
-        (
-          'WhatsApp Support',
-          'Drop a message for support agents',
-          '+91 94120 12055',
-        ),
-        (
-          'Email Desk',
-          'Official parent query desk email',
-          'parent.desk@samaveda.org',
-        ),
-      ];
+      // Academy contacts: none until the academy provides them.
+      const <(String, String, String)>[];
   final String branchLine =
       'Plot 44, Telecom Nagar, Hyderabad • Open 9:00 AM - 8:00 PM';
   final List<(String, String, String)> tickets =

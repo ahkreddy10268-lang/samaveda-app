@@ -82,8 +82,7 @@ class FacultyScreen extends StatelessWidget {
                   message:
                       'The academy will introduce its teachers here once their '
                       'profiles and photographs are approved. Until then, a '
-                      'free demo class is the best way to experience how the '
-                      'academy teaches.',
+                      'free demo class shows you how the academy teaches.',
                   actionLabel: 'Book a Free Demo Class',
                   demoAction: true,
                   onAction: onBookDemo,

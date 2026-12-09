@@ -132,11 +132,11 @@ class StudentData {
       ProfileField('Name', 'Testchild Five', ProfileIcon.user),
       ProfileField('Date of Birth', 'March 15, 2012', ProfileIcon.calendar),
       ProfileField('Gender', 'Female', ProfileIcon.user),
-      ProfileField('Phone', '+91 98765 43210', ProfileIcon.phone),
-      ProfileField('Email', 'ananya@email.com', ProfileIcon.mail),
+      ProfileField('Phone', '+91 98000 00105', ProfileIcon.phone),
+      ProfileField('Email', 'testchild5@samaveda.test', ProfileIcon.mail),
       ProfileField(
         'Emergency Contact (Parent)',
-        'Testparent Five (+91 98765 43211)',
+        'Testparent Five (+91 98000 00106)',
         ProfileIcon.phone,
       ),
       ProfileField(

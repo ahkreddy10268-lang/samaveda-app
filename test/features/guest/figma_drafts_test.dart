@@ -32,7 +32,7 @@ void main() {
     'Testimonials': (const TestimonialsScreen(), 'Testchild Nineteen'),
     'Contact': (
       ContactAcademyScreen(onBranchSelected: (_) {}),
-      FigmaDrafts.phone,
+      FigmaDrafts.officeHours.$1,
     ),
     'Privacy': (const LegalInformationScreen(), 'Information We Collect'),
   };

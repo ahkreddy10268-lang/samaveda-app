@@ -79,7 +79,7 @@ class PreviewAcademyRepository implements AcademyRepository {
         GuardianRecord(
           id: _g,
           displayName: 'Preview Testparent',
-          phone: '+910000000000',
+          phone: '+919800000104',
           status: 'active',
           studentIds: <String>['pv-testchild1', 'pv-testchild2'],
           synthetic: true,

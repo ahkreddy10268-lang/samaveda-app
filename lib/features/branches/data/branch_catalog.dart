@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../../../core/content/pending.dart';
 import '../domain/branch.dart';
 
@@ -15,35 +17,52 @@ abstract final class BranchCatalog {
     Branch(
       id: 'gachibowli',
       name: 'Gachibowli',
-      shortAddress: Pending('Plot 42, Silicon Valley, Near DLF Cybercity'),
-      fullAddress: Pending(
-        'Plot 42, Silicon Valley, Near DLF Cybercity, Gachibowli, '
-        'Hyderabad - 500032',
+      shortAddress: Pending(
+        kReleaseMode ? '' : 'Plot 42, Silicon Valley, Near DLF Cybercity',
       ),
-      phone: Pending('+91 98480 22338'),
-      weekdayHours: Pending('Monday - Saturday: 9:00 AM - 8:00 PM'),
-      sundayNote: Pending('Sundays: Classical Sabha Performances Only'),
-      coursesOffered: Pending(<String>['vocal', 'violin', 'keyboard']),
+      fullAddress: Pending(
+        kReleaseMode
+            ? ''
+            : 'Plot 42, Silicon Valley, Near DLF Cybercity, Gachibowli, '
+                  'Hyderabad - 500032',
+      ),
+      weekdayHours: Pending(
+        kReleaseMode ? '' : 'Monday - Saturday: 9:00 AM - 8:00 PM',
+      ),
+      sundayNote: Pending(
+        kReleaseMode ? '' : 'Sundays: Classical Sabha Performances Only',
+      ),
+      coursesOffered: Pending(
+        kReleaseMode ? <String>[] : <String>['vocal', 'violin', 'keyboard'],
+      ),
     ),
     Branch(
       id: 'kondapur',
       name: 'Kondapur',
-      shortAddress: Pending('Level 3, Sanskriti Towers, Botanical Garden Road'),
+      shortAddress: Pending(
+        kReleaseMode ? '' : 'Level 3, Sanskriti Towers, Botanical Garden Road',
+      ),
     ),
     Branch(
       id: 'nallagandla',
       name: 'Nallagandla',
-      shortAddress: Pending('Sree Heights, Gulmohar Avenue, Nallagandla'),
+      shortAddress: Pending(
+        kReleaseMode ? '' : 'Sree Heights, Gulmohar Avenue, Nallagandla',
+      ),
     ),
     Branch(
       id: 'miyapur',
       name: 'Miyapur',
-      shortAddress: Pending('H.No 12-4, Madhav Nagar, Miyapur Cross Road'),
+      shortAddress: Pending(
+        kReleaseMode ? '' : 'H.No 12-4, Madhav Nagar, Miyapur Cross Road',
+      ),
     ),
     Branch(
       id: 'madinaguda',
       name: 'Madinaguda',
-      shortAddress: Pending('G-Block, Elite enclave, National Highway 65'),
+      shortAddress: Pending(
+        kReleaseMode ? '' : 'G-Block, Elite enclave, National Highway 65',
+      ),
     ),
   ];
 

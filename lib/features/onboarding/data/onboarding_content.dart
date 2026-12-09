@@ -56,8 +56,7 @@ abstract final class OnboardingContent {
       eyebrow: 'Join us',
       title: 'Begin Your Musical Journey',
       body:
-          'Join a prestigious community of passionate traditional learners and '
-          'world-class concert performers.',
+          'Learn Vocal, Violin or Keyboard at five branches across Hyderabad.',
       image: MediaRef(
         assetPath: 'assets/reference/onboarding_3.png',
         semanticLabel: '',

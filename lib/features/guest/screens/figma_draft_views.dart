@@ -488,46 +488,12 @@ class ContactDraft extends StatelessWidget {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme text = Theme.of(context).textTheme;
     final Color gold = AppTokens.of(context).link;
-    Widget card(IconData icon, String label, String value) => Container(
-      margin: const EdgeInsets.only(bottom: AppSpace.m),
-      padding: const EdgeInsets.all(AppSpace.l),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-      ),
-      child: Row(
-        children: <Widget>[
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-            ),
-            child: Icon(icon, size: 18, color: scheme.primary),
-          ),
-          const SizedBox(width: AppSpace.m),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                label.toUpperCase(),
-                style: text.labelSmall?.copyWith(color: gold),
-              ),
-              Text(value, style: text.titleSmall),
-            ],
-          ),
-        ],
-      ),
-    );
     return DraftContent(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           DraftPhoto(FigmaDrafts.contactEntrance, height: 130),
           const SizedBox(height: AppSpace.l),
-          card(Icons.call_outlined, 'Phone Support', FigmaDrafts.phone),
-          card(Icons.mail_outline, 'Email Address', FigmaDrafts.email),
           const SizedBox(height: AppSpace.s),
           Text('Our branches', style: text.titleLarge),
           const SizedBox(height: AppSpace.m),

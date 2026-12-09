@@ -298,7 +298,7 @@ void main() {
         screen(detailFor(gachibowli), policy: ContentPolicy.review),
       );
       expect(find.text(gachibowli.fullAddress!.value), findsOneWidget);
-      expect(find.text(gachibowli.phone!.value), findsOneWidget);
+      expect(gachibowli.phone, isNull); // made-up number removed (D96)
       expect(draftLabel, findsNothing); // D76: no badge
       // Only the Figma Maps pill names Google Maps; no Figma address claims.
       expect(find.textContaining('Google Maps'), findsOneWidget);

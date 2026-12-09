@@ -30,7 +30,6 @@ abstract final class FigmaDrafts {
   static List<(String, String)> get homeTrust => kReleaseMode
       ? const <(String, String)>[]
       : const <(String, String)>[
-          ('CERTIFIED CLASSICAL', 'Pedagogy'),
           ('FIVE PHYSICAL', 'Campuses'),
           ('VOCAL & STRING', 'Disciplines'),
         ];
@@ -94,6 +93,10 @@ abstract final class FigmaDrafts {
       : 'Experience intimate, unamplified musical recitals every second '
             'Saturday. Open for aspiring students and families to absorb '
             'traditional chamber music acoustics.';
+  static List<String> get homeJourneyNotes => kReleaseMode
+      ? const <String>[]
+      : const <String>['Zero Obligation', 'All Age Groups Welcome'];
+
   static String get homeJourneyBody => kReleaseMode
       ? ''
       : 'Step into an atmosphere of focused scholarship and deep resonance. '
@@ -239,8 +242,7 @@ abstract final class FigmaDrafts {
   // 07 — Contact (`12652:21834`). Addresses conflict with other frames.
   static MediaRef get contactEntrance =>
       kReleaseMode ? _none : _img('contact_entrance');
-  static String get phone => kReleaseMode ? '' : '+91 98480 22358';
-  static String get email => kReleaseMode ? '' : 'info@saamaveda.com';
+
   static List<(String, String)> get gurukuls => kReleaseMode
       ? const <(String, String)>[]
       : <(String, String)>[
@@ -290,11 +292,6 @@ abstract final class FigmaDrafts {
             'Under our traditional framework, you maintain the right to review, '
                 'update, or completely purge your student information files. '
                 'Simply contact the support desk for swift assistance.',
-          ),
-          (
-            'Contact Admissions',
-            'For privacy requests or curriculum feedback, write to: '
-                'admissions@saamaveda.edu',
           ),
         ];
 

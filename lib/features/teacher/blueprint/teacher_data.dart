@@ -412,7 +412,7 @@ class TeacherSample {
     '100% Attendance',
   ];
   final String parentName = 'Testparent Four (Mother)';
-  final String parentPhone = '+91 98402 12345';
+  final String parentPhone = '+91 98000 00107';
 
   final List<(String, String, String, List<String>)> journal =
       const <(String, String, String, List<String>)>[

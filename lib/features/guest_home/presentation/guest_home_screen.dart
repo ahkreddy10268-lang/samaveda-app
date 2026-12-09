@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/content/media_ref.dart';
 import '../../../core/content/pending.dart';
-import '../../../core/platform/external_links.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/brand_lockup.dart';
 import '../../../core/widgets/replaceable_image.dart';
@@ -1219,32 +1218,11 @@ class _BeginJourney extends StatelessWidget {
           ),
           if (draft) ...<Widget>[
             const SizedBox(height: AppSpace.m),
-            TextButton.icon(
-              onPressed: () => ExternalLinks.open(
-                context,
-                ExternalLinks.phone(FigmaDrafts.phone),
-                failure: "Couldn't open the phone app.",
-              ),
-              icon: const Icon(Icons.call_outlined, size: 18),
-              label: const Text('Call Admissions Desk'),
-              style: TextButton.styleFrom(
-                foregroundColor: scheme.primary,
-                backgroundColor: scheme.surfaceContainer,
-                minimumSize: const Size.fromHeight(48),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppSpace.m),
             Wrap(
               alignment: WrapAlignment.center,
               spacing: AppSpace.l,
               children: <Widget>[
-                for (final String t in const <String>[
-                  'Zero Obligation',
-                  'All Age Groups Welcome',
-                ])
+                for (final String t in FigmaDrafts.homeJourneyNotes)
                   // Inline icon so long labels wrap at large text sizes.
                   Text.rich(
                     TextSpan(

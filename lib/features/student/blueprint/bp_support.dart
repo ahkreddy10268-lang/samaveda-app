@@ -302,18 +302,6 @@ class ContactSupport extends StatelessWidget {
                 'Chat Now',
               ),
               (
-                LucideIcons.phone,
-                'Call Hotline',
-                '+91 40 1234 5678 • Mon-Sat 9-6',
-                'Call',
-              ),
-              (
-                LucideIcons.mail,
-                'Email Support',
-                'support@saamaveda.academy • 24hr response',
-                'Email',
-              ),
-              (
                 LucideIcons.mapPin,
                 'Visit Branch',
                 'Gachibowli Campus, Hyd',

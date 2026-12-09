@@ -24,6 +24,34 @@ void main() {
       isEmpty,
     );
   });
+
+  test('no unverified claims (D96)', () {
+    expect(
+      hits(
+        RegExp(
+          r'\b(award[- ]winning|world[- ]class|certified|prestigious|best in)\b',
+          caseSensitive: false,
+        ),
+      ),
+      isEmpty,
+    );
+  });
+
+  test('no made-up contacts: only seeded test formats (D96)', () {
+    // Seeded test numbers are 98000 0xxxx; test emails are @samaveda.test or
+    // @preview.test.
+    final RegExp phone = RegExp(r'(\+91[ -]?)?\b[6-9]\d{4}[ -]?\d{5}\b');
+    final RegExp email = RegExp(r'[\w.+-]+@[\w-]+(\.[\w-]+)+');
+    expect(
+      <String>[
+        for (final String h in hits(phone))
+          if (!RegExp(r'98000[ -]?0\d{4}').hasMatch(h)) h,
+        for (final String h in hits(email))
+          if (!RegExp(r'@(samaveda|preview)\.test\b').hasMatch(h)) h,
+      ],
+      isEmpty,
+    );
+  });
 }
 
 /// file:line → string literals on that line (single or double quoted).
