@@ -40,7 +40,7 @@ abstract final class SvType {
   static final TextStyle bodyBold = _mr(FontWeight.w600, 14, 22);
   static final TextStyle statNumber = _mr(FontWeight.w700, 22, 28, -0.3);
   static final TextStyle button = _mr(FontWeight.w700, 14, 20, 0.3);
-  static final TextStyle buttonSmall = _mr(FontWeight.w600, 12, 16);
+  static final TextStyle buttonSmall = _mr(FontWeight.w600, 12, 16, 0.2);
   static final TextStyle caption = _mr(FontWeight.w500, 12, 18, 0.2);
   static final TextStyle overline = _mr(FontWeight.w700, 11, 16, 1);
 

@@ -1,0 +1,417 @@
+{
+ "lib/core/preview/preview_mode.dart": {
+  "radius-number": 1,
+  "font-size": 1
+ },
+ "lib/core/sound/soloud_sound.dart": {
+  "duration-number": 5
+ },
+ "lib/core/sound/sound_port.dart": {
+  "duration-number": 2
+ },
+ "lib/core/theme/app_palette.dart": {
+  "color-literal": 23
+ },
+ "lib/core/theme/app_tokens.dart": {
+  "duration-number": 3,
+  "color-literal": 1,
+  "box-shadow": 1
+ },
+ "lib/core/theme/app_typography.dart": {
+  "text-style": 10,
+  "font-weight": 10,
+  "font-size": 10
+ },
+ "lib/core/widgets/app_bottom_nav.dart": {
+  "font-weight": 2
+ },
+ "lib/core/widgets/async_content.dart": {
+  "radius-number": 1
+ },
+ "lib/core/widgets/brand_button.dart": {
+  "material-button": 4
+ },
+ "lib/core/widgets/brand_page.dart": {
+  "material-button": 4
+ },
+ "lib/core/widgets/detail_page.dart": {
+  "material-button": 3
+ },
+ "lib/core/widgets/detail_scaffold.dart": {
+  "font-weight": 1
+ },
+ "lib/core/widgets/form_page.dart": {
+  "colors": 1
+ },
+ "lib/core/widgets/home_widgets.dart": {
+  "material-button": 4,
+  "font-weight": 5,
+  "colors": 4,
+  "radius-number": 1
+ },
+ "lib/core/widgets/nav_row.dart": {
+  "gap-number": 2
+ },
+ "lib/core/widgets/offline_banner.dart": {
+  "insets-number": 1,
+  "gap-number": 1
+ },
+ "lib/core/widgets/pending_feature_card.dart": {
+  "insets-number": 1,
+  "gap-number": 1
+ },
+ "lib/core/widgets/section_header.dart": {
+  "gap-number": 1
+ },
+ "lib/features/about/presentation/about_screen.dart": {
+  "font-size": 2
+ },
+ "lib/features/admin/presentation/admin_admissions.dart": {
+  "font-weight": 1,
+  "font-size": 1,
+  "material-button": 4
+ },
+ "lib/features/admin/presentation/admin_common.dart": {
+  "material-button": 4,
+  "insets-number": 1,
+  "font-weight": 2
+ },
+ "lib/features/admin/presentation/admin_fees.dart": {
+  "material-button": 4,
+  "font-weight": 2,
+  "text-style": 1
+ },
+ "lib/features/admin/presentation/admin_makeups.dart": {
+  "material-button": 2
+ },
+ "lib/features/admin/presentation/admin_people.dart": {
+  "gap-number": 1,
+  "text-style": 1,
+  "font-size": 1
+ },
+ "lib/features/admin/presentation/admin_shell.dart": {
+  "font-size": 3,
+  "font-weight": 3
+ },
+ "lib/features/admin/presentation/admin_staff.dart": {
+  "gap-number": 1,
+  "colors": 1,
+  "font-weight": 1,
+  "material-button": 2,
+  "text-style": 1,
+  "font-size": 1
+ },
+ "lib/features/booking/presentation/book_demo_screen.dart": {
+  "gap-number": 1
+ },
+ "lib/features/booking/presentation/booking_result_screen.dart": {
+  "material-button": 2,
+  "colors": 1
+ },
+ "lib/features/booking/presentation/booking_review_screen.dart": {
+  "material-button": 4
+ },
+ "lib/features/booking/presentation/whatsapp_sheet.dart": {
+  "color-literal": 1,
+  "colors": 2,
+  "font-weight": 1,
+  "material-button": 4
+ },
+ "lib/features/booking/presentation/widgets/booking_ui.dart": {
+  "font-weight": 1,
+  "font-size": 3,
+  "radius-number": 1
+ },
+ "lib/features/booking/presentation/your_request_screen.dart": {
+  "material-button": 4,
+  "colors": 1
+ },
+ "lib/features/branches/presentation/branch_detail_screen.dart": {
+  "material-button": 5,
+  "color-literal": 1,
+  "colors": 1
+ },
+ "lib/features/branches/presentation/branches_screen.dart": {
+  "radius-number": 1,
+  "font-size": 1,
+  "font-weight": 1
+ },
+ "lib/features/community/presentation/community_screen.dart": {
+  "material-button": 2,
+  "radius-number": 1,
+  "font-size": 2,
+  "font-weight": 1
+ },
+ "lib/features/courses/presentation/course_detail_screen.dart": {
+  "font-size": 2,
+  "font-weight": 1
+ },
+ "lib/features/courses/presentation/courses_screen.dart": {
+  "radius-number": 3,
+  "font-size": 3,
+  "colors": 3,
+  "font-weight": 2,
+  "gap-number": 2,
+  "text-style": 1,
+  "material-button": 2
+ },
+ "lib/features/discover/discover_routes.dart": {
+  "insets-number": 1
+ },
+ "lib/features/entry/entry_widgets.dart": {
+  "insets-number": 1
+ },
+ "lib/features/entry/sign_in_screens.dart": {
+  "insets-number": 1
+ },
+ "lib/features/entry/test_sign_in_screen.dart": {
+  "duration-number": 1
+ },
+ "lib/features/entry/welcome_screens.dart": {
+  "insets-number": 1
+ },
+ "lib/features/events/events_screens.dart": {
+  "insets-number": 4,
+  "gap-number": 30,
+  "material-button": 2
+ },
+ "lib/features/events/presentation/widgets/event_card.dart": {
+  "radius-number": 1,
+  "gap-number": 1,
+  "font-size": 3
+ },
+ "lib/features/family/child_absence.dart": {
+  "gap-number": 16,
+  "insets-number": 2
+ },
+ "lib/features/family/child_growth.dart": {
+  "gap-number": 6
+ },
+ "lib/features/family/child_practice.dart": {
+  "gap-number": 8,
+  "insets-number": 1
+ },
+ "lib/features/family/child_schedule.dart": {
+  "gap-number": 5,
+  "insets-number": 1,
+  "radius-number": 1
+ },
+ "lib/features/family/family_fees.dart": {
+  "gap-number": 6,
+  "insets-number": 1
+ },
+ "lib/features/guardian/blueprint/pp_child.dart": {
+  "material-button": 3,
+  "gap-number": 31,
+  "insets-number": 2,
+  "color-literal": 2,
+  "font-weight": 1,
+  "radius-number": 2
+ },
+ "lib/features/guardian/blueprint/pp_comms.dart": {
+  "gap-number": 15,
+  "color-literal": 2,
+  "insets-number": 2,
+  "radius-number": 2,
+  "material-button": 2
+ },
+ "lib/features/guardian/blueprint/pp_home.dart": {
+  "gap-number": 31,
+  "insets-number": 9,
+  "font-weight": 1,
+  "color-literal": 5,
+  "radius-number": 4
+ },
+ "lib/features/guardian/blueprint/pp_learning.dart": {
+  "color-literal": 1,
+  "font-weight": 1,
+  "gap-number": 33,
+  "insets-number": 4,
+  "radius-number": 1
+ },
+ "lib/features/guardian/blueprint/pp_schedule.dart": {
+  "color-literal": 4,
+  "insets-number": 3,
+  "radius-number": 1,
+  "gap-number": 23,
+  "material-button": 3
+ },
+ "lib/features/guardian/blueprint/pp_shell.dart": {
+  "insets-number": 10,
+  "radius-number": 8,
+  "color-literal": 2,
+  "gap-number": 11,
+  "material-button": 2
+ },
+ "lib/features/guardian/presentation/guardian_widgets.dart": {
+  "font-size": 1
+ },
+ "lib/features/guardian/presentation/parent_tabs.dart": {
+  "font-size": 1
+ },
+ "lib/features/guest/screens/figma_draft_views.dart": {
+  "gap-number": 1,
+  "insets-number": 1
+ },
+ "lib/features/guest/screens/guest_info_screens.dart": {
+  "font-size": 1,
+  "material-button": 6,
+  "colors": 1,
+  "radius-number": 1
+ },
+ "lib/features/guest/screens/locked_feature_screen.dart": {
+  "font-size": 1,
+  "material-button": 2
+ },
+ "lib/features/guest/screens/my_journey_screen.dart": {
+  "font-size": 2,
+  "material-button": 4
+ },
+ "lib/features/guest_home/presentation/guest_home_screen.dart": {
+  "material-button": 14,
+  "colors": 9,
+  "font-size": 6,
+  "font-weight": 2,
+  "insets-number": 4,
+  "radius-number": 3
+ },
+ "lib/features/identity/presentation/sign_in_screens.dart": {
+  "material-button": 6,
+  "colors": 1
+ },
+ "lib/features/messages/messages.dart": {
+  "insets-number": 5,
+  "gap-number": 10,
+  "radius-number": 1
+ },
+ "lib/features/messages/role_messages.dart": {
+  "gap-number": 5,
+  "insets-number": 1
+ },
+ "lib/features/onboarding/presentation/onboarding_screen.dart": {
+  "font-size": 1,
+  "material-button": 4,
+  "font-weight": 2,
+  "radius-number": 1
+ },
+ "lib/features/onboarding/presentation/splash_screen.dart": {
+  "duration-number": 2,
+  "radius-number": 2,
+  "box-shadow": 1,
+  "font-size": 1,
+  "insets-number": 1
+ },
+ "lib/features/sound/sound_screens.dart": {
+  "duration-number": 2,
+  "insets-number": 1,
+  "radius-number": 1
+ },
+ "lib/features/student/blueprint/bp_attendance.dart": {
+  "gap-number": 65,
+  "insets-number": 11,
+  "radius-number": 13,
+  "colors": 1,
+  "material-button": 2,
+  "text-style": 1,
+  "font-weight": 1
+ },
+ "lib/features/student/blueprint/bp_certificates.dart": {
+  "gap-number": 34,
+  "insets-number": 4,
+  "radius-number": 4,
+  "colors": 1,
+  "material-button": 1
+ },
+ "lib/features/student/blueprint/bp_downloads.dart": {
+  "gap-number": 22,
+  "radius-number": 3,
+  "duration-number": 1,
+  "material-button": 2,
+  "insets-number": 1,
+  "colors": 1
+ },
+ "lib/features/student/blueprint/bp_fees.dart": {
+  "insets-number": 1,
+  "radius-number": 1,
+  "gap-number": 25,
+  "material-button": 3
+ },
+ "lib/features/student/blueprint/bp_home.dart": {
+  "insets-number": 7,
+  "gap-number": 24,
+  "radius-number": 1,
+  "material-button": 3
+ },
+ "lib/features/student/blueprint/bp_kit.dart": {
+  "color-literal": 11,
+  "text-style": 2,
+  "font-weight": 5,
+  "font-size": 2,
+  "insets-number": 14,
+  "gap-number": 31,
+  "material-button": 4,
+  "radius-number": 8,
+  "raw-toggle": 1,
+  "colors": 2
+ },
+ "lib/features/student/blueprint/bp_membership.dart": {
+  "radius-number": 3,
+  "insets-number": 3,
+  "gap-number": 31
+ },
+ "lib/features/student/blueprint/bp_notifications.dart": {
+  "gap-number": 6,
+  "insets-number": 1,
+  "radius-number": 1
+ },
+ "lib/features/student/blueprint/bp_payment.dart": {
+  "gap-number": 9,
+  "radius-number": 1,
+  "material-button": 1,
+  "duration-number": 1
+ },
+ "lib/features/student/blueprint/bp_profile.dart": {
+  "gap-number": 9,
+  "material-button": 2,
+  "insets-number": 1
+ },
+ "lib/features/student/blueprint/bp_settings.dart": {
+  "gap-number": 15,
+  "material-button": 11,
+  "insets-number": 2,
+  "radius-number": 2
+ },
+ "lib/features/student/blueprint/bp_states.dart": {
+  "insets-number": 1,
+  "gap-number": 3
+ },
+ "lib/features/student/blueprint/bp_support.dart": {
+  "gap-number": 32,
+  "insets-number": 6,
+  "radius-number": 5,
+  "material-button": 3
+ },
+ "lib/features/student/blueprint/bp_tabs.dart": {
+  "gap-number": 17,
+  "insets-number": 3,
+  "radius-number": 2
+ },
+ "lib/features/teacher/blueprint/tp_classes.dart": {
+  "gap-number": 26,
+  "material-button": 1
+ },
+ "lib/features/teacher/blueprint/tp_kit.dart": {
+  "insets-number": 7,
+  "gap-number": 4,
+  "radius-number": 2
+ },
+ "lib/features/teacher/blueprint/tp_more.dart": {
+  "gap-number": 4
+ },
+ "lib/features/teacher/blueprint/tp_screens.dart": {
+  "gap-number": 114,
+  "font-weight": 1,
+  "radius-number": 9,
+  "insets-number": 13
+ }
+}

@@ -88,7 +88,7 @@ class SvColors extends ThemeExtension<SvColors> {
   );
 
   /// Scrim layer opacity behind sheets and dialogs.
-  static const double scrimOpacity = 0.5;
+  static const double scrimOpacity = 0.6; // Figma opacity/scrim
 
   final Color primary;
   final Color accent;
@@ -182,4 +182,15 @@ class SvColors extends ThemeExtension<SvColors> {
       for (int i = 0; i < a.length; i++) Color.lerp(a[i], b[i], t)!,
     ]);
   }
+}
+
+/// Figma effect styles "Saamaveda/Card Shadow" and "Saamaveda/Elevated
+/// Shadow": black at 6 % and 10 %, no spread.
+abstract final class SvShadow {
+  static const List<BoxShadow> card = <BoxShadow>[
+    BoxShadow(color: Color(0x0F000000), offset: Offset(0, 2), blurRadius: 8),
+  ];
+  static const List<BoxShadow> elevated = <BoxShadow>[
+    BoxShadow(color: Color(0x1A000000), offset: Offset(0, 4), blurRadius: 16),
+  ];
 }
