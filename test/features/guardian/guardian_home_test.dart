@@ -173,14 +173,12 @@ void main() {
     await tester.pumpAndSettle();
 
     await tab(tester, 'Hub');
-    expect(find.text('No Messages'), findsOneWidget);
-    await tester.tap(find.text('Message Teacher'));
-    await tester.pumpAndSettle();
-    await expectUnavailable(tester);
+    expect(find.text('The Hub opens soon'), findsOneWidget);
+    expect(find.text('Message Teacher'), findsNothing);
     // Public Discover content stays reachable from the Hub.
-    await tester.tap(find.text('View Announcements'));
+    await tester.tap(find.text('Open Discover'));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Back'), findsWidgets);
+    expect(find.text('The Hub opens soon'), findsNothing);
   });
 
   testWidgets('client also drops a record not linked to this guardian', (

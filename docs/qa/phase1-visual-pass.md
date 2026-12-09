@@ -60,3 +60,16 @@ Compared against the canonical frames Home 12740:1542, Learning 12740:1647, Prac
 | Growth | "How it works" set in sans; Figma uses the serif card title | Minor | Fixed. The icons sit in maroon circles, where Figma uses bare glyphs; kept for contrast. |
 
 `SvNavRow` gains `iconData` and `trailing`, so Bp menu rows can use it.
+
+## Parent (batch 3)
+
+Compared against P01 Family 12704:1808, P05 Hub 12704:2050, P06 Discover 12704:2102 and P07 Account 12704:2211.
+
+| Tab | Gap | Severity | Outcome |
+|---|---|---|---|
+| Family | Child names and initials in sans; Figma uses the serif card title | Minor | Fixed (SvType.cardTitle). The preview course lines say "Carnatic Vocal — Foundation"; Figma says "Vocal". This is debug preview data only. |
+| Hub (real family) | "Academy Messages" with "No Messages" and a "Message Teacher" button that only led to "unavailable" | Major | Fixed to P05: "Family Engagement Hub", subtitle, "The Hub opens soon" card, "Open Discover" switches tab. Notifications stay in Account. The debug sample hub is unchanged (release builds strip it). |
+| Discover | Extra "Our teachers" row; About title truncated | Minor | Fixed: row removed (matches P06 and Guest D98); "About SaMaVeDa Music Academy". The Discover tab is shared by every role. |
+| Account | Identity card with an icon and a sans title; branch subtitle | Minor | Fixed: serif title, no icon; "Find the branch your child attends". |
+| Account | Extra "Help and support", "Events" and "Waiting list" rows (D90) | Minor | Kept: they are live features with no Figma frame yet. **Figma update needed.** |
+| Account | Phone shown unformatted (+919800000101), where Figma groups it as +91 98000 00101 | Minor | Kept. This is a formatting helper for batch 5 (copy). |

@@ -1,6 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../discover/discover_routes.dart';
 import '../../student/blueprint/bp_kit.dart';
 import '../../teacher/blueprint/tp_kit.dart';
@@ -64,32 +66,28 @@ class _AcademyMessagesState extends State<AcademyMessages> {
       children: <Widget>[
         Semantics(
           header: true,
-          child: Text('Academy Messages', style: Bp.serif(32)),
+          child: Text(
+            s == null ? 'Family Engagement Hub' : 'Academy Messages',
+            style: Bp.serif(32),
+          ),
         ),
-        const SizedBox(height: 16),
+        if (s == null)
+          Text(
+            'Messages and updates between your family and the academy',
+            style: Bp.sans(14, color: Bp.muted),
+          ),
+        const SizedBox(height: SvSpace.s16),
+        // Figma P05 (12704:2050): until messaging opens, one empty card that
+        // points to Discover. Notifications stay reachable from Account.
         if (s == null) ...<Widget>[
           TpEmpty(
-            icon: LucideIcons.messageCircle,
-            title: 'No Messages',
+            icon: LucideIcons.messageSquare,
+            title: 'The Hub opens soon',
             message:
-                "You have no messages yet. Start a conversation with your "
-                "child's teacher.",
-            primary: 'Message Teacher',
-            onPrimary: () =>
-                ppUnavailable(context, 'Messaging a teacher', _messagingReason),
-          ),
-          const SizedBox(height: 16),
-          PpTile(
-            title: 'View Announcements',
-            body: 'Public news and recitals from the academy',
-            fill: Bp.sand,
-            onTap: () => DiscoverRoutes.community(context),
-          ),
-          PpTile(
-            title: 'Notifications',
-            body: 'Alerts about your child',
-            fill: Bp.sand,
-            onTap: () => ppOpen(context, const ParentNotifications()),
+                'Messages from your child’s teacher and class updates will '
+                'appear here. Until then, academy news is in Discover.',
+            primary: 'Open Discover',
+            onPrimary: () => scope.selectTab(ParentShell.discover),
           ),
         ] else
           ..._sample(context, s),
@@ -200,7 +198,7 @@ class _AcademyMessagesState extends State<AcademyMessages> {
                 t,
                 style: Bp.sans(14, weight: Bp.bold, color: Bp.maroon),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: SvSpace.s4),
               Text(b, style: Bp.sans(12, color: Bp.muted)),
             ],
           ),
@@ -300,12 +298,12 @@ class _MessageDetailState extends State<MessageDetail> {
   Widget _bubble(String text, bool mine, String time) => Align(
     alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
     child: Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: SvSpace.s12),
       constraints: const BoxConstraints(maxWidth: 300),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: mine ? Bp.maroon : Bp.sand,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(SvRadius.xl),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -356,13 +354,13 @@ class _MessageDetailState extends State<MessageDetail> {
                 filled: true,
                 fillColor: Bp.sand,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(SvRadius.x2l),
                   borderSide: BorderSide.none,
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: SvSpace.s8),
           IconButton.filled(
             tooltip: 'Send',
             onPressed: _send,
@@ -375,7 +373,7 @@ class _MessageDetailState extends State<MessageDetail> {
         Row(
           children: <Widget>[
             BpAvatar(size: 44, asset: s?.teacherAvatar, name: 'Teacher'),
-            const SizedBox(width: 12),
+            const SizedBox(width: SvSpace.s12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -390,7 +388,7 @@ class _MessageDetailState extends State<MessageDetail> {
             ),
           ],
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: SvSpace.s20),
         if (s != null)
           for (int i = 0; i < s.thread.length; i++) ...<Widget>[
             _bubble(s.thread[i].$1, s.thread[i].$2, s.thread[i].$3),
@@ -541,7 +539,7 @@ class NotificationDetail extends StatelessWidget {
           subtitle: time,
           size: 28,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         Text(
           attendance
               ? '$body\n\nIf this is incorrect, please contact the teacher '
@@ -553,7 +551,7 @@ class NotificationDetail extends StatelessWidget {
           PpCard(
             children: <Widget>[
               const TpEyebrow('RELATED DETAILS'),
-              const SizedBox(height: 8),
+              const SizedBox(height: SvSpace.s8),
               for (final (String k, String v) in s.alertDetail) PpRow(k, v),
             ],
           ),

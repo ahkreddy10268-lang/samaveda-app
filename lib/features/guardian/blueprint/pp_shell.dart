@@ -204,7 +204,7 @@ class PpCaps extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(top: top, bottom: 12),
+    padding: EdgeInsets.only(top: top, bottom: SvSpace.s12),
     child: Semantics(header: true, child: TpEyebrow(text)),
   );
 }
@@ -233,9 +233,9 @@ class PpQuickGrid extends StatelessWidget {
                 excludeSemantics: true,
                 child: Material(
                   color: Bp.sand,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(SvRadius.xl),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(SvRadius.xl),
                     onTap: onTap,
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: 86),
@@ -257,7 +257,7 @@ class PpQuickGrid extends StatelessWidget {
                               ),
                               child: Icon(icon, size: 16, color: Bp.maroon),
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: SvSpace.s8),
                             Text(
                               label,
                               textAlign: TextAlign.center,
@@ -366,7 +366,7 @@ class PpCard extends StatelessWidget {
     final String? t = title;
     final Widget? tr = trailing;
     return Padding(
-      padding: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.only(top: SvSpace.s16),
       child: Material(
         color: fill,
         borderRadius: BorderRadius.circular(20),
@@ -374,13 +374,13 @@ class PpCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(SvSpace.s16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 if (t != null)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.only(bottom: SvSpace.s12),
                     child: Row(
                       children: <Widget>[
                         Expanded(
@@ -391,7 +391,7 @@ class PpCard extends StatelessWidget {
                         ),
                         // Shrinks and wraps at large text sizes.
                         if (tr != null) ...<Widget>[
-                          const SizedBox(width: 8),
+                          const SizedBox(width: SvSpace.s8),
                           Flexible(child: tr),
                         ],
                       ],
@@ -423,7 +423,7 @@ class PpRow extends StatelessWidget {
         Expanded(
           child: Text(label, style: Bp.sans(12, color: Bp.muted)),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: SvSpace.s12),
         Expanded(
           flex: 2,
           child: Text(
@@ -451,7 +451,7 @@ class PpLink extends StatelessWidget {
       onPressed: onTap,
       style: TextButton.styleFrom(
         minimumSize: const Size(48, 40),
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.symmetric(horizontal: SvSpace.s4),
       ),
       child: Text(
         label,
@@ -501,7 +501,10 @@ class PpTile extends StatelessWidget {
               padding: const EdgeInsets.all(14),
               child: Row(
                 children: <Widget>[
-                  if (l != null) ...<Widget>[l, const SizedBox(width: 12)],
+                  if (l != null) ...<Widget>[
+                    l,
+                    const SizedBox(width: SvSpace.s12),
+                  ],
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -526,7 +529,10 @@ class PpTile extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (m != null) ...<Widget>[const SizedBox(width: 8), m],
+                  if (m != null) ...<Widget>[
+                    const SizedBox(width: SvSpace.s8),
+                    m,
+                  ],
                   if (onTap != null && m == null)
                     const Icon(
                       LucideIcons.chevronRight,
@@ -556,7 +562,7 @@ class PpDate extends StatelessWidget {
     height: 52,
     decoration: BoxDecoration(
       color: Bp.maroon,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(SvRadius.lg),
     ),
     alignment: Alignment.center,
     child: Column(
@@ -604,13 +610,13 @@ class PpBars extends StatelessWidget {
           for (int i = 0; i < values.length; i++)
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
+                padding: const EdgeInsets.symmetric(horizontal: SvSpace.s4),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     if (t != null && t[i].isNotEmpty)
                       Text(t[i], style: Bp.sans(9, weight: Bp.bold)),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: SvSpace.s4),
                     Container(
                       height: values[i] <= 0
                           ? 10
@@ -621,7 +627,7 @@ class PpBars extends StatelessWidget {
                             : i == highlight
                             ? Bp.gold
                             : Bp.maroon,
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(SvRadius.sm),
                       ),
                     ),
                     const SizedBox(height: 6),

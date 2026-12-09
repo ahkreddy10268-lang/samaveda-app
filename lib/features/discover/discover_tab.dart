@@ -44,12 +44,6 @@ class DiscoverTab extends StatelessWidget {
       onTap: () => DiscoverRoutes.courses(context),
     ),
     NavRow(
-      icon: Icons.school_outlined,
-      title: 'Our teachers',
-      subtitle: 'The teachers of Vocal, Violin and Keyboard',
-      onTap: () => DiscoverRoutes.faculty(context),
-    ),
-    NavRow(
       icon: Icons.location_on_outlined,
       title: 'Our branches',
       subtitle: 'Five branches across Hyderabad',
@@ -57,7 +51,7 @@ class DiscoverTab extends StatelessWidget {
     ),
     NavRow(
       icon: Icons.auto_stories_outlined,
-      title: 'About SaMaVeDa',
+      title: 'About SaMaVeDa Music Academy',
       onTap: () => DiscoverRoutes.about(context),
     ),
   ];

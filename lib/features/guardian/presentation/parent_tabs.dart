@@ -107,7 +107,9 @@ class _ChildCard extends StatelessWidget {
                       children: <Widget>[
                         Text(
                           child.name,
-                          style: text.titleMedium?.copyWith(fontSize: 20),
+                          style: SvType.cardTitle.copyWith(
+                            color: SvColors.of(context).primary,
+                          ),
                         ),
                         const SizedBox(height: SvSpace.s4),
                         Text(

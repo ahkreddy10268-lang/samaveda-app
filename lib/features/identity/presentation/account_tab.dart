@@ -47,7 +47,6 @@ class AccountTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final TextTheme text = Theme.of(context).textTheme;
     final String? label = session.label;
     return BrandPage(
       title: title,
@@ -59,25 +58,23 @@ class AccountTab extends StatelessWidget {
             color: scheme.surfaceContainer,
             borderRadius: BorderRadius.circular(SvRadius.xl),
           ),
-          child: Row(
+          // Figma P07: serif role title, no icon.
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Icon(Icons.verified_user_outlined, color: scheme.secondary),
-              const SizedBox(width: SvSpace.s12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(roleLabel, style: text.titleMedium),
-                    if (label != null)
-                      Text(
-                        label,
-                        style: text.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                  ],
+              Text(
+                roleLabel,
+                style: SvType.cardTitle.copyWith(
+                  color: SvColors.of(context).primary,
                 ),
               ),
+              if (label != null)
+                Text(
+                  label,
+                  style: SvType.support.copyWith(
+                    color: SvColors.of(context).textSecondaryAa,
+                  ),
+                ),
             ],
           ),
         ),
@@ -99,7 +96,7 @@ class AccountTab extends StatelessWidget {
         NavRow(
           icon: Icons.storefront_outlined,
           title: 'Visit a branch',
-          subtitle: 'Find your nearest SaMaVeDa branch',
+          subtitle: 'Find the branch your child attends',
           onTap: () => DiscoverRoutes.branches(context),
         ),
         const SizedBox(height: SvSpace.s24),

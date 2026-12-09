@@ -138,7 +138,8 @@ void main() {
       parentTabs,
     );
     // Four canonical tab roots (D85); the archived Dashboard had more.
-    expect(n, greaterThan(30));
+    // Discover dropped "Our teachers" with P06 (batch 3).
+    expect(n, greaterThanOrEqualTo(30));
   });
 
   testWidgets('Admin: every control on every tab works', (tester) async {

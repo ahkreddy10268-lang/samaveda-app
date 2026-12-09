@@ -154,9 +154,6 @@
   "text-style": 1,
   "material-button": 2
  },
- "lib/features/discover/discover_routes.dart": {
-  "insets-number": 1
- },
  "lib/features/entry/sign_in_screens.dart": {
   "insets-number": 1
  },
@@ -198,51 +195,45 @@
  },
  "lib/features/guardian/blueprint/pp_child.dart": {
   "material-button": 3,
-  "gap-number": 31,
-  "insets-number": 2,
+  "gap-number": 15,
   "color-literal": 2,
   "font-weight": 1,
+  "insets-number": 1,
   "radius-number": 2
  },
  "lib/features/guardian/blueprint/pp_comms.dart": {
-  "gap-number": 15,
+  "gap-number": 7,
   "color-literal": 2,
-  "insets-number": 2,
-  "radius-number": 2,
+  "insets-number": 1,
   "material-button": 2
  },
  "lib/features/guardian/blueprint/pp_home.dart": {
-  "gap-number": 31,
-  "insets-number": 9,
+  "gap-number": 13,
+  "insets-number": 3,
   "font-weight": 1,
   "color-literal": 5,
-  "radius-number": 4
+  "radius-number": 3
  },
  "lib/features/guardian/blueprint/pp_learning.dart": {
   "color-literal": 1,
   "font-weight": 1,
-  "gap-number": 33,
-  "insets-number": 4,
-  "radius-number": 1
+  "gap-number": 14,
+  "insets-number": 2
  },
  "lib/features/guardian/blueprint/pp_schedule.dart": {
   "color-literal": 4,
-  "insets-number": 3,
-  "radius-number": 1,
-  "gap-number": 23,
-  "material-button": 3
+  "gap-number": 8,
+  "material-button": 3,
+  "insets-number": 1
  },
  "lib/features/guardian/blueprint/pp_shell.dart": {
-  "insets-number": 10,
-  "radius-number": 8,
   "color-literal": 2,
-  "gap-number": 11,
+  "gap-number": 5,
+  "insets-number": 4,
+  "radius-number": 4,
   "material-button": 2
  },
  "lib/features/guardian/presentation/guardian_widgets.dart": {
-  "font-size": 1
- },
- "lib/features/guardian/presentation/parent_tabs.dart": {
   "font-size": 1
  },
  "lib/features/guest/screens/figma_draft_views.dart": {
