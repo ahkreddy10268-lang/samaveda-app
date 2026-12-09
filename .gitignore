@@ -48,3 +48,17 @@ node_modules/
 *-debug.log
 firebase-export-*/
 docs/TEST_ACCOUNTS.pdf
+
+# Platform build output (android/app/build, android/build, ios/build)
+**/build/
+
+# Firebase emulator data exports
+emulator-data/
+**/emulator-data/
+
+# Secrets and signing
+.env
+.env.*
+*.keystore
+*.jks
+key.properties
