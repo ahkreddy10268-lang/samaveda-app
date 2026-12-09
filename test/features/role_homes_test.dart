@@ -51,7 +51,12 @@ void main() {
       ]) {
         expect(find.text(tab), findsWidgets);
       }
-      for (final Pattern p in <Pattern>['₹', 'Testchild Five', 'Your Vocal teacher', '92%']) {
+      for (final Pattern p in <Pattern>[
+        '₹',
+        'Testchild Five',
+        'Your Vocal teacher',
+        '92%',
+      ]) {
         expect(
           find.byWidgetPredicate(
             (Widget w) => w is Text && (w.data ?? '').contains(p),
@@ -233,7 +238,9 @@ void main() {
       await tester.pumpAndSettle(const Duration(milliseconds: 300));
       expect(find.text('Active Attendance'), findsOneWidget);
       // Testchild Three is absent in the frame; mark her present, then select all.
-      await tester.tap(find.bySemanticsLabel(RegExp('^Testchild Nine, absent')));
+      await tester.tap(
+        find.bySemanticsLabel(RegExp('^Testchild Nine, absent')),
+      );
       await tester.pump();
       expect(
         find.bySemanticsLabel(RegExp('^Testchild Nine, present')),

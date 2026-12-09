@@ -321,7 +321,7 @@ class _DownloadsOverviewState extends State<DownloadsOverview> {
         ('File Type', <String>['All', 'Course', 'Notes', 'Audio']),
         (
           'Course',
-          <String>['All', 'Carnatic Vocal', 'Mridangam', 'Music Theory'],
+          <String>['All', 'Carnatic Vocal', 'Keyboard', 'Music Theory'],
         ),
         (
           'Instructor',

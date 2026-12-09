@@ -378,7 +378,7 @@ class AttendanceData {
       SessionRecord(
         month: 'Jul',
         day: '17',
-        course: 'Mridangam Practice',
+        course: 'Keyboard Practice',
         time: '02:00 PM – 03:30 PM',
         status: 'Late',
       ),
@@ -431,7 +431,7 @@ class AttendanceData {
     ],
     courses: <(String, int)>[
       ('Carnatic Vocal — Grade 3', 94),
-      ('Mridangam Practice', 88),
+      ('Keyboard Practice', 88),
       ('Music Theory Basics', 91),
     ],
     analyticsTip:
@@ -461,7 +461,7 @@ class AttendanceData {
     ],
     classesThisWeek: <(String, String)>[
       ('10:00 AM — Carnatic Vocal', 'Mon'),
-      ('11:30 AM — Mridangam Practice', 'Wed'),
+      ('11:30 AM — Keyboard Practice', 'Wed'),
       ('09:00 AM — Music Theory', 'Fri'),
     ],
   );

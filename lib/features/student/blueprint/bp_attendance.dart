@@ -1038,7 +1038,7 @@ class _AttendanceHistoryState extends State<AttendanceHistory> {
       ),
       for (final String c in const <String>[
         'Carnatic Vocal — Grade 3',
-        'Mridangam Practice',
+        'Keyboard Practice',
         'Music Theory Basics',
       ])
         CheckboxListTile(

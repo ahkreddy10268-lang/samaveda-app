@@ -147,9 +147,9 @@ abstract final class FigmaDrafts {
             ),
           ),
           DraftGuru(
-            name: 'Mridangam teacher 1 (MT-01)',
-            role: 'Mridangam Percussionist',
-            shortRole: 'Mridangam Percussionist',
+            name: 'Keyboard teacher 1 (KT-01)',
+            role: 'Keyboard Teacher',
+            shortRole: 'Keyboard Teacher',
             years: '20+ Years Experience',
             photo: _img('faculty_vignesh'),
           ),
@@ -210,10 +210,10 @@ abstract final class FigmaDrafts {
       ? const <(String, String, String)>[]
       : <(String, String, String)>[
           (
-            '"Learning the intricate gamakas on the Veena seemed daunting, but '
+            '"Learning the intricate gamakas on the Violin seemed daunting, but '
                 'the structured syllabus here makes it natural and divine."',
             'Testchild Nineteen',
-            'Veena • 1 Year',
+            'Violin • 1 Year',
           ),
           (
             '"The focus on voice culture and rigorous Sruti alignment has '
