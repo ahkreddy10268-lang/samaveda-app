@@ -49,6 +49,31 @@ Future<void> tapText(WidgetTester t, String text) async {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
 
+  testWidgets('D99: a signed-in account still lands on Login when the app '
+      'opens', (t) async {
+    setViewport(t, logical: const Size(412, 915));
+    final PreviewIdentityService backend = PreviewIdentityService(
+      initialRole: AppRole.teacher,
+      startSignedIn: true,
+    );
+    final SharedSessionService shared = SharedSessionService(backend);
+    await t.pumpWidget(
+      app(
+        SessionGate(
+          service: shared,
+          repository: const PreviewAcademyRepository(),
+          guest: const Text('GUEST APP'),
+          signOutOnOpen: true,
+          welcome: (VoidCallback onGuest) =>
+              EntryNavigator(service: shared, onGuest: onGuest),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.byType(WelcomeScreen), findsOneWidget);
+    expect(find.byType(TeacherHome), findsNothing);
+  });
+
   testWidgets('phone sign-in reaches the backend role home', (t) async {
     await open(t, AppRole.guardian);
     expect(find.byType(WelcomeScreen), findsOneWidget);

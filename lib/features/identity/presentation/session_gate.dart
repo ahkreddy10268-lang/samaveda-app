@@ -48,7 +48,12 @@ class SessionGate extends StatefulWidget {
     this.family,
     this.messages,
     this.welcome,
+    this.signOutOnOpen = false,
   });
+
+  /// D99: every app open goes Splash → intro → Login, even for an account
+  /// that was signed in last time, so the saved session is ended first.
+  final bool signOutOnOpen;
 
   final IdentityService service;
   final Widget guest;
@@ -113,6 +118,10 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
   Session _session = const SessionLoading();
   late bool _showWelcome = widget.welcome != null;
 
+  /// True until the open-time sign-out finishes; restored sessions are
+  /// ignored meanwhile so no Home flashes before Login.
+  late bool _opening = widget.signOutOnOpen;
+
   /// The account whose pages may be open; cleared when access ends.
   String? _activeUid;
 
@@ -124,6 +133,12 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
       EventsScope.active ??= FirestoreEventsRepository();
     }
     _sub = widget.service.sessions().listen(_show);
+    if (_opening) {
+      widget.service.signOut().whenComplete(() {
+        _opening = false;
+        _show(const SignedOut());
+      });
+    }
   }
 
   @override
@@ -142,6 +157,7 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
 
   void _show(Session s) {
     if (!mounted) return;
+    if (_opening && s is! SessionLoading) return;
     if (s is SessionLoading) return setState(() => _session = s);
     final String? uid = s is ActiveSession ? s.uid : null;
     // Signed out, disabled, expired or another account: close every page

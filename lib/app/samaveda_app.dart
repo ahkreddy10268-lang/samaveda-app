@@ -22,8 +22,8 @@ import '../features/onboarding/data/onboarding_store.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/onboarding/presentation/splash_screen.dart';
 
-/// Every app open (D77): Splash → the signed-in role's Home, or, when
-/// signed out, Onboarding 1–3 → Login (role chooser with Guest) → Home.
+/// Every app open (D99, replaces D77): Splash → Onboarding 1–3 → Login (role
+/// chooser with Guest) → the role's Home, even if signed in last time.
 class SaMaVeDaApp extends StatelessWidget {
   const SaMaVeDaApp({
     super.key,
@@ -83,6 +83,10 @@ Widget appRoot({bool entry = false}) {
       service: shared,
       repository: repository,
       guest: const GuestTabs(),
+      // D99: Login on every open. PREVIEW_ROLE (debug preview only) keeps
+      // its signed-in start as a developer shortcut.
+      signOutOnOpen:
+          entry && const String.fromEnvironment('PREVIEW_ROLE').isEmpty,
       // Signed out: Figma section 01 Welcome (D83).
       welcome: entry
           ? (VoidCallback onGuest) =>
