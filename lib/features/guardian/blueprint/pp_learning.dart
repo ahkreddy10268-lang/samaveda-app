@@ -1,6 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../student/blueprint/bp_kit.dart';
 import '../../teacher/blueprint/tp_kit.dart';
 import 'parent_data.dart';
@@ -80,6 +82,7 @@ class _LearningProgressState extends State<LearningProgress> {
     final ParentSample? s = scope.sample;
     final ParentChild? child = scope.current;
     return TpPage(
+      back: true, // opened from the child profile (D85)
       children: <Widget>[
         Semantics(
           header: true,
@@ -110,7 +113,7 @@ class _LearningProgressState extends State<LearningProgress> {
     ParentSample s,
     ParentChild child,
   ) => <Widget>[
-    const SizedBox(height: 16),
+    const SizedBox(height: SvSpace.s16),
     BpChips(
       labels: const <String>['Weekly', 'Monthly', 'Quarterly', 'All Time'],
       selected: _period,
@@ -133,7 +136,7 @@ class _LearningProgressState extends State<LearningProgress> {
                     'Completed 24 of 36 Lessons',
                     style: Bp.sans(13, weight: Bp.semi),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: SvSpace.s4),
                   Text(
                     'Keep up the consistent Riyaz to reach the next milestone.',
                     style: Bp.sans(11, color: Bp.muted),
@@ -145,7 +148,7 @@ class _LearningProgressState extends State<LearningProgress> {
         ),
       ],
     ),
-    const SizedBox(height: 16),
+    const SizedBox(height: SvSpace.s16),
     PpGrid(<Widget>[
       for (final (String v, String l) in s.progressStats) PpStat(v, l),
     ]),
@@ -163,7 +166,7 @@ class _LearningProgressState extends State<LearningProgress> {
               ),
             ],
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SvSpace.s4),
           TpBar(v),
           const SizedBox(height: 10),
         ],
@@ -173,7 +176,7 @@ class _LearningProgressState extends State<LearningProgress> {
       fill: _cream,
       children: <Widget>[
         TpEyebrow("${s.teacherShort}'s assessment"),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         _quote('“${s.guruRemark}”'),
       ],
     ),
@@ -181,7 +184,7 @@ class _LearningProgressState extends State<LearningProgress> {
       fill: _cream,
       children: <Widget>[
         const TpEyebrow('NEXT MILESTONE'),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         Text(
           'Complete Module 5 — Shankarabharanam Avarohanam',
           style: Bp.sans(14, weight: Bp.bold),
@@ -220,7 +223,7 @@ class _LearningProgressState extends State<LearningProgress> {
                         radius: 16,
                         backgroundColor: s.week[i] ? Bp.maroon : Bp.sand,
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: SvSpace.s4),
                       Text(
                         maxLines: 1,
                         overflow: TextOverflow.fade,
@@ -310,11 +313,11 @@ class _LearningProgressState extends State<LearningProgress> {
               ),
             ])
           Container(
-            margin: const EdgeInsets.only(top: 12),
+            margin: const EdgeInsets.only(top: SvSpace.s12),
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: fill,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(SvRadius.lg),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -322,7 +325,7 @@ class _LearningProgressState extends State<LearningProgress> {
                 TpEyebrow(head),
                 for (final String l in lines)
                   Padding(
-                    padding: const EdgeInsets.only(top: 8),
+                    padding: const EdgeInsets.only(top: SvSpace.s8),
                     child: Row(
                       children: <Widget>[
                         Icon(dot, size: 8, color: Bp.gold),
@@ -349,7 +352,7 @@ class _LearningProgressState extends State<LearningProgress> {
           'S',
           'S',
         ]),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         Text(
           'Practice minutes per day — Avg 44 min/day',
           style: Bp.sans(11, color: Bp.muted),
@@ -360,7 +363,7 @@ class _LearningProgressState extends State<LearningProgress> {
     PpGrid(<Widget>[
       for (final (String k, String v) in s.monthly) PpStat(v, k, sub: ''),
     ]),
-    const SizedBox(height: 12),
+    const SizedBox(height: SvSpace.s12),
     _quote('“Every small step builds a lifelong relationship with music.”'),
     TpSection(
       'Achievements',
@@ -427,7 +430,7 @@ class PracticeOverview extends StatelessWidget {
               '12 Day Riyaz Streak! 🔥',
               style: Bp.serif(24, color: Bp.white),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: SvSpace.s4),
             Text(
               '18 Hours total practice logged this month',
               style: Bp.sans(12, color: Bp.sand),
@@ -484,9 +487,9 @@ class PracticeOverview extends StatelessWidget {
                 Text('20/30', style: Bp.serif(18)),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SvSpace.s8),
             const TpBar(0.67),
-            const SizedBox(height: 8),
+            const SizedBox(height: SvSpace.s8),
             Text(
               'Keep going! 10 min remaining',
               style: Bp.sans(12, color: Bp.success),
@@ -500,12 +503,9 @@ class PracticeOverview extends StatelessWidget {
                 context,
                 action: 'Logging practice',
                 reason: reason,
-                simulate: () => ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      "Practice Logged — today's session has been recorded.",
-                    ),
-                  ),
+                simulate: () => showSvToast(
+                  context,
+                  "Practice Logged — today's session has been recorded.",
                 ),
               ),
             ),
@@ -546,7 +546,7 @@ class PracticeOverview extends StatelessWidget {
           ),
           children: <Widget>[
             const TpBar(0.72),
-            const SizedBox(height: 8),
+            const SizedBox(height: SvSpace.s8),
             Text(
               '22 of 30 days practiced this month',
               style: Bp.sans(12, color: Bp.muted),
@@ -608,7 +608,7 @@ class GuidanceOverview extends StatelessWidget {
       children: <Widget>[
         const TpHeader(
           title: 'Supporting Your Child',
-          subtitle: 'Home resources & Guru guidelines',
+          subtitle: 'Home resources & teacher guidelines',
         ),
         const TpSection('Practice Tips at Home'),
         PpGrid(<Widget>[
@@ -619,7 +619,7 @@ class GuidanceOverview extends StatelessWidget {
                   t,
                   style: Bp.sans(13, weight: Bp.bold, color: Bp.maroon),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: SvSpace.s4),
                 Text(b, style: Bp.sans(11, color: Bp.muted)),
               ],
             ),
@@ -645,7 +645,7 @@ class GuidanceOverview extends StatelessWidget {
           'Articles, videos & practice materials',
           style: Bp.sans(12, color: Bp.muted),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SvSpace.s12),
         PpQuickGrid(<(IconData, String, VoidCallback)>[
           for (final (IconData i, String l) in const <(IconData, String)>[
             (LucideIcons.fileText, 'Articles'),
@@ -655,7 +655,7 @@ class GuidanceOverview extends StatelessWidget {
           ])
             (i, l, () => ppUnavailable(context, 'Learning resources')),
         ]),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         PpTile(
           title: 'Development Milestones',
           body: "Track your child's musical journey",
@@ -668,7 +668,7 @@ class GuidanceOverview extends StatelessWidget {
           fill: Bp.sand,
           onTap: () => ppGo(context, ParentShell.progress),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         BpButton(
           'Message ${s.teacherShort}',
           onPressed: () => ppOpen(context, const MessageDetail()),
@@ -717,9 +717,9 @@ class ParentCertificates extends StatelessWidget {
                     Text(date, style: Bp.sans(11, color: Bp.muted)),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: SvSpace.s8),
                 Text(title, style: Bp.serif(20)),
-                const SizedBox(height: 12),
+                const SizedBox(height: SvSpace.s12),
                 Row(
                   children: <Widget>[
                     Expanded(

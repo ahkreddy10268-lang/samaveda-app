@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../../core/content/media_ref.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_tokens.dart';
@@ -39,14 +41,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   bool get _isLast => _page == widget.pages.length - 1;
 
   Duration _duration(BuildContext context) =>
-      MediaQuery.disableAnimationsOf(context) ? Duration.zero : AppMotion.slow;
+      MediaQuery.disableAnimationsOf(context)
+      ? Duration.zero
+      : SvMotion.standard.slow;
 
   void _goTo(int page) {
     final Duration d = _duration(context);
     if (d == Duration.zero) {
       _controller.jumpToPage(page);
     } else {
-      _controller.animateToPage(page, duration: d, curve: AppMotion.standard);
+      _controller.animateToPage(page, duration: d, curve: SvMotion.emphasized);
     }
   }
 
@@ -363,7 +367,7 @@ class PageDots extends StatelessWidget {
             AnimatedContainer(
               duration: MediaQuery.disableAnimationsOf(context)
                   ? Duration.zero
-                  : AppMotion.normal,
+                  : SvMotion.standard.normal,
               margin: EdgeInsets.only(left: i == 0 ? 0 : AppSpace.s),
               width: i == index ? 24 : 6,
               height: 6,

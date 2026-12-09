@@ -29,14 +29,6 @@ abstract final class AppRadius {
   static const double xl = 24;
 }
 
-/// Motion — spec "Motion & Transitions".
-abstract final class AppMotion {
-  static const Duration fast = Duration(milliseconds: 150);
-  static const Duration normal = Duration(milliseconds: 250);
-  static const Duration slow = Duration(milliseconds: 400);
-  static const Curve standard = Cubic(0.4, 0, 0.2, 1);
-}
-
 /// Fixed component dimensions taken from Figma.
 abstract final class AppSize {
   static const double navBarHeight = 64; // spec nav.height
@@ -109,9 +101,11 @@ class AppTokens extends ThemeExtension<AppTokens> {
     imageSlot: AppPalette.imageSlot,
   );
 
+  /// "Book a Free Demo Class" is the same gold-700 pill everywhere (D27,
+  /// D94): the Figma Button component uses color/gold-700 with white text.
   static const AppTokens light = AppTokens(
-    ctaBackground: AppPalette.gold300,
-    ctaForeground: AppPalette.maroon500,
+    ctaBackground: AppPalette.gold700,
+    ctaForeground: AppPalette.white,
     accentLine: AppPalette.gold500,
     onHero: AppPalette.ivory50,
     heroScrim: AppPalette.heroScrim,

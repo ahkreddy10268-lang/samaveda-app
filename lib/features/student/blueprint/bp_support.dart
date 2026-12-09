@@ -1,6 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../discover/discover_routes.dart';
 import 'bp_kit.dart';
 import 'bp_shell.dart';
@@ -21,8 +23,7 @@ bool _sample(BuildContext c) => StudentScope.of(c).data.synthetic;
 /// Tickets and feedback exist only for a student with history (D70).
 bool _history(BuildContext c) => StudentScope.of(c).data.history;
 
-void _toast(BuildContext c, String m) =>
-    ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(m)));
+void _toast(BuildContext c, String m) => showSvToast(c, m);
 
 const List<String> _categories = <String>[
   'Course Related',
@@ -128,7 +129,12 @@ class SupportCenter extends StatelessWidget {
                         ),
                       ),
                   ]
-                  .expand((Widget w) => <Widget>[w, const SizedBox(width: 8)])
+                  .expand(
+                    (Widget w) => <Widget>[
+                      w,
+                      const SizedBox(width: SvSpace.s8),
+                    ],
+                  )
                   .toList()
                 ..removeLast(),
         ),
@@ -190,10 +196,10 @@ class SupportCenter extends StatelessWidget {
         ),
         if (sample)
           Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(SvSpace.s12),
             decoration: BoxDecoration(
               color: Bp.lateFill,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(SvRadius.lg),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,7 +271,7 @@ Future<void> showContactOptions(BuildContext context) => showBpSheet<void>(
               : _toast(context, 'Preview: sample contact — nothing is opened.');
         },
       ),
-    const SizedBox(height: 8),
+    const SizedBox(height: SvSpace.s8),
     BpButton('Cancel', outlined: true, onPressed: () => Navigator.pop(s)),
   ],
 );
@@ -300,18 +306,6 @@ class ContactSupport extends StatelessWidget {
                 'WhatsApp',
                 'Replies within 1 hour',
                 'Chat Now',
-              ),
-              (
-                LucideIcons.phone,
-                'Call Hotline',
-                '+91 40 1234 5678 • Mon-Sat 9-6',
-                'Call',
-              ),
-              (
-                LucideIcons.mail,
-                'Email Support',
-                'support@saamaveda.academy • 24hr response',
-                'Email',
               ),
               (
                 LucideIcons.mapPin,
@@ -436,7 +430,7 @@ class _FaqArticleState extends State<FaqArticle> {
         ),
         Text(widget.question, style: Bp.serif(24)),
         Text(
-          'Students at Saamaveda Academy can request batch timing changes directly through the support module. Due to strict mentor-to-student ratios, changes are subject to slot availability in target batches.',
+          'Students at SaMaVeDa Music Academy can request batch timing changes directly through the support module. Due to strict mentor-to-student ratios, changes are subject to slot availability in target batches.',
           style: Bp.sans(14),
         ),
         Text('To request a shift:', style: Bp.sans(14, weight: Bp.semi)),
@@ -546,7 +540,9 @@ class _SupportSearchState extends State<SupportSearch> {
             prefixIcon: const Icon(LucideIcons.search, size: 18),
             filled: true,
             fillColor: Bp.white,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(SvRadius.lg),
+            ),
           ),
         ),
         BpChips(
@@ -698,7 +694,7 @@ class _MyTicketsState extends State<MyTickets> {
                         id,
                         style: Bp.sans(12, weight: Bp.bold, color: Bp.goldInk),
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: SvSpace.s8),
                       BpBadge.status(prio),
                       const Spacer(),
                       BpBadge.status(status),
@@ -734,34 +730,34 @@ class _MyTicketsState extends State<MyTickets> {
                 'Status',
                 style: Bp.sans(12, weight: Bp.semi, color: Bp.muted),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: SvSpace.s8),
               BpChips(
                 labels: const <String>['Open', 'Pending', 'Resolved'],
                 selected: st,
                 onSelected: (int i) => set(() => st = i),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: SvSpace.s16),
               Text(
                 'Priority',
                 style: Bp.sans(12, weight: Bp.semi, color: Bp.muted),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: SvSpace.s8),
               BpChips(
                 labels: const <String>['High', 'Medium', 'Low'],
                 selected: pr,
                 onSelected: (int i) => set(() => pr = i),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: SvSpace.s16),
               Text(
                 'Category',
                 style: Bp.sans(12, weight: Bp.semi, color: Bp.muted),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: SvSpace.s8),
               Text('All Categories', style: Bp.sans(14, weight: Bp.semi)),
             ],
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: SvSpace.s20),
         BpButton(
           'Apply Filters',
           onPressed: () {
@@ -769,7 +765,7 @@ class _MyTicketsState extends State<MyTickets> {
             Navigator.pop(s);
           },
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         BpButton(
           'Reset All Filters',
           outlined: true,
@@ -849,7 +845,7 @@ class _RaiseTicketState extends State<RaiseTicket> {
                   selected: picked == cat,
                   onTap: () => set(() => picked = cat),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: SvSpace.s8),
               ],
               BpButton(
                 'Confirm Selection',
@@ -879,7 +875,7 @@ class _RaiseTicketState extends State<RaiseTicket> {
             selected: _priority == p,
             onTap: () => Navigator.pop(s, p),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: SvSpace.s8),
         ],
       ],
     );
@@ -897,7 +893,7 @@ class _RaiseTicketState extends State<RaiseTicket> {
           (LucideIcons.fileUp, 'Upload Document'),
         ])
           BpSheetAction(icon: i, label: l, onTap: () => Navigator.pop(s, l)),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         BpButton('Cancel', outlined: true, onPressed: () => Navigator.pop(s)),
       ],
     );
@@ -953,7 +949,7 @@ class _RaiseTicketState extends State<RaiseTicket> {
                 placeholder: _category == null,
                 onTap: _pickCategory,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: SvSpace.s16),
               BpTextField(
                 label: 'Subject',
                 required: true,
@@ -962,7 +958,7 @@ class _RaiseTicketState extends State<RaiseTicket> {
                 validator: (String? v) =>
                     (v ?? '').trim().isEmpty ? 'Enter a subject' : null,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: SvSpace.s16),
               BpTextField(
                 label: 'Description',
                 required: true,
@@ -972,13 +968,13 @@ class _RaiseTicketState extends State<RaiseTicket> {
                 validator: (String? v) =>
                     (v ?? '').trim().isEmpty ? 'Describe your issue' : null,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: SvSpace.s16),
               BpSelectField(
                 label: 'Priority',
                 value: _priority,
                 onTap: _pickPriority,
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: SvSpace.s16),
               BpCard(
                 radius: 12,
                 onTap: _attach,
@@ -989,7 +985,7 @@ class _RaiseTicketState extends State<RaiseTicket> {
                       size: 16,
                       color: Bp.maroon,
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: SvSpace.s12),
                     Expanded(
                       child: Text(
                         _file ?? 'Attach Screenshot (optional)',
@@ -999,7 +995,7 @@ class _RaiseTicketState extends State<RaiseTicket> {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: SvSpace.s12),
               Text('Branch: Gachibowli', style: Bp.sans(12, color: Bp.muted)),
             ],
           ),
@@ -1168,10 +1164,10 @@ class _Bubble extends StatelessWidget {
     alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
     child: Container(
       constraints: const BoxConstraints(maxWidth: 300),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(SvSpace.s12),
       decoration: BoxDecoration(
         color: mine ? Bp.maroon : Bp.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(SvRadius.xl),
         border: mine ? null : Border.all(color: Bp.border),
       ),
       child: Column(
@@ -1185,7 +1181,7 @@ class _Bubble extends StatelessWidget {
               color: mine ? Bp.gold : Bp.goldInk,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SvSpace.s4),
           Text(text, style: Bp.sans(14, color: mine ? Bp.white : Bp.ink)),
         ],
       ),
@@ -1262,7 +1258,12 @@ class _TicketDetailState extends State<TicketDetail> {
     bottom: SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+        padding: const EdgeInsets.fromLTRB(
+          SvSpace.s16,
+          SvSpace.s8,
+          SvSpace.s16,
+          SvSpace.s8,
+        ),
         child: Row(
           children: <Widget>[
             IconButton(
@@ -1280,9 +1281,11 @@ class _TicketDetailState extends State<TicketDetail> {
                   filled: true,
                   fillColor: Bp.white,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(24),
+                    borderRadius: BorderRadius.circular(SvRadius.x2l),
                   ),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: SvSpace.s16,
+                  ),
                 ),
               ),
             ),
@@ -1298,10 +1301,10 @@ class _TicketDetailState extends State<TicketDetail> {
     children: <Widget>[
       if (widget.pending)
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(SvSpace.s12),
           decoration: BoxDecoration(
             color: Bp.lateFill,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(SvRadius.lg),
           ),
           child: Text(
             'Awaiting your response — support team has replied',
@@ -1329,7 +1332,7 @@ class _TicketDetailState extends State<TicketDetail> {
         mine: true,
       ),
       const _Bubble(
-        who: 'Srinivas (Support)',
+        who: 'Academy support',
         time: '11:15 AM',
         text: 'Namaste! We can help move you to the Saturday morning batch (10 AM - 12 PM). Would that work for you?',
       ),
@@ -1381,7 +1384,7 @@ class TicketResolved extends StatelessWidget {
       Text('Resolved on 15 Jan 2025', style: Bp.sans(12, color: Bp.success)),
       const BpSectionTitle('Conversation History'),
       const _Bubble(
-        who: 'AcademyOS Support',
+        who: 'SaMaVeDa Music Academy Support',
         time: '15 Jan, 2:30 PM',
         text: 'The extra transaction amount of ₹4,500 has been rolled back and processed. It should reflect in your bank statement in 3-5 business days. Your transaction reference is TXN987213.',
       ),
@@ -1479,7 +1482,7 @@ class HelpFeedback extends StatelessWidget {
                 ])
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: SvSpace.s4),
                   child: BpCard(
                     radius: 12,
                     padding: 12,
@@ -1503,7 +1506,7 @@ class HelpFeedback extends StatelessWidget {
         BpMenuItem(
           icon: LucideIcons.smile,
           label: 'How is your experience?',
-          description: 'Share your thoughts with our Gurus...',
+          description: 'Share your thoughts with our teachers...',
           onTap: () => go(
             const FeedbackForm(kind: FeedbackKind.feedback),
             'Sending feedback',
@@ -1512,7 +1515,7 @@ class HelpFeedback extends StatelessWidget {
         BpMenuItem(
           icon: LucideIcons.lightbulb,
           label: 'Suggest a Feature',
-          description: 'What should Saamaveda build next?',
+          description: 'What should SaMaVeDa Music Academy build next?',
           onTap: () => go(
             const FeedbackForm(kind: FeedbackKind.feature),
             'Suggesting a feature',
@@ -1551,19 +1554,9 @@ class HelpFeedback extends StatelessWidget {
           Text('Nothing submitted yet.', style: Bp.sans(12, color: Bp.muted)),
         const BpSectionTitle('Quick Links'),
         BpMenuItem(
-          icon: LucideIcons.headset,
-          label: 'Contact Academy',
-          onTap: () => bpOpen(context, const ContactSupport()),
-        ),
-        BpMenuItem(
           icon: LucideIcons.history,
           label: 'Feedback History',
           onTap: () => bpOpen(context, const FeedbackHistory()),
-        ),
-        BpMenuItem(
-          icon: LucideIcons.lifeBuoy,
-          label: 'Support Center',
-          onTap: () => bpOpen(context, const SupportCenter()),
         ),
         BpMenuItem(
           icon: LucideIcons.circleHelp,
@@ -1726,7 +1719,7 @@ class _FeedbackFormState extends State<FeedbackForm> {
                           selected: c == _category,
                           onTap: () => Navigator.pop(s, c),
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: SvSpace.s8),
                       ],
                     ],
                   );
@@ -1735,7 +1728,7 @@ class _FeedbackFormState extends State<FeedbackForm> {
               ),
               for (final (String l, String h, bool req, int lines)
                   in _fields) ...<Widget>[
-                const SizedBox(height: 16),
+                const SizedBox(height: SvSpace.s16),
                 BpTextField(
                   label: l,
                   hint: h,
@@ -1749,7 +1742,7 @@ class _FeedbackFormState extends State<FeedbackForm> {
                 ),
               ],
               if (widget.kind == FeedbackKind.feedback) ...<Widget>[
-                const SizedBox(height: 16),
+                const SizedBox(height: SvSpace.s16),
                 Text(
                   'Rate this area',
                   style: Bp.sans(12, weight: Bp.semi, color: Bp.muted),
@@ -1769,12 +1762,12 @@ class _FeedbackFormState extends State<FeedbackForm> {
                 ),
               ],
               if (widget.kind == FeedbackKind.bug) ...<Widget>[
-                const SizedBox(height: 16),
+                const SizedBox(height: SvSpace.s16),
                 Text(
                   'Priority',
                   style: Bp.sans(12, weight: Bp.semi, color: Bp.muted),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: SvSpace.s8),
                 BpChips(
                   labels: const <String>['Low', 'Medium', 'High'],
                   selected: <String>[
@@ -1788,7 +1781,7 @@ class _FeedbackFormState extends State<FeedbackForm> {
                 ),
               ],
               if (widget.kind != FeedbackKind.feature) ...<Widget>[
-                const SizedBox(height: 16),
+                const SizedBox(height: SvSpace.s16),
                 BpCard(
                   radius: 12,
                   onTap: () async {
@@ -1820,7 +1813,7 @@ class _FeedbackFormState extends State<FeedbackForm> {
                         size: 16,
                         color: Bp.maroon,
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: SvSpace.s12),
                       Expanded(
                         child: Text(
                           _file ?? 'Attach Screenshot (optional)',
@@ -1832,7 +1825,7 @@ class _FeedbackFormState extends State<FeedbackForm> {
                 ),
               ],
               if (widget.kind == FeedbackKind.bug) ...<Widget>[
-                const SizedBox(height: 12),
+                const SizedBox(height: SvSpace.s12),
                 Text(
                   'Device Info: this phone · v1.0.0',
                   style: Bp.sans(12, color: Bp.muted),
@@ -1849,7 +1842,7 @@ class _FeedbackFormState extends State<FeedbackForm> {
         Text(
           widget.kind == FeedbackKind.feature
               ? 'Popular suggestions are reviewed monthly'
-              : 'Your feedback helps us improve AcademyOS',
+              : 'Your feedback helps us improve the app',
           textAlign: TextAlign.center,
           style: Bp.sans(12, color: Bp.muted),
         ),
@@ -1879,7 +1872,7 @@ class FeedbackResult extends StatelessWidget {
         BpResultView(
           success: true,
           title: 'Feedback Submitted!',
-          message: 'Preview: nothing was sent. Thank you for helping us improve AcademyOS. We review all feedback carefully.',
+          message: 'Preview: nothing was sent. Thank you for helping us improve the app. We review all feedback carefully.',
           detailsTitle: 'Submission Details',
           details: <(String, String)>[
             ('Category', category),
@@ -1951,7 +1944,7 @@ class _RateAppState extends State<RateApp> {
 
   @override
   Widget build(BuildContext context) => BpPage(
-    title: 'Rate AcademyOS',
+    title: 'Rate SaMaVeDa Music Academy',
     children: <Widget>[
       Center(
         child: _row(_stars, (int v) => setState(() => _stars = v), size: 36),
@@ -1993,14 +1986,14 @@ class _RateAppState extends State<RateApp> {
                 simulate: () => Navigator.of(context).pushReplacement(
                   MaterialPageRoute<void>(
                     builder: (_) => BpPage(
-                      title: 'Rate AcademyOS',
+                      title: 'Rate SaMaVeDa Music Academy',
                       children: <Widget>[
                         Builder(
                           builder: (BuildContext c) => BpResultView(
                             success: true,
                             icon: LucideIcons.heart,
                             title: 'Thank You!',
-                            message: 'Preview: nothing was sent. Your rating helps us improve AcademyOS for all students.',
+                            message: 'Preview: nothing was sent. Your rating helps us improve the app for all students.',
                             details: <(String, String)>[
                               ('Rating', '$_stars of 5'),
                               if (_review.text.trim().isNotEmpty)
@@ -2027,7 +2020,7 @@ class _RateAppState extends State<RateApp> {
           final bool rate = await showBpDialog(
             context,
             icon: LucideIcons.star,
-            title: 'Rate AcademyOS',
+            title: 'Rate SaMaVeDa Music Academy',
             message: 'Would you like to rate your experience later? We will remind you next time.',
             confirm: 'Rate Now',
             cancel: 'Later',
@@ -2208,7 +2201,7 @@ class FeedbackDetail extends StatelessWidget {
         ],
       ),
       const BpTitledCard(
-        title: 'Response from AcademyOS',
+        title: 'Response from the academy',
         sand: true,
         children: <Widget>[
           Text('16 Jan 2025'),

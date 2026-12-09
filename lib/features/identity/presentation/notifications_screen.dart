@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_tokens.dart';
+import '../../../design_system/design_system.dart';
+
 import '../../../core/widgets/brand_page.dart';
 import '../../../core/widgets/detail_page.dart';
 import '../../../core/widgets/pending_feature_card.dart';
@@ -22,7 +23,7 @@ class NotificationsScreen extends StatelessWidget {
             'Academy updates will appear here once notifications are '
             'switched on.',
       ),
-      SizedBox(height: AppSpace.m),
+      SizedBox(height: SvSpace.s12),
       PendingFeatureCard(
         icon: Icons.notifications_none_outlined,
         title: 'Push notifications',

@@ -37,7 +37,7 @@ abstract final class GuestHomeContentSource {
     highlights: <Highlight>[
       Highlight(
         title: 'Three courses',
-        body: 'Vocal, Violin and Keyboard, taught by the academy gurus.',
+        body: 'Vocal, Violin and Keyboard, taught by the academy’s teachers.',
         icon: HighlightIcon.curriculum,
       ),
       Highlight(

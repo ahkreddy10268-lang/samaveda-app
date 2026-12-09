@@ -84,7 +84,7 @@ class TeacherData {
   /// A real teacher account: only its label is known.
   factory TeacherData.forAccount(String? label) => TeacherData._(
     synthetic: false,
-    name: (label == null || label.isEmpty) ? 'Guru' : label,
+    name: (label == null || label.isEmpty) ? 'Teacher' : label,
   );
 
   static const String _a = 'assets/teacher/';
@@ -92,7 +92,7 @@ class TeacherData {
   /// Figma "Teacher Experience" sample (debug preview only).
   static const TeacherData preview = TeacherData._(
     synthetic: true,
-    name: 'Smt. Lakshmi Devi',
+    name: 'Vocal teacher 1 (VT-01)',
     role: 'Senior Vocal & Violin Instructor',
     employeeId: 'EMP-2019-042',
     avatar: '${_a}preview_guru.jpg',
@@ -108,7 +108,7 @@ class TeacherData {
         status: BatchStatus.completed,
       ),
       TeacherBatch(
-        title: 'Sai Prashant (1-on-1)',
+        title: 'Testchild Seven (1-on-1)',
         time: '11:15 AM',
         room: 'Online • Violin Advanced',
         students: 1,
@@ -141,34 +141,52 @@ class TeacherData {
     ],
     attention: <AttentionNote>[
       AttentionNote(
-        'Aditya Raghavan',
+        'Testchild Eight',
         'Missed 3 consecutive Riyaz days',
         '${_a}preview_student_saree.jpg',
       ),
       AttentionNote(
-        'Sai Prashant',
+        'Testchild Seven',
         'Swarajathi pitch accuracy drop (72%)',
         '${_a}preview_student_saree.jpg',
       ),
     ],
     students: <TeacherStudent>[
-      TeacherStudent('Ananya Sharma', 'Vocal', 'Intermediate', 94, 'Today'),
-      TeacherStudent('Sai Prashant', 'Violin', 'Advanced', 78, 'Today'),
-      TeacherStudent('Aditya Raghavan', 'Vocal', 'Beginner', 65, '3d ago'),
-      TeacherStudent('Meera Shanker', 'Violin', 'Foundation', 88, 'Yesterday'),
-      TeacherStudent('Vikram Naidu', 'Vocal', 'Intermediate', 91, 'Today'),
-      TeacherStudent('Kalyani Vaidya', 'Violin', 'Intermediate', 84, '2d ago'),
-      TeacherStudent('Rohan Iyer', 'Vocal', 'Beginner', 96, 'Today'),
-      TeacherStudent('Deepa Nair', 'Violin', 'Advanced', 90, '1w ago'),
-      TeacherStudent('Gaurav Sen', 'Vocal', 'Advanced', 76, 'Yesterday'),
-      TeacherStudent('Shruti Hegde', 'Violin', 'Foundation', 82, 'Today'),
-      TeacherStudent('Madhusudan V', 'Violin', 'Beginner', 68, '4d ago'),
-      TeacherStudent('Radhika Rao', 'Vocal', 'Intermediate', 89, 'Yesterday'),
+      TeacherStudent('Testchild Five', 'Vocal', 'Intermediate', 94, 'Today'),
+      TeacherStudent('Testchild Seven', 'Violin', 'Advanced', 78, 'Today'),
+      TeacherStudent('Testchild Eight', 'Vocal', 'Beginner', 65, '3d ago'),
+      TeacherStudent('Testchild Nine', 'Violin', 'Foundation', 88, 'Yesterday'),
+      TeacherStudent('Testchild Ten', 'Vocal', 'Intermediate', 91, 'Today'),
+      TeacherStudent(
+        'Testchild Eleven',
+        'Violin',
+        'Intermediate',
+        84,
+        '2d ago',
+      ),
+      TeacherStudent('Testchild Twelve', 'Vocal', 'Beginner', 96, 'Today'),
+      TeacherStudent('Testchild Thirteen', 'Violin', 'Advanced', 90, '1w ago'),
+      TeacherStudent(
+        'Testchild Fourteen',
+        'Vocal',
+        'Advanced',
+        76,
+        'Yesterday',
+      ),
+      TeacherStudent('Testchild Fifteen', 'Violin', 'Foundation', 82, 'Today'),
+      TeacherStudent('Testchild Sixteen', 'Violin', 'Beginner', 68, '4d ago'),
+      TeacherStudent(
+        'Testchild Seventeen',
+        'Vocal',
+        'Intermediate',
+        89,
+        'Yesterday',
+      ),
     ],
     conversations: <Conversation>[
       Conversation(
-        name: 'Priya Sharma',
-        tag: 'PARENT (ANANYA)',
+        name: 'Testparent Four',
+        tag: 'PARENT (TESTCHILD FIVE)',
         group: 'Parents',
         preview: 'typing...',
         when: '2m ago',
@@ -177,18 +195,17 @@ class TeacherData {
         online: true,
       ),
       Conversation(
-        name: 'Ananya Sharma',
+        name: 'Testchild Five',
         tag: 'STUDENT',
         group: 'Students',
-        preview:
-            'Namaste Guru Lakshmi, I recorded the Shankarabharanam phrases.',
+        preview: 'Namaste, I recorded the Shankarabharanam phrases.',
         when: '1h ago',
         unread: 2,
         avatar: '${_a}preview_student_young.jpg',
         starred: true,
       ),
       Conversation(
-        name: 'Venkatesh Prasad',
+        name: 'Testparent Six',
         tag: 'STAFF',
         group: 'Staff',
         preview: 'The schedule sheet for November is ready to review.',
@@ -196,38 +213,38 @@ class TeacherData {
         avatar: '${_a}preview_student_saree.jpg',
       ),
       Conversation(
-        name: 'Rohan Iyer',
+        name: 'Testchild Twelve',
         tag: 'STUDENT',
         group: 'Students',
-        preview: 'Thank you, Guru. I will practice the swaras daily.',
+        preview: 'Thank you. I will practice the swaras daily.',
         when: '2d ago',
         avatar: '${_a}preview_student_boy.jpg',
       ),
     ],
     submissions: <PracticeSubmission>[
       PracticeSubmission(
-        'Ananya Sharma',
+        'Testchild Five',
         '45 min practice • 5/7 days',
         5,
         '12% better',
         '${_a}preview_student_girl.jpg',
       ),
       PracticeSubmission(
-        'Aditya Raghavan',
+        'Testchild Eight',
         '30 min practice • 4/7 days',
         4,
         '8% better',
         '${_a}preview_student_blue.jpg',
       ),
       PracticeSubmission(
-        'Srinivas Krishnan',
+        'Testchild Eighteen',
         '50 min practice • 6/7 days',
         5,
         '15% better',
         '${_a}preview_student_boy.jpg',
       ),
       PracticeSubmission(
-        'Sai Prashant',
+        'Testchild Seven',
         '20 min practice • 3/7 days',
         3,
         '3% better',
@@ -394,8 +411,8 @@ class TeacherSample {
     'Jantai Mastered',
     '100% Attendance',
   ];
-  final String parentName = 'Priya Sharma (Mother)';
-  final String parentPhone = '+91 98402 12345';
+  final String parentName = 'Testparent Four (Mother)';
+  final String parentPhone = '+91 98000 00107';
 
   final List<(String, String, String, List<String>)> journal =
       const <(String, String, String, List<String>)>[
@@ -481,12 +498,12 @@ class TeacherSample {
 
   /// Live class roster: short name, present, avatar.
   final List<(String, bool, String)> roster = const <(String, bool, String)>[
-    ('Aditya R', true, 'assets/teacher/preview_student_girl.jpg'),
-    ('Srinivas K', true, 'assets/teacher/preview_student_saree.jpg'),
-    ('Meera S', false, 'assets/teacher/preview_guru.jpg'),
-    ('Kalyani V', true, 'assets/teacher/preview_student_blue.jpg'),
-    ('Vikram N', true, 'assets/teacher/preview_student_young.jpg'),
-    ('Sai P', true, 'assets/teacher/preview_student_saree.jpg'),
+    ('Testchild Eight', true, 'assets/teacher/preview_student_girl.jpg'),
+    ('Testchild Eighteen', true, 'assets/teacher/preview_student_saree.jpg'),
+    ('Testchild Nine', false, 'assets/teacher/preview_guru.jpg'),
+    ('Testchild Eleven', true, 'assets/teacher/preview_student_blue.jpg'),
+    ('Testchild Ten', true, 'assets/teacher/preview_student_young.jpg'),
+    ('Testchild Seven', true, 'assets/teacher/preview_student_saree.jpg'),
   ];
   final List<(String, bool)> objectives = const <(String, bool)>[
     ('Sarali Varisai Speed 3 focus on stability', true),
@@ -494,25 +511,25 @@ class TeacherSample {
     ('Shankarabharanam introduction phrases', false),
   ];
   final String liveNotesHint =
-      'Type real-time observations here... Sai needs practice in Madhyama '
+      'Type real-time observations here... Testchild Seven needs practice in Madhyama '
       'kala.';
 
-  /// Chat with Priya Sharma: text, sent by the guru, time.
+  /// Chat with Testparent Four: text, sent by the guru, time.
   final List<(String, bool, String)> chat = const <(String, bool, String)>[
     (
-      'Namaste Smt. Lakshmi, Ananya had a minor vocal sore throat yesterday, '
+      'Namaste, Testchild Five had a minor vocal sore throat yesterday, '
           'should she rest today?',
       false,
       '09:15 AM',
     ),
     (
-      'Pranam Priya ji. If her throat is sore, please advise complete vocal '
+      'Pranam, Testparent Four. If her throat is sore, please advise complete vocal '
           'rest today. No practice or humming.',
       true,
       '09:18 AM',
     ),
     (
-      'Thank you for the advice, Guru ji. She has logged her previous Riyaz '
+      'Thank you for the advice. She has logged her previous Riyaz '
           'sessions here.',
       false,
       '09:22 AM',
@@ -560,10 +577,10 @@ class TeacherSample {
     ('24', 'Active Students'),
     ('6', 'Total Batches'),
     ('32 hrs', 'Hrs per Week'),
-    ('4.8 ★', 'Guru Rating'),
+    ('4.8 ★', 'Teacher Rating'),
   ];
   final List<(String, String)> activity = const <(String, String)>[
     ('Marked Attendance for Vocal Intermediate B', 'Today, 4:45 PM'),
-    ('Assigned Riyaz Homework to Sai Prashant', 'Yesterday, 6:15 PM'),
+    ('Assigned Riyaz Homework to Testchild Seven', 'Yesterday, 6:15 PM'),
   ];
 }

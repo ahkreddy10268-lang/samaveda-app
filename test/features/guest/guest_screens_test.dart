@@ -84,7 +84,7 @@ void main() {
         'Journey',
         'Home',
       ]) {
-        await tester.tap(find.text(tab));
+        await tester.tap(find.text(tab).last);
         await tester.pumpAndSettle();
         expect(find.text('DRAFT · NOT VERIFIED'), findsNothing, reason: tab);
       }

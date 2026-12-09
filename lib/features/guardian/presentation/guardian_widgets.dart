@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_tokens.dart';
+import '../../../design_system/design_system.dart';
 
 /// Person avatar (design decision D10): maroon disc, gold Cormorant initial.
 class InitialsDisc extends StatelessWidget {
@@ -25,8 +25,8 @@ class InitialsDisc extends StatelessWidget {
         ),
         child: Text(
           initial,
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            color: AppTokens.of(context).iconOnBrand,
+          style: SvType.cardTitle.copyWith(
+            color: SvColors.of(context).accentOnBrand,
             fontSize: size * 0.45,
             height: 1,
           ),
@@ -47,10 +47,10 @@ class GuardianLoading extends StatelessWidget {
         for (int i = 0; i < 2; i++)
           Container(
             height: 84,
-            margin: const EdgeInsets.only(top: AppSpace.m),
+            margin: const EdgeInsets.only(top: SvSpace.s12),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surfaceContainer,
-              borderRadius: BorderRadius.circular(AppRadius.xl),
+              borderRadius: BorderRadius.circular(SvRadius.x2l),
             ),
           ),
       ],
@@ -68,15 +68,15 @@ class TestRecordNotice extends StatelessWidget {
     return Semantics(
       container: true,
       child: Container(
-        padding: const EdgeInsets.all(AppSpace.m),
+        padding: const EdgeInsets.all(SvSpace.s12),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: BorderRadius.circular(SvRadius.lg),
           border: Border.all(color: scheme.secondary),
         ),
         child: Row(
           children: <Widget>[
             Icon(Icons.science_outlined, color: scheme.secondary, size: 20),
-            const SizedBox(width: AppSpace.s),
+            const SizedBox(width: SvSpace.s8),
             Expanded(
               child: Text(
                 'Test records. These are sample children for trying out the '

@@ -95,8 +95,8 @@ class StudentData {
     status: 'NEW STUDENT',
     welcome:
         'Welcome to SaMaVeDa! Your classes, attendance and Musical Growth '
-        'observations will appear here as your Guru and the academy add '
-        'them. Start with Schedule and Messages below.',
+        'observations will appear here as your teacher and the academy add '
+        'them. Start with This week below.',
     stats: <Stat>[
       Stat('—', 'Attendance', 'No classes yet'),
       Stat('—', 'Streak', 'Not started'),
@@ -123,20 +123,20 @@ class StudentData {
   static const StudentData preview = StudentData(
     synthetic: true,
     experience: StudentExperience.established,
-    name: 'Ananya Sharma',
+    name: 'Testchild Five',
     studentId: 'SAM-2024-0142',
     status: 'ACTIVE STUDENT',
     avatarHome: 'assets/student/preview_avatar_home.jpg',
     avatarProfile: 'assets/student/preview_avatar_profile.jpg',
     profile: <ProfileField>[
-      ProfileField('Name', 'Ananya Sharma', ProfileIcon.user),
+      ProfileField('Name', 'Testchild Five', ProfileIcon.user),
       ProfileField('Date of Birth', 'March 15, 2012', ProfileIcon.calendar),
       ProfileField('Gender', 'Female', ProfileIcon.user),
-      ProfileField('Phone', '+91 98765 43210', ProfileIcon.phone),
-      ProfileField('Email', 'ananya@email.com', ProfileIcon.mail),
+      ProfileField('Phone', '+91 98000 00105', ProfileIcon.phone),
+      ProfileField('Email', 'testchild5@samaveda.test', ProfileIcon.mail),
       ProfileField(
         'Emergency Contact (Parent)',
-        'Rajesh Sharma (+91 98765 43211)',
+        'Testparent Five (+91 98000 00106)',
         ProfileIcon.phone,
       ),
       ProfileField(
@@ -145,8 +145,8 @@ class StudentData {
         ProfileIcon.mapPin,
       ),
     ],
-    father: 'Rajesh Sharma',
-    mother: 'Priya Sharma',
+    father: 'Testparent Five',
+    mother: 'Testparent Four',
     stats: <Stat>[
       Stat('92%', 'Attendance', 'Excellent'),
       Stat('7 Days', 'Streak', 'Active'),
@@ -156,7 +156,7 @@ class StudentData {
     enrollment: <(String, String)>[
       ('Course', 'Carnatic Vocal'),
       ('Batch', 'Foundation A'),
-      ('Teacher', 'Guru Lakshmi'),
+      ('Teacher', 'Your Vocal teacher'),
       ('Branch', 'Gachibowli'),
     ],
     services: <(String, String)>[
@@ -365,7 +365,7 @@ class AttendanceData {
     missed: '2',
     holidays: '4',
     insight: 'Insight: Your attendance improved 5% compared to last month!',
-    remark: '"Consistent attendance. Keep it up! — Guru Lakshmi"',
+    remark: '"Consistent attendance. Keep it up! — your Vocal teacher"',
     trend: <(String, int)>[('May', 88), ('Jun', 90), ('Jul', 92)],
     log: <SessionRecord>[
       SessionRecord(
@@ -378,7 +378,7 @@ class AttendanceData {
       SessionRecord(
         month: 'Jul',
         day: '17',
-        course: 'Mridangam Practice',
+        course: 'Keyboard Practice',
         time: '02:00 PM – 03:30 PM',
         status: 'Late',
       ),
@@ -431,7 +431,7 @@ class AttendanceData {
     ],
     courses: <(String, int)>[
       ('Carnatic Vocal — Grade 3', 94),
-      ('Mridangam Practice', 88),
+      ('Keyboard Practice', 88),
       ('Music Theory Basics', 91),
     ],
     analyticsTip:
@@ -461,7 +461,7 @@ class AttendanceData {
     ],
     classesThisWeek: <(String, String)>[
       ('10:00 AM — Carnatic Vocal', 'Mon'),
-      ('11:30 AM — Mridangam Practice', 'Wed'),
+      ('11:30 AM — Keyboard Practice', 'Wed'),
       ('09:00 AM — Music Theory', 'Fri'),
     ],
   );

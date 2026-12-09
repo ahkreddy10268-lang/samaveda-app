@@ -1,7 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_theme.dart';
+import '../../design_system/design_system.dart';
+
 import 'app_bottom_nav.dart';
 
 /// Builds a shell's tab pages; [select] switches tab from inside a page.
@@ -35,7 +36,7 @@ class _RoleShellState extends State<RoleShell> {
       if (!didPop) _select(0);
     },
     child: AnnotatedRegion<SystemUiOverlayStyle>(
-      value: AppTheme.systemBars,
+      value: SvTheme.systemBars(Brightness.light),
       child: Scaffold(
         body: SafeArea(
           bottom: false,

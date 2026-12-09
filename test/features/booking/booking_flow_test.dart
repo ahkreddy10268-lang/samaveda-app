@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hemanthreddy/design_system/design_system.dart' show SvPill;
 import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/core/platform/external_links.dart';
 import 'package:hemanthreddy/core/theme/app_theme.dart';
@@ -77,10 +78,9 @@ Future<void> open(WidgetTester tester, Widget app) async {
   await tester.pumpAndSettle();
 }
 
-FilledButton cta(WidgetTester tester, String label) =>
-    tester.widget<FilledButton>(
-      find.ancestor(of: find.text(label), matching: find.byType(FilledButton)),
-    );
+SvPill cta(WidgetTester tester, String label) => tester.widget<SvPill>(
+  find.ancestor(of: find.text(label), matching: find.byType(SvPill)),
+);
 
 Future<void> tapText(WidgetTester tester, String label) async {
   await tester.ensureVisible(find.text(label).last);
@@ -142,10 +142,10 @@ Future<void> fillDetails(
 }) async {
   if (child) {
     await tapText(tester, 'My child');
-    await type(tester, 'Parent or guardian name', 'Lakshmi Rao');
-    await type(tester, "Child's first name", 'Anika');
+    await type(tester, 'Parent or guardian name', 'Testparent Seven');
+    await type(tester, "Child's first name", 'Testchild');
   } else {
-    await type(tester, 'Your name', 'Ravi Kumar');
+    await type(tester, 'Your name', 'Testparent Seven');
   }
   await type(tester, 'Mobile number', mobile);
   await tapText(tester, 'Review Request');
@@ -180,8 +180,8 @@ void main() {
     });
 
     test('names', () {
-      expect(ContactValidation.name('Ravi Kumar', field: 'x'), isNull);
-      expect(ContactValidation.name("D'Souza-Rao", field: 'x'), isNull);
+      expect(ContactValidation.name('Testparent Seven', field: 'x'), isNull);
+      expect(ContactValidation.name("O'Testparent-Seven", field: 'x'), isNull);
       expect(ContactValidation.name('', field: 'your name'), 'Enter your name');
       expect(ContactValidation.name('A', field: 'x'), isNotNull);
       expect(ContactValidation.name('R2D2', field: 'x'), isNotNull);
@@ -280,14 +280,14 @@ void main() {
       );
       await fillDetails(tester, child: true);
       expect(find.text('Learner'), findsOneWidget);
-      expect(find.text('Anika'), findsOneWidget);
+      expect(find.text('Testchild'), findsOneWidget);
       expect(find.text('Parent / guardian'), findsOneWidget);
-      expect(find.text('Lakshmi Rao'), findsOneWidget);
+      expect(find.text('Testparent Seven'), findsOneWidget);
       await tapText(tester, BookingReviewScreen.sendLabel);
       final DemoRequest r = repo.sent.single;
       expect(r.bookingFor, BookingFor.myChild);
-      expect(r.learnerFirstName, 'Anika');
-      expect(r.contactName, 'Lakshmi Rao');
+      expect(r.learnerFirstName, 'Testchild');
+      expect(r.contactName, 'Testparent Seven');
       expect(r.mobile, '9848012345');
       expect(r.toJson().keys, <String>[
         'courseId',
@@ -318,7 +318,7 @@ void main() {
         'Miyapur',
         dayLabel(tomorrow()),
         'Evening',
-        'Ravi Kumar',
+        'Testparent Seven',
         '+91 98480 12345',
       ]) {
         expect(find.text(s), findsOneWidget, reason: s);
@@ -407,7 +407,7 @@ void main() {
       expect(await tester.binding.handlePopRoute(), isTrue); // → details
       await tester.pumpAndSettle();
       expect(find.byType(BookingDetailsScreen), findsOneWidget);
-      expect(find.text('Ravi Kumar'), findsOneWidget);
+      expect(find.text('Testparent Seven'), findsOneWidget);
 
       await tester.tap(find.byTooltip('Back')); // → class
       await tester.pumpAndSettle();
@@ -496,10 +496,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('Guru'), findsNothing);
-      expect(
-        find.widgetWithText(FilledButton, 'Reschedule Booking'),
-        findsNothing,
-      );
+      expect(find.widgetWithText(SvPill, 'Reschedule Booking'), findsNothing);
       expect(find.widgetWithText(TextButton, 'Cancel Booking'), findsNothing);
       await tapText(tester, 'Open Miyapur in Maps');
       expect(opened.single.queryParameters['query'], 'Miyapur, Hyderabad');
@@ -557,14 +554,14 @@ void main() {
           courseId: 'violin',
           branchId: 'miyapur',
           bookingFor: BookingFor.myself,
-          contactName: 'Ravi Kumar',
+          contactName: 'Testparent Seven',
           mobile: '9848012345',
         ),
         'SMV-ABC234',
         DateTime(2026, 11, 27),
       );
       final String json = r.toJson().toString();
-      expect(json, isNot(contains('Ravi')));
+      expect(json, isNot(contains('Testparent Two')));
       expect(json, isNot(contains('9848012345')));
       expect(SentRequest.fromJson(r.toJson())?.reference, 'SMV-ABC234');
     });

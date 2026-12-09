@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../../core/content/media_ref.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/app_tokens.dart';
@@ -40,7 +42,7 @@ class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _intro = AnimationController(
     vsync: this,
-    duration: AppMotion.slow,
+    duration: SvMotion.standard.slow,
   );
 
   @override
@@ -80,7 +82,7 @@ class _SplashScreenState extends State<SplashScreen>
     final TextTheme text = Theme.of(context).textTheme;
     final Animation<double> fade = CurvedAnimation(
       parent: _intro,
-      curve: AppMotion.standard,
+      curve: SvMotion.emphasized,
     );
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: AppTheme.systemBars,

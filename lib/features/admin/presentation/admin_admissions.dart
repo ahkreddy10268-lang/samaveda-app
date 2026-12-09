@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_tokens.dart';
+import '../../../design_system/design_system.dart';
+
 import '../../../core/widgets/brand_page.dart';
 import '../../../core/widgets/home_widgets.dart';
 import '../../../core/widgets/nav_row.dart';
@@ -31,7 +32,7 @@ class _AdmissionsTabState extends State<AdmissionsTab> {
       title: 'Admissions',
       subtitle: 'From demo enquiry to admitted student',
       children: <Widget>[
-        const SizedBox(height: AppSpace.l),
+        const SizedBox(height: SvSpace.s16),
         StreamBuilder<List<EnquiryRecord>>(
           stream: ctx.repository.enquiries(ctx.session),
           builder: (BuildContext c, AsyncSnapshot<List<EnquiryRecord>> q) =>
@@ -61,7 +62,7 @@ class _AdmissionsTabState extends State<AdmissionsTab> {
                     },
               ),
         ),
-        const SizedBox(height: AppSpace.xxl),
+        const SizedBox(height: SvSpace.s24),
         StreamBuilder<List<EnquiryRecord>>(
           stream: ctx.repository.enquiries(ctx.session),
           builder: (BuildContext c, AsyncSnapshot<List<EnquiryRecord>> q) {
@@ -76,12 +77,12 @@ class _AdmissionsTabState extends State<AdmissionsTab> {
                 if (waiting > 0)
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpace.m,
-                      vertical: AppSpace.xs,
+                      horizontal: SvSpace.s12,
+                      vertical: SvSpace.s4,
                     ),
                     decoration: BoxDecoration(
-                      color: AppTokens.of(c).ctaBackground,
-                      borderRadius: BorderRadius.circular(AppRadius.xl),
+                      color: SvColors.of(c).gold300,
+                      borderRadius: BorderRadius.circular(SvRadius.x2l),
                     ),
                     child: Text(
                       '$waiting waiting',
@@ -95,7 +96,7 @@ class _AdmissionsTabState extends State<AdmissionsTab> {
             );
           },
         ),
-        const SizedBox(height: AppSpace.s),
+        const SizedBox(height: SvSpace.s8),
         RecordStream<EnquiryRecord>(
           stream: ctx.repository.enquiries(ctx.session),
           empty: 'No new enquiries. Demo requests from guests appear here.',
@@ -110,9 +111,9 @@ class _AdmissionsTabState extends State<AdmissionsTab> {
             ],
           ),
         ),
-        const SizedBox(height: AppSpace.xxl),
+        const SizedBox(height: SvSpace.s24),
         const SectionHeader(title: 'Admissions'),
-        const SizedBox(height: AppSpace.s),
+        const SizedBox(height: SvSpace.s8),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -122,7 +123,7 @@ class _AdmissionsTabState extends State<AdmissionsTab> {
                 ...AdmissionStatus.values,
               ])
                 Padding(
-                  padding: const EdgeInsets.only(right: AppSpace.s),
+                  padding: const EdgeInsets.only(right: SvSpace.s8),
                   child: ChoiceChip(
                     label: Text(s?.label ?? 'All'),
                     selected: _filter == s,
@@ -132,7 +133,7 @@ class _AdmissionsTabState extends State<AdmissionsTab> {
             ],
           ),
         ),
-        const SizedBox(height: AppSpace.m),
+        const SizedBox(height: SvSpace.s12),
         RecordStream<AdmissionRecord>(
           stream: ctx.repository.admissions(ctx.session),
           empty: 'No admissions yet. Start one from an enquiry or a student record.',
@@ -181,16 +182,13 @@ class _EnquiryCard extends StatelessWidget {
     final TextTheme text = Theme.of(context).textTheme;
     final EnquiryRecord e = enquiry;
     final String who = e.learnerFirstName ?? e.contactName;
-    final RoundedRectangleBorder shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(AppRadius.md),
-    );
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpace.s),
+      padding: const EdgeInsets.only(bottom: SvSpace.s8),
       child: Container(
-        padding: const EdgeInsets.all(AppSpace.l),
+        padding: const EdgeInsets.all(SvSpace.s16),
         decoration: BoxDecoration(
           color: scheme.surfaceContainer,
-          borderRadius: BorderRadius.circular(AppRadius.lg + 4),
+          borderRadius: BorderRadius.circular(SvRadius.xl + 4),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -209,12 +207,12 @@ class _EnquiryCard extends StatelessWidget {
                     child: Text(
                       who.isEmpty ? '?' : who[0].toUpperCase(),
                       style: text.titleLarge?.copyWith(
-                        color: AppTokens.of(context).ctaBackground,
+                        color: SvColors.of(context).gold300,
                       ),
                     ),
                   ),
                 ),
-                const SizedBox(width: AppSpace.m),
+                const SizedBox(width: SvSpace.s12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -238,50 +236,39 @@ class _EnquiryCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpace.s),
+            const SizedBox(height: SvSpace.s8),
             Wrap(
-              spacing: AppSpace.s,
-              runSpacing: AppSpace.xs,
+              spacing: SvSpace.s8,
+              runSpacing: SvSpace.s4,
               children: <Widget>[
                 HomeTag(courseName(e.courseId)),
                 HomeTag(branchName(e.branchId)),
               ],
             ),
-            const SizedBox(height: AppSpace.s),
+            const SizedBox(height: SvSpace.s8),
             Text(
               '${maskedMobile(e.mobile)} · Asked for a free demo class',
               style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
             ),
-            const SizedBox(height: AppSpace.m),
+            const SizedBox(height: SvSpace.s12),
             Row(
               children: <Widget>[
                 Expanded(
                   child: Semantics(
                     label: 'Start admission for $who',
                     excludeSemantics: true,
-                    child: FilledButton(
-                      onPressed: onStart,
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(48),
-                        shape: shape,
-                      ),
-                      child: const Text('Start admission'),
-                    ),
+                    child: SvPill(label: 'Start admission', onPressed: onStart),
                   ),
                 ),
-                const SizedBox(width: AppSpace.s),
+                const SizedBox(width: SvSpace.s8),
                 Semantics(
                   label: 'Details for $who',
                   excludeSemantics: true,
-                  child: FilledButton(
+                  child: SvPill(
+                    label: 'Details',
                     onPressed: onDetails,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: scheme.surface,
-                      foregroundColor: scheme.primary,
-                      minimumSize: const Size(96, 48),
-                      shape: shape,
-                    ),
-                    child: const Text('Details'),
+                    style: SvPillStyle.outlined,
+                    expand: false,
                   ),
                 ),
               ],
@@ -307,7 +294,7 @@ class EnquiryDetail extends StatelessWidget {
       title: e.reference ?? e.contactName,
       subtitle: 'Demo enquiry',
       children: <Widget>[
-        const SizedBox(height: AppSpace.l),
+        const SizedBox(height: SvSpace.s16),
         InfoCard(<(String, String)>[
           ('Course', courseName(e.courseId)),
           ('Branch', branchName(e.branchId)),
@@ -316,7 +303,7 @@ class EnquiryDetail extends StatelessWidget {
           ('Mobile', '+91 ${e.mobile}'),
           ('Status', e.status == 'new' ? 'New' : e.status),
         ]),
-        const SizedBox(height: AppSpace.m),
+        const SizedBox(height: SvSpace.s12),
         Text(
           'A demo request is not a confirmed class. Start an admission '
           'from the Admissions list to move it forward.',
@@ -384,7 +371,7 @@ class AdmissionDetail extends StatelessWidget {
           title: 'Admission',
           children: <Widget>[
             Padding(
-              padding: EdgeInsets.all(AppSpace.xxl),
+              padding: EdgeInsets.all(SvSpace.s24),
               child: Center(child: CircularProgressIndicator()),
             ),
           ],
@@ -395,14 +382,14 @@ class AdmissionDetail extends StatelessWidget {
         title: a.reference ?? a.label ?? 'Admission',
         subtitle: a.reference == null ? null : a.label ?? 'Admission',
         children: <Widget>[
-          const SizedBox(height: AppSpace.l),
+          const SizedBox(height: SvSpace.s16),
           InfoCard(<(String, String)>[
             ('Course', courseName(a.courseId)),
             ('Branch', branchName(a.branchId)),
             ('Status', a.status.label),
           ]),
           if (a.studentId != null) ...<Widget>[
-            const SizedBox(height: AppSpace.m),
+            const SizedBox(height: SvSpace.s12),
             PillButton.outlined(
               label: 'Open student record',
               onPressed: () => openPage(
@@ -411,9 +398,9 @@ class AdmissionDetail extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: AppSpace.xxl),
+          const SizedBox(height: SvSpace.s24),
           SectionHeader(title: a.status.next.isEmpty ? 'Next step' : 'Move to'),
-          const SizedBox(height: AppSpace.s),
+          const SizedBox(height: SvSpace.s8),
           if (a.status.next.isEmpty)
             Text('Admission complete.', style: text.bodyMedium)
           else
@@ -428,9 +415,9 @@ class AdmissionDetail extends StatelessWidget {
                     : 'Records who moved it and when',
                 onTap: () => _move(context, ctx, a, next),
               ),
-          const SizedBox(height: AppSpace.xxl),
+          const SizedBox(height: SvSpace.s24),
           const SectionHeader(title: 'History'),
-          const SizedBox(height: AppSpace.s),
+          const SizedBox(height: SvSpace.s8),
           for (final (String status, String? note, String at)
               in a.history.reversed)
             RecordTile(
@@ -485,12 +472,9 @@ Future<String?> _pickStudent(
       .toList();
   if (!context.mounted) return null;
   if (options.isEmpty) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Create the student record first (People › Add student).',
-        ),
-      ),
+    showSvToast(
+      context,
+      'Create the student record first (People › Add student).',
     );
     return null;
   }

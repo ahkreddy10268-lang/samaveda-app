@@ -1,11 +1,13 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../design_system/design_system.dart';
+
 import '../../../core/widgets/app_bottom_nav.dart';
 import '../../../core/widgets/brand_button.dart';
 import '../../../core/widgets/brand_page.dart';
+import '../../../core/widgets/pending_feature_card.dart';
+import '../../../core/widgets/section_header.dart';
 import '../../../core/widgets/home_widgets.dart';
 import '../../../core/widgets/nav_row.dart';
 import '../../../core/widgets/pill_button.dart';
@@ -16,9 +18,15 @@ import '../data/academy_records.dart';
 import '../data/academy_repository.dart';
 import 'admin_admissions.dart';
 import 'admin_common.dart';
+import 'admin_fees.dart';
+import 'admin_makeups.dart';
 import 'admin_people.dart';
 import 'admin_setup.dart';
 import 'admin_staff.dart';
+import '../../events/events_data.dart';
+import '../../events/events_screens.dart';
+import '../../messages/messages.dart';
+import '../../messages/role_messages.dart';
 
 /// Academy administration for admins (all branches) and branch staff.
 /// Figma has only the admin tab-bar component; these screens are new,
@@ -42,8 +50,6 @@ class AdminShell extends StatefulWidget {
 
 class _AdminShellState extends State<AdminShell> {
   int _index = 0;
-
-  bool get _isAdmin => widget.session.role == AppRole.admin;
 
   @override
   Widget build(BuildContext context) {
@@ -69,11 +75,10 @@ class _AdminShellState extends State<AdminShell> {
         const AppNavDestination(label: 'People', icon: Icons.groups_outlined),
         PeopleTab(ctx: ctx),
       ),
-      if (_isAdmin)
-        (
-          const AppNavDestination(label: 'Staff', icon: Icons.badge_outlined),
-          StaffTab(ctx: ctx),
-        ),
+      (
+        const AppNavDestination(label: 'Fees', icon: Icons.payments_outlined),
+        FeesTab(ctx: ctx),
+      ),
       (
         const AppNavDestination(label: 'More', icon: Icons.more_horiz),
         _MoreTab(ctx: ctx),
@@ -81,7 +86,7 @@ class _AdminShellState extends State<AdminShell> {
     ];
     final int index = _index.clamp(0, tabs.length - 1);
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: AppTheme.systemBars,
+      value: SvTheme.systemBars(Brightness.light),
       child: Scaffold(
         body: SafeArea(
           bottom: false,
@@ -117,7 +122,7 @@ class AdminContext {
   bool get isAdmin => session.role == AppRole.admin;
 }
 
-/// Academy operations centre (Figma "Admin Home — Academy operations").
+/// Academy operations centre (Figma "Admin Home" `12868:24932`, D99).
 /// Everything shown is a live count or record from the existing queries;
 /// nothing financial, no attendance and no invented trend.
 class _HomeTab extends StatelessWidget {
@@ -128,7 +133,7 @@ class _HomeTab extends StatelessWidget {
 
   static const int admissionsTab = 1;
   static const int peopleTab = 2;
-  static const int staffTab = 3;
+  static const int moreTab = 4;
 
   @override
   Widget build(BuildContext context) {
@@ -141,12 +146,17 @@ class _HomeTab extends StatelessWidget {
     // listener each.
     Stream<List<EnquiryRecord>> enquiries() => repo.enquiries(s);
     Stream<List<AdmissionRecord>> admissions() => repo.admissions(s);
-    return HomeScroll(
+    return SvHomePage(
+      bar: SvHomeBar(
+        roleLabel: ctx.isAdmin ? 'Academy operations' : 'Branch desk',
+        initial: s.label ?? 'A',
+        onAvatar: () => onOpenTab(moreTab),
+      ),
       children: <Widget>[
-        HomeGreeting(title: 'Academy Overview', subtitle: scope),
-        const SizedBox(height: AppSpace.l),
+        SvGreeting(subtitle: scope),
+        const SizedBox(height: SvSpace.s16),
         const SyntheticDataBanner(),
-        const SizedBox(height: AppSpace.l),
+        const SizedBox(height: SvSpace.s16),
         // The one hero (D15): what needs the admin's attention first.
         StreamBuilder<List<EnquiryRecord>>(
           stream: enquiries(),
@@ -154,12 +164,10 @@ class _HomeTab extends StatelessWidget {
             final int fresh = (e.data ?? const <EnquiryRecord>[])
                 .where((EnquiryRecord r) => r.status == 'new')
                 .length;
-            // Counts stay in the Manrope body line: Cormorant's 1 reads as I
-            // (D16).
-            return HomeHeroCard(
-              eyebrow: 'ACADEMY OPERATIONS',
+            return SvHeroCard(
+              eyebrow: 'Central operations desk',
               title: fresh == 0 ? 'Admissions' : 'New enquiries waiting',
-              message: e.data == null
+              body: e.data == null
                   ? 'Checking demo requests…'
                   : fresh == 0
                   ? 'No new demo requests. Admissions in progress are one tap '
@@ -169,15 +177,13 @@ class _HomeTab extends StatelessWidget {
                         'from Admissions.'
                   : '$fresh demo requests are waiting for review. Move them '
                         'forward from Admissions.',
-              action: HeroActionButton(
-                label: fresh == 0 ? 'Open admissions' : 'Review enquiries',
-                onPressed: () => onOpenTab(admissionsTab),
-              ),
+              actionLabel: fresh == 0 ? 'Open admissions' : 'Review enquiries',
+              onAction: () => onOpenTab(admissionsTab),
             );
           },
         ),
         HomeSection(
-          title: 'Live overview',
+          title: 'Academy Network Status',
           children: <Widget>[
             // Two columns that flex with the screen (review V-1, V-2; D16).
             _CountRow(
@@ -190,7 +196,7 @@ class _HomeTab extends StatelessWidget {
                 label: 'Guardians',
               ),
             ),
-            const SizedBox(height: AppSpace.m),
+            const SizedBox(height: SvSpace.s12),
             _CountRow(
               left: _Count<AdmissionRecord>(
                 stream: admissions().map(
@@ -215,7 +221,7 @@ class _HomeTab extends StatelessWidget {
           ],
         ),
         HomeSection(
-          title: 'Admission pipeline',
+          title: 'Admissions Pipeline',
           action: SectionAction(
             label: 'Open',
             semanticLabel: 'Open admissions',
@@ -252,7 +258,7 @@ class _HomeTab extends StatelessWidget {
           ],
         ),
         HomeSection(
-          title: ctx.isAdmin ? 'Branches' : 'Your branches',
+          title: ctx.isAdmin ? 'Branch Operations' : 'Your branches',
           children: <Widget>[
             _BranchStudents(
               stream: repo.students(s),
@@ -262,8 +268,79 @@ class _HomeTab extends StatelessWidget {
           ],
         ),
         HomeSection(
-          title: 'Quick actions',
+          title: 'Operations Desk',
           children: <Widget>[
+            if (MessagesScope.of(context) case final MessagesRepository m)
+              NavRow(
+                icon: Icons.forum_outlined,
+                title: 'Family messages',
+                subtitle: 'Messages to the desk and announcements',
+                onTap: () => openPage(
+                  context,
+                  BranchInbox(
+                    uid: s.uid,
+                    branches: branchesFor(s),
+                    isAdmin: ctx.isAdmin,
+                    repository: m,
+                  ),
+                ),
+              ),
+            StreamBuilder<List<MakeupRequest>>(
+              stream: repo.makeupRequests(s),
+              builder:
+                  (
+                    BuildContext context,
+                    AsyncSnapshot<List<MakeupRequest>> m,
+                  ) => NavRow(
+                    icon: Icons.event_repeat_outlined,
+                    title: 'Make-up requests',
+                    subtitle: switch (m.data?.length) {
+                      null => 'Families asking for another class time',
+                      0 => 'None waiting',
+                      1 => '1 waiting for a decision',
+                      final int n => '$n waiting for a decision',
+                    },
+                    onTap: () =>
+                        openPage(context, MakeupRequestsScreen(ctx: ctx)),
+                  ),
+            ),
+            if (EventsScope.active case final EventsRepository ev) ...<Widget>[
+              NavRow(
+                icon: Icons.event_outlined,
+                title: 'Events',
+                subtitle: 'Recitals, invitations and performers',
+                onTap: () => openPage(
+                  context,
+                  DeskEvents(branches: branchesFor(s), repository: ev),
+                ),
+              ),
+              NavRow(
+                icon: Icons.hourglass_empty_outlined,
+                title: 'Waiting list',
+                subtitle: 'Full classes, and places to offer',
+                onTap: () => openPage(
+                  context,
+                  DeskWaitlist(
+                    branches: branchesFor(s),
+                    isAdmin: ctx.isAdmin,
+                    repository: ev,
+                  ),
+                ),
+              ),
+              NavRow(
+                icon: Icons.event_busy_outlined,
+                title: 'Leave requests',
+                subtitle: 'Choose a cover teacher or decline',
+                onTap: () => openPage(
+                  context,
+                  DeskLeave(
+                    branches: branchesFor(s),
+                    isAdmin: ctx.isAdmin,
+                    repository: ev,
+                  ),
+                ),
+              ),
+            ],
             NavRow(
               icon: Icons.person_add_alt_outlined,
               title: 'Add a student',
@@ -301,7 +378,7 @@ class _HomeTab extends StatelessWidget {
                         subtitle: st.data == null
                             ? 'Teachers, branch staff and admins'
                             : '${all.length} staff · $invited invited',
-                        onTap: () => onOpenTab(staffTab),
+                        onTap: () => openPage(context, StaffScreen(ctx: ctx)),
                       );
                     },
               ),
@@ -315,7 +392,7 @@ class _HomeTab extends StatelessWidget {
           ],
         ),
         HomeSection(
-          title: 'Waiting on the academy',
+          title: 'Administrative & Compliance',
           children: <Widget>[
             NavRow(
               icon: Icons.rule_outlined,
@@ -346,12 +423,12 @@ class _Pipeline extends StatelessWidget {
         final List<AdmissionRecord>? all = snap.data;
         return Container(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpace.s,
-            vertical: AppSpace.m,
+            horizontal: SvSpace.s8,
+            vertical: SvSpace.s12,
           ),
           decoration: BoxDecoration(
             color: scheme.surfaceContainer,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
+            borderRadius: BorderRadius.circular(SvRadius.xl),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -415,7 +492,7 @@ class _BranchStudents extends StatelessWidget {
         final List<StudentRecord>? all = snap.data;
         return Material(
           color: scheme.surfaceContainer,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderRadius: BorderRadius.circular(SvRadius.xl),
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: <Widget>[
@@ -425,8 +502,8 @@ class _BranchStudents extends StatelessWidget {
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 48),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpace.l,
-                      vertical: AppSpace.s,
+                      horizontal: SvSpace.s16,
+                      vertical: SvSpace.s8,
                     ),
                     decoration: BoxDecoration(
                       border: i == 0
@@ -492,10 +569,10 @@ class _Count<T> extends StatelessWidget {
       builder: (BuildContext context, AsyncSnapshot<List<T>> snap) => SizedBox(
         width: double.infinity,
         child: Container(
-          padding: const EdgeInsets.all(AppSpace.l),
+          padding: const EdgeInsets.all(SvSpace.s16),
           decoration: BoxDecoration(
             color: scheme.surfaceContainer,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
+            borderRadius: BorderRadius.circular(SvRadius.xl),
           ),
           child: MergeSemantics(
             child: Column(
@@ -538,46 +615,147 @@ class _CountRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Expanded(child: left),
-        const SizedBox(width: AppSpace.m),
+        const SizedBox(width: SvSpace.s12),
         Expanded(child: right),
       ],
     ),
   );
 }
 
+/// Figma AM01 "More — admin" (`12815:6790`): everything that isn't a daily
+/// task. Rows whose screens are not built yet open a pending card (D84).
 class _MoreTab extends StatelessWidget {
   const _MoreTab({required this.ctx});
 
   final AdminContext ctx;
+
+  static const String _dataModel =
+      'Opens when the academy’s records for it '
+      'are approved.';
+
+  void _pending(
+    BuildContext context,
+    String title,
+    IconData icon,
+    String message, [
+    String waitingFor = _dataModel,
+  ]) => openPage(
+    context,
+    DetailPage(
+      title: title,
+      children: <Widget>[
+        const SizedBox(height: SvSpace.s16),
+        PendingFeatureCard(
+          icon: icon,
+          title: 'Not available yet',
+          message: message,
+          waitingFor: waitingFor,
+        ),
+      ],
+    ),
+  );
+
+  NavRow _row(
+    BuildContext context,
+    IconData icon,
+    String title,
+    String subtitle,
+  ) => NavRow(
+    icon: icon,
+    title: title,
+    subtitle: subtitle,
+    onTap: () => _pending(context, title, icon, subtitle),
+  );
 
   @override
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
     return BrandPage(
       title: 'More',
-      subtitle: ctx.session.label,
+      subtitle: 'Everything that isn’t a daily task',
       children: <Widget>[
-        const SizedBox(height: AppSpace.xl),
+        const SizedBox(height: SvSpace.s20),
+        const SectionHeader(title: 'People and classes'),
+        if (ctx.isAdmin)
+          NavRow(
+            icon: Icons.badge_outlined,
+            title: 'Staff',
+            subtitle: 'Teachers and front-desk accounts',
+            onTap: () => openPage(context, StaffScreen(ctx: ctx)),
+          ),
+        NavRow(
+          icon: Icons.class_outlined,
+          title: 'Classes and teachers',
+          subtitle: 'Batches, timetables, who teaches what',
+          onTap: () => _pending(
+            context,
+            'Classes and teachers',
+            Icons.class_outlined,
+            'Batches, timetables, who teaches what',
+            'Opens when the teaching structure is set up (decision 5).',
+          ),
+        ),
+        _row(
+          context,
+          Icons.hourglass_empty_outlined,
+          'Waitlist',
+          'Families waiting for a full batch',
+        ),
+        _row(
+          context,
+          Icons.event_busy_outlined,
+          'Teacher leave and cover',
+          'Who is away, which classes need cover',
+        ),
+        const SizedBox(height: SvSpace.s16),
+        const SectionHeader(title: 'Families'),
+        _row(
+          context,
+          Icons.celebration_outlined,
+          'Events and recitals',
+          'Plan, invite, consent, performers',
+        ),
+        _row(
+          context,
+          Icons.campaign_outlined,
+          'Tell families',
+          'Announcements to one branch or all',
+        ),
+        _row(
+          context,
+          Icons.notifications_active_outlined,
+          'Fee reminders',
+          'When and how families are reminded',
+        ),
+        const SizedBox(height: SvSpace.s16),
+        const SectionHeader(title: 'Academy'),
+        _row(
+          context,
+          Icons.insights_outlined,
+          'Reports',
+          'Attendance and fees by branch',
+        ),
         if (ctx.isAdmin)
           NavRow(
             icon: Icons.history_outlined,
             title: 'Activity log',
-            subtitle: 'Every change, who made it and when',
+            subtitle: 'Who changed what, and when',
             onTap: () => openPage(context, ActivityLogScreen(ctx: ctx)),
           ),
+        NavRow(
+          icon: Icons.rule_outlined,
+          title: 'Academy setup',
+          subtitle: 'Decisions still to make',
+          onTap: () => openPage(context, const AcademySetupScreen()),
+        ),
+        // Not in AM01; kept from D81 so G10 stays reachable.
         NavRow(
           icon: Icons.notifications_none_outlined,
           title: 'Notifications',
           subtitle: 'Academy updates',
           onTap: () => openPage(context, const NotificationsScreen()),
         ),
-        NavRow(
-          icon: Icons.rule_outlined,
-          title: 'Academy setup',
-          subtitle: 'Decisions waiting for the academy',
-          onTap: () => openPage(context, const AcademySetupScreen()),
-        ),
-        const SizedBox(height: AppSpace.xxl),
+        const SizedBox(height: SvSpace.s24),
         PillButton.outlined(
           label: 'Sign out',
           // Same confirmation as every other role (design decision D8).
@@ -593,9 +771,9 @@ class _MoreTab extends StatelessWidget {
             if (ok) ctx.identity.signOut();
           },
         ),
-        const SizedBox(height: AppSpace.s),
+        const SizedBox(height: SvSpace.s8),
         Text(
-          'Signed in as ${ctx.session.role.name}.',
+          'Signed in as ${ctx.session.label ?? ctx.session.role.name}.',
           textAlign: TextAlign.center,
           style: text.bodySmall,
         ),
@@ -664,7 +842,7 @@ class ActivityLogScreen extends StatelessWidget {
     title: 'Activity log',
     subtitle: 'Latest 50 changes',
     children: <Widget>[
-      const SizedBox(height: AppSpace.l),
+      const SizedBox(height: SvSpace.s16),
       RecordStream<AuditEntry>(
         stream: ctx.repository.audit(),
         empty: 'No changes recorded yet.',
@@ -679,7 +857,7 @@ class ActivityLogScreen extends StatelessWidget {
                 (_labels[e.action] ?? e.action, when(e, DateTime.now())),
             ]),
       ),
-      const SizedBox(height: AppSpace.m),
+      const SizedBox(height: SvSpace.s12),
       Text(
         'Read-only. Entries are written by the server, never edited.',
         style: Theme.of(context).textTheme.bodySmall,

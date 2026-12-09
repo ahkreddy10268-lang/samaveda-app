@@ -58,20 +58,24 @@ class BrandPage extends StatelessWidget {
 class BrandEmptyState extends StatelessWidget {
   const BrandEmptyState({
     super.key,
-    required this.icon,
+    this.icon,
     required this.title,
     required this.message,
     this.actionLabel,
     this.onAction,
     this.secondaryLabel,
     this.onSecondary,
+    this.thirdLabel,
+    this.onThird,
     this.demoAction = false,
   });
 
   /// The action is the guest demo CTA: gold pill (D27).
   final bool demoAction;
 
-  final IconData icon;
+  /// Shown above the title; the canonical Guest Events and Community
+  /// frames have none.
+  final IconData? icon;
   final String title;
   final String message;
   final String? actionLabel;
@@ -79,12 +83,30 @@ class BrandEmptyState extends StatelessWidget {
   final String? secondaryLabel;
   final VoidCallback? onSecondary;
 
+  /// A second link beside [secondaryLabel] (Figma: "See branches" ·
+  /// "Community", "See events" · "About us").
+  final String? thirdLabel;
+  final VoidCallback? onThird;
+
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme text = Theme.of(context).textTheme;
     final String? label = actionLabel;
     final String? second = secondaryLabel;
+    final String? third = thirdLabel;
+    final IconData? i = icon;
+    Widget link(String l, VoidCallback? go) => TextButton(
+      onPressed: go,
+      style: TextButton.styleFrom(
+        foregroundColor: scheme.primary,
+        minimumSize: const Size(48, 48),
+        textStyle: third == null
+            ? text.labelLarge?.copyWith(decoration: TextDecoration.underline)
+            : text.labelLarge,
+      ),
+      child: Text(l),
+    );
     return Padding(
       padding: const EdgeInsets.only(top: AppSpace.xxl),
       child: Container(
@@ -103,8 +125,10 @@ class BrandEmptyState extends StatelessWidget {
         ),
         child: Column(
           children: <Widget>[
-            Icon(icon, size: 36, color: scheme.secondary),
-            const SizedBox(height: AppSpace.l),
+            if (i != null) ...<Widget>[
+              Icon(i, size: 36, color: scheme.secondary),
+              const SizedBox(height: AppSpace.l),
+            ],
             Semantics(
               header: true,
               child: Text(
@@ -130,7 +154,8 @@ class BrandEmptyState extends StatelessWidget {
                   foregroundColor: demoAction
                       ? AppTokens.of(context).ctaForeground
                       : scheme.onPrimary,
-                  minimumSize: const Size(48, 48),
+                  // The Guest demo CTA spans the card, as in Figma.
+                  minimumSize: Size(demoAction ? double.infinity : 48, 48),
                   padding: const EdgeInsets.symmetric(horizontal: AppSpace.xxl),
                   shape: const StadiumBorder(),
                   textStyle: text.labelLarge,
@@ -138,18 +163,18 @@ class BrandEmptyState extends StatelessWidget {
                 child: Text(label, textAlign: TextAlign.center),
               ),
             ],
-            if (second != null)
-              TextButton(
-                onPressed: onSecondary,
-                style: TextButton.styleFrom(
-                  foregroundColor: scheme.primary,
-                  minimumSize: const Size(48, 48),
-                  textStyle: text.labelLarge?.copyWith(
-                    decoration: TextDecoration.underline,
-                  ),
+            if (second != null && third != null)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpace.s),
+                child: Row(
+                  children: <Widget>[
+                    Expanded(child: link(second, onSecondary)),
+                    Expanded(child: link(third, onThird)),
+                  ],
                 ),
-                child: Text(second),
-              ),
+              )
+            else if (second != null)
+              link(second, onSecondary),
           ],
         ),
       ),

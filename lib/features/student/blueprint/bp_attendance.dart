@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import 'bp_kit.dart';
 import 'bp_shell.dart';
 import 'student_data.dart';
@@ -68,8 +70,8 @@ class _AttendanceOverviewState extends State<AttendanceOverview> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text('Guru Remarks', style: Bp.serif(16, color: Bp.goldInk)),
-              const SizedBox(height: 8),
+              Text('Teacher Remarks', style: Bp.serif(16, color: Bp.goldInk)),
+              const SizedBox(height: SvSpace.s8),
               Text(a.remark, style: Bp.sans(12)),
             ],
           ),
@@ -80,7 +82,7 @@ class _AttendanceOverviewState extends State<AttendanceOverview> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
               Text('3-Month Trend', style: Bp.serif(18)),
-              const SizedBox(height: 12),
+              const SizedBox(height: SvSpace.s12),
               _TrendBars(trend: a.trend),
             ],
           ),
@@ -103,7 +105,9 @@ class _AttendanceOverviewState extends State<AttendanceOverview> {
       cancel: 'Understood',
     );
     if (schedule && context.mounted) {
-      StudentScope.of(context).selectTab(StudentShell.schedule);
+      await Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(builder: (_) => const AttendanceWeekView()),
+      );
     }
   }
 }
@@ -152,7 +156,7 @@ class _RateCard extends StatelessWidget {
     child: Row(
       children: <Widget>[
         SizedBox(
-          width: 64,
+          width: SvSpace.s64,
           height: 64,
           child: CustomPaint(
             painter: _RingPainter(rate / 100),
@@ -164,13 +168,13 @@ class _RateCard extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: SvSpace.s16),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(title, style: Bp.serif(20)),
-              const SizedBox(height: 4),
+              const SizedBox(height: SvSpace.s4),
               Text(message, style: Bp.sans(12, color: Bp.muted)),
             ],
           ),
@@ -219,7 +223,7 @@ class _Figure extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(value, style: Bp.serif(22, color: color)),
-        const SizedBox(height: 4),
+        const SizedBox(height: SvSpace.s4),
         Text(label, style: Bp.sans(10, color: Bp.muted)),
       ],
     ),
@@ -248,11 +252,11 @@ class _TrendBars extends StatelessWidget {
                       ? Bp.maroon
                       : Bp.chevron.withValues(alpha: 0.6 + 0.2 * i),
                   borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(4),
+                    top: Radius.circular(SvRadius.sm),
                   ),
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: SvSpace.s4),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
@@ -289,10 +293,10 @@ class _CalendarCard extends StatelessWidget {
     final int lead = a.firstWeekday - 1;
     final int cells = ((lead + a.daysInMonth + 6) ~/ 7) * 7;
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(SvSpace.s16),
       decoration: BoxDecoration(
         color: Bp.sand,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(SvRadius.xl),
         border: Border.all(color: Bp.border),
       ),
       child: Column(
@@ -328,11 +332,11 @@ class _CalendarCard extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: SvSpace.s8),
               Text('Present', style: Bp.sans(10, color: Bp.muted)),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: SvSpace.s12),
           Row(
             children: <Widget>[
               for (final String w in _wd)
@@ -345,10 +349,10 @@ class _CalendarCard extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: SvSpace.s8),
           for (int row = 0; row < cells ~/ 7; row++)
             Padding(
-              padding: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.only(bottom: SvSpace.s8),
               child: Row(
                 children: <Widget>[
                   for (int col = 0; col < 7; col++)
@@ -400,9 +404,9 @@ class _CalendarCard extends StatelessWidget {
         excludeSemantics: true,
         child: Material(
           color: absent ? Bp.dangerFill : Bp.sand,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(SvRadius.lg),
           child: InkWell(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(SvRadius.lg),
             onTap: present || absent
                 ? () => showSessionSummarySheet(context, day, absent: absent)
                 : null,
@@ -449,11 +453,11 @@ class _CalendarCard extends StatelessWidget {
         height: dot ? 6 : 10,
         decoration: BoxDecoration(
           color: c,
-          borderRadius: dot ? null : BorderRadius.circular(4),
+          borderRadius: dot ? null : BorderRadius.circular(SvRadius.sm),
           shape: dot ? BoxShape.circle : BoxShape.rectangle,
         ),
       ),
-      const SizedBox(width: 8),
+      const SizedBox(width: SvSpace.s8),
       Flexible(
         child: Text(
           label,
@@ -506,20 +510,18 @@ Future<void> showSelectMonthSheet(BuildContext context, AttendanceData a) =>
                   if (m == 'June') {
                     _monthSummary(context);
                   } else if ('$m 2024' != a.month) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('No records for $m 2024.')),
-                    );
+                    showSvToast(context, 'No records for $m 2024.');
                   }
                 },
               ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         Text(
           'Select Year',
           style: Bp.sans(12, weight: Bp.semi, color: Bp.muted),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         const BpBadge('2024', radius: 8, size: 12),
       ],
     );
@@ -529,16 +531,18 @@ Future<void> _monthSummary(BuildContext context) => showDialog<void>(
   barrierColor: Colors.black.withValues(alpha: 0.4),
   builder: (BuildContext ctx) => Dialog(
     backgroundColor: Bp.white,
-    insetPadding: const EdgeInsets.symmetric(horizontal: 32),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    insetPadding: const EdgeInsets.symmetric(horizontal: SvSpace.s32),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(SvRadius.xl),
+    ),
     child: Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(SvSpace.s24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text('June 2024 — Summary', style: Bp.serif(20)),
-          const SizedBox(height: 16),
+          const SizedBox(height: SvSpace.s16),
           for (final (String k, String v) in const <(String, String)>[
             ('Total Classes', '22'),
             ('Present', '20'),
@@ -571,22 +575,22 @@ Future<void> showSessionSummarySheet(
       alignment: Alignment.centerLeft,
       child: BpBadge.status(absent ? 'Absent' : 'Present'),
     ),
-    const SizedBox(height: 16),
+    const SizedBox(height: SvSpace.s16),
     for (final (String k, String v) in const <(String, String)>[
       ('COURSE', 'Carnatic Vocal — Grade 3'),
       ('TIME', '10:00 AM – 11:30 AM (1h 30m)'),
-      ('TEACHER', 'Guru Lakshmi'),
+      ('TEACHER', 'Your Vocal teacher'),
     ]) ...<Widget>[
       Text(
         k,
         style: Bp.sans(10, weight: Bp.bold, color: Bp.muted),
       ),
-      const SizedBox(height: 4),
+      const SizedBox(height: SvSpace.s4),
       Text(v, style: Bp.sans(14, weight: Bp.semi)),
-      const SizedBox(height: 12),
+      const SizedBox(height: SvSpace.s12),
     ],
     Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(SvSpace.s12),
       decoration: Bp.sandCard(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -595,7 +599,7 @@ Future<void> showSessionSummarySheet(
             'Session Note',
             style: Bp.sans(12, weight: Bp.bold, color: Bp.maroon),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SvSpace.s4),
           Text(
             '"Raga practice — Shankarabharanam. Focus on higher octave '
             'transition pitches."',
@@ -604,7 +608,7 @@ Future<void> showSessionSummarySheet(
         ],
       ),
     ),
-    const SizedBox(height: 20),
+    const SizedBox(height: SvSpace.s20),
     BpButton(
       'View Full Details',
       onPressed: () {
@@ -612,7 +616,7 @@ Future<void> showSessionSummarySheet(
         bpOpen(context, const SessionDetail());
       },
     ),
-    const SizedBox(height: 12),
+    const SizedBox(height: SvSpace.s12),
     BpButton('Close', outlined: true, onPressed: () => Navigator.pop(sheet)),
   ],
 );
@@ -687,9 +691,10 @@ class _AttendanceWeekViewState extends State<AttendanceWeekView> {
       trailing: a == null ? null : const AttendanceMenu(),
       children: <Widget>[
         _ViewToggle(
-          onMonth: () => widget.tabRoot
-              ? StudentScope.of(context).selectTab(StudentShell.progress)
-              : Navigator.of(context).maybePop(),
+          // Week and month replace each other, so Back returns to Home.
+          onMonth: () => Navigator.of(context).pushReplacement(
+            MaterialPageRoute<void>(builder: (_) => const AttendanceOverview()),
+          ),
         ),
         Row(
           children: <Widget>[
@@ -699,7 +704,7 @@ class _AttendanceWeekViewState extends State<AttendanceWeekView> {
               'Previous week',
               () => setState(() => _offset--),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: SvSpace.s8),
             _RoundIcon(
               LucideIcons.arrowRight,
               'Next week',
@@ -710,7 +715,7 @@ class _AttendanceWeekViewState extends State<AttendanceWeekView> {
         Row(
           children: <Widget>[
             for (int i = 0; i < 7; i++) ...<Widget>[
-              if (i > 0) const SizedBox(width: 4),
+              if (i > 0) const SizedBox(width: SvSpace.s4),
               Expanded(child: _WeekCell(days[i])),
             ],
           ],
@@ -777,7 +782,7 @@ class _ViewToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(4),
+    padding: const EdgeInsets.all(SvSpace.s4),
     decoration: Bp.sandCard(12),
     child: Row(
       children: <Widget>[
@@ -787,7 +792,7 @@ class _ViewToggle extends StatelessWidget {
             selected: false,
             child: InkWell(
               onTap: onMonth,
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(SvRadius.md),
               child: SizedBox(
                 height: 51,
                 child: Center(
@@ -800,7 +805,7 @@ class _ViewToggle extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(width: 4),
+        const SizedBox(width: SvSpace.s4),
         Expanded(
           child: Semantics(
             selected: true,
@@ -808,7 +813,7 @@ class _ViewToggle extends StatelessWidget {
               height: 51,
               decoration: BoxDecoration(
                 color: Bp.white,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(SvRadius.md),
               ),
               alignment: Alignment.center,
               child: Text(
@@ -867,10 +872,10 @@ class _WeekCell extends StatelessWidget {
       label: '$day $date${state == 'none' ? '' : ', $state'}',
       excludeSemantics: true,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.symmetric(vertical: SvSpace.s8),
         decoration: BoxDecoration(
           color: fill,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(SvRadius.lg),
         ),
         child: Column(
           children: <Widget>[
@@ -878,10 +883,13 @@ class _WeekCell extends StatelessWidget {
               day,
               style: Bp.sans(12, weight: Bp.semi, color: Bp.muted),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SvSpace.s8),
             Text(date, style: Bp.sans(16, weight: Bp.bold)),
-            const SizedBox(height: 8),
-            SizedBox(height: 24, child: Center(child: mark)),
+            const SizedBox(height: SvSpace.s8),
+            SizedBox(
+              height: SvSpace.s24,
+              child: Center(child: mark),
+            ),
           ],
         ),
       ),
@@ -942,7 +950,7 @@ class _AttendanceHistoryState extends State<AttendanceHistory> {
                 backgroundColor: Bp.white,
                 side: const BorderSide(color: Bp.border),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(SvRadius.md),
                 ),
               ),
               icon: const Icon(
@@ -975,13 +983,13 @@ class _AttendanceHistoryState extends State<AttendanceHistory> {
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: SvSpace.s12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(r.course, style: Bp.serif(16, color: Bp.ink)),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: SvSpace.s4),
                       Text(r.time, style: Bp.sans(12, color: Bp.muted)),
                     ],
                   ),
@@ -993,12 +1001,11 @@ class _AttendanceHistoryState extends State<AttendanceHistory> {
         Column(
           children: <Widget>[
             Text(a.logFooter, style: Bp.sans(12, color: Bp.muted)),
-            const SizedBox(height: 8),
+            const SizedBox(height: SvSpace.s8),
             OutlinedButton(
-              onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Preview: all sample records are shown.'),
-                ),
+              onPressed: () => showSvToast(
+                context,
+                'Preview: all sample records are shown.',
               ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: Bp.maroon,
@@ -1024,18 +1031,18 @@ class _AttendanceHistoryState extends State<AttendanceHistory> {
         'DATE RANGE',
         style: Bp.sans(10, weight: Bp.bold, color: Bp.muted),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: SvSpace.s8),
       const BpKeyValue('From:', '2024-07-01', size: 14),
-      const SizedBox(height: 8),
+      const SizedBox(height: SvSpace.s8),
       const BpKeyValue('To:', '2024-07-31', size: 14),
-      const SizedBox(height: 16),
+      const SizedBox(height: SvSpace.s16),
       Text(
         'COURSE',
         style: Bp.sans(10, weight: Bp.bold, color: Bp.muted),
       ),
       for (final String c in const <String>[
         'Carnatic Vocal — Grade 3',
-        'Mridangam Practice',
+        'Keyboard Practice',
         'Music Theory Basics',
       ])
         CheckboxListTile(
@@ -1045,12 +1052,12 @@ class _AttendanceHistoryState extends State<AttendanceHistory> {
           contentPadding: EdgeInsets.zero,
           title: Text(c, style: Bp.sans(14)),
         ),
-      const SizedBox(height: 8),
+      const SizedBox(height: SvSpace.s8),
       Text(
         'STATUS',
         style: Bp.sans(10, weight: Bp.bold, color: Bp.muted),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: SvSpace.s8),
       StatefulBuilder(
         builder: (BuildContext c, StateSetter set) => BpChips(
           labels: _f.sublist(1),
@@ -1058,7 +1065,7 @@ class _AttendanceHistoryState extends State<AttendanceHistory> {
           onSelected: (int i) => set(() => _filter = i + 1),
         ),
       ),
-      const SizedBox(height: 20),
+      const SizedBox(height: SvSpace.s20),
       Row(
         children: <Widget>[
           Expanded(
@@ -1071,7 +1078,7 @@ class _AttendanceHistoryState extends State<AttendanceHistory> {
               },
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: SvSpace.s12),
           Expanded(
             child: BpButton(
               'Apply Filters',
@@ -1102,7 +1109,7 @@ class DayDetail extends StatelessWidget {
             'Session Record',
             style: Bp.sans(14, weight: Bp.semi, color: Bp.muted),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SvSpace.s4),
           Text('Monday, July 15, 2024', style: Bp.serif(24)),
         ],
       ),
@@ -1126,18 +1133,18 @@ class DayDetail extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: SvSpace.s16),
             const Divider(height: 1, color: Bp.border),
-            const SizedBox(height: 16),
+            const SizedBox(height: SvSpace.s16),
             for (final (IconData i, String k, String v)
                 in const <(IconData, String, String)>[
-                  (LucideIcons.user, 'Teacher', 'Guru Lakshmi'),
+                  (LucideIcons.user, 'Teacher', 'Your Vocal teacher'),
                   (LucideIcons.clock, 'Time', '10:00 AM – 11:30 AM (1h 30m)'),
                   (LucideIcons.mapPin, 'Branch / Location', 'Jayanagar Branch'),
                   (LucideIcons.qrCode, 'Verification Method', 'QR Code Scan'),
                 ]) ...<Widget>[
               _IconDetail(i, k, v),
-              const SizedBox(height: 12),
+              const SizedBox(height: SvSpace.s12),
             ],
           ],
         ),
@@ -1148,10 +1155,10 @@ class DayDetail extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text(
-              'Guru Remarks / Session Notes',
+              'Teacher Remarks / Session Notes',
               style: Bp.serif(18, color: Bp.goldInk),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SvSpace.s12),
             Text(
               '"Practiced Shankarabharanam raga. Good improvement in gamakam. '
               'Focus on pitch stability in higher octaves."',
@@ -1179,7 +1186,7 @@ class _IconDetail extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: <Widget>[
       Icon(icon, size: 18, color: Bp.maroon),
-      const SizedBox(width: 12),
+      const SizedBox(width: SvSpace.s12),
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1188,7 +1195,7 @@ class _IconDetail extends StatelessWidget {
               label,
               style: Bp.sans(12, weight: Bp.medium, color: Bp.muted),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: SvSpace.s4),
             Text(value, style: Bp.sans(14, weight: Bp.semi)),
           ],
         ),
@@ -1205,16 +1212,16 @@ class _TipCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(16),
+    padding: const EdgeInsets.all(SvSpace.s16),
     decoration: BoxDecoration(
       color: Bp.tipFill,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(SvRadius.lg),
       border: Border.all(color: Bp.tipBorder),
     ),
     child: Row(
       children: <Widget>[
         Icon(icon, size: 20, color: Bp.goldInk),
-        const SizedBox(width: 12),
+        const SizedBox(width: SvSpace.s12),
         Expanded(
           child: Text(
             text,
@@ -1240,7 +1247,7 @@ class SessionDetail extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Text('Carnatic Vocal — Grade 3', style: Bp.serif(22)),
-            const SizedBox(height: 16),
+            const SizedBox(height: SvSpace.s16),
             Row(
               children: <Widget>[
                 const CircleAvatar(
@@ -1254,29 +1261,32 @@ class SessionDetail extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: SvSpace.s12),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     Text('Teacher', style: Bp.sans(12, color: Bp.muted)),
-                    Text('Guru Lakshmi', style: Bp.sans(14, weight: Bp.semi)),
+                    Text(
+                      'Your Vocal teacher',
+                      style: Bp.sans(14, weight: Bp.semi),
+                    ),
                   ],
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: SvSpace.s16),
             const _IconDetail(
               LucideIcons.calendar,
               'Date',
               'Monday, July 15, 2024',
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SvSpace.s12),
             const _IconDetail(
               LucideIcons.clock,
               'Time & Duration',
               '10:00 AM – 11:30 AM (1h 30m)',
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SvSpace.s12),
             const _IconDetail(
               LucideIcons.mapPin,
               'Location',
@@ -1300,7 +1310,7 @@ class SessionDetail extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text('Teacher Notes', style: Bp.serif(18, color: Bp.goldInk)),
-            const SizedBox(height: 8),
+            const SizedBox(height: SvSpace.s8),
             Text(
               '"Pitch stability has improved significantly. Focus on speed '
               'variations in the next class."',
@@ -1337,7 +1347,7 @@ class AttendanceAnalytics extends StatelessWidget {
             Expanded(
               child: _StreakTile('Current Streak', a.currentStreak, Bp.maroon),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: SvSpace.s12),
             Expanded(
               child: _StreakTile('Longest Streak', a.longestStreak, Bp.goldInk),
             ),
@@ -1352,16 +1362,16 @@ class AttendanceAnalytics extends StatelessWidget {
               Row(
                 children: <Widget>[
                   SizedBox(
-                    width: 32,
+                    width: SvSpace.s32,
                     child: Text(
                       a.monthly[i].$1,
                       style: Bp.sans(12, weight: Bp.semi, color: Bp.muted),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: SvSpace.s8),
                   Expanded(
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
+                      borderRadius: BorderRadius.circular(SvRadius.sm),
                       child: LinearProgressIndicator(
                         value: a.monthly[i].$2 / 100,
                         minHeight: 10,
@@ -1372,7 +1382,7 @@ class AttendanceAnalytics extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: SvSpace.s8),
                   Text(
                     '${a.monthly[i].$2}%',
                     style: Bp.sans(12, weight: Bp.bold),
@@ -1401,9 +1411,9 @@ class AttendanceAnalytics extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: SvSpace.s8),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(SvRadius.sm),
                   child: LinearProgressIndicator(
                     value: v / 100,
                     minHeight: 6,
@@ -1436,7 +1446,7 @@ class _StreakTile extends StatelessWidget {
           label,
           style: Bp.sans(12, weight: Bp.semi, color: Bp.muted),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         Text(value, style: Bp.serif(22, color: color)),
       ],
     ),
@@ -1455,10 +1465,10 @@ class CourseAttendance extends StatelessWidget {
     title: 'Course Attendance',
     children: <Widget>[
       Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(SvSpace.s20),
         decoration: BoxDecoration(
           color: Bp.maroon,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(SvRadius.xl),
         ),
         child: Row(
           children: <Widget>[
@@ -1467,8 +1477,11 @@ class CourseAttendance extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Text(course, style: Bp.serif(20, color: Bp.white)),
-                  const SizedBox(height: 4),
-                  Text('Guru Lakshmi', style: Bp.sans(12, color: Bp.white)),
+                  const SizedBox(height: SvSpace.s4),
+                  Text(
+                    'Your Vocal teacher',
+                    style: Bp.sans(12, color: Bp.white),
+                  ),
                 ],
               ),
             ),
@@ -1509,7 +1522,7 @@ class CourseAttendance extends StatelessWidget {
                     k,
                     style: Bp.sans(10, weight: Bp.bold, color: Bp.muted),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: SvSpace.s4),
                   Text(v, style: Bp.serif(20)),
                 ],
               ),
@@ -1549,7 +1562,7 @@ class CourseAttendance extends StatelessWidget {
                 child: Text(d, style: Bp.sans(14, weight: Bp.semi)),
               ),
               Text(t, style: Bp.sans(12, color: Bp.muted)),
-              const SizedBox(width: 12),
+              const SizedBox(width: SvSpace.s12),
               BpBadge.status(s),
             ],
           ),
@@ -1644,7 +1657,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
                   Navigator.pop(sheet);
                 },
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: SvSpace.s12),
             ],
           ],
         ),
@@ -1657,7 +1670,7 @@ class _LeaveRequestState extends State<LeaveRequest> {
             'Attach Document (Optional)',
             style: Bp.sans(12, weight: Bp.bold, color: Bp.maroon),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: SvSpace.s8),
           BpCard(
             radius: 12,
             padding: 20,
@@ -1673,14 +1686,14 @@ class _LeaveRequestState extends State<LeaveRequest> {
                   size: 24,
                   color: Bp.maroon,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: SvSpace.s8),
                 Text(
                   _attached
                       ? 'medical_certificate.pdf (preview)'
                       : 'Upload Medical Certificate',
                   style: Bp.sans(14, weight: Bp.semi, color: Bp.maroon),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: SvSpace.s4),
                 Text(
                   'PDF, JPG or PNG up to 5MB',
                   style: Bp.sans(10, color: Bp.muted),
@@ -1727,7 +1740,7 @@ class LeaveConfirmation extends StatelessWidget {
         title: 'Request Submitted',
         message:
             'Your leave request has been submitted for review. You will be '
-            'notified once a decision has been approved by your guru.',
+            'notified once a decision has been approved by your teacher.',
         detailsTitle: 'Summary Details',
         details: <(String, String)>[
           ('Date requested', date),
@@ -1792,7 +1805,7 @@ class _LeaveHistoryState extends State<LeaveHistory> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(l.date, style: Bp.sans(14, weight: Bp.bold)),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: SvSpace.s4),
                         Text(l.reason, style: Bp.sans(12, color: Bp.muted)),
                       ],
                     ),
@@ -1880,7 +1893,7 @@ class AttendancePolicy extends StatelessWidget {
                 <String>[
                   '• Below 75%: Warning notification sent to student and parent.',
                   '• Below 60%: Course enrollment may be suspended.',
-                  '• 3 consecutive absences: Guru consultation required.',
+                  '• 3 consecutive absences: Teacher consultation required.',
                 ],
               ),
               (
@@ -1921,10 +1934,9 @@ class AttendanceEmpty extends StatelessWidget {
             'Your attendance will appear here once classes begin. Check your '
             'schedule for upcoming classes.',
         primary: 'View Schedule',
-        onPrimary: () {
-          Navigator.of(context).popUntil((Route<dynamic> r) => r.isFirst);
-          StudentScope.of(context).selectTab(StudentShell.schedule);
-        },
+        onPrimary: () => Navigator.of(context).pushReplacement(
+          MaterialPageRoute<void>(builder: (_) => const AttendanceWeekView()),
+        ),
         link: 'Learn about attendance policy',
         onLink: () => bpOpen(context, const AttendancePolicy()),
       ),

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../design_system/design_system.dart';
+
 import '../../core/theme/guest_theme.dart';
 
 import '../../core/theme/app_tokens.dart';
@@ -150,7 +152,12 @@ class _WithBack extends StatelessWidget {
     return Column(
       children: <Widget>[
         Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpace.s, AppSpace.s, 0, 0),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.s,
+            AppSpace.s,
+            SvSpace.s0,
+            SvSpace.s0,
+          ),
           child: Align(
             alignment: Alignment.centerLeft,
             child: BackSquareButton(

@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../../core/widgets/home_widgets.dart';
 
-import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../branches/data/branch_catalog.dart';
 import '../../courses/data/course_catalog.dart';
@@ -23,11 +24,11 @@ String failureMessage(AcademyFailure f) => switch ((f.code, f.message)) {
   (_, 'account-disabled') => 'Your account has been disabled.',
   ('permission-denied', _) => "You don't have permission for this.",
   ('unauthenticated', _) => 'Please sign in again.',
+  // A network failure is offline (G08/M06), not a server error.
+  ('unavailable', _) =>
+    'You’re offline. Connect to the internet and try again.',
   // Never show raw platform or server internals.
-  (
-    'internal' || 'unknown' || 'unavailable' || 'deadline-exceeded' || null,
-    _,
-  ) =>
+  ('internal' || 'unknown' || 'deadline-exceeded' || null, _) =>
     "Couldn't reach the academy server. Please try again.",
   _ => f.message,
 };
@@ -40,8 +41,8 @@ Future<bool> runPrivileged(
   Future<void> Function() action, {
   required String success,
 }) async {
-  final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-  void show(String m) => messenger.showSnackBar(SnackBar(content: Text(m)));
+  final void Function(String) toast = svToaster(context);
+  void show(String m) => toast(m);
   try {
     await action();
     show(success);
@@ -100,7 +101,7 @@ class _PasswordDialogState extends State<_PasswordDialog> {
           'For admin actions the academy needs a sign-in from the last '
           'hour. Enter your password to continue.',
         ),
-        const SizedBox(height: AppSpace.l),
+        const SizedBox(height: SvSpace.s16),
         TextField(
           controller: _pw,
           obscureText: true,
@@ -189,10 +190,10 @@ class StatusChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.s, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: SvSpace.s8, vertical: 2),
       decoration: BoxDecoration(
         color: strong ? scheme.primary : scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderRadius: BorderRadius.circular(SvRadius.lg),
       ),
       child: Text(
         label,
@@ -233,10 +234,10 @@ class RecordTile extends StatelessWidget {
     final TextTheme text = Theme.of(context).textTheme;
     final String? letter = initial;
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpace.s),
+      padding: const EdgeInsets.only(bottom: SvSpace.s8),
       child: Material(
         color: scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(AppRadius.lg + 4),
+        borderRadius: BorderRadius.circular(SvRadius.xl + 4),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
@@ -244,8 +245,8 @@ class RecordTile extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 64),
             child: Padding(
               padding: const EdgeInsets.symmetric(
-                horizontal: AppSpace.l,
-                vertical: AppSpace.m,
+                horizontal: SvSpace.s16,
+                vertical: SvSpace.s12,
               ),
               child: Row(
                 children: <Widget>[
@@ -262,18 +263,23 @@ class RecordTile extends StatelessWidget {
                         child: Text(
                           letter.toUpperCase(),
                           style: text.titleLarge?.copyWith(
-                            color: AppTokens.of(context).ctaBackground,
+                            color: SvColors.of(context).gold300,
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: AppSpace.m),
+                    const SizedBox(width: SvSpace.s12),
                   ],
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(title, style: text.titleMedium),
+                        Text(
+                          title,
+                          style: SvType.cardTitle.copyWith(
+                            color: SvColors.of(context).primary,
+                          ),
+                        ),
                         Text(
                           subtitle,
                           style: text.bodySmall?.copyWith(
@@ -281,10 +287,10 @@ class RecordTile extends StatelessWidget {
                           ),
                         ),
                         if (tags.isNotEmpty) ...<Widget>[
-                          const SizedBox(height: AppSpace.s),
+                          const SizedBox(height: SvSpace.s8),
                           Wrap(
-                            spacing: AppSpace.s,
-                            runSpacing: AppSpace.xs,
+                            spacing: SvSpace.s8,
+                            runSpacing: SvSpace.s4,
                             children: <Widget>[
                               for (final String t in tags) HomeTag(t),
                             ],
@@ -319,12 +325,12 @@ class SummaryStrip extends StatelessWidget {
     final TextTheme text = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.symmetric(
-        vertical: AppSpace.l,
-        horizontal: AppSpace.s,
+        vertical: SvSpace.s16,
+        horizontal: SvSpace.s8,
       ),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(AppRadius.lg + 4),
+        borderRadius: BorderRadius.circular(SvRadius.xl + 4),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -411,16 +417,16 @@ class SyntheticDataBanner extends StatelessWidget {
     return Semantics(
       container: true,
       child: Container(
-        padding: const EdgeInsets.all(AppSpace.m),
+        padding: const EdgeInsets.all(SvSpace.s12),
         decoration: BoxDecoration(
           color: scheme.surfaceContainer,
-          borderRadius: BorderRadius.circular(AppRadius.md),
+          borderRadius: BorderRadius.circular(SvRadius.lg),
           border: Border.all(color: scheme.secondary),
         ),
         child: Row(
           children: <Widget>[
             Icon(Icons.science_outlined, color: scheme.secondary, size: 20),
-            const SizedBox(width: AppSpace.s),
+            const SizedBox(width: SvSpace.s8),
             Expanded(
               child: Text(
                 'Test records only. Real student and guardian details stay '
@@ -447,19 +453,19 @@ class InfoCard extends StatelessWidget {
     final TextTheme text = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.symmetric(
-        horizontal: AppSpace.l,
-        vertical: AppSpace.s,
+        horizontal: SvSpace.s16,
+        vertical: SvSpace.s8,
       ),
       decoration: BoxDecoration(
         color: scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(AppRadius.lg + 4),
+        borderRadius: BorderRadius.circular(SvRadius.xl + 4),
       ),
       child: Column(
         children: <Widget>[
           for (final (String label, String value) in rows)
             MergeSemantics(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpace.s),
+                padding: const EdgeInsets.symmetric(vertical: SvSpace.s8),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
@@ -469,7 +475,7 @@ class InfoCard extends StatelessWidget {
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
-                    const SizedBox(width: AppSpace.l),
+                    const SizedBox(width: SvSpace.s16),
                     Expanded(
                       child: Text(
                         value,
@@ -518,16 +524,16 @@ class _ListNote extends StatelessWidget {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.symmetric(vertical: AppSpace.s),
-      padding: const EdgeInsets.all(AppSpace.l),
+      margin: const EdgeInsets.symmetric(vertical: SvSpace.s8),
+      padding: const EdgeInsets.all(SvSpace.s16),
       decoration: BoxDecoration(
         color: scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
+        borderRadius: BorderRadius.circular(SvRadius.xl),
       ),
       child: Row(
         children: <Widget>[
           Icon(icon, color: scheme.secondary),
-          const SizedBox(width: AppSpace.m),
+          const SizedBox(width: SvSpace.s12),
           Expanded(
             child: Text(
               text,
@@ -552,10 +558,10 @@ class _ListSkeleton extends StatelessWidget {
         for (int i = 0; i < 3; i++)
           Container(
             height: 64,
-            margin: const EdgeInsets.only(top: AppSpace.s),
+            margin: const EdgeInsets.only(top: SvSpace.s8),
             decoration: BoxDecoration(
               color: Theme.of(context).colorScheme.surfaceContainer,
-              borderRadius: BorderRadius.circular(AppRadius.lg),
+              borderRadius: BorderRadius.circular(SvRadius.xl),
             ),
           ),
       ],

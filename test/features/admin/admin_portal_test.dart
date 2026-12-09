@@ -44,9 +44,9 @@ class _Repo extends FakeRepo {
 }
 
 const StudentRecord _meera = StudentRecord(
-  id: 'st-meera',
-  firstName: 'Meera',
-  lastName: 'Sample',
+  id: 'st-testchild3',
+  firstName: 'Testchild Three',
+  lastName: '',
   branchId: 'miyapur',
   courseIds: <String>['keyboard'],
   synthetic: true,
@@ -59,7 +59,7 @@ const EnquiryRecord _diya = EnquiryRecord(
   courseId: 'violin',
   branchId: 'gachibowli',
   status: 'new',
-  learnerFirstName: 'Diya',
+  learnerFirstName: 'Testchild Four',
   reference: 'SMV-TEST01',
 );
 
@@ -73,6 +73,14 @@ Future<void> _open(WidgetTester t, Widget page) async {
 }
 
 Future<void> _tap(WidgetTester t, Finder f) async {
+  // Lazily built lists: scroll the visible list until the row exists.
+  if (f.evaluate().isEmpty) {
+    await t.scrollUntilVisible(
+      f,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+  }
   await t.ensureVisible(f);
   await t.pumpAndSettle();
   await t.tap(f);
@@ -88,7 +96,7 @@ void main() {
             action: 'guardian.linked',
             actorRole: 'admin',
             targetType: 'student',
-            targetId: 'st-meera',
+            targetId: 'st-testchild3',
             at: DateTime.now(),
           ),
           const AuditEntry(
@@ -177,7 +185,7 @@ void main() {
         t,
         AdminShell(session: admin, repository: repo, service: FakeIdentity()),
       );
-      expect(find.text('Staff'), findsWidgets); // tile + tab
+      expect(find.text('Staff'), findsWidgets); // Home count tile
       await t.tap(find.text('More'));
       await t.pumpAndSettle();
       await _tap(t, find.text('Notifications'));
@@ -217,9 +225,9 @@ void main() {
       );
       await t.tap(find.text('People'));
       await t.pumpAndSettle();
-      expect(find.text('Asha Testchild'), findsOneWidget);
-      expect(find.text('Meera Sample'), findsNothing); // Miyapur
-      expect(find.text('Veer Testchild'), findsNothing); // Kondapur
+      expect(find.text('Testchild One'), findsOneWidget);
+      expect(find.text('Testchild Three'), findsNothing); // Miyapur
+      expect(find.text('Testchild Two'), findsNothing); // Kondapur
     });
   });
 
@@ -229,7 +237,7 @@ void main() {
       final _Repo repo = _Repo()..enquiryList = <EnquiryRecord>[_diya];
       await _open(t, Scaffold(body: AdmissionsTab(ctx: _ctx(repo))));
       expect(find.text('1 waiting'), findsOneWidget);
-      expect(find.text('Diya'), findsOneWidget);
+      expect(find.text('Testchild Four'), findsOneWidget);
       expect(find.textContaining('9800000103'), findsNothing);
       expect(
         find.text('+91 ••••••••03 · Asked for a free demo class'),
@@ -296,7 +304,10 @@ void main() {
             synthetic: true,
           ),
         ];
-      await _open(t, StudentDetail(ctx: _ctx(repo), studentId: 'st-meera'));
+      await _open(
+        t,
+        StudentDetail(ctx: _ctx(repo), studentId: 'st-testchild3'),
+      );
       expect(find.text('Miyapur Branch · test record'), findsOneWidget);
       expect(find.text('Keyboard'), findsOneWidget);
       expect(find.text('No guardian linked'), findsOneWidget);
@@ -310,9 +321,9 @@ void main() {
       expect(find.text('Link a guardian'), findsOneWidget);
       await t.tap(find.widgetWithText(ChoiceChip, 'Father'));
       await t.pumpAndSettle();
-      await t.tap(find.widgetWithText(FilledButton, 'Link guardian').last);
+      await t.tap(find.text('Link guardian').last);
       await t.pumpAndSettle();
-      expect(repo.calls, <String>['link st-meera g9 father']);
+      expect(repo.calls, <String>['link st-testchild3 g9 father']);
     });
 
     testWidgets('closing the sheet links nothing', (t) async {
@@ -326,7 +337,10 @@ void main() {
             status: 'invited',
           ),
         ];
-      await _open(t, StudentDetail(ctx: _ctx(repo), studentId: 'st-meera'));
+      await _open(
+        t,
+        StudentDetail(ctx: _ctx(repo), studentId: 'st-testchild3'),
+      );
       await _tap(t, find.text('Link guardian'));
       await t.tapAt(const Offset(200, 40)); // the scrim
       await t.pumpAndSettle();
@@ -354,7 +368,7 @@ void main() {
       await _open(
         t,
         Scaffold(
-          body: StaffTab(
+          body: StaffScreen(
             ctx: AdminContext(session: admin, repository: repo, identity: id),
           ),
         ),
@@ -407,15 +421,70 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    for (final String tab in <String>[
-      'Admissions',
-      'People',
-      'Staff',
-      'More',
-    ]) {
+    for (final String tab in <String>['Admissions', 'People', 'Fees', 'More']) {
       await t.tap(find.text(tab).last);
       await t.pumpAndSettle();
       expect(t.takeException(), isNull, reason: tab);
     }
+  });
+
+  group('Canonical tabs (AM01, AE06, D84)', () {
+    testWidgets('Fees shows only real fees, never sample amounts', (t) async {
+      await _open(
+        t,
+        AdminShell(
+          session: admin,
+          repository: _Repo(),
+          service: FakeIdentity(),
+        ),
+      );
+      await t.tap(find.text('Fees'));
+      await t.pumpAndSettle();
+      expect(find.text('No fees added yet.'), findsOneWidget);
+      expect(find.text('Add a fee'), findsOneWidget);
+      expect(find.textContaining('₹'), findsNothing);
+    });
+
+    testWidgets('More follows AM01; unbuilt rows open a pending card', (
+      t,
+    ) async {
+      await _open(
+        t,
+        AdminShell(
+          session: admin,
+          repository: _Repo(),
+          service: FakeIdentity(),
+        ),
+      );
+      await t.tap(find.text('More'));
+      await t.pumpAndSettle();
+      expect(find.text('People and classes'), findsOneWidget);
+      await _tap(t, find.text('Staff'));
+      expect(find.text('Invite staff'), findsOneWidget);
+      await t.pageBack();
+      await t.pumpAndSettle();
+      await _tap(t, find.text('Classes and teachers'));
+      expect(find.text('Not available yet'), findsOneWidget);
+      expect(find.textContaining('decision 5'), findsOneWidget);
+      await t.pageBack();
+      await t.pumpAndSettle();
+      await _tap(t, find.text('Reports'));
+      expect(find.text('Not available yet'), findsOneWidget);
+    });
+
+    testWidgets('branch staff: Fees tab, no Staff row in More', (t) async {
+      final _Repo repo = _Repo();
+      await _open(
+        t,
+        AdminShell(session: staff, repository: repo, service: FakeIdentity()),
+      );
+      await t.tap(find.text('Fees'));
+      await t.pumpAndSettle();
+      expect(find.text('Gachibowli'), findsOneWidget);
+      await t.tap(find.text('More'));
+      await t.pumpAndSettle();
+      expect(find.text('Staff'), findsNothing);
+      expect(repo.staffReads, 0);
+    });
   });
 }

@@ -1,6 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import 'bp_kit.dart';
 import 'bp_shell.dart';
 import 'student_data.dart';
@@ -40,11 +42,11 @@ class PersonalInfo extends StatelessWidget {
                 value: f.value,
                 icon: profileIcon(f.icon),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: SvSpace.s12),
             ],
             if (d.father != null || d.mother != null) ...<Widget>[
               _ParentGroup(father: d.father, mother: d.mother),
-              const SizedBox(height: 12),
+              const SizedBox(height: SvSpace.s12),
             ],
             if (d.synthetic)
               const BpField(
@@ -83,7 +85,7 @@ class _AvatarSection extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     children: <Widget>[
       BpAvatar(size: 80, asset: asset, name: name),
-      const SizedBox(height: 8),
+      const SizedBox(height: SvSpace.s8),
       TextButton(
         onPressed: () => showChangePhotoSheet(context),
         style: TextButton.styleFrom(minimumSize: const Size(48, 40)),
@@ -104,7 +106,7 @@ class _ParentGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(12),
+    padding: const EdgeInsets.all(SvSpace.s12),
     decoration: Bp.sandCard(12),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -114,11 +116,11 @@ class _ParentGroup extends StatelessWidget {
           style: Bp.sans(12, weight: Bp.bold, color: Bp.maroon),
         ),
         if (father case final String f) ...<Widget>[
-          const SizedBox(height: 8),
+          const SizedBox(height: SvSpace.s8),
           _ParentRow('Father', f),
         ],
         if (mother case final String m) ...<Widget>[
-          const SizedBox(height: 8),
+          const SizedBox(height: SvSpace.s8),
           _ParentRow('Mother', m),
         ],
       ],
@@ -136,7 +138,7 @@ class _ParentRow extends StatelessWidget {
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: <Widget>[
       Flexible(child: Text(label, style: Bp.sans(12))),
-      const SizedBox(width: 12),
+      const SizedBox(width: SvSpace.s12),
       Flexible(
         child: Text(
           value,
@@ -158,9 +160,8 @@ Future<void> showChangePhotoSheet(BuildContext context) => showBpSheet<void>(
       bpAct(
         context,
         action: what,
-        simulate: () => ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Preview: $what — no photo is changed.')),
-        ),
+        simulate: () =>
+            showSvToast(context, 'Preview: $what — no photo is changed.'),
       );
     }
 
@@ -181,7 +182,7 @@ Future<void> showChangePhotoSheet(BuildContext context) => showBpSheet<void>(
         danger: true,
         onTap: () => act('Removing your photo'),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: SvSpace.s8),
       BpButton('Cancel', outlined: true, onPressed: () => Navigator.pop(sheet)),
     ];
   },
@@ -272,10 +273,10 @@ class _EditInfoState extends State<EditInfo> {
                       ? 'Enter ${_d.profile[i].label.toLowerCase()}'
                       : null,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: SvSpace.s12),
               ],
               _ParentGroup(father: _d.father, mother: _d.mother),
-              const SizedBox(height: 12),
+              const SizedBox(height: SvSpace.s12),
               BpTextField(
                 label: 'Preferred Language',
                 controller: _c.last,

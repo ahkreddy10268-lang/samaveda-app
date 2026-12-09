@@ -8,6 +8,8 @@ import 'package:hemanthreddy/features/identity/domain/session.dart';
 import 'package:hemanthreddy/features/student/blueprint/student_data.dart';
 import 'package:hemanthreddy/features/student/presentation/student_home.dart';
 import 'package:hemanthreddy/features/teacher/blueprint/teacher_data.dart';
+import 'package:hemanthreddy/features/student/blueprint/bp_kit.dart';
+import 'package:hemanthreddy/features/teacher/blueprint/tp_more.dart';
 import 'package:hemanthreddy/features/teacher/blueprint/tp_screens.dart';
 import 'package:hemanthreddy/features/teacher/presentation/teacher_home.dart';
 
@@ -42,14 +44,19 @@ void main() {
       }
       for (final String tab in <String>[
         'Home',
-        'Progress',
-        'Schedule',
-        'Messages',
-        'Profile',
+        'Learning',
+        'Practice',
+        'Growth',
+        'Me',
       ]) {
         expect(find.text(tab), findsWidgets);
       }
-      for (final Pattern p in <Pattern>['₹', 'Ananya', 'Guru Lakshmi', '92%']) {
+      for (final Pattern p in <Pattern>[
+        '₹',
+        'Testchild Five',
+        'Your Vocal teacher',
+        '92%',
+      ]) {
         expect(
           find.byWidgetPredicate(
             (Widget w) => w is Text && (w.data ?? '').contains(p),
@@ -58,12 +65,53 @@ void main() {
           reason: 'sample value $p in a real build',
         );
       }
-      await tester.tap(find.text('Progress').last);
+      // No course fields exist yet: Learning shows the pending card and
+      // never the sample enrollment.
+      await tester.tap(find.text('Learning').last);
       await tester.pumpAndSettle();
-      expect(find.text('No Attendance Records Yet'), findsOneWidget);
+      expect(
+        find.textContaining('once the academy links your account'),
+        findsOneWidget,
+      );
+      expect(find.text('Sample data for design review'), findsNothing);
     });
 
-    testWidgets('preview data shows the blueprint sample; Log Out confirms', (
+    test('a real build never loads preview data, whatever the account', () {
+      for (final ActiveSession s in <ActiveSession>[
+        student,
+        const ActiveSession(
+          uid: 'f',
+          role: AppRole.student,
+          studentId: PreviewIdentityService.freshStudentId,
+        ),
+      ]) {
+        final StudentData d = StudentHome.dataFor(s, preview: false);
+        expect(d.synthetic, isFalse);
+        expect(d.enrollment, isEmpty);
+        expect(d.notifications, isEmpty);
+      }
+    });
+
+    testWidgets('preview Learning labels its sample enrollment', (
+      tester,
+    ) async {
+      setViewport(tester, logical: const Size(412, 915));
+      await tester.pumpWidget(
+        app(
+          StudentHome(
+            session: student,
+            data: StudentData.preview,
+            onSignOut: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Learning').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Sample data for design review'), findsOneWidget);
+    });
+
+    testWidgets('preview data shows the blueprint sample; Sign out confirms', (
       tester,
     ) async {
       int signOuts = 0;
@@ -78,12 +126,12 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Ananya Sharma'), findsOneWidget);
+      expect(find.text('Testchild Five'), findsOneWidget);
       expect(find.text('ID: SAM-2024-0142'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('Log Out'), 300);
-      await tester.ensureVisible(find.text('Log Out'));
+      await tester.scrollUntilVisible(find.text('Sign out'), 300);
+      await tester.ensureVisible(find.text('Sign out'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Log Out'));
+      await tester.tap(find.text('Sign out'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Cancel'));
       await tester.pumpAndSettle();
@@ -104,70 +152,77 @@ void main() {
       tester,
     ) async {
       await showTeacher(tester);
-      expect(find.text('Pranam, Guru'), findsOneWidget);
+      // T01 (`12705:2423`).
+      expect(find.text('Namaskaram'), findsOneWidget);
       for (final String t in <String>[
-        'Mark Attendance',
-        'Review Practice',
-        'Assign HW',
-        "Today's Batches",
+        'No classes assigned yet',
+        'Attendance to mark',
+        'Practice to review',
+        'Workspace Utilities',
+        'Academy notices',
       ]) {
+        await tester.scrollUntilVisible(
+          find.text(t),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
         expect(find.text(t), findsOneWidget, reason: t);
       }
-      expect(find.textContaining('No batches assigned yet'), findsOneWidget);
+      // Hidden until the owner sends its Figma frame (D97).
+      expect(find.text('Assign HW'), findsNothing);
       for (final Pattern p in <Pattern>[
-        'Lakshmi',
-        'Ananya',
-        'Aditya',
+        'Testparent One',
+        'Testchild Five',
+        'Testchild Eight',
         'Veena',
+        'Upanishadic',
       ]) {
         expect(find.textContaining(p), findsNothing, reason: '$p leaked');
       }
       await tester.tap(find.text('Students').last);
       await tester.pumpAndSettle();
-      expect(find.text('No Students Yet'), findsOneWidget);
-      await tester.tap(find.text('Schedule').last);
+      expect(find.text('No students assigned yet'), findsOneWidget);
+      await tester.tap(find.text('Calendar').last);
       await tester.pumpAndSettle();
-      expect(find.text('No Classes Today'), findsOneWidget);
-      await tester.ensureVisible(find.text('Plan Upcoming Lessons'));
+      expect(find.text('No classes this week'), findsOneWidget);
+      expect(find.text('Plan Upcoming Lessons'), findsNothing);
+      await tester.tap(find.text('Families').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Plan Upcoming Lessons'));
-      await tester.pumpAndSettle();
-      expect(find.text('Not available yet'), findsOneWidget);
-      await tester.tap(find.text('OK'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Messages').last);
-      await tester.pumpAndSettle();
-      expect(find.text('Review Assignments'), findsOneWidget);
+      expect(find.text('No conversations yet'), findsOneWidget);
+      expect(find.text('Review Assignments'), findsNothing); // D97
     });
 
-    testWidgets('real account: Review Practice shows nothing to review; '
-        'Profile signs out after confirmation', (tester) async {
+    testWidgets('real account: More opens the profile and signs out after '
+        'confirmation', (tester) async {
       int signOuts = 0;
       setViewport(tester, logical: const Size(412, 915));
       await tester.pumpWidget(
         app(TeacherHome(session: teacher, onSignOut: () => signOuts++)),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Review Practice'));
+      await tester.tap(find.text('More').last);
       await tester.pumpAndSettle();
-      expect(find.text('Nothing to Review'), findsOneWidget);
-      await tester.pageBack();
+      // T12: the archived Profile opens from More.
+      await tester.tap(find.byType(BpMenuItem).first);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Profile').last);
+      expect(find.byType(TeacherWorkspace), findsOneWidget);
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
+      final Finder signOut = find.text('Sign out');
       await tester.scrollUntilVisible(
-        find.text('Log Out'),
+        signOut,
         300,
         scrollable: find
             .descendant(
-              of: find.byType(GuruWorkspace),
+              of: find.byType(TeacherMore),
               matching: find.byType(Scrollable),
             )
             .first,
       );
-      await tester.tap(find.text('Log Out'));
+      await tester.tap(signOut);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Log Out').last);
+      expect(find.text('Sign out?'), findsOneWidget);
+      await tester.tap(find.text('Sign out').last);
       await tester.pumpAndSettle();
       expect(signOuts, 1);
     });
@@ -175,17 +230,19 @@ void main() {
     testWidgets('preview: sample batches, Start Session → live class → '
         'End → Attendance Saved → Back to Schedule', (tester) async {
       await showTeacher(tester, data: TeacherData.preview);
-      expect(find.text('Pranam, Smt. Lakshmi Devi'), findsOneWidget);
+      expect(find.text('Namaskaram, Vocal teacher 1 (VT-01)'), findsOneWidget);
       expect(find.text('VIOLIN ADVANCED'), findsOneWidget);
       expect(find.textContaining('Veena'), findsNothing);
       await tester.tap(find.text('Start Session'));
       await tester.pumpAndSettle(const Duration(milliseconds: 300));
       expect(find.text('Active Attendance'), findsOneWidget);
-      // Meera is absent in the frame; mark her present, then select all.
-      await tester.tap(find.bySemanticsLabel(RegExp('^Meera S, absent')));
+      // Testchild Three is absent in the frame; mark her present, then select all.
+      await tester.tap(
+        find.bySemanticsLabel(RegExp('^Testchild Nine, absent')),
+      );
       await tester.pump();
       expect(
-        find.bySemanticsLabel(RegExp('^Meera S, present')),
+        find.bySemanticsLabel(RegExp('^Testchild Nine, present')),
         findsOneWidget,
       );
       await tester.scrollUntilVisible(
@@ -198,6 +255,8 @@ void main() {
             )
             .first,
       );
+      await tester.ensureVisible(find.text('End Classroom Session'));
+      await tester.pump();
       await tester.tap(find.text('End Classroom Session'));
       await tester.pump(const Duration(milliseconds: 500));
       await tester.tap(find.text('End Session'));
@@ -217,24 +276,24 @@ void main() {
       await showTeacher(tester, data: TeacherData.preview);
       await tester.tap(find.text('Students').last);
       await tester.pumpAndSettle();
-      expect(find.text('Ananya Sharma'), findsOneWidget);
+      expect(find.text('Testchild Five'), findsOneWidget);
       await tester.tap(find.text('Violin').first);
       await tester.pumpAndSettle();
-      expect(find.text('Ananya Sharma'), findsNothing);
-      expect(find.text('Sai Prashant'), findsOneWidget);
+      expect(find.text('Testchild Five'), findsNothing);
+      expect(find.text('Testchild Seven'), findsOneWidget);
       await tester.tap(find.text('All'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'zzz');
       await tester.pumpAndSettle();
       expect(find.text('No students found'), findsOneWidget);
-      await tester.enterText(find.byType(TextField), 'Ananya');
+      await tester.enterText(find.byType(TextField), 'Five');
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Ananya Sharma'));
+      await tester.tap(find.text('Testchild Five'));
       await tester.pumpAndSettle();
       expect(find.text('Lesson 12: Shankarabharanam'), findsOneWidget);
       await tester.tap(find.text('Progress'));
       await tester.pumpAndSettle();
-      expect(find.text("Ananya's Journey"), findsOneWidget);
+      expect(find.text("Testchild Five's Journey"), findsOneWidget);
       await tester.tap(find.text('Readiness'));
       await tester.pumpAndSettle();
       expect(find.text('Skill Assessment Matrix'), findsOneWidget);
@@ -276,7 +335,7 @@ void main() {
       // The preview repository holds one new synthetic enquiry.
       expect(find.text('New enquiries waiting'), findsOneWidget);
       expect(find.textContaining('1 demo request is waiting'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('Admission pipeline'), 300);
+      await tester.scrollUntilVisible(find.text('Admissions Pipeline'), 300);
       for (final String stage in <String>[
         'Enquiry',
         'Demo scheduled',
@@ -323,7 +382,7 @@ void main() {
 
   group('Teacher tabs fit at 360 dp and 2× text', () {
     for (final (String name, TeacherData data) in <(String, TeacherData)>[
-      ('real', TeacherData.forAccount('Guru')),
+      ('real', TeacherData.forAccount('Test Teacher')),
       ('preview', TeacherData.preview),
     ]) {
       testWidgets(name, (tester) async {
@@ -341,11 +400,11 @@ void main() {
         );
         await tester.pumpAndSettle();
         for (final String tab in <String>[
+          'Calendar',
           'Students',
-          'Schedule',
-          'Messages',
-          'Profile',
-          'Dashboard',
+          'Families',
+          'More',
+          'Today',
         ]) {
           await tester.tap(find.text(tab).last);
           await tester.pumpAndSettle();

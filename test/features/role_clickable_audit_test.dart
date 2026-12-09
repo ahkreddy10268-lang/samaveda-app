@@ -14,7 +14,7 @@ import 'package:hemanthreddy/features/teacher/blueprint/teacher_data.dart';
 import 'package:hemanthreddy/features/teacher/presentation/teacher_home.dart';
 
 import '../helpers/test_app.dart';
-import 'guardian/guardian_home_test.dart' show asha, parent, parentTabs;
+import 'guardian/guardian_home_test.dart' show testchild1, parent, parentTabs;
 import 'identity/identity_admin_test.dart' show FakeRepo, app;
 import 'student/clickable_audit_test.dart' show auditPage, reset;
 
@@ -87,7 +87,7 @@ void main() {
         ),
         onSignOut: () {},
       ),
-      <String>['Dashboard', 'Students', 'Schedule', 'Messages', 'Profile'],
+      <String>['Today', 'Calendar', 'Students', 'Families', 'More'],
     );
     expect(n, greaterThan(20));
   });
@@ -103,14 +103,14 @@ void main() {
         data: TeacherData.preview,
         onSignOut: () {},
       ),
-      <String>['Dashboard', 'Students', 'Schedule', 'Messages', 'Profile'],
+      <String>['Today', 'Calendar', 'Students', 'Families', 'More'],
     );
     expect(n, greaterThan(40));
   });
 
   testWidgets('Parent: every control on every tab works', (tester) async {
     final FakeRepo repo = FakeRepo()
-      ..studentList = <StudentRecord>[asha]
+      ..studentList = <StudentRecord>[testchild1]
       ..linkList = const <GuardianLink>[
         GuardianLink(studentId: 's1', guardianId: 'g1', relationship: 'mother'),
       ];
@@ -137,7 +137,9 @@ void main() {
       ),
       parentTabs,
     );
-    expect(n, greaterThan(60));
+    // Four canonical tab roots (D85); the archived Dashboard had more.
+    // Discover dropped "Our teachers" with P06 (batch 3).
+    expect(n, greaterThanOrEqualTo(30));
   });
 
   testWidgets('Admin: every control on every tab works', (tester) async {
@@ -149,7 +151,7 @@ void main() {
         repository: const PreviewAcademyRepository(),
         service: PreviewIdentityService(),
       ),
-      <String>['Home', 'Admissions', 'People', 'Staff', 'More'],
+      <String>['Home', 'Admissions', 'People', 'Fees', 'More'],
     );
     expect(n, greaterThan(20));
   });

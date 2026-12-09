@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_tokens.dart';
+import '../../../design_system/design_system.dart';
+
 import '../../../core/widgets/home_widgets.dart';
 import '../../../core/widgets/pending_feature_card.dart';
 import 'admin_common.dart';
@@ -23,33 +24,33 @@ class AcademySetupScreen extends StatelessWidget {
         message: 'Needed before anything goes live.',
         waitingFor: _needed,
       ),
-      const SizedBox(height: AppSpace.m),
+      const SizedBox(height: SvSpace.s12),
       const PendingFeatureCard(
         icon: Icons.shield_outlined,
         title: 'Privacy, consent and retention',
         message: "Needed before real families' details are stored.",
         waitingFor: _needed,
       ),
-      const SizedBox(height: AppSpace.m),
+      const SizedBox(height: SvSpace.s12),
       const PendingFeatureCard(
         icon: Icons.mail_outline,
         title: 'Staff email and admin two-step sign-in',
         message: 'Needed to invite real staff.',
         waitingFor: _needed,
       ),
-      const SizedBox(height: AppSpace.m),
+      const SizedBox(height: SvSpace.s12),
       const PendingFeatureCard(
         icon: Icons.person_outline,
         title: 'Student sign-in age',
         message: 'Needed before students get accounts.',
         waitingFor: _needed,
       ),
-      const SizedBox(height: AppSpace.m),
+      const SizedBox(height: SvSpace.s12),
       Semantics(
         button: true,
         hint: 'Opens teaching setup',
         child: InkWell(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderRadius: BorderRadius.circular(SvRadius.xl),
           onTap: () => openPage(context, const TeachingSetupScreen()),
           child: const PendingFeatureCard(
             icon: Icons.groups_outlined,
@@ -73,12 +74,12 @@ class TeachingSetupScreen extends StatelessWidget {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme text = Theme.of(context).textTheme;
     Widget row(IconData icon, String title, String placeholder) => Padding(
-      padding: const EdgeInsets.only(top: AppSpace.m),
+      padding: const EdgeInsets.only(top: SvSpace.s12),
       child: Container(
-        padding: const EdgeInsets.all(AppSpace.l),
+        padding: const EdgeInsets.all(SvSpace.s16),
         decoration: BoxDecoration(
           color: scheme.surfaceContainer,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderRadius: BorderRadius.circular(SvRadius.xl),
         ),
         child: Row(
           children: <Widget>[
@@ -86,7 +87,7 @@ class TeachingSetupScreen extends StatelessWidget {
               backgroundColor: scheme.primary,
               child: Icon(icon, color: scheme.onPrimary, size: 20),
             ),
-            const SizedBox(width: AppSpace.m),
+            const SizedBox(width: SvSpace.s12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -111,7 +112,7 @@ class TeachingSetupScreen extends StatelessWidget {
         const LayoutPreviewNote(
           'Layout preview: [bracketed] labels are placeholders.',
         ),
-        const SizedBox(height: AppSpace.m),
+        const SizedBox(height: SvSpace.s12),
         const PendingFeatureCard(
           icon: Icons.hourglass_empty_outlined,
           title: 'Not open yet',

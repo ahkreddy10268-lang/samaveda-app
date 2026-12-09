@@ -2,8 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../../core/backend/backend.dart';
-import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/brand_page.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/pending_feature_card.dart';
@@ -20,70 +21,69 @@ const Map<String, String> staffRoles = <String, String>{
 };
 
 /// Admin only: staff accounts, invitations, roles and access.
-class StaffTab extends StatelessWidget {
-  const StaffTab({super.key, required this.ctx});
+/// Figma A08 Staff, opened from More › Staff (AM01, D84).
+class StaffScreen extends StatelessWidget {
+  const StaffScreen({super.key, required this.ctx});
 
   final AdminContext ctx;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    floatingActionButton: FloatingActionButton.extended(
+  Widget build(BuildContext context) => DetailPage(
+    action: FloatingActionButton.extended(
       heroTag: null,
       onPressed: () => openPage(context, InviteStaffForm(ctx: ctx)),
       icon: const Icon(Icons.person_add_alt),
       label: const Text('Invite staff'),
     ),
-    body: BrandPage(
-      title: 'Staff',
-      subtitle: 'Teachers, branch staff and admins',
-      children: <Widget>[
-        const SizedBox(height: AppSpace.l),
-        StreamBuilder<List<StaffRecord>>(
-          stream: ctx.repository.staff(),
-          builder: (BuildContext c, AsyncSnapshot<List<StaffRecord>> a) {
-            final List<StaffRecord> all = a.data ?? <StaffRecord>[];
-            int n(bool Function(StaffRecord) f) => all.where(f).length;
-            return SummaryStrip(
-              items: <(int, String)>[
-                (n((StaffRecord s) => s.role == 'admin'), 'Admin'),
-                (n((StaffRecord s) => s.role == 'teacher'), 'Teacher'),
-                (n((StaffRecord s) => s.role == 'staff'), 'Branch staff'),
-                (n((StaffRecord s) => s.status == 'invited'), 'Invited'),
-              ],
-            );
-          },
-        ),
-        const SizedBox(height: AppSpace.l),
-        RecordStream<StaffRecord>(
-          stream: ctx.repository.staff(),
-          empty: 'No staff yet. Invite your first team member.',
-          builder: (BuildContext context, List<StaffRecord> list) => Column(
-            children: <Widget>[
-              for (final StaffRecord s in list)
-                RecordTile(
-                  initial: s.displayName.isEmpty ? null : s.displayName[0],
-                  title: s.displayName,
-                  // Role and branches, then email (Figma `12722:1687`).
-                  subtitle:
-                      '${staffRoles[s.role] ?? s.role}'
-                      '${s.branches.isEmpty ? '' : ' · ${s.branches.map(branchName).join(', ')}'}'
-                      '\n${s.email}',
-                  chip: StatusChip(
-                    s.status[0].toUpperCase() + s.status.substring(1),
-                    strong: s.status == 'active',
-                  ),
-                  onTap: s.uid == ctx.session.uid
-                      ? null
-                      : () => _manage(context, s),
-                ),
+    title: 'Staff',
+    subtitle: 'Teachers, branch staff and admins',
+    children: <Widget>[
+      const SizedBox(height: SvSpace.s16),
+      StreamBuilder<List<StaffRecord>>(
+        stream: ctx.repository.staff(),
+        builder: (BuildContext c, AsyncSnapshot<List<StaffRecord>> a) {
+          final List<StaffRecord> all = a.data ?? <StaffRecord>[];
+          int n(bool Function(StaffRecord) f) => all.where(f).length;
+          return SummaryStrip(
+            items: <(int, String)>[
+              (n((StaffRecord s) => s.role == 'admin'), 'Admin'),
+              (n((StaffRecord s) => s.role == 'teacher'), 'Teacher'),
+              (n((StaffRecord s) => s.role == 'staff'), 'Branch staff'),
+              (n((StaffRecord s) => s.status == 'invited'), 'Invited'),
             ],
-          ),
+          );
+        },
+      ),
+      const SizedBox(height: SvSpace.s16),
+      RecordStream<StaffRecord>(
+        stream: ctx.repository.staff(),
+        empty: 'No staff yet. Invite your first team member.',
+        builder: (BuildContext context, List<StaffRecord> list) => Column(
+          children: <Widget>[
+            for (final StaffRecord s in list)
+              RecordTile(
+                initial: s.displayName.isEmpty ? null : s.displayName[0],
+                title: s.displayName,
+                // Role and branches, then email (Figma `12722:1687`).
+                subtitle:
+                    '${staffRoles[s.role] ?? s.role}'
+                    '${s.branches.isEmpty ? '' : ' · ${s.branches.map(branchName).join(', ')}'}'
+                    '\n${s.email}',
+                chip: StatusChip(
+                  s.status[0].toUpperCase() + s.status.substring(1),
+                  strong: s.status == 'active',
+                ),
+                onTap: s.uid == ctx.session.uid
+                    ? null
+                    : () => _manage(context, s),
+              ),
+          ],
         ),
-        const SizedBox(height: AppSpace.s),
-        const _AdminsOnlyNote(),
-        const SizedBox(height: 80),
-      ],
-    ),
+      ),
+      const SizedBox(height: SvSpace.s8),
+      const _AdminsOnlyNote(),
+      const SizedBox(height: 80),
+    ],
   );
 
   Future<void> _manage(BuildContext context, StaffRecord s) async {
@@ -120,10 +120,10 @@ class _AdminsOnlyNote extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
     return Container(
-      padding: const EdgeInsets.all(AppSpace.l),
+      padding: const EdgeInsets.all(SvSpace.s16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
+        borderRadius: BorderRadius.circular(SvRadius.xl),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -132,7 +132,7 @@ class _AdminsOnlyNote extends StatelessWidget {
             'Admins only',
             style: text.labelLarge?.copyWith(fontWeight: FontWeight.w800),
           ),
-          const SizedBox(height: AppSpace.xs),
+          const SizedBox(height: SvSpace.s4),
           Text(
             'Only admins can invite, disable or re-enable accounts. Branch '
             'staff and teachers do not see this tab.',
@@ -256,7 +256,7 @@ class _InviteStaffFormState extends State<InviteStaffForm> {
       busy: _busy,
       onCta: _send,
       children: <Widget>[
-        const SizedBox(height: AppSpace.xl),
+        const SizedBox(height: SvSpace.s20),
         Form(
           key: _form,
           autovalidateMode: _tried
@@ -274,7 +274,7 @@ class _InviteStaffFormState extends State<InviteStaffForm> {
                     ? null
                     : 'Enter a valid email address',
               ),
-              const SizedBox(height: AppSpace.l),
+              const SizedBox(height: SvSpace.s16),
               TextFormField(
                 controller: _name,
                 decoration: brandInputDecoration(context, 'Full name'),
@@ -286,7 +286,7 @@ class _InviteStaffFormState extends State<InviteStaffForm> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.only(top: AppSpace.xl, bottom: AppSpace.s),
+          padding: const EdgeInsets.only(top: SvSpace.s20, bottom: SvSpace.s8),
           child: Text('Role', style: Theme.of(context).textTheme.titleMedium),
         ),
         SegmentedButton<String>(
@@ -302,8 +302,8 @@ class _InviteStaffFormState extends State<InviteStaffForm> {
         if (_role != 'admin') ...<Widget>[
           Padding(
             padding: const EdgeInsets.only(
-              top: AppSpace.xl,
-              bottom: AppSpace.s,
+              top: SvSpace.s20,
+              bottom: SvSpace.s8,
             ),
             child: Text(
               'Branches',
@@ -311,8 +311,8 @@ class _InviteStaffFormState extends State<InviteStaffForm> {
             ),
           ),
           Wrap(
-            spacing: AppSpace.s,
-            runSpacing: AppSpace.s,
+            spacing: SvSpace.s8,
+            runSpacing: SvSpace.s8,
             children: <Widget>[
               for (final Branch b in BranchCatalog.branches)
                 FilterChip(
@@ -326,7 +326,7 @@ class _InviteStaffFormState extends State<InviteStaffForm> {
           ),
           if (_tried && _branches.isEmpty)
             Padding(
-              padding: const EdgeInsets.only(top: AppSpace.s),
+              padding: const EdgeInsets.only(top: SvSpace.s8),
               child: Text(
                 'Choose at least one branch',
                 style: TextStyle(color: scheme.error, fontSize: 12),
@@ -334,7 +334,7 @@ class _InviteStaffFormState extends State<InviteStaffForm> {
             ),
         ] else
           Padding(
-            padding: const EdgeInsets.only(top: AppSpace.m),
+            padding: const EdgeInsets.only(top: SvSpace.s12),
             child: Text(
               'Admins have access to all branches.',
               style: Theme.of(context).textTheme.bodySmall,
@@ -363,7 +363,7 @@ class InvitationSavedScreen extends StatelessWidget {
         actionLabel: 'Back to staff',
         onAction: () => Navigator.of(context).maybePop(),
       ),
-      const SizedBox(height: AppSpace.m),
+      const SizedBox(height: SvSpace.s12),
       const PendingFeatureCard(
         icon: Icons.send_outlined,
         title: 'Email invitations',

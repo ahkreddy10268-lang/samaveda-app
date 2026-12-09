@@ -3,13 +3,20 @@ import 'dart:async';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
+import '../../branches/data/branch_catalog.dart';
 import '../../discover/discover_routes.dart';
 import '../../identity/presentation/notifications_screen.dart';
 import '../../identity/presentation/privacy_terms_screen.dart';
 import '../../student/blueprint/bp_kit.dart';
+import '../data/class_repository.dart';
 import 'teacher_data.dart';
+import 'tp_classes.dart';
 import 'tp_kit.dart';
 import 'tp_shell.dart';
+import '../../messages/messages.dart';
+import '../../messages/role_messages.dart';
 
 // Figma page "Teacher Experience" (`12252:6970`), D79. Node ids name the
 // frame each widget implements.
@@ -43,8 +50,7 @@ String _today() {
   return '${_weekdays[d.weekday - 1]}, ${d.day} ${_months[d.month - 1]}';
 }
 
-void _snack(BuildContext context, String m) =>
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+void _snack(BuildContext context, String m) => showSvToast(context, m);
 
 /// For flows whose Figma frames exist but are not built because they need
 /// the academy's teaching structure in every build (D79).
@@ -73,14 +79,14 @@ class TeacherDashboard extends StatelessWidget {
         if (b.today) b,
     ];
     final String? notice = d.notice;
-    return TpPage(
+    if (!d.synthetic) return const _RealToday();
+    return _TeacherHomePage(
       children: <Widget>[
-        TpHeader(
-          title: 'Pranam, ${d.name}',
-          subtitle: 'Guru Companion • ${d.dateLine ?? _today()}',
-          size: 32,
+        SvGreeting(
+          name: d.name,
+          subtitle: 'Teacher · ${d.dateLine ?? _today()}',
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: SvSpace.s24),
         Row(
           children: <Widget>[
             Expanded(
@@ -90,7 +96,7 @@ class TeacherDashboard extends StatelessWidget {
                 onTap: () => scope.selectTab(TeacherShell.schedule),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: SvSpace.s12),
             Expanded(
               child: _QuickTile(
                 icon: LucideIcons.search,
@@ -99,14 +105,7 @@ class TeacherDashboard extends StatelessWidget {
                 onTap: () => tpOpen(context, const PracticeReviews()),
               ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _QuickTile(
-                icon: LucideIcons.plus,
-                label: 'Assign HW',
-                onTap: () => tpOpen(context, const Assignments()),
-              ),
-            ),
+            // 'Assign HW' hidden until the owner sends its Figma frame (D97).
           ],
         ),
         TpSection(
@@ -124,18 +123,18 @@ class TeacherDashboard extends StatelessWidget {
             ),
           ),
         for (int i = 0; i < today.length; i++) ...<Widget>[
-          if (i > 0) const SizedBox(height: 16),
+          if (i > 0) const SizedBox(height: SvSpace.s16),
           _BatchCard(batch: today[i], start: i == 0),
         ],
         if (d.attention.isNotEmpty) ...<Widget>[
           const TpSection('Students Needing Attention'),
           for (final AttentionNote a in d.attention) ...<Widget>[
             _AttentionCard(note: a),
-            const SizedBox(height: 12),
+            const SizedBox(height: SvSpace.s12),
           ],
         ],
         if (notice != null) ...<Widget>[
-          const SizedBox(height: 12),
+          const SizedBox(height: SvSpace.s12),
           BpCard(
             sand: true,
             padding: 20,
@@ -143,13 +142,13 @@ class TeacherDashboard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 const TpEyebrow('Academy Notice'),
-                const SizedBox(height: 8),
+                const SizedBox(height: SvSpace.s8),
                 Text(notice, style: Bp.serif(20)),
               ],
             ),
           ),
         ],
-        const SizedBox(height: 24),
+        const SizedBox(height: SvSpace.s24),
         BpCard(
           sand: true,
           padding: 20,
@@ -157,7 +156,7 @@ class TeacherDashboard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(
-                '“The Guru is the channel through which divine knowledge '
+                '“The teacher is the channel through which divine knowledge '
                 'flows into the heart of the seeker.”',
                 style: Bp.serif(19).copyWith(
                   fontStyle: FontStyle.italic,
@@ -170,6 +169,179 @@ class TeacherDashboard extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Teacher home frame (Figma "Teacher Home" `12868:24614`, D99): brand bar
+/// over the page.
+class _TeacherHomePage extends StatelessWidget {
+  const _TeacherHomePage({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final TeacherScope scope = TeacherScope.of(context);
+    return Scaffold(
+      backgroundColor: Bp.canvas,
+      body: SvHomePage(
+        bar: SvHomeBar(
+          roleLabel: 'Teacher portal',
+          initial: scope.data.name,
+          onAvatar: () => scope.selectTab(TeacherShell.more),
+        ),
+        children: children,
+      ),
+    );
+  }
+}
+
+/// T01 (`12705:2423`) in the Teacher Home layout (D99): a real teacher's
+/// Today. Before classes exist the hero says so and the jobs show when
+/// they open.
+class _RealToday extends StatelessWidget {
+  const _RealToday();
+
+  @override
+  Widget build(BuildContext context) {
+    final TeacherScope scope = TeacherScope.of(context);
+    final List<String> branches = <String>[
+      for (final String id in scope.branches)
+        BranchCatalog.byId(id)?.name ?? id,
+    ];
+    final String name = scope.data.name;
+    return _TeacherHomePage(
+      children: <Widget>[
+        SvGreeting(
+          name: name == 'Teacher' ? null : name,
+          subtitle: branches.isEmpty
+              ? 'Teacher'
+              : 'Teacher · ${branches.join(', ')}',
+        ),
+        const SizedBox(height: SvSpace.s24),
+        if (scope.classes != null)
+          const _TodayClasses()
+        else
+          const _NoClassesHero(),
+        const SizedBox(height: SvSpace.s24),
+        const SvSectionHeader(title: 'Workspace Utilities'),
+        const SizedBox(height: SvSpace.s8),
+        SvShortcutGrid(
+          items: <SvShortcut>[
+            (
+              icon: LucideIcons.calendar,
+              label: 'Class Calendar',
+              onTap: () => scope.selectTab(TeacherShell.calendar),
+            ),
+            (
+              icon: LucideIcons.users,
+              label: 'My Students',
+              onTap: () => scope.selectTab(TeacherShell.students),
+            ),
+            (
+              icon: LucideIcons.messagesSquare,
+              label: 'Family Messages',
+              onTap: () => scope.selectTab(TeacherShell.families),
+            ),
+            (
+              icon: LucideIcons.bell,
+              label: 'Notifications',
+              onTap: () => tpOpen(context, const NotificationsScreen()),
+            ),
+          ],
+        ),
+        const SizedBox(height: SvSpace.s12),
+        const SvSectionHeader(title: 'Circulars & Guidelines'),
+        const SizedBox(height: SvSpace.s8),
+        SvUpdateRow(
+          icon: LucideIcons.megaphone,
+          title: 'Academy notices',
+          subtitle: 'Latest from Discover',
+          onTap: () => DiscoverRoutes.community(context),
+        ),
+      ],
+    );
+  }
+}
+
+class _NoClassesHero extends StatelessWidget {
+  const _NoClassesHero();
+
+  @override
+  Widget build(BuildContext context) => const Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: <Widget>[
+      SvHeroCard(
+        eyebrow: 'Today',
+        title: 'No classes assigned yet',
+        body:
+            'Your classes, attendance and practice reviews appear here once '
+            'the academy assigns you to classes.',
+      ),
+      SizedBox(height: SvSpace.s24),
+      SvSectionHeader(title: 'Today’s work'),
+      SizedBox(height: SvSpace.s12),
+      SvPendingCard(
+        feature: 'Attendance to mark',
+        purpose: 'Classes that need attendance today.',
+        opensWhen: 'Opens with class schedules.',
+      ),
+      SizedBox(height: SvSpace.s12),
+      SvPendingCard(
+        feature: 'Practice to review',
+        purpose: 'Recordings and notes students have sent.',
+        opensWhen: 'Opens when students are assigned to you.',
+      ),
+    ],
+  );
+}
+
+/// Today's real classes on the Today tab (D90).
+class _TodayClasses extends StatefulWidget {
+  const _TodayClasses();
+
+  @override
+  State<_TodayClasses> createState() => _TodayClassesState();
+}
+
+class _TodayClassesState extends State<_TodayClasses> {
+  Stream<List<ClassSession>>? _today;
+
+  @override
+  Widget build(BuildContext context) {
+    final TeacherScope scope = TeacherScope.of(context);
+    final String key = dayKey(DateTime.now());
+    _today ??= scope.classes!.sessions(scope.uid, key, key);
+    return StreamBuilder<List<ClassSession>>(
+      stream: _today,
+      builder: (BuildContext context, AsyncSnapshot<List<ClassSession>> snap) {
+        final List<ClassSession> list = snap.data ?? const <ClassSession>[];
+        if (snap.hasData && list.isEmpty) return const _NoClassesHero();
+        if (list.isEmpty) {
+          return BpCard(
+            sand: true,
+            child: Text(
+              snap.hasError
+                  ? "Your classes couldn't be loaded. Check your connection and try again."
+                  : snap.hasData
+                  ? 'No classes today. Your classes appear here once the academy assigns them to you.'
+                  : 'Loading your classes…',
+              style: Bp.sans(14, color: Bp.muted),
+            ),
+          );
+        }
+        return Column(
+          children: <Widget>[
+            const SvSectionHeader(title: 'Today’s classes'),
+            const SizedBox(height: SvSpace.s12),
+            for (final ClassSession c in list) ...<Widget>[
+              ClassSessionRow(session: c),
+              const SizedBox(height: SvSpace.s12),
+            ],
+          ],
+        );
+      },
     );
   }
 }
@@ -196,9 +368,9 @@ class _QuickTile extends StatelessWidget {
       excludeSemantics: true,
       child: Material(
         color: Bp.sand,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(SvRadius.xl),
         child: InkWell(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(SvRadius.xl),
           onTap: onTap,
           child: Stack(
             children: <Widget>[
@@ -218,7 +390,7 @@ class _QuickTile extends StatelessWidget {
                       ),
                       child: Icon(icon, size: 20, color: Bp.maroon),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: SvSpace.s12),
                     Text(
                       label,
                       textAlign: TextAlign.center,
@@ -314,7 +486,7 @@ class _AttentionCard extends StatelessWidget {
       child: Row(
         children: <Widget>[
           BpAvatar(size: 40, asset: note.avatar, name: note.name),
-          const SizedBox(width: 12),
+          const SizedBox(width: SvSpace.s12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -356,19 +528,23 @@ class _MyStudentsState extends State<MyStudents> {
 
   @override
   Widget build(BuildContext context) {
-    final List<TeacherStudent> all = TeacherScope.of(context).data.students;
+    final TeacherScope scope = TeacherScope.of(context);
+    if (scope.classes != null && !scope.data.synthetic) {
+      return const TeacherStudentsReal();
+    }
+    final List<TeacherStudent> all = scope.data.students;
     if (all.isEmpty) {
-      return TpPage(
+      // T05 (`12705:2699`).
+      return const TpPage(
         children: <Widget>[
+          TpHeader(title: 'Students', subtitle: 'Students assigned to you'),
+          SizedBox(height: SvSpace.s16),
           TpEmpty(
-            icon: LucideIcons.user,
-            title: 'No Students Yet',
+            icon: LucideIcons.users,
+            title: 'No students assigned yet',
             message:
-                'You do not have any students assigned to your batches yet. '
-                'New student profiles will appear here as soon as they are '
-                'assigned by the Academy registrar.',
-            primary: 'Contact Academy Administration',
-            onPrimary: () => DiscoverRoutes.branches(context),
+                'Students appear here when the academy assigns them to your '
+                'classes.',
           ),
         ],
       );
@@ -383,18 +559,18 @@ class _MyStudentsState extends State<MyStudents> {
     return TpPage(
       children: <Widget>[
         const TpHeader(title: 'My Students'),
-        const SizedBox(height: 20),
+        const SizedBox(height: SvSpace.s20),
         BpSearchField(
           hint: 'Search student by name...',
           onChanged: (String v) => setState(() => _query = v.trim()),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         BpChips(
           labels: _filters,
           selected: _filter,
           onSelected: (int i) => setState(() => _filter = i),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: SvSpace.s20),
         if (shown.isEmpty)
           const BpEmpty(
             icon: LucideIcons.searchX,
@@ -412,7 +588,7 @@ class _MyStudentsState extends State<MyStudents> {
                   asset: 'assets/teacher/preview_student_girl.jpg',
                   name: s.name,
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: SvSpace.s12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -483,7 +659,7 @@ class _StudentProfileState extends State<StudentProfile> {
         ],
       );
     }
-    final String first = st.name.split(' ').first;
+    final String first = st.name;
     return TpPage(
       back: true,
       children: <Widget>[
@@ -494,7 +670,7 @@ class _StudentProfileState extends State<StudentProfile> {
               asset: 'assets/teacher/preview_student_girl.jpg',
               name: st.name,
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: SvSpace.s16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -512,7 +688,7 @@ class _StudentProfileState extends State<StudentProfile> {
             ),
           ],
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: SvSpace.s20),
         Row(
           children: <Widget>[
             for (int i = 0; i < s.stats.length; i++) ...<Widget>[
@@ -529,7 +705,7 @@ class _StudentProfileState extends State<StudentProfile> {
                           style: Bp.serif(22),
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: SvSpace.s4),
                       Text(
                         s.stats[i].$2,
                         textAlign: TextAlign.center,
@@ -542,13 +718,13 @@ class _StudentProfileState extends State<StudentProfile> {
             ],
           ],
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: SvSpace.s20),
         _Segments(
           labels: _tabs,
           selected: _tab,
           onSelected: (int i) => setState(() => _tab = i),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: SvSpace.s20),
         ...switch (_tab) {
           0 => _overview(s),
           1 => _journey(s, first),
@@ -566,7 +742,7 @@ class _StudentProfileState extends State<StudentProfile> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           const TpEyebrow('Current Syllabus'),
-          const SizedBox(height: 8),
+          const SizedBox(height: SvSpace.s8),
           Text(s.syllabusTitle, style: Bp.serif(20)),
           const SizedBox(height: 6),
           Text(s.syllabusBody, style: Bp.sans(14)),
@@ -586,28 +762,28 @@ class _StudentProfileState extends State<StudentProfile> {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 const Icon(LucideIcons.star, size: 16, color: Bp.goldInk),
-                const SizedBox(width: 8),
+                const SizedBox(width: SvSpace.s8),
                 Text(m, style: Bp.sans(13, weight: Bp.medium)),
               ],
             ),
           ),
       ],
     ),
-    const SizedBox(height: 20),
+    const SizedBox(height: SvSpace.s20),
     BpCard(
       sand: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           const TpEyebrow('Parent Contact'),
-          const SizedBox(height: 8),
+          const SizedBox(height: SvSpace.s8),
           Text(s.parentName, style: Bp.serif(20)),
-          const SizedBox(height: 4),
+          const SizedBox(height: SvSpace.s4),
           Text(s.parentPhone, style: Bp.sans(14)),
         ],
       ),
     ),
-    const SizedBox(height: 20),
+    const SizedBox(height: SvSpace.s20),
     Row(
       children: <Widget>[
         Expanded(
@@ -637,7 +813,7 @@ class _StudentProfileState extends State<StudentProfile> {
     const TpEyebrow('Learning Timeline'),
     const SizedBox(height: 6),
     Text("$first's Journey", style: Bp.serif(28)),
-    const SizedBox(height: 16),
+    const SizedBox(height: SvSpace.s16),
     for (final (String at, String title, String body) in s.journey)
       Padding(
         padding: const EdgeInsets.only(bottom: 18),
@@ -681,14 +857,14 @@ class _StudentProfileState extends State<StudentProfile> {
     ];
     final String t = tags[_journalFilter];
     return <Widget>[
-      const TpEyebrow('Guru Journal'),
-      const SizedBox(height: 12),
+      const TpEyebrow('Teacher Journal'),
+      const SizedBox(height: SvSpace.s12),
       BpChips(
         labels: tags,
         selected: _journalFilter,
         onSelected: (int i) => setState(() => _journalFilter = i),
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: SvSpace.s16),
       for (final (String date, String mood, String text, List<String> tg)
           in s.journal)
         if (_journalFilter == 0 || tg.contains(t)) ...<Widget>[
@@ -715,7 +891,7 @@ class _StudentProfileState extends State<StudentProfile> {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: SvSpace.s12),
         ],
       BpButton(
         'New Journal Entry',
@@ -732,7 +908,7 @@ class _StudentProfileState extends State<StudentProfile> {
     const TpEyebrow('Performance Assessment'),
     const SizedBox(height: 6),
     Text('Readiness Status', style: Bp.serif(24)),
-    const SizedBox(height: 12),
+    const SizedBox(height: SvSpace.s12),
     for (final (String label, String status) in s.readiness) ...<Widget>[
       BpCard(
         sand: true,
@@ -776,8 +952,8 @@ class _StudentProfileState extends State<StudentProfile> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          const TpEyebrow('Guru Recommendation'),
-          const SizedBox(height: 8),
+          const TpEyebrow('Teacher Recommendation'),
+          const SizedBox(height: SvSpace.s8),
           Text('“${s.recommendation}”', style: Bp.serif(18)),
         ],
       ),
@@ -799,7 +975,7 @@ class _Segments extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(4),
+    padding: const EdgeInsets.all(SvSpace.s4),
     decoration: Bp.sandCard(14),
     child: Row(
       children: <Widget>[
@@ -852,10 +1028,43 @@ class TodaySchedule extends StatefulWidget {
 }
 
 class _TodayScheduleState extends State<TodaySchedule> {
-  static const List<String> _letters = <String>['M', 'T', 'W', 'T', 'F', 'S'];
+  static const List<String> _letters = <String>[
+    'M',
+    'T',
+    'W',
+    'T',
+    'F',
+    'S',
+    'S',
+  ];
+  static const List<String> _names = <String>[
+    'Mon',
+    'Tue',
+    'Wed',
+    'Thu',
+    'Fri',
+    'Sat',
+    'Sun',
+  ];
   late final DateTime _now = DateUtils.dateOnly(DateTime.now());
   late DateTime _monday = _now.subtract(Duration(days: _now.weekday - 1));
   int? _day;
+
+  // The week's sessions, re-queried only when the week changes.
+  DateTime? _streamWeek;
+  Stream<List<ClassSession>>? _week;
+
+  Stream<List<ClassSession>> _weekOf(TeacherScope scope) {
+    if (_streamWeek != _monday || _week == null) {
+      _streamWeek = _monday;
+      _week = scope.classes!.sessions(
+        scope.uid,
+        dayKey(_monday),
+        dayKey(_monday.add(const Duration(days: 6))),
+      );
+    }
+    return _week!;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -863,12 +1072,22 @@ class _TodayScheduleState extends State<TodaySchedule> {
     final TeacherData d = scope.data;
     // The sample is printed for Tuesday 12; real weeks start today.
     final bool sample = d.synthetic;
-    final int selected = _day ?? (sample ? 1 : (_now.weekday - 1).clamp(0, 5));
+    final bool real = !sample && scope.classes != null;
+    // Real weeks show Sunday too (TE02); the sample frame shows Mon–Sat.
+    final int days = sample ? 6 : 7;
+    final int selected =
+        _day ?? (sample ? 1 : (_now.weekday - 1).clamp(0, days - 1));
     final bool sampleDay = sample && selected == 1;
     return TpPage(
       children: <Widget>[
         TpHeader(
-          title: "Today's Schedule",
+          // T02 (`12705:2528`) for real teachers; the sample keeps its frame.
+          title: !sample ? 'Calendar' : "Today's Schedule",
+          subtitle: sample
+              ? null
+              : _monday == _now.subtract(Duration(days: _now.weekday - 1))
+              ? 'This week'
+              : 'Week of ${dayLabel(dayKey(_monday))}',
           trailing: IconButton(
             tooltip: 'Pick a week',
             icon: const Icon(LucideIcons.calendar, color: Bp.maroon),
@@ -882,19 +1101,19 @@ class _TodayScheduleState extends State<TodaySchedule> {
               if (p == null) return;
               setState(() {
                 _monday = p.subtract(Duration(days: p.weekday - 1));
-                _day = (p.weekday - 1).clamp(0, 5);
+                _day = (p.weekday - 1).clamp(0, days - 1);
               });
             },
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: SvSpace.s20),
         Row(
           children: <Widget>[
-            for (int i = 0; i < 6; i++) ...<Widget>[
-              if (i > 0) const SizedBox(width: 8),
+            for (int i = 0; i < days; i++) ...<Widget>[
+              if (i > 0) SizedBox(width: sample ? 8 : 6),
               Expanded(
                 child: _DayChip(
-                  letter: _letters[i],
+                  letter: sample ? _letters[i] : _names[i],
                   day: sample ? 11 + i : _monday.add(Duration(days: i)).day,
                   on: i == selected,
                   onTap: () => setState(() => _day = i),
@@ -903,8 +1122,54 @@ class _TodayScheduleState extends State<TodaySchedule> {
             ],
           ],
         ),
-        const SizedBox(height: 20),
-        if (!sampleDay)
+        const SizedBox(height: SvSpace.s20),
+        if (real)
+          StreamBuilder<List<ClassSession>>(
+            stream: _weekOf(scope),
+            builder:
+                (BuildContext context, AsyncSnapshot<List<ClassSession>> snap) {
+                  if (snap.hasError) {
+                    return BpCard(
+                      sand: true,
+                      child: Text(
+                        "Your classes couldn't be loaded. Check your connection and try again.",
+                        style: Bp.sans(14, color: Bp.muted),
+                      ),
+                    );
+                  }
+                  if (!snap.hasData) {
+                    return const SvSkeleton();
+                  }
+                  if (snap.data!.isEmpty) return const _NoClassesWeek();
+                  final String key = dayKey(
+                    _monday.add(Duration(days: selected)),
+                  );
+                  final List<ClassSession> list = <ClassSession>[
+                    for (final ClassSession c in snap.data!)
+                      if (c.date == key) c,
+                  ];
+                  if (list.isEmpty) {
+                    return BpCard(
+                      sand: true,
+                      child: Text(
+                        'No classes on ${dayLabel(key)}.',
+                        style: Bp.sans(14, color: Bp.muted),
+                      ),
+                    );
+                  }
+                  return Column(
+                    children: <Widget>[
+                      for (final ClassSession c in list) ...<Widget>[
+                        ClassSessionRow(session: c),
+                        const SizedBox(height: SvSpace.s12),
+                      ],
+                    ],
+                  );
+                },
+          )
+        else if (!sample)
+          const _NoClassesWeek()
+        else if (!sampleDay)
           TpEmpty(
             icon: LucideIcons.shapes,
             title: 'No Classes Today',
@@ -920,11 +1185,37 @@ class _TodayScheduleState extends State<TodaySchedule> {
         else
           for (final TeacherBatch b in d.batches) ...<Widget>[
             _TimelineRow(batch: b),
-            const SizedBox(height: 12),
+            const SizedBox(height: SvSpace.s12),
           ],
       ],
     );
   }
+}
+
+/// T02 (`12705:2528`): the week before the academy publishes schedules.
+class _NoClassesWeek extends StatelessWidget {
+  const _NoClassesWeek();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: <Widget>[
+      const TpEmpty(
+        icon: LucideIcons.calendar,
+        title: 'No classes this week',
+        message:
+            'Classes appear here once the academy publishes schedules and '
+            'assigns you.',
+      ),
+      const SizedBox(height: SvSpace.s16),
+      Text(
+        'Tapping a class opens its Live Teaching Workspace.',
+        style: SvType.support.copyWith(
+          color: SvColors.of(context).textSecondaryAa,
+        ),
+      ),
+    ],
+  );
 }
 
 class _DayChip extends StatelessWidget {
@@ -1027,7 +1318,7 @@ class _TimelineRow extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: SvSpace.s8),
                 Text(
                   batch.oneOnOne
                       ? batch.room
@@ -1035,7 +1326,7 @@ class _TimelineRow extends StatelessWidget {
                   style: Bp.sans(13),
                 ),
                 if (live) ...<Widget>[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: SvSpace.s12),
                   SizedBox(
                     width: 160,
                     child: BpButton(
@@ -1129,7 +1420,12 @@ class _LiveClassState extends State<LiveClass> {
             child: SafeArea(
               bottom: false,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(4, 4, 16, 16),
+                padding: const EdgeInsets.fromLTRB(
+                  SvSpace.s4,
+                  SvSpace.s4,
+                  SvSpace.s16,
+                  SvSpace.s16,
+                ),
                 child: Row(
                   children: <Widget>[
                     BpBackButton(
@@ -1161,12 +1457,12 @@ class _LiveClassState extends State<LiveClass> {
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
+                        horizontal: SvSpace.s8,
+                        vertical: SvSpace.s4,
                       ),
                       decoration: BoxDecoration(
                         border: Border.all(color: Bp.gold),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(SvRadius.lg),
                       ),
                       child: Text(
                         _mmss(_clock.elapsed.inSeconds),
@@ -1182,7 +1478,12 @@ class _LiveClassState extends State<LiveClass> {
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+              padding: const EdgeInsets.fromLTRB(
+                SvSpace.s16,
+                SvSpace.s0,
+                SvSpace.s16,
+                SvSpace.s24,
+              ),
               children: <Widget>[
                 TpSection(
                   'Active Attendance',
@@ -1279,13 +1580,13 @@ class _LiveClassState extends State<LiveClass> {
                     ],
                   ),
                 ),
-                const TpSection('Guru Live Notes'),
+                const TpSection('Teacher Live Notes'),
                 BpTextField(
-                  label: 'Guru Live Notes',
+                  label: 'Teacher Live Notes',
                   hint: s.liveNotesHint,
                   maxLines: 3,
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: SvSpace.s20),
                 BpButton('End Classroom Session', onPressed: _end),
               ],
             ),
@@ -1397,75 +1698,34 @@ class _AllConversationsState extends State<AllConversations> {
   @override
   Widget build(BuildContext context) {
     final TeacherScope scope = TeacherScope.of(context);
+    final MessagesRepository? messages = MessagesScope.of(context);
+    final ClassRepository? classes = scope.classes;
+    if (classes != null && messages != null && !scope.data.synthetic) {
+      return TeacherInbox(
+        uid: scope.uid,
+        repository: messages,
+        classes: classes,
+      );
+    }
     final List<Conversation> all = scope.data.conversations;
     if (all.isEmpty) {
-      return TpPage(
+      // T10 (`12705:2973`).
+      return const TpPage(
         children: <Widget>[
-          TpHeader(
-            eyebrow: 'Today',
-            title: 'No Messages Yet',
-            subtitle: 'Enjoy your free time!\n${_today()}',
+          TpHeader(title: 'Families', subtitle: 'Family Engagement Hub'),
+          SizedBox(height: SvSpace.s16),
+          TpEmpty(
+            icon: LucideIcons.messageSquare,
+            title: 'No conversations yet',
+            message:
+                'Message the families of your students here once students are '
+                'assigned and the Hub opens.',
           ),
-          const SizedBox(height: 32),
-          Center(
-            child: Container(
-              width: 96,
-              height: 96,
-              decoration: Bp.sandCard(28),
-              child: const Icon(
-                LucideIcons.calendar,
-                size: 36,
-                color: Bp.maroon,
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'No Messages Yet',
-            textAlign: TextAlign.center,
-            style: Bp.sans(15, color: Bp.muted),
-          ),
-          const SizedBox(height: 16),
-          BpCard(
-            sand: true,
-            child: Row(
-              children: <Widget>[
-                const Icon(LucideIcons.calendar, size: 18, color: Bp.maroon),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'Start a conversation with parents or colleagues. Messages '
-                    'will appear here.',
-                    style: Bp.sans(14, color: Bp.maroon),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 32),
-          BpMenuItem(
-            icon: LucideIcons.clipboardList,
-            label: 'Review Assignments',
-            description: 'Check pending homework submissions',
-            onTap: () => tpOpen(context, const Assignments()),
-          ),
-          BpMenuItem(
-            icon: LucideIcons.bookOpen,
-            label: 'Plan Lessons',
-            description: 'Prepare for upcoming classes',
-            onTap: () => tpUnavailable(context, 'Lesson planning'),
-          ),
-          BpMenuItem(
-            icon: LucideIcons.user,
-            label: 'Open Student Profiles',
-            description: 'Review student progress',
-            onTap: () => scope.selectTab(TeacherShell.students),
-          ),
-          BpMenuItem(
-            icon: LucideIcons.bell,
-            label: 'Review Follow-ups',
-            description: 'Check pending follow-ups',
-            onTap: () => tpOpen(context, const NotificationsScreen()),
+          SizedBox(height: SvSpace.s12),
+          SvPendingCard(
+            feature: 'Announcements to a class',
+            purpose: 'Send one update to every family in a class.',
+            opensWhen: 'Opens when classes and the Hub are set up.',
           ),
         ],
       );
@@ -1480,18 +1740,18 @@ class _AllConversationsState extends State<AllConversations> {
     return TpPage(
       children: <Widget>[
         const TpHeader(title: 'All Conversations', size: 32),
-        const SizedBox(height: 20),
+        const SizedBox(height: SvSpace.s20),
         BpSearchField(
           hint: 'Search messages...',
           onChanged: (String v) => setState(() => _query = v.trim()),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         BpChips(
           labels: _filters,
           selected: _filter,
           onSelected: (int i) => setState(() => _filter = i),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         Row(
           children: <Widget>[
             Expanded(
@@ -1503,7 +1763,7 @@ class _AllConversationsState extends State<AllConversations> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SvSpace.s12),
         if (shown.isEmpty)
           const BpEmpty(
             icon: LucideIcons.searchX,
@@ -1518,7 +1778,7 @@ class _AllConversationsState extends State<AllConversations> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 BpAvatar(size: 44, asset: c.avatar, name: c.name),
-                const SizedBox(width: 12),
+                const SizedBox(width: SvSpace.s12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1528,7 +1788,7 @@ class _AllConversationsState extends State<AllConversations> {
                           Expanded(child: Text(c.name, style: Bp.serif(18))),
                           if (c.starred)
                             const Padding(
-                              padding: EdgeInsets.only(right: 4),
+                              padding: EdgeInsets.only(right: SvSpace.s4),
                               child: Icon(
                                 LucideIcons.star,
                                 size: 14,
@@ -1538,7 +1798,7 @@ class _AllConversationsState extends State<AllConversations> {
                           Text(c.when, style: Bp.sans(11, color: Bp.muted)),
                         ],
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: SvSpace.s4),
                       Wrap(
                         spacing: 8,
                         runSpacing: 4,
@@ -1621,14 +1881,19 @@ class _ChatScreenState extends State<ChatScreen> {
           children: <Widget>[
             Container(
               color: Bp.sand,
-              padding: const EdgeInsets.fromLTRB(4, 8, 16, 12),
+              padding: const EdgeInsets.fromLTRB(
+                SvSpace.s4,
+                SvSpace.s8,
+                SvSpace.s16,
+                SvSpace.s12,
+              ),
               child: Row(
                 children: <Widget>[
                   BpBackButton(
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
                   BpAvatar(size: 44, asset: c.avatar, name: c.name),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: SvSpace.s12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1637,7 +1902,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           header: true,
                           child: Text(c.name, style: Bp.serif(20)),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: SvSpace.s4),
                         TpPill(c.tag, color: Bp.white, fill: Bp.goldInk),
                       ],
                     ),
@@ -1647,7 +1912,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(SvSpace.s16),
                 children: <Widget>[
                   for (final (String text, bool mine, String time) in msgs)
                     Align(
@@ -1667,7 +1932,9 @@ class _ChatScreenState extends State<ChatScreen> {
                                 padding: const EdgeInsets.all(14),
                                 decoration: BoxDecoration(
                                   color: mine ? Bp.maroon : Bp.sand,
-                                  borderRadius: BorderRadius.circular(16),
+                                  borderRadius: BorderRadius.circular(
+                                    SvRadius.xl,
+                                  ),
                                 ),
                                 child: Text(
                                   text,
@@ -1678,7 +1945,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                 ),
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: SvSpace.s4),
                             Text(time, style: Bp.sans(11, color: Bp.muted)),
                           ],
                         ),
@@ -1689,7 +1956,12 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
             Container(
               color: Bp.sand,
-              padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+              padding: const EdgeInsets.fromLTRB(
+                SvSpace.s16,
+                SvSpace.s8,
+                SvSpace.s8,
+                SvSpace.s8,
+              ),
               child: Row(
                 children: <Widget>[
                   Expanded(
@@ -1757,7 +2029,7 @@ class _PracticeReviewsState extends State<PracticeReviews> {
                 'students are assigned to you.',
           )
         else ...<Widget>[
-          const SizedBox(height: 16),
+          const SizedBox(height: SvSpace.s16),
           BpCard(
             sand: true,
             child: Column(
@@ -1780,13 +2052,13 @@ class _PracticeReviewsState extends State<PracticeReviews> {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: SvSpace.s12),
           _Segments(
             labels: const <String>['This Week', 'This Month'],
             selected: _range,
             onSelected: (int i) => setState(() => _range = i),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: SvSpace.s12),
           for (final PracticeSubmission p in subs) ...<Widget>[
             BpCard(
               sand: true,
@@ -1795,7 +2067,7 @@ class _PracticeReviewsState extends State<PracticeReviews> {
                   Row(
                     children: <Widget>[
                       BpAvatar(size: 44, asset: p.avatar, name: p.name),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: SvSpace.s12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1836,7 +2108,7 @@ class _PracticeReviewsState extends State<PracticeReviews> {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SvSpace.s12),
           ],
         ],
       ],
@@ -1913,13 +2185,13 @@ class _ReviewWorkspaceState extends State<ReviewWorkspace> {
           subtitle: 'Grade and provide feedback on student work',
           size: 30,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         BpCard(
           sand: true,
           child: Row(
             children: <Widget>[
               BpAvatar(size: 44, asset: p.avatar, name: p.name),
-              const SizedBox(width: 12),
+              const SizedBox(width: SvSpace.s12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1935,20 +2207,20 @@ class _ReviewWorkspaceState extends State<ReviewWorkspace> {
             ],
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         Text(
           'Assignment: ${s.reviewAssignment}',
           style: Bp.sans(12, weight: Bp.bold, color: Bp.goldInk),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         const TpEyebrow('Student Recording'),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         BpCard(
           sand: true,
           child: Row(
             children: <Widget>[
               const Icon(LucideIcons.circlePlay, size: 32, color: Bp.maroon),
-              const SizedBox(width: 12),
+              const SizedBox(width: SvSpace.s12),
               Expanded(
                 child: Text(s.reviewFile, style: Bp.sans(13, weight: Bp.semi)),
               ),
@@ -1960,9 +2232,9 @@ class _ReviewWorkspaceState extends State<ReviewWorkspace> {
           'Sample only: this preview has no audio.',
           style: Bp.sans(12, color: Bp.muted),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         const TpEyebrow('Performance Ratings'),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         BpCard(
           sand: true,
           child: Column(
@@ -1978,7 +2250,7 @@ class _ReviewWorkspaceState extends State<ReviewWorkspace> {
                     ),
                   ],
                 ),
-              const SizedBox(height: 12),
+              const SizedBox(height: SvSpace.s12),
               Row(
                 children: <Widget>[
                   Expanded(
@@ -1996,16 +2268,16 @@ class _ReviewWorkspaceState extends State<ReviewWorkspace> {
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         const TpEyebrow('Teacher Notes & Recommendations'),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         for (final (String label, String text) in s.reviewNotes) ...<Widget>[
           BpTextField(
             label: label,
             controller: TextEditingController(text: text),
             maxLines: 3,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: SvSpace.s12),
         ],
       ],
     );
@@ -2047,13 +2319,13 @@ class _AssignmentsState extends State<Assignments> {
           title: 'Assignments',
           subtitle: 'Manage weekly tasks & homeworks',
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SvSpace.s12),
         _Segments(
           labels: const <String>['Active', 'Pending', 'Completed'],
           selected: _tab,
           onSelected: (int i) => setState(() => _tab = i),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SvSpace.s12),
         if (all.isEmpty)
           const TpEmpty(
             icon: LucideIcons.clipboardList,
@@ -2083,7 +2355,7 @@ class _AssignmentsState extends State<Assignments> {
                 ),
                 const SizedBox(height: 10),
                 Text(shown[i].title, style: Bp.serif(20)),
-                const SizedBox(height: 12),
+                const SizedBox(height: SvSpace.s12),
                 Row(
                   children: <Widget>[
                     Expanded(
@@ -2103,7 +2375,7 @@ class _AssignmentsState extends State<Assignments> {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: SvSpace.s12),
         ],
       ],
     );
@@ -2114,8 +2386,8 @@ class _AssignmentsState extends State<Assignments> {
 
 /// `screen-profile-dashboard` (`12408:69937`), plus Notifications,
 /// Privacy, Discover and Log Out rows (needed in every role, D79).
-class GuruWorkspace extends StatelessWidget {
-  const GuruWorkspace({super.key});
+class TeacherWorkspace extends StatelessWidget {
+  const TeacherWorkspace({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -2134,19 +2406,20 @@ class GuruWorkspace extends StatelessWidget {
           ('${d.batches.length}', 'Total Batches'),
         ];
     return TpPage(
+      back: true, // opened from More (D86)
       children: <Widget>[
         TpHeader(
-          eyebrow: 'Guru Companion',
-          title: 'Guru Workspace',
+          eyebrow: 'Teacher Companion',
+          title: 'Teacher Workspace',
           subtitle: '${d.name} • Profile Dashboard',
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: SvSpace.s20),
         BpCard(
           sand: true,
           child: Row(
             children: <Widget>[
               BpAvatar(size: 72, asset: d.avatar, name: d.name),
-              const SizedBox(width: 16),
+              const SizedBox(width: SvSpace.s16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -2162,13 +2435,13 @@ class GuruWorkspace extends StatelessWidget {
           ),
         ),
         if (s != null) ...<Widget>[
-          const SizedBox(height: 16),
+          const SizedBox(height: SvSpace.s16),
           BpCard(
             sand: true,
             child: Row(
               children: <Widget>[
                 SizedBox(
-                  width: 32,
+                  width: SvSpace.s32,
                   height: 32,
                   child: CircularProgressIndicator(
                     value: s.profileCompleteValue,
@@ -2197,15 +2470,15 @@ class GuruWorkspace extends StatelessWidget {
             ),
           ),
         ],
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         for (int r = 0; r < stats.length; r += 2) ...<Widget>[
-          if (r > 0) const SizedBox(height: 12),
+          if (r > 0) const SizedBox(height: SvSpace.s12),
           IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 for (int i = r; i < r + 2; i++) ...<Widget>[
-                  if (i > r) const SizedBox(width: 12),
+                  if (i > r) const SizedBox(width: SvSpace.s12),
                   Expanded(
                     child: i >= stats.length
                         ? const SizedBox.shrink()
@@ -2243,13 +2516,13 @@ class GuruWorkspace extends StatelessWidget {
           ),
         for (final TeacherBatch b in today) ...<Widget>[
           _BatchCard(batch: b),
-          const SizedBox(height: 12),
+          const SizedBox(height: SvSpace.s12),
         ],
         if (s != null) ...<Widget>[
           const TpSection('Recent Activity'),
           for (final (String what, String at) in s.activity)
             Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(bottom: SvSpace.s12),
               child: Row(
                 children: <Widget>[
                   Container(
@@ -2265,7 +2538,7 @@ class GuruWorkspace extends StatelessWidget {
                       color: Bp.maroon,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: SvSpace.s12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2279,7 +2552,7 @@ class GuruWorkspace extends StatelessWidget {
               ),
             ),
         ],
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         Row(
           children: <Widget>[
             Expanded(
@@ -2297,7 +2570,7 @@ class GuruWorkspace extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: SvSpace.s12),
             Expanded(
               child: _QuickTile(
                 icon: LucideIcons.calendar,
@@ -2305,7 +2578,7 @@ class GuruWorkspace extends StatelessWidget {
                 onTap: () => scope.selectTab(TeacherShell.schedule),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: SvSpace.s12),
             Expanded(
               child: _QuickTile(
                 icon: LucideIcons.file,
@@ -2315,7 +2588,7 @@ class GuruWorkspace extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: SvSpace.s24),
         BpMenuItem(
           icon: LucideIcons.bell,
           label: 'Notifications',
@@ -2336,7 +2609,7 @@ class GuruWorkspace extends StatelessWidget {
         ),
         BpMenuItem(
           icon: LucideIcons.logOut,
-          label: 'Log Out',
+          label: 'Sign out',
           danger: true,
           onTap: () => tpSignOut(context),
         ),

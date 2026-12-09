@@ -1,5 +1,8 @@
+import 'package:flutter/foundation.dart';
+
 import '../../identity/data/preview_identity_service.dart';
 import '../../identity/domain/session.dart';
+import '../../family/family_repository.dart' show Fee;
 import 'academy_records.dart';
 import 'academy_repository.dart';
 
@@ -8,6 +11,11 @@ import 'academy_repository.dart';
 /// preview can look like it succeeded.
 class PreviewAcademyRepository implements AcademyRepository {
   const PreviewAcademyRepository();
+
+  /// Preview data never comes from a server, so it is never "saved data".
+  @override
+  ValueListenable<bool> get showingSavedData => _never;
+  static final ValueNotifier<bool> _never = ValueNotifier<bool>(false);
 
   static const AcademyFailure readOnly = AcademyFailure(
     'Preview mode: changes are not saved.',
@@ -18,27 +26,27 @@ class PreviewAcademyRepository implements AcademyRepository {
 
   static const List<StudentRecord> _students = <StudentRecord>[
     StudentRecord(
-      id: 'pv-asha',
-      firstName: 'Asha',
-      lastName: 'Testchild',
+      id: 'pv-testchild1',
+      firstName: 'Testchild One',
+      lastName: '',
       branchId: 'gachibowli',
       courseIds: <String>['vocal'],
       guardianIds: <String>[_g],
       synthetic: true,
     ),
     StudentRecord(
-      id: 'pv-veer',
-      firstName: 'Veer',
-      lastName: 'Testchild',
+      id: 'pv-testchild2',
+      firstName: 'Testchild Two',
+      lastName: '',
       branchId: 'kondapur',
       courseIds: <String>['violin', 'keyboard'],
       guardianIds: <String>[_g],
       synthetic: true,
     ),
     StudentRecord(
-      id: 'pv-meera',
-      firstName: 'Meera',
-      lastName: 'Sample',
+      id: 'pv-testchild3',
+      firstName: 'Testchild Three',
+      lastName: '',
       branchId: 'miyapur',
       courseIds: <String>['keyboard'],
       synthetic: true,
@@ -71,9 +79,9 @@ class PreviewAcademyRepository implements AcademyRepository {
         GuardianRecord(
           id: _g,
           displayName: 'Preview Testparent',
-          phone: '+910000000000',
+          phone: '+919800000104',
           status: 'active',
-          studentIds: <String>['pv-asha', 'pv-veer'],
+          studentIds: <String>['pv-testchild1', 'pv-testchild2'],
           synthetic: true,
         ),
       ]);
@@ -91,12 +99,12 @@ class PreviewAcademyRepository implements AcademyRepository {
         ? const <GuardianLink>[]
         : const <GuardianLink>[
             GuardianLink(
-              studentId: 'pv-asha',
+              studentId: 'pv-testchild1',
               guardianId: _g,
               relationship: 'mother',
             ),
             GuardianLink(
-              studentId: 'pv-veer',
+              studentId: 'pv-testchild2',
               guardianId: _g,
               relationship: 'mother',
             ),
@@ -117,7 +125,7 @@ class PreviewAcademyRepository implements AcademyRepository {
         courseId: 'violin',
         branchId: 'gachibowli',
         status: 'new',
-        learnerFirstName: 'Diya',
+        learnerFirstName: 'Testchild Four',
         reference: 'SMV-PREVW1',
       ),
     ], (EnquiryRecord r) => r.branchId),
@@ -134,7 +142,7 @@ class PreviewAcademyRepository implements AcademyRepository {
     ),
     StaffRecord(
       uid: 'preview-teacher',
-      displayName: 'Preview Teacher',
+      displayName: 'Vocal teacher 1 (VT-01)',
       email: 'teacher@preview.test',
       role: 'teacher',
       status: 'invited',
@@ -144,6 +152,40 @@ class PreviewAcademyRepository implements AcademyRepository {
 
   @override
   Stream<List<AuditEntry>> audit() => Stream.value(const <AuditEntry>[]);
+
+  @override
+  Stream<List<Fee>> fees(ActiveSession s) => Stream.value(const <Fee>[]);
+
+  @override
+  Future<void> createInvoice({
+    required String studentId,
+    required String period,
+    required int amountPaise,
+    required String dueDate,
+    String? label,
+  }) => Future<void>.error(readOnly);
+
+  @override
+  Future<void> recordDeskPayment(
+    String invoiceId, {
+    required String method,
+    String? paidBy,
+    String? upiRef,
+  }) => Future<void>.error(readOnly);
+
+  @override
+  Future<void> undoPayment(String paymentId) => Future<void>.error(readOnly);
+
+  @override
+  Stream<List<MakeupRequest>> makeupRequests(ActiveSession s) =>
+      Stream.value(const <MakeupRequest>[]);
+
+  @override
+  Future<void> decideMakeup(
+    String requestId, {
+    required bool confirm,
+    String? note,
+  }) => Future<void>.error(readOnly);
 
   // ------------------------------------------------- writes: always refused
 

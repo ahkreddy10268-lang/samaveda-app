@@ -4,6 +4,7 @@ import '../../../core/preview/preview_mode.dart';
 import '../../identity/domain/session.dart';
 import '../blueprint/teacher_data.dart';
 import '../blueprint/tp_shell.dart';
+import '../data/class_repository.dart';
 
 /// Signed-in teacher: the Figma page "Teacher Experience" (`12252:6970`)
 /// implemented frame for frame (owner request 2026-11-28, D79; supersedes
@@ -17,6 +18,7 @@ class TeacherHome extends StatelessWidget {
     required this.session,
     required this.onSignOut,
     this.data,
+    this.classes,
   });
 
   final ActiveSession session;
@@ -25,12 +27,20 @@ class TeacherHome extends StatelessWidget {
   /// Overrides the data source (tests).
   final TeacherData? data;
 
+  /// Real class records (D90); null in preview builds.
+  final ClassRepository? classes;
+
   static TeacherData dataFor(
     ActiveSession session, {
     bool preview = PreviewMode.enabled,
   }) => preview ? TeacherData.preview : TeacherData.forAccount(session.label);
 
   @override
-  Widget build(BuildContext context) =>
-      TeacherShell(data: data ?? dataFor(session), onSignOut: onSignOut);
+  Widget build(BuildContext context) => TeacherShell(
+    data: data ?? dataFor(session),
+    onSignOut: onSignOut,
+    classes: classes,
+    uid: session.uid,
+    branches: session.branches,
+  );
 }

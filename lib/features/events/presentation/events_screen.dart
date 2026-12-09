@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_tokens.dart';
+import '../../../design_system/design_system.dart';
+
 import '../../../core/widgets/async_content.dart';
 import '../../../core/widgets/brand_page.dart';
 import '../../../core/widgets/draft_content.dart';
@@ -20,6 +21,7 @@ class EventsScreen extends StatefulWidget {
     this.onBookDemo,
     this.onEventSelected,
     this.onViewBranches,
+    this.onViewCommunity,
     this.repository = const BundledEventRepository(),
     this.today,
   });
@@ -29,6 +31,9 @@ class EventsScreen extends StatefulWidget {
 
   /// Empty state: a way to the branches, where events happen.
   final VoidCallback? onViewBranches;
+
+  /// "Community" in the empty card (canonical Figma 12723:1673).
+  final VoidCallback? onViewCommunity;
   final EventRepository repository;
 
   /// Defaults to now; injectable for tests.
@@ -60,20 +65,19 @@ class _EventsScreenState extends State<EventsScreen> {
     ];
     if (visible.isEmpty) {
       return BrandEmptyState(
-        icon: Icons.event_outlined,
         title: 'No upcoming events yet',
         message:
-            "Academy events and workshops will appear here as they're "
-            'announced.',
+            'Events and workshops appear here as the academy announces '
+            'them. Until then, meet us at a branch or hear a class.',
         actionLabel: widget.onBookDemo == null
             ? null
             : 'Book a Free Demo Class',
         onAction: widget.onBookDemo,
         demoAction: true,
-        secondaryLabel: widget.onViewBranches == null
-            ? null
-            : 'See our branches',
+        secondaryLabel: widget.onViewBranches == null ? null : 'See branches',
         onSecondary: widget.onViewBranches,
+        thirdLabel: widget.onViewCommunity == null ? null : 'Community',
+        onThird: widget.onViewCommunity,
       );
     }
     final DateTime today = widget.today ?? DateTime.now();
@@ -101,18 +105,18 @@ class _EventsScreenState extends State<EventsScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         if (categories.length > 1) ...<Widget>[
-          const SizedBox(height: AppSpace.l),
+          const SizedBox(height: SvSpace.s16),
           _Filters(
             categories: categories,
             selected: _filter,
             onSelected: (EventCategory? c) => setState(() => _filter = c),
           ),
         ],
-        const SizedBox(height: AppSpace.xl),
+        const SizedBox(height: SvSpace.s20),
         const SectionHeader(title: 'Upcoming'),
         if (upcoming.isEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: AppSpace.s),
+            padding: const EdgeInsets.only(top: SvSpace.s8),
             child: Text(
               'No upcoming events right now.',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -122,7 +126,7 @@ class _EventsScreenState extends State<EventsScreen> {
           ),
         ...upcoming.map(card),
         if (past.isNotEmpty) ...<Widget>[
-          const SizedBox(height: AppSpace.x3l),
+          const SizedBox(height: SvSpace.s32),
           const SectionHeader(title: 'Past performances & highlights'),
           ...past.map(card),
         ],
@@ -150,7 +154,7 @@ class _Filters extends StatelessWidget {
     Widget chip(String label, EventCategory? value) {
       final bool on = value == selected;
       return Padding(
-        padding: const EdgeInsets.only(right: AppSpace.s),
+        padding: const EdgeInsets.only(right: SvSpace.s8),
         child: ChoiceChip(
           label: Text(label),
           selected: on,

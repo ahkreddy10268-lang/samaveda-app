@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_tokens.dart';
+import '../../../design_system/design_system.dart';
+
 import '../../../core/widgets/brand_page.dart';
 import '../../../core/widgets/detail_page.dart' show confirm;
 import '../../../core/widgets/nav_row.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../discover/discover_routes.dart';
+import '../../entry/entry_contract.dart' show formatMobile;
 import '../domain/session.dart';
 import 'privacy_terms_screen.dart';
 
@@ -46,44 +48,45 @@ class AccountTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final TextTheme text = Theme.of(context).textTheme;
-    final String? label = session.label;
+    final String? raw = session.label;
+    // E.164 Indian mobiles read "+91 98000 00101" like everywhere else.
+    final String? label = raw != null && RegExp(r'^\+91\d{10}$').hasMatch(raw)
+        ? formatMobile(raw.substring(3))
+        : raw;
     return BrandPage(
       title: title,
       children: <Widget>[
-        const SizedBox(height: AppSpace.xxl),
+        const SizedBox(height: SvSpace.s24),
         Container(
-          padding: const EdgeInsets.all(AppSpace.l),
+          padding: const EdgeInsets.all(SvSpace.s16),
           decoration: BoxDecoration(
             color: scheme.surfaceContainer,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
+            borderRadius: BorderRadius.circular(SvRadius.xl),
           ),
-          child: Row(
+          // Figma P07: serif role title, no icon.
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Icon(Icons.verified_user_outlined, color: scheme.secondary),
-              const SizedBox(width: AppSpace.m),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(roleLabel, style: text.titleMedium),
-                    if (label != null)
-                      Text(
-                        label,
-                        style: text.bodySmall?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                  ],
+              Text(
+                roleLabel,
+                style: SvType.cardTitle.copyWith(
+                  color: SvColors.of(context).primary,
                 ),
               ),
+              if (label != null)
+                Text(
+                  label,
+                  style: SvType.support.copyWith(
+                    color: SvColors.of(context).textSecondaryAa,
+                  ),
+                ),
             ],
           ),
         ),
         ...extra,
-        const SizedBox(height: AppSpace.xxl),
+        const SizedBox(height: SvSpace.s24),
         const SectionHeader(title: 'Privacy'),
-        const SizedBox(height: AppSpace.m),
+        const SizedBox(height: SvSpace.s12),
         NavRow(
           icon: Icons.privacy_tip_outlined,
           title: 'Privacy and terms',
@@ -92,16 +95,16 @@ class AccountTab extends StatelessWidget {
             MaterialPageRoute<void>(builder: (_) => const PrivacyTermsScreen()),
           ),
         ),
-        const SizedBox(height: AppSpace.l),
+        const SizedBox(height: SvSpace.s16),
         const SectionHeader(title: 'Help'),
-        const SizedBox(height: AppSpace.m),
+        const SizedBox(height: SvSpace.s12),
         NavRow(
           icon: Icons.storefront_outlined,
           title: 'Visit a branch',
-          subtitle: 'Find your nearest SaMaVeDa branch',
+          subtitle: 'Find the branch your child attends',
           onTap: () => DiscoverRoutes.branches(context),
         ),
-        const SizedBox(height: AppSpace.xxl),
+        const SizedBox(height: SvSpace.s24),
         PillButton.outlined(
           label: 'Sign out',
           onPressed: () => _signOut(context),

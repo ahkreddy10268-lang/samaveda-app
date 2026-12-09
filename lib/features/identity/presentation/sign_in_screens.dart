@@ -3,7 +3,8 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_tokens.dart';
+import '../../../design_system/design_system.dart';
+
 import '../../../core/widgets/detail_page.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/nav_row.dart';
@@ -39,7 +40,7 @@ enum EntryRole {
     AppRole.guardian,
   ),
   teacher(
-    'Teacher or guru',
+    'Teacher',
     'Sign in with your academy email',
     Icons.school_outlined,
     AppRole.teacher,
@@ -125,13 +126,13 @@ class SignInScreen extends StatelessWidget {
           : 'Choose who you are. Accounts are set up by SaMaVeDa Music '
                 'Academy.',
       children: <Widget>[
-        const SizedBox(height: AppSpace.xxl),
+        const SizedBox(height: SvSpace.s24),
         if (service is PreviewIdentityService) ...<Widget>[
           const PreviewNote(
             'Preview mode: any text signs in to the role you choose. Nothing '
             'is sent to the academy and no real access is granted.',
           ),
-          const SizedBox(height: AppSpace.l),
+          const SizedBox(height: SvSpace.s16),
         ],
         for (final EntryRole r in EntryRole.values)
           NavRow(
@@ -141,12 +142,12 @@ class SignInScreen extends StatelessWidget {
             onTap: () => _choose(context, r),
           ),
         if (guest != null) ...<Widget>[
-          const SizedBox(height: AppSpace.l),
+          const SizedBox(height: SvSpace.s16),
           Text(
             'Just looking?',
             style: text.titleMedium?.copyWith(color: scheme.primary),
           ),
-          const SizedBox(height: AppSpace.s),
+          const SizedBox(height: SvSpace.s8),
           NavRow(
             icon: Icons.explore_outlined,
             title: 'Guest',
@@ -155,12 +156,12 @@ class SignInScreen extends StatelessWidget {
           ),
         ],
         if (!activating) ...<Widget>[
-          const SizedBox(height: AppSpace.l),
+          const SizedBox(height: SvSpace.s16),
           Text(
             'First time?',
             style: text.titleMedium?.copyWith(color: scheme.primary),
           ),
-          const SizedBox(height: AppSpace.s),
+          const SizedBox(height: SvSpace.s8),
           NavRow(
             icon: Icons.key_outlined,
             title: activateTitle,
@@ -196,10 +197,10 @@ class PreviewNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(AppSpace.l),
+    padding: const EdgeInsets.all(SvSpace.s16),
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(AppRadius.lg),
-      border: Border.all(color: AppTokens.of(context).link),
+      borderRadius: BorderRadius.circular(SvRadius.xl),
+      border: Border.all(color: SvColors.of(context).gold700),
     ),
     child: Text(
       text,
@@ -290,7 +291,6 @@ class _PhoneSignInScreenState extends State<PhoneSignInScreen> {
   @override
   Widget build(BuildContext context) {
     final bool codeStep = _verificationId != null;
-    final ColorScheme scheme = Theme.of(context).colorScheme;
     return FormPage(
       title: 'Parent sign-in',
       subtitle: _preview
@@ -303,7 +303,7 @@ class _PhoneSignInScreenState extends State<PhoneSignInScreen> {
       busy: _busy,
       onCta: codeStep ? _verify : _send,
       children: <Widget>[
-        const SizedBox(height: AppSpace.xxl),
+        const SizedBox(height: SvSpace.s24),
         Form(
           key: _form,
           child: codeStep
@@ -354,23 +354,21 @@ class _PhoneSignInScreenState extends State<PhoneSignInScreen> {
         ),
         if (_error case final String e) _ErrorText(e),
         if (codeStep) ...<Widget>[
-          const SizedBox(height: AppSpace.m),
+          const SizedBox(height: SvSpace.s12),
           Wrap(
             alignment: WrapAlignment.spaceBetween,
             children: <Widget>[
-              TextButton(
+              SvTextAction(
+                label: 'Change number',
                 onPressed: _busy
                     ? null
                     : () => setState(() => _verificationId = null),
-                style: TextButton.styleFrom(foregroundColor: scheme.primary),
-                child: const Text('Change number'),
               ),
-              TextButton(
+              SvTextAction(
+                label: _resendIn > 0
+                    ? 'Resend in ${_resendIn}s'
+                    : 'Resend code',
                 onPressed: _busy || _resendIn > 0 ? null : _send,
-                style: TextButton.styleFrom(foregroundColor: scheme.primary),
-                child: Text(
-                  _resendIn > 0 ? 'Resend in ${_resendIn}s' : 'Resend code',
-                ),
               ),
             ],
           ),
@@ -461,7 +459,6 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
     return FormPage(
       title: widget.title,
       subtitle: _preview
@@ -472,7 +469,7 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
       busy: _busy,
       onCta: _signIn,
       children: <Widget>[
-        const SizedBox(height: AppSpace.xxl),
+        const SizedBox(height: SvSpace.s24),
         Form(
           key: _form,
           child: AutofillGroup(
@@ -490,7 +487,7 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
                             : null
                       : validateEmail,
                 ),
-                const SizedBox(height: AppSpace.l),
+                const SizedBox(height: SvSpace.s16),
                 TextFormField(
                   controller: _password,
                   obscureText: _obscure,
@@ -518,22 +515,18 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
         if (_error case final String e) _ErrorText(e),
         if (_notice case final String n)
           Padding(
-            padding: const EdgeInsets.only(top: AppSpace.m),
+            padding: const EdgeInsets.only(top: SvSpace.s12),
             child: Semantics(
               liveRegion: true,
               child: Text(n, style: Theme.of(context).textTheme.bodySmall),
             ),
           ),
-        const SizedBox(height: AppSpace.s),
+        const SizedBox(height: SvSpace.s8),
         Align(
           alignment: Alignment.centerLeft,
-          child: TextButton(
+          child: SvTextAction(
+            label: 'Set or reset your password',
             onPressed: _busy ? null : _reset,
-            style: TextButton.styleFrom(
-              foregroundColor: scheme.primary,
-              minimumSize: const Size(48, 48),
-            ),
-            child: const Text('Set or reset your password'),
           ),
         ),
       ],
@@ -548,7 +541,7 @@ class _ErrorText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: AppSpace.m),
+    padding: const EdgeInsets.only(top: SvSpace.s12),
     child: Semantics(
       liveRegion: true,
       child: Text(
@@ -579,7 +572,7 @@ class StudentAccessScreen extends StatelessWidget {
       title: 'Student access',
       subtitle: 'Your learning, practice and Musical Growth in one place.',
       children: <Widget>[
-        const SizedBox(height: AppSpace.xxl),
+        const SizedBox(height: SvSpace.s24),
         const PendingFeatureCard(
           icon: Icons.lock_clock_outlined,
           title: pendingTitle,
@@ -590,13 +583,13 @@ class StudentAccessScreen extends StatelessWidget {
           waitingFor: 'Opens when the academy approves student sign-in.',
         ),
         if (s case final PreviewIdentityService p) ...<Widget>[
-          const SizedBox(height: AppSpace.l),
+          const SizedBox(height: SvSpace.s16),
           const PreviewNote(
             'Preview mode: sign in with a Student preview account '
             '(see the Student QA guide). No account is created and nothing '
             'is sent to the academy.',
           ),
-          const SizedBox(height: AppSpace.m),
+          const SizedBox(height: SvSpace.s12),
           PillButton.filled(
             label: 'Student preview sign-in',
             onPressed: () {
@@ -610,9 +603,9 @@ class StudentAccessScreen extends StatelessWidget {
             },
           ),
         ],
-        const SizedBox(height: AppSpace.xxl),
+        const SizedBox(height: SvSpace.s24),
         const SectionHeader(title: 'Meanwhile'),
-        const SizedBox(height: AppSpace.m),
+        const SizedBox(height: SvSpace.s12),
         if (s != null)
           NavRow(
             icon: Icons.family_restroom_outlined,
@@ -709,10 +702,10 @@ class ActivationGuideScreen extends StatelessWidget {
       title: title,
       subtitle: 'Accounts are created by SaMaVeDa Music Academy.',
       children: <Widget>[
-        const SizedBox(height: AppSpace.xxl),
+        const SizedBox(height: SvSpace.s24),
         for (int i = 0; i < steps.length; i++)
           Padding(
-            padding: const EdgeInsets.only(bottom: AppSpace.m),
+            padding: const EdgeInsets.only(bottom: SvSpace.s12),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
@@ -729,22 +722,22 @@ class ActivationGuideScreen extends StatelessWidget {
                     style: text.labelLarge?.copyWith(color: Colors.white),
                   ),
                 ),
-                const SizedBox(width: AppSpace.m),
+                const SizedBox(width: SvSpace.s12),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.only(top: AppSpace.xs),
+                    padding: const EdgeInsets.only(top: SvSpace.s4),
                     child: Text(steps[i], style: text.bodyMedium),
                   ),
                 ),
               ],
             ),
           ),
-        const SizedBox(height: AppSpace.s),
+        const SizedBox(height: SvSpace.s8),
         Text(
           help,
           style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
         ),
-        const SizedBox(height: AppSpace.xxl),
+        const SizedBox(height: SvSpace.s24),
         if (s == null)
           const PendingFeatureCard(
             icon: Icons.lock_clock_outlined,

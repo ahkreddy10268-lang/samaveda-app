@@ -1,6 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../discover/discover_routes.dart';
 import '../../student/blueprint/bp_kit.dart';
 import '../../teacher/blueprint/tp_kit.dart';
@@ -62,10 +64,12 @@ class _LeaveDialogState extends State<_LeaveDialog> {
     final bool valid = d != null && _reason != null;
     return Dialog(
       backgroundColor: Bp.white,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      insetPadding: const EdgeInsets.symmetric(horizontal: SvSpace.s24),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(SvRadius.xl),
+      ),
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(SvSpace.s24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -118,13 +122,13 @@ class _LeaveDialogState extends State<_LeaveDialog> {
               ),
             ),
             if (_tried && !valid) ...<Widget>[
-              const SizedBox(height: 8),
+              const SizedBox(height: SvSpace.s8),
               Text(
                 'Choose a date and a reason.',
                 style: Bp.sans(12, color: Bp.danger),
               ),
             ],
-            const SizedBox(height: 20),
+            const SizedBox(height: SvSpace.s20),
             Row(
               children: <Widget>[
                 Expanded(
@@ -134,7 +138,7 @@ class _LeaveDialogState extends State<_LeaveDialog> {
                     onPressed: () => Navigator.pop(context),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: SvSpace.s12),
                 Expanded(
                   child: BpButton(
                     'Submit Request',
@@ -173,7 +177,7 @@ class _LeaveSubmitted extends StatelessWidget {
       TpSuccess(
         title: 'Leave Request Submitted',
         message:
-            'Your leave request for $date has been sent to Guru Lakshmi for '
+            'Your leave request for $date has been sent to your Vocal teacher for '
             'approval.',
         eyebrow: 'Preview',
         heading: 'Nothing was sent',
@@ -248,6 +252,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
     final ParentScope scope = ParentScope.of(context);
     final ParentSample? s = scope.sample;
     return TpPage(
+      back: true, // opened from the child profile (D85)
       children: <Widget>[
         Semantics(header: true, child: Text('Attendance', style: Bp.serif(32))),
         if (s == null) ...<Widget>[
@@ -257,7 +262,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
             message:
                 "Attendance data will appear once your child's classes begin.",
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: SvSpace.s16),
           PpTile(
             title: 'View Events',
             body: 'Upcoming performances',
@@ -275,7 +280,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
     ParentSample s,
     ParentChild child,
   ) => <Widget>[
-    const SizedBox(height: 16),
+    const SizedBox(height: SvSpace.s16),
     BpChips(
       labels: const <String>['Weekly', 'Monthly', 'Quarterly', 'Academic Year'],
       selected: _period,
@@ -298,7 +303,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                     '15 Present • 1 Absent',
                     style: Bp.sans(13, weight: Bp.semi),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: SvSpace.s4),
                   Text(
                     'Improved 3% from last month • Consistently Active',
                     style: Bp.sans(11, color: Bp.muted),
@@ -310,7 +315,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
         ),
       ],
     ),
-    const SizedBox(height: 16),
+    const SizedBox(height: SvSpace.s16),
     PpGrid(<Widget>[
       for (final (String k, String v, String sub) in s.attendanceStats)
         PpStat(v, k, sub: sub),
@@ -375,7 +380,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
         PpTile(
           title: 'Oct 18, Friday 4:30 PM',
           body:
-              'Guru Lakshmi - Raga Yaman Practice\nMakeup class eligible - Oct '
+              'your Vocal teacher - Raga Yaman Practice\nMakeup class eligible - Oct '
               '20, Sat 11:00 AM',
           fill: _absentFill,
           meta: const TpPill('Medical', color: Bp.danger, fill: Bp.white),
@@ -443,11 +448,11 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                             height: 70 * a,
                             color: Bp.maroon,
                           ),
-                          const SizedBox(width: 4),
+                          const SizedBox(width: SvSpace.s4),
                           Container(width: 14, height: 70 * p, color: Bp.gold),
                         ],
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: SvSpace.s4),
                       Text(m, style: Bp.sans(10, color: Bp.muted)),
                     ],
                   ),
@@ -455,7 +460,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         Text(
           'Higher attendance correlates with faster skill acquisition',
           style: Bp.sans(11, color: Bp.muted),
@@ -529,7 +534,7 @@ class _Calendar extends StatelessWidget {
               ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         for (int r = 0; r < days.length; r += 7)
           Padding(
             padding: const EdgeInsets.only(bottom: 6),
@@ -635,7 +640,7 @@ class _ParentEventsState extends State<ParentEvents> {
       back: true,
       children: <Widget>[
         const TpHeader(title: 'Events & Sabhas'),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         BpChips(
           labels: const <String>[
             'All',
@@ -660,12 +665,12 @@ class _ParentEventsState extends State<ParentEvents> {
                   spacing: 1.2,
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: SvSpace.s8),
               Text(
                 'Annual SaMaVeDa Sabha 2024',
                 style: Bp.serif(24, color: Bp.white),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: SvSpace.s4),
               Text(
                 'December 15 • Chowdiah Memorial Hall',
                 style: Bp.sans(12, color: Bp.sand),
@@ -705,7 +710,7 @@ class _ParentEventsState extends State<ParentEvents> {
                 const SizedBox(height: 6),
                 Text(time, style: Bp.sans(12, weight: Bp.medium)),
                 Text(seats, style: Bp.sans(11, color: Bp.late)),
-                const SizedBox(height: 12),
+                const SizedBox(height: SvSpace.s12),
                 BpButton(
                   'Register Now',
                   onPressed: () => ppUnavailable(

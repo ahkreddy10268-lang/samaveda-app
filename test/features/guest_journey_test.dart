@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hemanthreddy/features/guest/screens/guest_info_screens.dart';
+import 'package:hemanthreddy/features/community/presentation/community_screen.dart';
+import 'package:hemanthreddy/features/events/presentation/events_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/core/platform/external_links.dart';
 import 'package:hemanthreddy/features/branches/data/branch_catalog.dart';
@@ -110,7 +111,7 @@ void main() {
       expect(demos, 1);
     });
 
-    testWidgets('My Journey → Expert Gurus → Back returns to My Journey', (
+    testWidgets('My Journey has only the canonical sections (D98)', (
       tester,
     ) async {
       tester.view.physicalSize = const Size(1206, 2622);
@@ -119,13 +120,14 @@ void main() {
       await launchApp(tester, returningUser: true);
       await tester.tap(find.text('Journey'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Expert Gurus'));
-      await tester.pumpAndSettle();
-      expect(find.byType(FacultyScreen), findsOneWidget);
-      await tester.tap(find.byTooltip('Back'));
-      await tester.pumpAndSettle();
-      expect(find.byType(FacultyScreen), findsNothing);
-      expect(find.byType(MyJourneyScreen), findsOneWidget);
+      expect(find.text('Accounts are set up by the academy.'), findsOneWidget);
+      for (final String gone in <String>[
+        'Our Teachers',
+        'Common Questions',
+        'Chat on WhatsApp',
+      ]) {
+        expect(find.text(gone), findsNothing, reason: gone);
+      }
     });
   });
 
@@ -144,7 +146,7 @@ void main() {
       await tester.tap(find.text('Journey'));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('About SaMaVeDa'),
+        find.text('About SaMaVeDa Music Academy'),
         400,
         scrollable: find
             .descendant(
@@ -154,7 +156,7 @@ void main() {
             .first,
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('About SaMaVeDa'));
+      await tester.tap(find.text('About SaMaVeDa Music Academy'));
       await tester.pumpAndSettle();
       expect(find.byType(AboutScreen), findsOneWidget);
       await tester.binding.handlePopRoute();
@@ -190,20 +192,17 @@ void main() {
       expect(find.byType(MyJourneyScreen), findsOneWidget);
     });
 
-    testWidgets('Events (Community Hub) → Academy Moments → Back returns', (
+    testWidgets('Events tab is Events; Community tab is Community (D98)', (
       tester,
     ) async {
       await phone(tester);
       await tester.tap(find.text('Events'));
       await tester.pumpAndSettle();
-      expect(find.text('Community Hub'), findsOneWidget);
-      await tester.tap(find.text('Academy Moments'));
+      expect(find.byType(EventsScreen), findsOneWidget);
+      await tester.tap(find.text('Community').last);
       await tester.pumpAndSettle();
-      expect(find.byType(AcademyMomentsScreen), findsOneWidget);
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(find.byType(AcademyMomentsScreen), findsNothing);
-      expect(find.text('Community Hub'), findsOneWidget);
+      expect(find.byType(CommunityScreen), findsOneWidget);
+      expect(find.text(CommunityScreen.membersTitle), findsOneWidget);
     });
   });
 }

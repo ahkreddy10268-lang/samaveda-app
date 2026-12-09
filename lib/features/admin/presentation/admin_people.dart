@@ -1,7 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_tokens.dart';
+import '../../../design_system/design_system.dart';
+
 import '../../../core/widgets/brand_page.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/pending_feature_card.dart';
@@ -57,7 +58,7 @@ class _PeopleTabState extends State<PeopleTab> {
         title: 'People',
         subtitle: 'Students and their guardians',
         children: <Widget>[
-          const SizedBox(height: AppSpace.l),
+          const SizedBox(height: SvSpace.s16),
           // Live counts on the segments (Figma `12722:1617`).
           StreamBuilder<List<StudentRecord>>(
             stream: ctx.repository.students(ctx.session),
@@ -87,7 +88,7 @@ class _PeopleTabState extends State<PeopleTab> {
                       },
                 ),
           ),
-          const SizedBox(height: AppSpace.m),
+          const SizedBox(height: SvSpace.s12),
           TextField(
             decoration: brandInputDecoration(
               context,
@@ -95,7 +96,7 @@ class _PeopleTabState extends State<PeopleTab> {
             ).copyWith(prefixIcon: const Icon(Icons.search)),
             onChanged: (String v) => setState(() => _query = v.trim()),
           ),
-          const SizedBox(height: AppSpace.m),
+          const SizedBox(height: SvSpace.s12),
           if (_guardians)
             RecordStream<GuardianRecord>(
               stream: ctx.repository.guardians(ctx.session),
@@ -186,7 +187,7 @@ class StudentDetail extends StatelessWidget {
             title: 'Student',
             children: <Widget>[
               Padding(
-                padding: EdgeInsets.all(AppSpace.xxl),
+                padding: EdgeInsets.all(SvSpace.s24),
                 child: Center(child: CircularProgressIndicator()),
               ),
             ],
@@ -198,32 +199,32 @@ class StudentDetail extends StatelessWidget {
               '${branchName(s.branchId)} Branch'
               '${s.synthetic ? ' · test record' : ''}',
           children: <Widget>[
-            const SizedBox(height: AppSpace.l),
+            const SizedBox(height: SvSpace.s16),
             InfoCard(<(String, String)>[
               ('Courses', s.courseIds.map(courseName).join(', ')),
               ('Branch', branchName(s.branchId)),
               ('Status', 'Active'),
             ]),
-            const SizedBox(height: AppSpace.xxl),
+            const SizedBox(height: SvSpace.s24),
             const SectionHeader(title: 'Guardians'),
-            const SizedBox(height: AppSpace.s),
+            const SizedBox(height: SvSpace.s8),
             _GuardiansOf(ctx: ctx, student: s),
-            const SizedBox(height: AppSpace.m),
+            const SizedBox(height: SvSpace.s12),
             if (s.guardianIds.isNotEmpty)
               PillButton.outlined(
                 label: 'Link another guardian',
                 onPressed: () => _linkGuardian(context, ctx, s),
               ),
-            const SizedBox(height: AppSpace.m),
+            const SizedBox(height: SvSpace.s12),
             PendingFeatureCard(
               icon: Icons.groups_outlined,
               title: 'Teacher and class',
               message: 'Assign ${s.firstName} to a teacher and class.',
               waitingFor: 'Academy decision 5: teaching structure.',
             ),
-            const SizedBox(height: AppSpace.xxl),
+            const SizedBox(height: SvSpace.s24),
             const SectionHeader(title: 'Admission'),
-            const SizedBox(height: AppSpace.s),
+            const SizedBox(height: SvSpace.s8),
             PillButton.filled(
               label: 'Start an admission',
               onPressed: () => startAdmissionForStudent(context, ctx, s),
@@ -319,11 +320,7 @@ Future<void> _linkGuardian(
       .where((GuardianRecord g) => !s.guardianIds.contains(g.id))
       .toList();
   if (options.isEmpty) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('No other guardians yet. Add a guardian first.'),
-      ),
-    );
+    showSvToast(context, 'No other guardians yet. Add a guardian first.');
     return;
   }
   String guardianId = options.first.id;
@@ -338,10 +335,10 @@ Future<void> _linkGuardian(
         final TextTheme text = Theme.of(c).textTheme;
         return Padding(
           padding: EdgeInsets.fromLTRB(
-            AppSpace.xl,
+            SvSpace.s20,
             0,
-            AppSpace.xl,
-            AppSpace.xl + MediaQuery.viewInsetsOf(c).bottom,
+            SvSpace.s20,
+            SvSpace.s20 + MediaQuery.viewInsetsOf(c).bottom,
           ),
           child: SingleChildScrollView(
             child: Column(
@@ -352,7 +349,7 @@ Future<void> _linkGuardian(
                   header: true,
                   child: Text('Link a guardian', style: text.headlineSmall),
                 ),
-                const SizedBox(height: AppSpace.l),
+                const SizedBox(height: SvSpace.s16),
                 DropdownButtonFormField<String>(
                   initialValue: guardianId,
                   isExpanded: true,
@@ -370,12 +367,12 @@ Future<void> _linkGuardian(
                   onChanged: (String? v) =>
                       setState(() => guardianId = v ?? guardianId),
                 ),
-                const SizedBox(height: AppSpace.l),
+                const SizedBox(height: SvSpace.s16),
                 Text('Relationship', style: text.bodyMedium),
-                const SizedBox(height: AppSpace.s),
+                const SizedBox(height: SvSpace.s8),
                 Wrap(
-                  spacing: AppSpace.s,
-                  runSpacing: AppSpace.s,
+                  spacing: SvSpace.s8,
+                  runSpacing: SvSpace.s8,
                   children: <Widget>[
                     for (final String r in relationships)
                       ChoiceChip(
@@ -385,13 +382,13 @@ Future<void> _linkGuardian(
                       ),
                   ],
                 ),
-                const SizedBox(height: AppSpace.l),
+                const SizedBox(height: SvSpace.s16),
                 Text(
                   'Confirm you have verified this person is '
                   "${s.firstName}'s guardian before linking.",
                   style: text.bodySmall,
                 ),
-                const SizedBox(height: AppSpace.xl),
+                const SizedBox(height: SvSpace.s20),
                 PillButton.filled(
                   label: 'Link guardian',
                   onPressed: () => Navigator.pop(sheet, true),
@@ -437,7 +434,7 @@ class GuardianDetail extends StatelessWidget {
           title: 'Guardian',
           children: <Widget>[
             Padding(
-              padding: EdgeInsets.all(AppSpace.xxl),
+              padding: EdgeInsets.all(SvSpace.s24),
               child: Center(child: CircularProgressIndicator()),
             ),
           ],
@@ -449,11 +446,11 @@ class GuardianDetail extends StatelessWidget {
             '${g.phone}${g.email == null ? '' : ' · ${g.email}'}'
             '${g.synthetic ? ' · Test record' : ''}',
         children: <Widget>[
-          const SizedBox(height: AppSpace.l),
+          const SizedBox(height: SvSpace.s16),
           Row(
             children: <Widget>[
               StatusChip(_cap(g.status), strong: g.status == 'active'),
-              const SizedBox(width: AppSpace.s),
+              const SizedBox(width: SvSpace.s8),
               Expanded(
                 child: Text(
                   g.status == 'invited'
@@ -464,9 +461,9 @@ class GuardianDetail extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: AppSpace.xxl),
+          const SizedBox(height: SvSpace.s24),
           const SectionHeader(title: 'Children'),
-          const SizedBox(height: AppSpace.s),
+          const SizedBox(height: SvSpace.s8),
           RecordStream<StudentRecord>(
             stream: ctx.repository
                 .students(ctx.session)
@@ -558,9 +555,9 @@ class _StudentFormState extends State<StudentForm> {
       busy: _busy,
       onCta: _save,
       children: <Widget>[
-        const SizedBox(height: AppSpace.l),
+        const SizedBox(height: SvSpace.s16),
         const SyntheticDataBanner(),
-        const SizedBox(height: AppSpace.l),
+        const SizedBox(height: SvSpace.s16),
         Form(
           key: _form,
           autovalidateMode: _tried
@@ -575,7 +572,7 @@ class _StudentFormState extends State<StudentForm> {
                 validator: (String? v) =>
                     ContactValidation.name(v, field: 'a first name'),
               ),
-              const SizedBox(height: AppSpace.l),
+              const SizedBox(height: SvSpace.s16),
               TextFormField(
                 controller: _last,
                 decoration: brandInputDecoration(context, 'Last name'),
@@ -588,8 +585,8 @@ class _StudentFormState extends State<StudentForm> {
         ),
         _Label('Branch'),
         Wrap(
-          spacing: AppSpace.s,
-          runSpacing: AppSpace.s,
+          spacing: SvSpace.s8,
+          runSpacing: SvSpace.s8,
           children: <Widget>[
             for (final String b in branchesFor(widget.ctx.session))
               ChoiceChip(
@@ -601,8 +598,8 @@ class _StudentFormState extends State<StudentForm> {
         ),
         _Label('Courses'),
         Wrap(
-          spacing: AppSpace.s,
-          runSpacing: AppSpace.s,
+          spacing: SvSpace.s8,
+          runSpacing: SvSpace.s8,
           children: <Widget>[
             for (final Course c in CourseCatalog.courses)
               FilterChip(
@@ -616,7 +613,7 @@ class _StudentFormState extends State<StudentForm> {
         ),
         if (_tried && _courses.isEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: AppSpace.s),
+            padding: const EdgeInsets.only(top: SvSpace.s8),
             child: Text(
               'Choose at least one course',
               style: TextStyle(color: scheme.error, fontSize: 12),
@@ -681,9 +678,9 @@ class _GuardianFormState extends State<GuardianForm> {
     busy: _busy,
     onCta: _save,
     children: <Widget>[
-      const SizedBox(height: AppSpace.l),
+      const SizedBox(height: SvSpace.s16),
       const SyntheticDataBanner(),
-      const SizedBox(height: AppSpace.l),
+      const SizedBox(height: SvSpace.s16),
       Form(
         key: _form,
         autovalidateMode: _tried
@@ -698,7 +695,7 @@ class _GuardianFormState extends State<GuardianForm> {
               validator: (String? v) =>
                   ContactValidation.name(v, field: 'a name'),
             ),
-            const SizedBox(height: AppSpace.l),
+            const SizedBox(height: SvSpace.s16),
             TextFormField(
               controller: _phone,
               decoration: brandInputDecoration(
@@ -712,7 +709,7 @@ class _GuardianFormState extends State<GuardianForm> {
               ],
               validator: ContactValidation.mobile,
             ),
-            const SizedBox(height: AppSpace.l),
+            const SizedBox(height: SvSpace.s16),
             TextFormField(
               controller: _email,
               decoration: brandInputDecoration(context, 'Email (optional)'),
@@ -737,7 +734,7 @@ class _Label extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: AppSpace.xl, bottom: AppSpace.s),
+    padding: const EdgeInsets.only(top: SvSpace.s20, bottom: SvSpace.s8),
     child: Text(text, style: Theme.of(context).textTheme.titleMedium),
   );
 }

@@ -1,23 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_tokens.dart';
+import '../../design_system/design_system.dart';
 
-/// Full-width 52 pt maroon pill (Figma `primary-btn` / `secondary-btn`,
-/// onboarding 3, course detail sticky CTA, "Browse All Courses").
+/// Full-width 52 pt pill: the design system's [SvPill] (bp/PrimaryButton).
 class PillButton extends StatelessWidget {
   const PillButton.filled({
     super.key,
     required this.label,
     required this.onPressed,
-  }) : filled = true,
-       demo = false;
+  }) : style = SvPillStyle.filled;
 
   const PillButton.outlined({
     super.key,
     required this.label,
     required this.onPressed,
-  }) : filled = false,
-       demo = false;
+  }) : style = SvPillStyle.outlined;
 
   /// The guest demo CTA ("Book a Free Demo Class"): always the gold pill,
   /// wherever it appears (design decision D27).
@@ -25,50 +22,13 @@ class PillButton extends StatelessWidget {
     super.key,
     required this.label,
     required this.onPressed,
-  }) : filled = true,
-       demo = true;
+  }) : style = SvPillStyle.gold;
 
   final String label;
   final VoidCallback? onPressed;
-  final bool filled;
-  final bool demo;
+  final SvPillStyle style;
 
   @override
-  Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    final TextStyle? text = Theme.of(context).textTheme.bodyMedium
-        ?.copyWith(fontWeight: FontWeight.w700);
-    const Size size = Size.fromHeight(52);
-    final OutlinedBorder shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(AppRadius.md + 2),
-    );
-    return filled
-        ? FilledButton(
-            onPressed: onPressed,
-            style: FilledButton.styleFrom(
-              backgroundColor: demo
-                  ? AppTokens.of(context).ctaBackground
-                  : scheme.primary,
-              foregroundColor: demo
-                  ? AppTokens.of(context).ctaForeground
-                  : scheme.onPrimary,
-              minimumSize: size,
-              shape: shape,
-              textStyle: text,
-              elevation: 0,
-            ),
-            child: Text(label, textAlign: TextAlign.center),
-          )
-        : OutlinedButton(
-            onPressed: onPressed,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: scheme.primary,
-              minimumSize: size,
-              shape: shape,
-              side: BorderSide(color: scheme.primary, width: 1.5),
-              textStyle: text,
-            ),
-            child: Text(label, textAlign: TextAlign.center),
-          );
-  }
+  Widget build(BuildContext context) =>
+      SvPill(label: label, onPressed: onPressed, style: style);
 }

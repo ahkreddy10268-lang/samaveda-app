@@ -1,0 +1,220 @@
+{
+ "_source": "Figma file 9q3aLFM0XFYc8Di9fMVThU, collections 'Saamaveda Design Tokens' and 'Motion Tokens', Saamaveda text and effect styles. Exported 2026-12-09 via the Plugin API. Re-export when Figma changes.",
+ "color": {
+  "color/primary": {
+   "Light": "#4C0315",
+   "Dark": "#E8A59F"
+  },
+  "color/accent": {
+   "Light": "#775A00",
+   "Dark": "#D9A93A"
+  },
+  "color/background": {
+   "Light": "#FFF8F6",
+   "Dark": "#16110F"
+  },
+  "color/surface": {
+   "Light": "#F8EBE6",
+   "Dark": "#231B18"
+  },
+  "color/text-primary": {
+   "Light": "#201A18",
+   "Dark": "#F2EBE3"
+  },
+  "color/text-secondary": {
+   "Light": "#857371",
+   "Dark": "#A39891"
+  },
+  "color/white": {
+   "Light": "#FFFFFF",
+   "Dark": "#1E1715"
+  },
+  "color/success": {
+   "Light": "#27AE60",
+   "Dark": "#4CC27A"
+  },
+  "color/error": {
+   "Light": "#EB5757",
+   "Dark": "#FF7B7B"
+  },
+  "color/info": {
+   "Light": "#2C5B7C",
+   "Dark": "#8DBBDD"
+  },
+  "color/text-secondary-aa": {
+   "Light": "#554243",
+   "Dark": "#C2B8B0"
+  },
+  "color/gold-700": {
+   "Light": "#8B6508",
+   "Dark": "#E3B85A"
+  },
+  "color/success-aa": {
+   "Light": "#2A7530",
+   "Dark": "#74D394"
+  },
+  "color/error-aa": {
+   "Light": "#C62828",
+   "Dark": "#FF8F86"
+  },
+  "color/icon-inactive": {
+   "Light": "#857371",
+   "Dark": "#8E847E"
+  },
+  "color/divider": {
+   "Light": "#ECE0DB",
+   "Dark": "#382D29"
+  },
+  "color/gold-300": {
+   "Light": "#FECE57",
+   "Dark": "#7A5E1C"
+  },
+  "color/neutral-300": {
+   "Light": "#D8C2BF",
+   "Dark": "#5C524D"
+  },
+  "color/brand-fill": {
+   "Light": "#4C0315",
+   "Dark": "#6E2B29"
+  },
+  "color/on-brand": {
+   "Light": "#FFFFFF",
+   "Dark": "#F7E9E6"
+  },
+  "color/scrim": {
+   "Light": "#1C0D0D",
+   "Dark": "#000000"
+  },
+  "color/accent-on-brand": {
+   "Light": "#FECE57",
+   "Dark": "#D9A93A"
+  }
+ },
+ "spacing": {
+  "spacing/0": 0,
+  "spacing/4": 4,
+  "spacing/8": 8,
+  "spacing/12": 12,
+  "spacing/16": 16,
+  "spacing/20": 20,
+  "spacing/24": 24,
+  "spacing/32": 32,
+  "spacing/48": 48,
+  "spacing/64": 64
+ },
+ "radius": {
+  "radius/none": 0,
+  "radius/sm": 4,
+  "radius/md": 8,
+  "radius/lg": 12,
+  "radius/xl": 16,
+  "radius/2xl": 24,
+  "radius/full": 999
+ },
+ "opacity": {
+  "opacity/scrim": 0.6
+ },
+ "effect": {
+  "Saamaveda/Card Shadow": {
+   "x": 0,
+   "y": 2,
+   "blur": 8,
+   "spread": 0,
+   "color": "#0000000F"
+  },
+  "Saamaveda/Elevated Shadow": {
+   "x": 0,
+   "y": 4,
+   "blur": 16,
+   "spread": 0,
+   "color": "#0000001A"
+  }
+ },
+ "text": {
+  "Saamaveda/Display": {
+   "family": "Cormorant Garamond",
+   "weight": 700,
+   "size": 32,
+   "line": 40,
+   "tracking": -0.5
+  },
+  "Saamaveda/Heading 1": {
+   "family": "Cormorant Garamond",
+   "weight": 700,
+   "size": 28,
+   "line": 36,
+   "tracking": -0.3
+  },
+  "Saamaveda/Heading 2": {
+   "family": "Cormorant Garamond",
+   "weight": 700,
+   "size": 24,
+   "line": 32,
+   "tracking": -0.2
+  },
+  "Saamaveda/Heading 3": {
+   "family": "Cormorant Garamond",
+   "weight": 700,
+   "size": 20,
+   "line": 28,
+   "tracking": 0
+  },
+  "Saamaveda/Body Large": {
+   "family": "Manrope",
+   "weight": 400,
+   "size": 16,
+   "line": 24,
+   "tracking": 0
+  },
+  "Saamaveda/Body": {
+   "family": "Manrope",
+   "weight": 400,
+   "size": 14,
+   "line": 22,
+   "tracking": 0
+  },
+  "Saamaveda/Body Bold": {
+   "family": "Manrope",
+   "weight": 600,
+   "size": 14,
+   "line": 22,
+   "tracking": 0
+  },
+  "Saamaveda/Caption": {
+   "family": "Manrope",
+   "weight": 500,
+   "size": 12,
+   "line": 18,
+   "tracking": 0.2
+  },
+  "Saamaveda/Overline": {
+   "family": "Manrope",
+   "weight": 700,
+   "size": 11,
+   "line": 16,
+   "tracking": 1
+  },
+  "Saamaveda/Button": {
+   "family": "Manrope",
+   "weight": 700,
+   "size": 14,
+   "line": 20,
+   "tracking": 0.3
+  },
+  "Saamaveda/Button Small": {
+   "family": "Manrope",
+   "weight": 600,
+   "size": 12,
+   "line": 16,
+   "tracking": 0.2
+  },
+  "Saamaveda/Stat Number": {
+   "family": "Manrope",
+   "weight": 700,
+   "size": 22,
+   "line": 28,
+   "tracking": -0.3
+  }
+ },
+ "_d99": "Light colours above follow D99 (Five Role Home frames 12868:*), not yet the Figma variables. Update the Figma 'Saamaveda Design Tokens' Light mode to these values, then re-export."
+}

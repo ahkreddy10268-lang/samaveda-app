@@ -1,9 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+
 import 'package:flutter/foundation.dart';
 
 import '../../../core/backend/backend.dart';
+import '../../../core/backend/offline.dart';
 import '../../identity/domain/session.dart';
+import '../../family/family_repository.dart' show Fee;
 import 'academy_records.dart';
 
 /// A refused or failed backend action, with a message safe to show.
@@ -43,13 +46,24 @@ class AcademyRepository {
     return s.role == AppRole.admin ? q : q.where(field, whereIn: s.branches);
   }
 
+  final SavedDataTracker _saved = SavedDataTracker();
+
+  /// True while the lists on screen come from the phone's saved copy because
+  /// the server can't be reached (M06). Read-only (D89).
+  ValueListenable<bool> get showingSavedData => _saved.showing;
+
   Stream<List<T>> _list<T>(Query<Json> q, T Function(String, Json) map) =>
-      q.snapshots().map(
-        (QuerySnapshot<Json> s) => <T>[
-          for (final QueryDocumentSnapshot<Json> d in s.docs)
-            map(d.id, d.data()),
-        ],
-      );
+      _saved
+          .track(
+            q.snapshots(includeMetadataChanges: true),
+            (QuerySnapshot<Json> s) => s.metadata.isFromCache,
+          )
+          .map(
+            (QuerySnapshot<Json> s) => <T>[
+              for (final QueryDocumentSnapshot<Json> d in s.docs)
+                map(d.id, d.data()),
+            ],
+          );
 
   // ------------------------------------------------------------------ reads
 
@@ -106,6 +120,16 @@ class AcademyRepository {
     (_, Json d) => GuardianLink.fromJson(d),
   );
 
+  /// Make-up requests waiting for a decision, soonest class first.
+  Stream<List<MakeupRequest>> makeupRequests(ActiveSession s) => _list(
+    _scoped('makeupRequests', s).where('status', isEqualTo: 'requested'),
+    MakeupRequest.fromJson,
+  ).map((List<MakeupRequest> l) => l..sort((a, b) => a.date.compareTo(b.date)));
+
+  /// Fees at the caller's branches (AE06).
+  Stream<List<Fee>> fees(ActiveSession s) =>
+      _list(_scoped('invoices', s).limit(300), Fee.fromJson);
+
   // ----------------------------------------------------------------- writes
 
   Future<Json> _call(String name, Json data) async {
@@ -121,8 +145,9 @@ class AcademyRepository {
       throw AcademyFailure(e.message ?? 'Something went wrong.', code: e.code);
     } catch (e) {
       debugPrint('[$name] $e');
-      throw const AcademyFailure(
+      throw AcademyFailure(
         "Couldn't reach the academy server. Try again.",
+        code: isOfflineError(e) ? 'unavailable' : null,
       );
     }
   }
@@ -214,6 +239,49 @@ class AcademyRepository {
             'branchIds': branchIds,
           }))['link']
           as String?;
+
+  /// AE05: confirm or decline a make-up, with an optional note to the family.
+  Future<void> decideMakeup(
+    String requestId, {
+    required bool confirm,
+    String? note,
+  }) => _call('decideMakeup', <String, dynamic>{
+    'requestId': requestId,
+    'action': confirm ? 'confirm' : 'decline',
+    'note': note,
+  });
+
+  /// One month's fee for a student; amounts in paise.
+  Future<void> createInvoice({
+    required String studentId,
+    required String period,
+    required int amountPaise,
+    required String dueDate,
+    String? label,
+  }) => _call('createInvoice', <String, dynamic>{
+    'studentId': studentId,
+    'period': period,
+    'amountPaise': amountPaise,
+    'dueDate': dueDate,
+    'label': label,
+  });
+
+  /// AE07: a payment taken at the desk. [method] is cash, card or upiAtDesk.
+  Future<void> recordDeskPayment(
+    String invoiceId, {
+    required String method,
+    String? paidBy,
+    String? upiRef,
+  }) => _call('recordDeskPayment', <String, dynamic>{
+    'invoiceId': invoiceId,
+    'method': method,
+    'paidBy': paidBy,
+    'upiRef': upiRef,
+  });
+
+  /// Within 24 hours; the receipt is voided.
+  Future<void> undoPayment(String paymentId) =>
+      _call('undoPayment', <String, dynamic>{'paymentId': paymentId});
 
   Future<void> setDisabled(String uid, {required bool disabled}) => _call(
     'setAccountDisabled',

@@ -84,6 +84,160 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Teaching structure (D90). Written only by functions.
+    match /batches/{batchId} {
+      allow read: if isAdmin()
+        || (isStaff() && inBranch(resource.data.branchId))
+        || (isTeacher() && resource.data.teacherUid == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /sessions/{sessionId} {
+      allow read: if isAdmin()
+        || (isStaff() && inBranch(resource.data.branchId))
+        || (isTeacher() && resource.data.teacherUid == request.auth.uid)
+        || (isStudent() && claim('studentId', '') in resource.data.studentIds);
+      allow write: if false;
+    }
+
+    // A child's enrolments and attendance: readable by whoever may read the
+    // child (guardian and student through the student record's link).
+    function canReadChild(studentId) {
+      let s = get(/databases/$(database)/documents/students/$(studentId)).data;
+      return isAdmin()
+        || (isStaff() && inBranch(s.branchId))
+        || (isTeacher() && request.auth.uid in s.get('teacherUids', []))
+        || (isGuardian() && myGuardianId() in s.guardianIds)
+        || (isStudent() && claim('studentId', '') == studentId);
+    }
+    match /students/{studentId}/enrolments/{batchId} {
+      allow read: if canReadChild(studentId);
+      allow write: if false;
+    }
+    match /students/{studentId}/attendance/{sessionId} {
+      allow read: if canReadChild(studentId);
+      allow write: if false;
+    }
+    // Practice and growth (step 3). Branch staff don't see practice logs or
+    // observations; the student's own practice notes are theirs alone.
+    function familyOrTeacher(studentId) {
+      return canReadChild(studentId) && !isStaff();
+    }
+    match /students/{studentId}/practice/{assignmentId} {
+      allow read: if canReadChild(studentId);
+      allow write: if false;
+    }
+    match /students/{studentId}/practiceLogs/{logId} {
+      allow read: if familyOrTeacher(studentId);
+      allow write: if false;
+    }
+    match /students/{studentId}/observations/{obsId} {
+      allow read: if familyOrTeacher(studentId);
+      allow write: if false;
+    }
+    match /students/{studentId}/practiceNotes/{logId} {
+      allow read: if isStudent() && claim('studentId', '') == studentId;
+      allow write: if false;
+    }
+    // Absences and make-ups (step 4): family copies, and the branch queues.
+    match /students/{studentId}/absences/{sessionId} {
+      allow read: if canReadChild(studentId);
+      allow write: if false;
+    }
+    match /students/{studentId}/makeups/{missedSessionId} {
+      allow read: if canReadChild(studentId);
+      allow write: if false;
+    }
+    match /absenceReports/{id} {
+      allow read: if isAdmin() || (isStaff() && inBranch(resource.data.branchId));
+      allow write: if false;
+    }
+    match /makeupRequests/{id} {
+      allow read: if isAdmin() || (isStaff() && inBranch(resource.data.branchId));
+      allow write: if false;
+    }
+
+    // Fees (step 5): families read their own fees and receipts; students
+    // never do (AX08). Payments and counters stay with staff and functions.
+    match /invoices/{id} {
+      allow read: if isAdmin() || (isStaff() && inBranch(resource.data.branchId))
+        || (isGuardian() && myGuardianId() in resource.data.guardianIds);
+      allow write: if false;
+    }
+    match /receipts/{id} {
+      allow read: if isAdmin() || (isStaff() && inBranch(resource.data.branchId))
+        || (isGuardian() && myGuardianId() in resource.data.guardianIds);
+      allow write: if false;
+    }
+    match /payments/{id} {
+      allow read: if isAdmin() || (isStaff() && inBranch(resource.data.branchId));
+      allow write: if false;
+    }
+
+    // Questions and messages (step 6). The teacher's app hides a question
+    // until its deliverAt (quiet hours); that is courtesy, not secrecy.
+    function canReadThread(t) {
+      return isAdmin() && t.kind == 'branch'
+        || (isStaff() && t.kind == 'branch' && inBranch(t.branchId))
+        || (isTeacher() && t.get('staffUid', '') == request.auth.uid)
+        || (isGuardian() && myGuardianId() in t.guardianIds)
+        || (isStudent() && t.kind == 'question' && t.studentId == claim('studentId', ''));
+    }
+    match /threads/{threadId} {
+      allow read: if canReadThread(resource.data);
+      allow write: if false;
+      match /messages/{messageId} {
+        allow read: if canReadThread(get(/databases/$(database)/documents/threads/$(threadId)).data);
+        allow write: if false;
+      }
+    }
+    match /announcements/{id} {
+      allow read: if isAdmin() || (isStaff() && inBranch(resource.data.branchId))
+        || resource.data.sentBy == request.auth.uid
+        || (isGuardian() && myGuardianId() in resource.data.guardianIds);
+      allow write: if false;
+    }
+
+    // Events, waitlist, leave (step 7).
+    match /events/{eventId} {
+      allow read: if isAdmin()
+        || ((isStaff() || isTeacher()) && resource.data.branchIds.hasAny(claim('branches', [])))
+        || (isGuardian() && myGuardianId() in resource.data.guardianIds)
+        || (isStudent() && claim('studentId', '') in resource.data.studentIds);
+      allow write: if false;
+      match /performers/{studentId} {
+        allow read: if canReadChild(studentId);
+        allow write: if false;
+      }
+      match /rsvps/{guardianId} {
+        allow read: if isAdmin() || isStaff() || (isGuardian() && myGuardianId() == guardianId);
+        allow write: if false;
+      }
+    }
+    match /waitlist/{id} {
+      allow read: if isAdmin() || (isStaff() && inBranch(resource.data.branchId))
+        || (isGuardian() && myGuardianId() in resource.data.guardianIds);
+      allow write: if false;
+    }
+    match /leaveRequests/{id} {
+      allow read: if isAdmin() || (isStaff() && inBranch(resource.data.branchId))
+        || (isTeacher() && resource.data.staffUid == request.auth.uid);
+      allow write: if false;
+      // The reason: admins and the teacher only (TX01).
+      match /private/{doc} {
+        allow read: if isAdmin()
+          || (isTeacher() && get(/databases/$(database)/documents/leaveRequests/$(id)).data.staffUid == request.auth.uid);
+        allow write: if false;
+      }
+    }
+
+    match /practiceAssignments/{assignmentId} {
+      allow read: if isAdmin()
+        || (isStaff() && inBranch(resource.data.branchId))
+        || (isTeacher() && resource.data.teacherUid == request.auth.uid);
+      allow write: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

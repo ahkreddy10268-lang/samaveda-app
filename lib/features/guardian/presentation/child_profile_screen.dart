@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_tokens.dart';
+import '../../../design_system/design_system.dart';
+
 import '../../../core/widgets/detail_page.dart';
 import '../../../core/widgets/home_widgets.dart';
 import '../../../core/widgets/pending_feature_card.dart';
@@ -37,12 +38,12 @@ class ConsentLayoutScreen extends StatelessWidget {
               'Academy decision 2: approved consent wording and '
               'verification process.',
         ),
-        const SizedBox(height: AppSpace.m),
+        const SizedBox(height: SvSpace.s12),
         const LayoutPreviewNote(
           'Layout preview: no legal text is drafted here. '
           '[Approved consent text, version, effective date]',
         ),
-        const SizedBox(height: AppSpace.l),
+        const SizedBox(height: SvSpace.s16),
         TextField(
           enabled: false,
           controller: TextEditingController(text: relationship),
@@ -50,12 +51,12 @@ class ConsentLayoutScreen extends StatelessWidget {
             labelText: 'Your relationship to $childName',
           ),
         ),
-        const SizedBox(height: AppSpace.s),
+        const SizedBox(height: SvSpace.s8),
         Text(
           'Ask the academy to correct this if it is wrong.',
           style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
         ),
-        const SizedBox(height: AppSpace.xxl),
+        const SizedBox(height: SvSpace.s24),
         const PillButton.filled(label: 'Give consent', onPressed: null),
       ],
     );

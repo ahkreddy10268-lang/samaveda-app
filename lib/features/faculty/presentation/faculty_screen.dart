@@ -21,7 +21,7 @@ class FacultyScreen extends StatelessWidget {
     this.onFindBranch,
   });
 
-  static const String title = 'Our gurus';
+  static const String title = 'Our teachers';
 
   final VoidCallback onBack;
   final VoidCallback onBookDemo;
@@ -80,10 +80,9 @@ class FacultyScreen extends StatelessWidget {
                   icon: Icons.school_outlined,
                   title: 'Faculty profiles are coming',
                   message:
-                      'The academy will introduce its gurus here once their '
+                      'The academy will introduce its teachers here once their '
                       'profiles and photographs are approved. Until then, a '
-                      'free demo class is the best way to experience how the '
-                      'academy teaches.',
+                      'free demo class shows you how the academy teaches.',
                   actionLabel: 'Book a Free Demo Class',
                   demoAction: true,
                   onAction: onBookDemo,

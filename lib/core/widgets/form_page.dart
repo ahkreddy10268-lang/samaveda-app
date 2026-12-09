@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_theme.dart';
-import '../theme/app_tokens.dart';
+import '../../design_system/design_system.dart';
+
 import 'detail_scaffold.dart';
 
 /// Form page: back button, Cormorant title, subtitle, optional [header]
@@ -41,7 +41,7 @@ class FormPage extends StatelessWidget {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme text = Theme.of(context).textTheme;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: AppTheme.systemBars,
+      value: SvTheme.systemBars(Brightness.light),
       child: Scaffold(
         body: SafeArea(
           child: DetailScaffold(
@@ -50,10 +50,10 @@ class FormPage extends StatelessWidget {
             slivers: <Widget>[
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(
-                  AppSpace.s,
-                  AppSpace.s,
-                  AppSpace.l,
-                  AppSpace.xxl,
+                  SvSpace.s8,
+                  SvSpace.s8,
+                  SvSpace.s16,
+                  SvSpace.s24,
                 ),
                 sliver: SliverToBoxAdapter(
                   child: Column(
@@ -67,7 +67,7 @@ class FormPage extends StatelessWidget {
                           iconColor: scheme.primary,
                         ),
                       Padding(
-                        padding: const EdgeInsets.only(left: AppSpace.s),
+                        padding: const EdgeInsets.only(left: SvSpace.s8),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: <Widget>[
@@ -81,7 +81,7 @@ class FormPage extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            const SizedBox(height: AppSpace.xs),
+                            const SizedBox(height: SvSpace.s4),
                             Text(
                               subtitle,
                               style: text.bodySmall?.copyWith(
@@ -89,7 +89,7 @@ class FormPage extends StatelessWidget {
                               ),
                             ),
                             if (header case final Widget h) ...<Widget>[
-                              const SizedBox(height: AppSpace.l),
+                              const SizedBox(height: SvSpace.s16),
                               h,
                             ],
                             ...children,
@@ -117,7 +117,7 @@ InputDecoration brandInputDecoration(
 }) {
   final ColorScheme scheme = Theme.of(context).colorScheme;
   final OutlineInputBorder border = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(AppRadius.lg),
+    borderRadius: BorderRadius.circular(SvRadius.xl),
     borderSide: BorderSide(color: scheme.outline),
   );
   return InputDecoration(

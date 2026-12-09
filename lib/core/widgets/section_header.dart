@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_tokens.dart';
+import '../../design_system/design_system.dart';
 
 /// Section title with an optional trailing action (Figma "Featured Courses"
 /// row). The title is announced as a heading.
@@ -24,24 +24,17 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme text = Theme.of(context).textTheme;
+    final SvColors c = SvColors.of(context);
     final String? over = eyebrow;
     Widget heading = Semantics(
       header: true,
-      child: Text(title, style: text.titleLarge),
+      child: Text(title, style: SvType.sectionTitle.copyWith(color: c.primary)),
     );
     if (over != null) {
       heading = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(
-            over,
-            style: text.labelSmall?.copyWith(
-              color: AppTokens.of(context).link,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 1.2,
-            ),
-          ),
+          Text(over, style: SvType.overline.copyWith(color: c.gold700)),
           const SizedBox(height: 2),
           heading,
         ],

@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_tokens.dart';
+import '../../design_system/design_system.dart';
 
 /// A designed feature that is not open yet (design decision D3): gold
 /// outline icon, Cormorant title, what it will do, and what it waits for.
@@ -23,62 +23,57 @@ class PendingFeatureCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    final TextTheme text = Theme.of(context).textTheme;
+    final SvColors c = SvColors.of(context);
     final String? waiting = waitingFor;
     return Semantics(
       container: true,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(AppSpace.l),
+        padding: const EdgeInsets.all(SvSpace.s16),
         decoration: BoxDecoration(
-          color: scheme.surfaceContainer,
-          borderRadius: BorderRadius.circular(AppRadius.lg + 4),
+          borderRadius: BorderRadius.circular(SvRadius.xl),
+          border: Border.all(color: c.surface, width: 1.5),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: AppTokens.of(context).ctaBackground
-                    .withValues(alpha: 0.35),
-                borderRadius: BorderRadius.circular(AppRadius.md),
-              ),
-              child: Icon(icon, size: 20, color: scheme.primary),
-            ),
-            const SizedBox(width: AppSpace.m),
+            Icon(icon, size: 24, color: c.primary),
+            const SizedBox(width: SvSpace.s12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Semantics(
                     header: true,
-                    child: Text(title, style: text.titleMedium),
-                  ),
-                  const SizedBox(height: AppSpace.xs),
-                  Text(
-                    message,
-                    style: text.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
+                    child: Text(
+                      title,
+                      style: SvType.rowTitle.copyWith(color: c.primary),
                     ),
                   ),
+                  const SizedBox(height: SvSpace.s4),
+                  Text(
+                    message,
+                    style: SvType.meta.copyWith(color: c.textSecondaryAa),
+                  ),
                   if (waiting != null) ...<Widget>[
-                    const SizedBox(height: AppSpace.s),
+                    const SizedBox(height: SvSpace.s8),
                     Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Icon(
-                          Icons.schedule_outlined,
-                          size: 14,
-                          color: AppTokens.of(context).navIconInactive,
+                        Padding(
+                          padding: const EdgeInsets.only(top: 1),
+                          child: SvIconView(
+                            SvIcon.clock,
+                            size: 14,
+                            color: c.textSecondaryAa,
+                          ),
                         ),
-                        const SizedBox(width: AppSpace.xs),
+                        const SizedBox(width: 6),
                         Expanded(
                           child: Text(
                             waiting,
-                            style: text.labelMedium?.copyWith(
-                              color: scheme.onSurfaceVariant,
+                            style: SvType.label.copyWith(
+                              color: c.textSecondaryAa,
                             ),
                           ),
                         ),

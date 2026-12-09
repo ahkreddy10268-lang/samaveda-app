@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import 'bp_kit.dart';
 import 'bp_shell.dart';
 
@@ -36,9 +38,9 @@ Future<String?> showPaymentMethodSheet(BuildContext context, String current) =>
                     selected: picked == m,
                     onTap: () => set(() => picked = m),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: SvSpace.s12),
                 ],
-                const SizedBox(height: 8),
+                const SizedBox(height: SvSpace.s8),
                 BpButton(
                   'Continue',
                   onPressed: () => Navigator.pop(sheet, picked),
@@ -71,13 +73,13 @@ Future<String?> showCouponSheet(BuildContext context, String? applied) =>
                     filled: true,
                     fillColor: Bp.white,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(SvRadius.lg),
                       borderSide: const BorderSide(color: Bp.border),
                     ),
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: SvSpace.s12),
               SizedBox(
                 width: 96,
                 child: BpButton(
@@ -88,9 +90,9 @@ Future<String?> showCouponSheet(BuildContext context, String? applied) =>
               ),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: SvSpace.s20),
           Text('Available Offers', style: Bp.serif(18)),
-          const SizedBox(height: 12),
+          const SizedBox(height: SvSpace.s12),
           for (final (String c, String d, String v)
               in const <(String, String, String)>[
                 ('RENEW10', '10% off on renewal', 'Valid until Jan 15, 2025'),
@@ -134,7 +136,7 @@ Future<String?> showCouponSheet(BuildContext context, String? applied) =>
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SvSpace.s12),
           ],
         ];
       },
@@ -191,10 +193,10 @@ class _PaymentProcessingState extends State<PaymentProcessing> {
       title: 'Payment',
       back: false,
       children: <Widget>[
-        const SizedBox(height: 24),
+        const SizedBox(height: SvSpace.s24),
         const Center(
           child: SizedBox(
-            width: 64,
+            width: SvSpace.s64,
             height: 64,
             child: CircularProgressIndicator(color: Bp.maroon, strokeWidth: 4),
           ),
@@ -243,11 +245,8 @@ Future<void> showShareSheet(
           bpAct(
             context,
             action: l,
-            simulate: () => ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Preview: $l — nothing is sent or saved.'),
-              ),
-            ),
+            simulate: () =>
+                showSvToast(context, 'Preview: $l — nothing is sent or saved.'),
           );
         },
       ),
@@ -284,7 +283,7 @@ class CouponRow extends StatelessWidget {
     child: Row(
       children: <Widget>[
         const Icon(LucideIcons.tag, size: 16, color: Bp.maroon),
-        const SizedBox(width: 12),
+        const SizedBox(width: SvSpace.s12),
         Expanded(
           child: Text(
             applied == null

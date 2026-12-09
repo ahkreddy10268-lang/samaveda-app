@@ -1,6 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../student/blueprint/bp_kit.dart';
 import '../../teacher/blueprint/tp_kit.dart';
 import 'parent_data.dart';
@@ -145,7 +147,7 @@ class ParentDashboard extends StatelessWidget {
         if (child == null)
           const _NoChildLinked()
         else ...<Widget>[
-          const SizedBox(height: 20),
+          const SizedBox(height: SvSpace.s20),
           _ChildCard(child: child, onTap: () => showFamily(context)),
           if (s == null)
             PpCard(
@@ -163,7 +165,7 @@ class ParentDashboard extends StatelessWidget {
             )
           else ...<Widget>[
             _TodayClass(s),
-            const SizedBox(height: 16),
+            const SizedBox(height: SvSpace.s16),
             PpGrid(<Widget>[
               _Tap(
                 onTap: () => ppGo(context, ParentShell.schedule),
@@ -179,7 +181,7 @@ class ParentDashboard extends StatelessWidget {
             children: <Widget>[
               const Expanded(child: PpCaps('QUICK ACTIONS')),
               Padding(
-                padding: const EdgeInsets.only(top: 12),
+                padding: const EdgeInsets.only(top: SvSpace.s12),
                 child: PpLink('MORE', onTap: () => showQuickActions(context)),
               ),
             ],
@@ -192,7 +194,7 @@ class ParentDashboard extends StatelessWidget {
   }
 
   List<Widget> _sample(BuildContext context, ParentSample s) => <Widget>[
-    const SizedBox(height: 12),
+    const SizedBox(height: SvSpace.s12),
     Row(
       children: <Widget>[
         const Padding(
@@ -214,7 +216,7 @@ class ParentDashboard extends StatelessWidget {
       ),
     const PpCaps('RECENT ACTIVITY'),
     Text('Recent Activity', style: Bp.serif(22, color: Bp.ink)),
-    const SizedBox(height: 12),
+    const SizedBox(height: SvSpace.s12),
     Container(
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 4),
       decoration: Bp.sandCard(),
@@ -248,7 +250,7 @@ class ParentDashboard extends StatelessWidget {
             color: Bp.maroon,
           ).copyWith(fontStyle: FontStyle.italic, fontWeight: FontWeight.w600),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         const TpEyebrow('— Weekly insight'),
       ],
     ),
@@ -292,7 +294,7 @@ class _Header extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Semantics(header: true, child: Text(title, style: Bp.serif(32))),
-            const SizedBox(height: 4),
+            const SizedBox(height: SvSpace.s4),
             Text(
               subtitle,
               style: Bp.sans(12, weight: Bp.medium, color: Bp.muted),
@@ -348,7 +350,7 @@ class _ChildCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(SvSpace.s16),
             child: Row(
               children: <Widget>[
                 BpAvatar(size: 56, asset: child.avatar, name: child.name),
@@ -366,7 +368,7 @@ class _ChildCard extends StatelessWidget {
                         ].join(' • '),
                         style: Bp.sans(12, weight: Bp.medium, color: Bp.muted),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: SvSpace.s4),
                       Text(
                         line,
                         style: Bp.sans(10, weight: Bp.medium, color: Bp.muted),
@@ -383,7 +385,7 @@ class _ChildCard extends StatelessWidget {
                                 color: Bp.maroon,
                               ),
                             ),
-                            const SizedBox(width: 8),
+                            const SizedBox(width: SvSpace.s8),
                             SizedBox(width: 100, child: TpBar(p)),
                           ],
                         ),
@@ -430,7 +432,7 @@ class _TodayClass extends StatelessWidget {
         child: Divider(height: 1, color: Color(0xFFE5D9CC)),
       ),
       Text(s.todayMeta, style: Bp.sans(12, color: Bp.muted)),
-      const SizedBox(height: 16),
+      const SizedBox(height: SvSpace.s16),
       BpButton('Enter Live Classroom', onPressed: () => joinClass(context)),
     ],
   );
@@ -473,10 +475,10 @@ class _ActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
+    padding: const EdgeInsets.only(bottom: SvSpace.s12),
     child: Material(
       color: const Color(0xFFFFF9E8),
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(SvRadius.lg),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -484,7 +486,7 @@ class _ActionCard extends StatelessWidget {
           decoration: const BoxDecoration(
             border: Border(left: BorderSide(color: Bp.maroon, width: 3)),
           ),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(SvSpace.s16),
           child: Row(
             children: <Widget>[
               Icon(icon, size: 20, color: Bp.maroon),
@@ -553,7 +555,7 @@ class _NoChildLinked extends StatelessWidget {
         primary: 'Link Child Profile',
         onPrimary: () => ppLinkChild(context),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: SvSpace.s8),
       Center(
         child: PpLink(
           'Need help? Contact Academy',
@@ -596,14 +598,14 @@ Future<void> showFamily(BuildContext context) {
             scope.selectChild(i);
           },
         ),
-      const SizedBox(height: 8),
+      const SizedBox(height: SvSpace.s8),
       BpButton(
         'Add Another Child',
         outlined: true,
         icon: LucideIcons.plus,
         onPressed: () => ppLinkChild(sheet),
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: SvSpace.s12),
       Text(
         'Switch between children to view their individual progress, '
         'attendance, and updates.',
@@ -670,14 +672,14 @@ class TodayClassDetail extends StatelessWidget {
         PpCard(
           children: <Widget>[
             const TpEyebrow('VOCAL CLASS'),
-            const SizedBox(height: 8),
+            const SizedBox(height: SvSpace.s8),
             Text(s.todayClass, style: Bp.serif(24)),
-            const SizedBox(height: 4),
+            const SizedBox(height: SvSpace.s4),
             Text(
               'With ${s.teacherShort} • Carnatic Vocal',
               style: Bp.sans(12, color: Bp.muted),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SvSpace.s12),
             for (final (String k, String v) in s.classDetail) PpRow(k, v),
           ],
         ),
@@ -893,16 +895,16 @@ class ParentLoading extends StatelessWidget {
       child: Semantics(
         label: 'Loading your family',
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(SvSpace.s16),
           children: const <Widget>[
             BpSkeleton(height: 40, width: 240),
             SizedBox(height: 10),
             BpSkeleton(height: 14, width: 180),
-            SizedBox(height: 24),
+            SizedBox(height: SvSpace.s24),
             BpSkeleton(height: 113),
-            SizedBox(height: 20),
+            SizedBox(height: SvSpace.s20),
             BpSkeleton(height: 207),
-            SizedBox(height: 20),
+            SizedBox(height: SvSpace.s20),
             BpSkeleton(height: 86),
           ],
         ),
@@ -922,7 +924,7 @@ class ParentNetworkError extends StatelessWidget {
     backgroundColor: Bp.canvas,
     body: SafeArea(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(SvSpace.s24),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.stretch,

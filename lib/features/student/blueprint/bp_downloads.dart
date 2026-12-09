@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../discover/discover_routes.dart';
 import 'bp_kit.dart';
 import 'bp_modules.dart';
@@ -70,8 +72,7 @@ const List<(String, List<_File>)> _sections = <(String, List<_File>)>[
   ),
 ];
 
-void _toast(BuildContext c, String m) =>
-    ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(m)));
+void _toast(BuildContext c, String m) => showSvToast(c, m);
 
 /// `Local Storage` card: used / total with a bar.
 class _StorageCard extends StatelessWidget {
@@ -93,7 +94,7 @@ class _StorageCard extends StatelessWidget {
         Row(
           children: <Widget>[
             const Icon(LucideIcons.hardDrive, size: 16, color: Bp.maroon),
-            const SizedBox(width: 8),
+            const SizedBox(width: SvSpace.s8),
             Expanded(
               child: Text(title, style: Bp.sans(14, weight: Bp.semi)),
             ),
@@ -106,9 +107,9 @@ class _StorageCard extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         ClipRRect(
-          borderRadius: BorderRadius.circular(4),
+          borderRadius: BorderRadius.circular(SvRadius.sm),
           child: LinearProgressIndicator(
             value: used,
             minHeight: 8,
@@ -149,7 +150,7 @@ class _FileRow extends StatelessWidget {
               style: Bp.sans(10, weight: Bp.bold, color: Bp.maroon),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: SvSpace.s12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,7 +266,7 @@ class _DownloadsOverviewState extends State<DownloadsOverview> {
             filled: true,
             fillColor: Bp.white,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(SvRadius.lg),
               borderSide: const BorderSide(color: Bp.border),
             ),
           ),
@@ -321,11 +322,16 @@ class _DownloadsOverviewState extends State<DownloadsOverview> {
         ('File Type', <String>['All', 'Course', 'Notes', 'Audio']),
         (
           'Course',
-          <String>['All', 'Carnatic Vocal', 'Mridangam', 'Music Theory'],
+          <String>['All', 'Carnatic Vocal', 'Keyboard', 'Music Theory'],
         ),
         (
           'Instructor',
-          <String>['All', 'Lakshmi Guruji', 'Ravi Kumar', 'Anita Iyer'],
+          <String>[
+            'All',
+            'Your Vocal teacher',
+            'Your Violin teacher',
+            'Your Keyboard teacher',
+          ],
         ),
         ('Availability', <String>['All', 'Downloaded', 'Available']),
         ('Date Range', <String>['Last 7 days', 'Last 30 days', 'All Time']),
@@ -341,13 +347,13 @@ class _DownloadsOverviewState extends State<DownloadsOverview> {
                   g[i].$1,
                   style: Bp.sans(12, weight: Bp.semi, color: Bp.muted),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: SvSpace.s8),
                 BpChips(
                   labels: g[i].$2,
                   selected: sel[i],
                   onSelected: (int v) => set(() => sel[i] = v),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: SvSpace.s12),
               ],
               BpToggleRow(
                 label: 'Favorites Only',
@@ -357,7 +363,7 @@ class _DownloadsOverviewState extends State<DownloadsOverview> {
             ],
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SvSpace.s12),
         Row(
           children: <Widget>[
             Expanded(
@@ -367,7 +373,7 @@ class _DownloadsOverviewState extends State<DownloadsOverview> {
                 onPressed: () => Navigator.pop(s),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: SvSpace.s12),
             Expanded(
               child: BpButton(
                 'Apply Filters',
@@ -397,7 +403,7 @@ class _DownloadsOverviewState extends State<DownloadsOverview> {
           label: o,
           onTap: () => Navigator.pop(s),
         ),
-      const SizedBox(height: 8),
+      const SizedBox(height: SvSpace.s8),
       BpButton('Cancel', outlined: true, onPressed: () => Navigator.pop(s)),
     ],
   );
@@ -529,7 +535,7 @@ class _DownloadProgressState extends State<DownloadProgress> {
             Row(
               children: <Widget>[
                 const BpBadge('PDF', fill: Bp.sand, color: Bp.maroon),
-                const SizedBox(width: 8),
+                const SizedBox(width: SvSpace.s8),
                 Expanded(
                   child: Text(
                     'Advanced Raga Theory.pdf',
@@ -542,21 +548,21 @@ class _DownloadProgressState extends State<DownloadProgress> {
                 ),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: SvSpace.s4),
             Text('2.4 MB • 1.2 MB/s', style: Bp.sans(12, color: Bp.muted)),
-            const SizedBox(height: 8),
+            const SizedBox(height: SvSpace.s8),
             LinearProgressIndicator(
               value: _p,
               color: Bp.maroon,
               backgroundColor: Bp.sand,
               minHeight: 6,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: SvSpace.s4),
             Text(
               '${(2.4 * _p).toStringAsFixed(1)} MB of 2.4 MB',
               style: Bp.sans(10, color: Bp.muted),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SvSpace.s12),
             Row(
               children: <Widget>[
                 Expanded(
@@ -566,7 +572,7 @@ class _DownloadProgressState extends State<DownloadProgress> {
                     onPressed: () => setState(() => _paused = !_paused),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: SvSpace.s12),
                 Expanded(
                   child: BpButton(
                     'Cancel',
@@ -693,7 +699,7 @@ class _DownloadQueueState extends State<DownloadQueue> {
               _paused ? 'Paused' : '1.8 MB of 4.0 MB • 950 KB/s',
               style: Bp.sans(12, color: Bp.muted),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SvSpace.s8),
             const LinearProgressIndicator(
               value: 0.45,
               color: Bp.maroon,
@@ -729,7 +735,7 @@ class _DownloadQueueState extends State<DownloadQueue> {
               onPressed: () => setState(() => _paused = !_paused),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: SvSpace.s12),
           Expanded(
             child: BpButton(
               'Clear Completed',
@@ -870,7 +876,7 @@ class ResourceDetail extends StatelessWidget {
         child: Column(
           children: <Widget>[
             const Icon(LucideIcons.fileText, size: 48, color: Bp.maroon),
-            const SizedBox(height: 8),
+            const SizedBox(height: SvSpace.s8),
             Text(
               'Tap to preview document',
               style: Bp.sans(12, color: Bp.muted),
@@ -892,7 +898,7 @@ class ResourceDetail extends StatelessWidget {
         ('File Type', 'PDF'),
         ('Category', 'Course Notes'),
         ('Course', 'Carnatic Vocal — Grade 3'),
-        ('Instructor', 'Lakshmi Guruji'),
+        ('Instructor', 'Your Vocal teacher'),
         ('Upload Date', 'Jul 02, 2024'),
         ('File Size', '450 KB'),
         ('Version', '1.2'),
@@ -942,12 +948,12 @@ class _ResourceViewerState extends State<ResourceViewer> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Text('Raga Shankarabharanam', style: Bp.serif(18)),
-            const SizedBox(height: 8),
+            const SizedBox(height: SvSpace.s8),
             Text(
               'Shankarabharanam is one of the most prominent Melakarta ragas in Carnatic music. It corresponds to the Bilaval thaaat in Hindustani classical tradition.',
               style: Bp.sans(14),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SvSpace.s8),
             Text(
               'Arohana: S R2 G3 M1 P D2 N3 S',
               style: Bp.sans(14, weight: Bp.semi),
@@ -956,7 +962,7 @@ class _ResourceViewerState extends State<ResourceViewer> {
               'Avarohana: S N3 D2 P M1 G3 R2 S',
               style: Bp.sans(14, weight: Bp.semi),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SvSpace.s8),
             Text(
               'The notes used are Shadjam, Chatusruti Rishabham, Antara Gandharam, Suddha Madhyamam, Pancham, Chatusruti Dhaivatam, Kakali Nishadam.',
               style: Bp.sans(14),
@@ -1004,10 +1010,10 @@ class _AudioPreviewState extends State<AudioPreview> {
     title: 'Audio Preview',
     children: <Widget>[
       Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(SvSpace.s20),
         decoration: BoxDecoration(
           color: Bp.maroon,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(SvRadius.xl),
         ),
         child: Column(
           children: <Widget>[
@@ -1021,7 +1027,7 @@ class _AudioPreviewState extends State<AudioPreview> {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: SvSpace.s16),
             IconButton(
               tooltip: _playing ? 'Pause' : 'Play',
               iconSize: 56,
@@ -1040,7 +1046,7 @@ class _AudioPreviewState extends State<AudioPreview> {
               color: Bp.gold,
               backgroundColor: Colors.white24,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: SvSpace.s4),
             Row(
               children: <Widget>[
                 Text('2:34', style: Bp.sans(10, color: Bp.white)),
@@ -1065,7 +1071,7 @@ class _AudioPreviewState extends State<AudioPreview> {
         ('File Type', 'MP3'),
         ('Category', 'Audio Lesson'),
         ('Course', 'Carnatic Vocal — Grade 3'),
-        ('Instructor', 'Lakshmi Guruji'),
+        ('Instructor', 'Your Vocal teacher'),
         ('Upload Date', 'Jul 10, 2024'),
         ('File Size', '8.2 MB'),
         ('Version', '1.0'),

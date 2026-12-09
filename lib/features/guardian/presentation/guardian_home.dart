@@ -85,13 +85,18 @@ class _GuardianHomeState extends State<GuardianHome> {
     final ParentData? fixed =
         widget.data ?? (PreviewMode.enabled ? ParentData.preview : null);
     if (fixed != null) {
-      return ParentShell(data: fixed, onSignOut: widget.onSignOut);
+      return ParentShell(
+        session: widget.session,
+        data: fixed,
+        onSignOut: widget.onSignOut,
+      );
     }
     if (_failed) return ParentNetworkError(onRetry: () => setState(_listen));
     final List<StudentRecord>? kids = _students;
     final List<GuardianLink>? links = _linkList;
     if (kids == null || links == null) return const ParentLoading();
     return ParentShell(
+      session: widget.session,
       data: ParentData.forAccount(
         guardianId: widget.session.guardianId ?? '_',
         students: kids,

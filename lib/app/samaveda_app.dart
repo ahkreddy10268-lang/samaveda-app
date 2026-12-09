@@ -4,16 +4,17 @@ import '../core/theme/guest_theme.dart';
 import '../features/guest/screens/guest_info_screens.dart';
 
 import '../core/preview/preview_mode.dart';
-import '../core/theme/app_theme.dart';
+import '../design_system/design_system.dart';
 import '../core/backend/backend.dart';
-import '../core/theme/app_tokens.dart';
 import '../features/booking/presentation/open_demo_booking.dart';
 import '../features/admin/data/preview_academy_repository.dart';
 import '../features/identity/data/identity_service.dart';
 import '../features/identity/data/preview_identity_service.dart';
 import '../features/identity/domain/session.dart';
 import '../features/identity/presentation/session_gate.dart';
+import '../features/entry/app_auth_port.dart';
 import '../features/identity/presentation/entry_flow.dart';
+import '../features/identity/presentation/entry_navigator.dart';
 import '../features/admin/data/academy_repository.dart';
 import '../features/guest/guest_shell.dart';
 import '../features/guest_home/data/guest_home_content_source.dart';
@@ -21,8 +22,8 @@ import '../features/onboarding/data/onboarding_store.dart';
 import '../features/onboarding/presentation/onboarding_screen.dart';
 import '../features/onboarding/presentation/splash_screen.dart';
 
-/// Every app open (D77): Splash → the signed-in role's Home, or, when
-/// signed out, Onboarding 1–3 → Login (role chooser with Guest) → Home.
+/// Every app open (D99, replaces D77): Splash → Onboarding 1–3 → Login (role
+/// chooser with Guest) → the role's Home, even if signed in last time.
 class SaMaVeDaApp extends StatelessWidget {
   const SaMaVeDaApp({
     super.key,
@@ -37,7 +38,8 @@ class SaMaVeDaApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'SaMaVeDa Music Academy',
     debugShowCheckedModeBanner: false,
-    theme: AppTheme.light(),
+    // Light only (owner decision 2026-12-07): role screens are not dark-ready.
+    theme: SvTheme.light(),
     builder: PreviewMode.enabled
         ? (BuildContext context, Widget? child) =>
               PreviewFrame(child: child ?? const SizedBox.shrink())
@@ -57,9 +59,9 @@ class SaMaVeDaApp extends StatelessWidget {
         await store.markCompleted();
         return true;
       },
-      onReady: (BuildContext context, _) => Navigator.of(
-        context,
-      ).pushReplacement(fadeRoute(appRoot(entry: true))),
+      onReady: (BuildContext context, _) =>
+          Navigator.of(context)
+              .pushReplacement(fadeRoute(appRoot(entry: true))),
     ),
   );
 }
@@ -74,16 +76,25 @@ class SaMaVeDaApp extends StatelessWidget {
 ///
 /// [entry]: signed-out people go through Onboarding and Login first.
 Widget appRoot({bool entry = false}) {
-  Widget gate(IdentityService service, {AcademyRepository? repository}) =>
-      SessionGate(
-        service: service,
-        repository: repository,
-        guest: const GuestTabs(),
-        welcome: entry
-            ? (VoidCallback onGuest) =>
-                  EntryFlow(service: service, onGuest: onGuest)
-            : null,
-      );
+  Widget gate(IdentityService service, {AcademyRepository? repository}) {
+    // One session subscription for the gate and the sign-in adapter.
+    final SharedSessionService shared = SharedSessionService(service);
+    return SessionGate(
+      service: shared,
+      repository: repository,
+      guest: const GuestTabs(),
+      // D99: Login on every open. PREVIEW_ROLE (debug preview only) keeps
+      // its signed-in start as a developer shortcut.
+      signOutOnOpen:
+          entry && const String.fromEnvironment('PREVIEW_ROLE').isEmpty,
+      // Signed out: Figma section 01 Welcome (D83).
+      welcome: entry
+          ? (VoidCallback onGuest) =>
+                EntryNavigator(service: shared, onGuest: onGuest)
+          : null,
+    );
+  }
+
   if (PreviewMode.enabled) {
     return gate(
       _previewIdentity(),
@@ -129,14 +140,14 @@ void replayOnboarding(BuildContext context) {
 
 /// Cross-fade between top-level stages; instant under reduced motion.
 Route<void> fadeRoute(Widget page) => PageRouteBuilder<void>(
-  transitionDuration: AppMotion.slow,
+  transitionDuration: SvMotion.standard.slow,
   pageBuilder: (BuildContext context, _, _) => page,
   transitionsBuilder:
       (BuildContext context, Animation<double> a, _, Widget child) =>
           MediaQuery.disableAnimationsOf(context)
           ? child
           : FadeTransition(
-              opacity: CurvedAnimation(parent: a, curve: AppMotion.standard),
+              opacity: CurvedAnimation(parent: a, curve: SvMotion.emphasized),
               child: child,
             ),
 );

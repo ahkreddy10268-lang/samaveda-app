@@ -4,22 +4,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_palette.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../design_system/design_system.dart';
 
 /// Components of Figma "AcademyOS — Student Experience v1.0 • Product
 /// Blueprint" (frame `12475:15281`), measured from the frames themselves:
 /// ivory canvas, sand and white-with-hairline cards, maroon, gold,
 /// Cormorant Bold headings, Manrope body, Lucide icons (D64).
 abstract final class Bp {
-  static const Color canvas = AppPalette.ivory50; // #FFFDF7
-  static const Color sand = AppPalette.sand100; // #F5F0E8
-  static const Color border = Color(0xFFEBE6DF);
-  static const Color maroon = AppPalette.maroon500; // #5C1A1B
-  static const Color gold = AppPalette.gold500; // #B8860B
-  static const Color goldInk = AppPalette.gold700; // #8B6508
-  static const Color ink = AppPalette.neutral900; // #2D2D2D
-  static const Color muted = AppPalette.neutral600; // #6B6360
-  static const Color chevron = AppPalette.neutral500; // #8A8480
-  static const Color navFill = Color(0xFFFFFCF7);
+  static const Color canvas = Color(0xFFFFF8F6); // D99
+  static const Color sand = Color(0xFFF8EBE6); // D99
+  static const Color border = Color(0xFFECE0DB);
+  static const Color maroon = Color(0xFF4C0315); // D99
+  static const Color gold = Color(0xFF775A00); // D99
+  static const Color goldInk = Color(0xFF735700); // D99
+  static const Color ink = Color(0xFF201A18); // D99
+  static const Color muted = Color(0xFF554243); // D99
+  static const Color chevron = Color(0xFF857371); // D99
+  static const Color navFill = Color(0xFFFFF8F6);
   static const Color success = Color(0xFF27AE60);
   static const Color successFill = Color(0xFFE8F5E9);
   static const Color danger = Color(0xFFB71C1C);
@@ -27,8 +28,8 @@ abstract final class Bp {
   static const Color holiday = Color(0xFFEB5757);
   static const Color late = Color(0xFFE27D18);
   static const Color lateFill = Color(0xFFFDF2E9);
-  static const Color tipFill = Color(0xFFFAF5EF);
-  static const Color tipBorder = Color(0xFFE6DFD5);
+  static const Color tipFill = Color(0xFFFDF1EC);
+  static const Color tipBorder = Color(0xFFECE0DB);
   static const Color white = AppPalette.white;
 
   static TextStyle serif(double size, {Color color = maroon}) => TextStyle(
@@ -114,14 +115,14 @@ class BpPage extends StatelessWidget {
               SizedBox(
                 height: 56,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.symmetric(horizontal: SvSpace.s16),
                   child: Row(
                     children: <Widget>[
                       if (back) ...<Widget>[
                         BpBackButton(
                           onPressed: () => Navigator.of(context).maybePop(),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: SvSpace.s12),
                       ],
                       Expanded(
                         child: Semantics(
@@ -141,7 +142,12 @@ class BpPage extends StatelessWidget {
               ),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                  padding: const EdgeInsets.fromLTRB(
+                    SvSpace.s16,
+                    SvSpace.s16,
+                    SvSpace.s16,
+                    SvSpace.s24,
+                  ),
                   children: <Widget>[
                     for (int i = 0; i < children.length; i++) ...<Widget>[
                       if (i > 0) SizedBox(height: gap),
@@ -168,7 +174,7 @@ class BpBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: 32,
+    width: SvSpace.s32,
     height: 48,
     child: IconButton(
       tooltip: 'Back',
@@ -198,33 +204,10 @@ class BpSectionTitle extends StatelessWidget {
   final VoidCallback? onAction;
   final double size;
 
+  // Folded into the design system (Phase 1 batch 3): bp/SectionHeader.
   @override
-  Widget build(BuildContext context) {
-    final String? a = action;
-    return Row(
-      children: <Widget>[
-        Expanded(
-          child: Semantics(
-            header: true,
-            child: Text(text, style: Bp.serif(size)),
-          ),
-        ),
-        if (a != null)
-          TextButton(
-            onPressed: onAction,
-            style: TextButton.styleFrom(
-              foregroundColor: Bp.goldInk,
-              minimumSize: const Size(48, 40),
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-            ),
-            child: Text(
-              a,
-              style: Bp.sans(12, weight: Bp.semi, color: Bp.goldInk),
-            ),
-          ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) =>
+      SvSectionHeader(title: text, actionLabel: action, onAction: onAction);
 }
 
 /// White card with hairline (`DetailsCard`, `EnrollmentCard`).
@@ -340,7 +323,7 @@ class BpKeyValue extends StatelessWidget {
       Flexible(
         child: Text(label, style: Bp.sans(size, color: Bp.muted)),
       ),
-      const SizedBox(width: 12),
+      const SizedBox(width: SvSpace.s12),
       Flexible(
         child: Text(
           value,
@@ -372,42 +355,24 @@ class BpMenuItem extends StatelessWidget {
   final Widget? trailing;
   final bool danger;
 
+  // Folded into the design system (Phase 1 batch 3): bp/NavRow, or the
+  // destructive outlined pill for danger rows (Delete account).
   @override
-  Widget build(BuildContext context) {
-    final String? d = description;
-    final Color tone = danger ? Bp.danger : Bp.maroon;
-    return BpCard(
-      onTap: onTap,
-      child: Row(
-        children: <Widget>[
-          BpIconBox(icon, color: tone),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  label,
-                  style: Bp.sans(
-                    14,
-                    weight: Bp.semi,
-                    color: danger ? Bp.danger : Bp.ink,
-                  ),
-                ),
-                if (d != null) ...<Widget>[
-                  const SizedBox(height: 4),
-                  Text(d, style: Bp.sans(12, color: Bp.muted)),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          trailing ??
-              const Icon(LucideIcons.chevronRight, size: 16, color: Bp.chevron),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => danger
+      ? SvPill(
+          label: label,
+          onPressed: onTap,
+          icon: icon,
+          style: SvPillStyle.outlined,
+          destructive: true,
+        )
+      : SvNavRow(
+          title: label,
+          subtitle: description,
+          iconData: icon,
+          onTap: onTap,
+          trailing: trailing,
+        );
 }
 
 /// `IconContainer`: 32×32, radius 8, maroon at 7 %, 16 icon.
@@ -435,7 +400,8 @@ class BpIconBox extends StatelessWidget {
   );
 }
 
-/// Primary button (`ActionButton`: maroon, radius 24, 51 high, Bold 14).
+/// The app's primary button: [SvPill] (with [color] other than maroon it is
+/// the destructive pill, filled or outlined).
 class BpButton extends StatelessWidget {
   const BpButton(
     this.label, {
@@ -455,67 +421,14 @@ class BpButton extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) {
-    final IconData? i = icon;
-    final Widget text = busy
-        ? SizedBox(
-            width: 20,
-            height: 20,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: outlined ? color : Bp.white,
-            ),
-          )
-        : Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              if (i != null) ...<Widget>[
-                Icon(i, size: 16),
-                const SizedBox(width: 8),
-              ],
-              Flexible(
-                child: Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: Bp.sans(
-                    14,
-                    weight: Bp.bold,
-                    color: outlined ? color : Bp.white,
-                  ),
-                ),
-              ),
-            ],
-          );
-    final ButtonStyle style = ButtonStyle(
-      minimumSize: const WidgetStatePropertyAll<Size>(Size.fromHeight(51)),
-      padding: const WidgetStatePropertyAll<EdgeInsets>(
-        EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      ),
-      shape: const WidgetStatePropertyAll<OutlinedBorder>(
-        RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(24)),
-        ),
-      ),
-      foregroundColor: WidgetStatePropertyAll<Color>(
-        outlined ? color : Bp.white,
-      ),
-      backgroundColor: WidgetStateProperty.resolveWith(
-        (Set<WidgetState> s) => outlined
-            ? Colors.transparent
-            : s.contains(WidgetState.disabled)
-            ? color.withValues(alpha: 0.4)
-            : color,
-      ),
-      side: WidgetStatePropertyAll<BorderSide>(
-        outlined ? BorderSide(color: color) : BorderSide.none,
-      ),
-    );
-    return FilledButton(
-      onPressed: busy ? null : onPressed,
-      style: style,
-      child: text,
-    );
-  }
+  Widget build(BuildContext context) => SvPill(
+    label: label,
+    onPressed: onPressed,
+    busy: busy,
+    icon: icon,
+    destructive: color != Bp.maroon,
+    style: outlined ? SvPillStyle.outlined : SvPillStyle.filled,
+  );
 }
 
 /// Small pill (`Badge`, status chips): filled or tinted.
@@ -576,7 +489,10 @@ class BpBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    padding: const EdgeInsets.symmetric(
+      horizontal: SvSpace.s8,
+      vertical: SvSpace.s4,
+    ),
     decoration: BoxDecoration(
       color: fill,
       borderRadius: BorderRadius.circular(radius),
@@ -608,7 +524,7 @@ class BpChips extends StatelessWidget {
       children: <Widget>[
         for (int i = 0; i < labels.length; i++)
           Padding(
-            padding: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsets.only(right: SvSpace.s8),
             child: Semantics(
               selected: i == selected,
               button: true,
@@ -624,7 +540,9 @@ class BpChips extends StatelessWidget {
                   onTap: () => onSelected(i),
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 40),
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: SvSpace.s16,
+                    ),
                     alignment: Alignment.center,
                     child: Text(
                       labels[i],
@@ -663,11 +581,11 @@ class BpSearchField extends StatelessWidget {
       fillColor: Bp.white,
       contentPadding: const EdgeInsets.symmetric(vertical: 14),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(SvRadius.lg),
         borderSide: const BorderSide(color: Bp.border),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(SvRadius.lg),
         borderSide: const BorderSide(color: Bp.maroon),
       ),
     ),
@@ -696,15 +614,15 @@ class BpField extends StatelessWidget {
         label,
         style: Bp.sans(12, weight: Bp.semi, color: Bp.muted),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: SvSpace.s8),
       Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(SvSpace.s16),
         decoration: Bp.whiteCard(12),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Icon(icon, size: 16, color: Bp.maroon),
-            const SizedBox(width: 12),
+            const SizedBox(width: SvSpace.s12),
             Expanded(
               child: Text(value, style: Bp.sans(14, weight: Bp.medium)),
             ),
@@ -752,7 +670,7 @@ class BpTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     final IconData? i = icon;
     OutlineInputBorder b(Color c, [double w = 1]) => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(SvRadius.lg),
       borderSide: BorderSide(color: c, width: w),
     );
     return Column(
@@ -771,7 +689,7 @@ class BpTextField extends StatelessWidget {
           ),
           style: Bp.sans(12, weight: Bp.semi, color: Bp.muted),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         TextFormField(
           controller: controller,
           maxLines: obscure ? 1 : maxLines,
@@ -790,7 +708,7 @@ class BpTextField extends StatelessWidget {
             suffixIcon: suffix,
             filled: true,
             fillColor: Bp.white,
-            contentPadding: const EdgeInsets.all(16),
+            contentPadding: const EdgeInsets.all(SvSpace.s16),
             enabledBorder: b(Bp.border),
             focusedBorder: b(Bp.maroon, 1.5),
             errorBorder: b(Bp.danger),
@@ -838,7 +756,7 @@ class BpSelectField extends StatelessWidget {
         ),
         style: Bp.sans(12, weight: Bp.semi, color: Bp.muted),
       ),
-      const SizedBox(height: 8),
+      const SizedBox(height: SvSpace.s8),
       BpCard(
         radius: 12,
         onTap: onTap,
@@ -879,38 +797,14 @@ class BpToggleRow extends StatelessWidget {
   final ValueChanged<bool> onChanged;
   final IconData? icon;
 
+  // Folded into the design system (Phase 1 batch 3): bp/ToggleRow.
   @override
-  Widget build(BuildContext context) {
-    final String? d = description;
-    final IconData? i = icon;
-    return MergeSemantics(
-      child: Row(
-        children: <Widget>[
-          if (i != null) ...<Widget>[BpIconBox(i), const SizedBox(width: 12)],
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(label, style: Bp.sans(14, weight: Bp.semi)),
-                if (d != null) Text(d, style: Bp.sans(12, color: Bp.muted)),
-              ],
-            ),
-          ),
-          Switch(
-            value: value,
-            onChanged: onChanged,
-            activeThumbColor: Bp.white,
-            activeTrackColor: Bp.maroon,
-            inactiveThumbColor: Bp.white,
-            inactiveTrackColor: Bp.border,
-            trackOutlineColor: const WidgetStatePropertyAll<Color>(
-              Colors.transparent,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => SvToggleRow(
+    title: label,
+    helper: description,
+    value: value,
+    onChanged: onChanged,
+  );
 }
 
 /// Circular avatar with the 2 px gold ring (`AvatarWrap`).
@@ -984,7 +878,7 @@ class BpResultView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        const SizedBox(height: 24),
+        const SizedBox(height: SvSpace.s24),
         Center(
           child: Container(
             width: 80,
@@ -1000,30 +894,30 @@ class BpResultView extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: SvSpace.s20),
         Semantics(
           liveRegion: true,
           header: true,
           child: Text(title, textAlign: TextAlign.center, style: Bp.serif(24)),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         Text(
           message,
           textAlign: TextAlign.center,
           style: Bp.sans(14, color: Bp.muted),
         ),
         if (details.isNotEmpty) ...<Widget>[
-          const SizedBox(height: 24),
+          const SizedBox(height: SvSpace.s24),
           BpCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 if (dt != null) ...<Widget>[
                   Text(dt, style: Bp.serif(18)),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: SvSpace.s12),
                 ],
                 for (int i = 0; i < details.length; i++) ...<Widget>[
-                  if (i > 0) const SizedBox(height: 12),
+                  if (i > 0) const SizedBox(height: SvSpace.s12),
                   BpKeyValue(details[i].$1, details[i].$2, size: 14),
                 ],
               ],
@@ -1031,11 +925,11 @@ class BpResultView extends StatelessWidget {
           ),
         ],
         if (p != null) ...<Widget>[
-          const SizedBox(height: 24),
+          const SizedBox(height: SvSpace.s24),
           BpButton(p, onPressed: onPrimary),
         ],
         if (s != null) ...<Widget>[
-          const SizedBox(height: 12),
+          const SizedBox(height: SvSpace.s12),
           BpButton(s, onPressed: onSecondary, outlined: true),
         ],
       ],
@@ -1065,60 +959,17 @@ class BpEmpty extends StatelessWidget {
   final String? link;
   final VoidCallback? onLink;
 
+  // Folded into the design system (Phase 1 batch 3): bp/EmptyState.
   @override
-  Widget build(BuildContext context) {
-    final String? p = primary;
-    final String? l = link;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 32),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Center(
-            child: Container(
-              width: 80,
-              height: 80,
-              decoration: const BoxDecoration(
-                color: Bp.sand,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: 36, color: Bp.maroon),
-            ),
-          ),
-          const SizedBox(height: 20),
-          Semantics(
-            header: true,
-            child: Text(
-              title,
-              textAlign: TextAlign.center,
-              style: Bp.serif(22),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: Bp.sans(14, color: Bp.muted),
-          ),
-          if (p != null) ...<Widget>[
-            const SizedBox(height: 24),
-            BpButton(p, onPressed: onPrimary),
-          ],
-          if (l != null) ...<Widget>[
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: onLink,
-              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
-              child: Text(
-                l,
-                style: Bp.sans(14, weight: Bp.semi, color: Bp.goldInk),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => SvEmptyState(
+    iconData: icon,
+    title: title,
+    message: message,
+    actionLabel: primary,
+    onAction: onPrimary,
+    secondaryLabel: link,
+    onSecondary: onLink,
+  );
 }
 
 /// Skeleton block (`Dashboard / Loading State`, `States / List Loading`).
@@ -1152,7 +1003,7 @@ Future<T?> showBpSheet<T>(
   backgroundColor: Bp.white,
   barrierColor: Colors.black.withValues(alpha: 0.4),
   shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    borderRadius: BorderRadius.vertical(top: Radius.circular(SvRadius.x2l)),
   ),
   builder: (BuildContext sheet) => SafeArea(
     child: Padding(
@@ -1173,13 +1024,13 @@ Future<T?> showBpSheet<T>(
                 height: 4,
                 decoration: BoxDecoration(
                   color: Bp.border,
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(SvRadius.sm),
                 ),
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: SvSpace.s20),
             Semantics(header: true, child: Text(title, style: Bp.serif(20))),
-            const SizedBox(height: 20),
+            const SizedBox(height: SvSpace.s20),
             ...children(sheet),
           ],
         ),
@@ -1206,13 +1057,13 @@ class BpSheetAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) => InkWell(
     onTap: onTap,
-    borderRadius: BorderRadius.circular(12),
+    borderRadius: BorderRadius.circular(SvRadius.lg),
     child: ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 52),
       child: Row(
         children: <Widget>[
           BpIconBox(icon, color: danger ? Bp.danger : Bp.maroon, size: 36),
-          const SizedBox(width: 12),
+          const SizedBox(width: SvSpace.s12),
           Expanded(
             child: Text(
               label,
@@ -1261,17 +1112,17 @@ class BpOptionCard extends StatelessWidget {
       child: Material(
         color: Bp.white,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(SvRadius.lg),
           side: BorderSide(
             color: selected ? Bp.maroon : Bp.border,
             width: selected ? 2 : 1,
           ),
         ),
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(SvRadius.lg),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(SvSpace.s16),
             child: Row(
               children: <Widget>[
                 Expanded(
@@ -1301,13 +1152,13 @@ class BpOptionCard extends StatelessWidget {
                         ],
                       ),
                       if (s != null) ...<Widget>[
-                        const SizedBox(height: 4),
+                        const SizedBox(height: SvSpace.s4),
                         Text(s, style: Bp.sans(12, color: Bp.muted)),
                       ],
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: SvSpace.s12),
                 Container(
                   width: 18,
                   height: 18,
@@ -1356,10 +1207,12 @@ Future<bool> showBpDialog(
       barrierColor: Colors.black.withValues(alpha: 0.4),
       builder: (BuildContext ctx) => Dialog(
         backgroundColor: Bp.white,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 32),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        insetPadding: const EdgeInsets.symmetric(horizontal: SvSpace.s32),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(SvRadius.xl),
+        ),
         child: Padding(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(SvSpace.s24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1382,11 +1235,11 @@ Future<bool> showBpDialog(
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: SvSpace.s20),
               Text(title, style: Bp.serif(20)),
-              const SizedBox(height: 8),
+              const SizedBox(height: SvSpace.s8),
               Text(message, style: Bp.sans(14, color: Bp.muted)),
-              const SizedBox(height: 20),
+              const SizedBox(height: SvSpace.s20),
               Row(
                 children: <Widget>[
                   // An empty [cancel] gives a single-button notice.
@@ -1398,7 +1251,7 @@ Future<bool> showBpDialog(
                         onPressed: () => Navigator.pop(ctx, false),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: SvSpace.s12),
                   ],
                   Expanded(
                     child: BpButton(
@@ -1416,8 +1269,7 @@ Future<bool> showBpDialog(
     ) ??
     false;
 
-/// Student bottom `nav-bar` (Home · Progress · Schedule · Messages ·
-/// Profile): 64 high, #FFFCF7, Manrope 10, maroon when active.
+/// Student bottom `nav-bar` (Home · Learning · Practice · Growth · Me, D87): 64 high, #FFFCF7, Manrope 10, maroon when active.
 class BpNavBar extends StatelessWidget {
   const BpNavBar({
     super.key,
@@ -1434,68 +1286,73 @@ class BpNavBar extends StatelessWidget {
 
   static const List<(IconData, String)> items = <(IconData, String)>[
     (LucideIcons.house, 'Home'),
-    (LucideIcons.chartColumn, 'Progress'),
-    (LucideIcons.clock, 'Schedule'),
-    (LucideIcons.mail, 'Messages'),
-    (LucideIcons.user, 'Profile'),
+    (LucideIcons.bookOpen, 'Learning'),
+    (LucideIcons.mic, 'Practice'),
+    (LucideIcons.sprout, 'Growth'),
+    (LucideIcons.user, 'Me'),
   ];
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: const BoxDecoration(
-      color: Bp.navFill,
-      border: Border(top: BorderSide(color: Bp.sand)),
-    ),
-    child: SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        child: Row(
-          children: <Widget>[
-            for (int i = 0; i < entries.length; i++)
-              Expanded(
-                child: Semantics(
-                  selected: i == index,
-                  button: true,
-                  label: '${entries[i].$2}, tab ${i + 1} of ${entries.length}',
-                  excludeSemantics: true,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(12),
-                    onTap: () => onSelected(i),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 56),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: <Widget>[
-                          Icon(
-                            entries[i].$1,
-                            size: 22,
-                            color: i == index ? Bp.maroon : Bp.chevron,
-                          ),
-                          const SizedBox(height: 4),
-                          // Long labels ("Communication") shrink, never clip.
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              entries[i].$2,
-                              maxLines: 1,
-                              style: Bp.sans(
-                                10,
-                                weight: i == index ? Bp.semi : Bp.medium,
-                                color: i == index ? Bp.maroon : Bp.muted,
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.background,
+        border: Border(top: BorderSide(color: c.divider)),
+      ),
+      child: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.only(bottom: SvSpace.s8),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(SvSpace.s8, 6, SvSpace.s8, 0),
+          child: Row(
+            children: <Widget>[
+              for (int i = 0; i < entries.length; i++)
+                Expanded(
+                  child: Semantics(
+                    selected: i == index,
+                    button: true,
+                    label:
+                        '${entries[i].$2}, tab ${i + 1} of ${entries.length}',
+                    excludeSemantics: true,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(SvRadius.lg),
+                      onTap: () => onSelected(i),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 56),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: <Widget>[
+                            Icon(
+                              entries[i].$1,
+                              size: 22,
+                              color: i == index ? c.primary : c.iconInactive,
+                            ),
+                            const SizedBox(height: SvSpace.s4),
+                            // Long labels ("Communication") shrink, never clip.
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                entries[i].$2,
+                                maxLines: 1,
+                                style: SvType.navLabel.copyWith(
+                                  color: i == index
+                                      ? c.primary
+                                      : c.textSecondaryAa,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

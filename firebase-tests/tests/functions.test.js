@@ -116,10 +116,10 @@ describe('records, linking and guardian access', () => {
 
   test('create synthetic students and guardians', async () => {
     ids.s1 = (await staffC.call('createStudent', {
-      firstName: 'Asha', lastName: 'Test', branchId: 'gachibowli', courseIds: ['vocal'], synthetic: true,
+      firstName: 'Testchild One', lastName: 'Test', branchId: 'gachibowli', courseIds: ['vocal'], synthetic: true,
     })).studentId;
     ids.s2 = (await adminC.call('createStudent', {
-      firstName: 'Ravi', lastName: 'Test', branchId: 'kondapur', courseIds: ['violin', 'keyboard'], synthetic: true,
+      firstName: 'Testparent Two', lastName: 'Test', branchId: 'kondapur', courseIds: ['violin', 'keyboard'], synthetic: true,
     })).studentId;
     ids.s3 = (await adminC.call('createStudent', {
       firstName: 'Other', lastName: 'Child', branchId: 'miyapur', courseIds: ['keyboard'], synthetic: true,
@@ -167,8 +167,8 @@ describe('records, linking and guardian access', () => {
     const g = await client('guardianUser1', { props: { phoneNumber: '+919800000101' } });
     assert.deepEqual(await g.call('claimGuardianAccess', {}), { guardianId: ids.g1 });
     await g.auth.currentUser.getIdToken(true);
-    assert.equal((await getDoc(doc(g.fs, 'students', ids.s1))).data().firstName, 'Asha');
-    assert.equal((await getDoc(doc(g.fs, 'students', ids.s2))).data().firstName, 'Ravi');
+    assert.equal((await getDoc(doc(g.fs, 'students', ids.s1))).data().firstName, 'Testchild One');
+    assert.equal((await getDoc(doc(g.fs, 'students', ids.s2))).data().firstName, 'Testparent Two');
     await assert.rejects(getDoc(doc(g.fs, 'students', ids.s3)));
     await assert.rejects(getDoc(doc(g.fs, 'guardians', ids.g2)));
     await deleteApp(g.app);
@@ -213,7 +213,7 @@ describe('records, linking and guardian access', () => {
       const submit = (d) => httpsCallable(gf, 'submitDemoRequest')(d).then((r) => r.data);
       const req = {
         courseId: 'vocal', branchId: 'gachibowli', bookingFor: 'myChild',
-        contactName: 'Parent One', learnerFirstName: 'Asha', mobile: '9800000101', synthetic: true,
+        contactName: 'Parent One', learnerFirstName: 'Testchild One', mobile: '9800000101', synthetic: true,
       };
       const { reference, ...rest } = await submit(req);
       // Friendly, server-made, no personal data; the document id stays internal.

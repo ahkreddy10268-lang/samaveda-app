@@ -1,11 +1,15 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../identity/presentation/privacy_terms_screen.dart';
 import 'bp_kit.dart';
 import 'bp_modules.dart';
+import 'bp_notifications.dart';
 import 'bp_profile.dart';
 import 'bp_shell.dart';
+import '../../sound/sound_screens.dart';
 
 /// Blueprint sections 10 (Settings & Preferences, 20 frames) and 11
 /// (Security Center, 27 frames). Device names, locations and codes are
@@ -13,8 +17,7 @@ import 'bp_shell.dart';
 /// account; every other account action is simulated in preview and
 /// reported as not available in real builds (D65).
 
-void _toast(BuildContext c, String m) =>
-    ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(m)));
+void _toast(BuildContext c, String m) => showSvToast(c, m);
 
 Widget _group(String title, List<Widget> rows) => Column(
   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -23,9 +26,9 @@ Widget _group(String title, List<Widget> rows) => Column(
       title.toUpperCase(),
       style: Bp.sans(10, weight: Bp.bold, color: Bp.muted, spacing: 0.8),
     ),
-    const SizedBox(height: 8),
+    const SizedBox(height: SvSpace.s8),
     for (int i = 0; i < rows.length; i++) ...<Widget>[
-      if (i > 0) const SizedBox(height: 8),
+      if (i > 0) const SizedBox(height: SvSpace.s8),
       rows[i],
     ],
   ],
@@ -77,9 +80,9 @@ Future<String?> _choose(
                 selected: picked == o,
                 onTap: () => set(() => picked = o),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: SvSpace.s8),
             ],
-            const SizedBox(height: 8),
+            const SizedBox(height: SvSpace.s8),
             BpButton('Apply', onPressed: () => Navigator.pop(s, picked)),
           ],
         ),
@@ -165,8 +168,20 @@ class _SettingsMainState extends State<SettingsMain> {
         ]),
         _group('Preferences', <Widget>[
           BpMenuItem(
-            icon: LucideIcons.bell,
+            icon: LucideIcons.volume2,
+            label: 'Sound',
+            description: 'Swara sounds and your Sa',
+            onTap: () => bpOpen(context, const SoundSettingsScreen()),
+          ),
+          BpMenuItem(
+            icon: LucideIcons.inbox,
             label: 'Notifications',
+            description: 'Messages from the academy',
+            onTap: () => bpOpen(context, const NotificationsCenter()),
+          ),
+          BpMenuItem(
+            icon: LucideIcons.bell,
+            label: 'Notification preferences',
             onTap: () => bpOpen(context, const NotificationPreferences()),
           ),
           BpMenuItem(
@@ -258,7 +273,7 @@ class _SettingsMainState extends State<SettingsMain> {
         _group('About', <Widget>[
           BpMenuItem(
             icon: LucideIcons.info,
-            label: 'About Saamaveda',
+            label: 'About SaMaVeDa Music Academy',
             onTap: () => bpOpen(context, const AboutSaamaveda()),
           ),
           BpMenuItem(
@@ -280,7 +295,7 @@ class _SettingsMainState extends State<SettingsMain> {
           onTap: _delete,
         ),
         Text(
-          'Saamaveda AcademyOS v1.0.0',
+          'SaMaVeDa Music Academy v1.0.0',
           textAlign: TextAlign.center,
           style: Bp.sans(10, color: Bp.muted),
         ),
@@ -303,7 +318,7 @@ class AccountDeleted extends StatelessWidget {
         success: true,
         icon: LucideIcons.userX,
         title: 'Account Deleted',
-        message: 'Preview: nothing was deleted. Your AcademyOS account has been permanently deleted. We hope to see you again on your musical journey.',
+        message: 'Preview: nothing was deleted. Your account has been permanently deleted. We hope to see you again on your musical journey.',
         primary: 'Go to Home',
         onPrimary: () {
           Navigator.of(context).popUntil((Route<dynamic> r) => r.isFirst);
@@ -494,7 +509,7 @@ class PrivacySettings extends StatelessWidget {
       (
         'Data & Analytics',
         <(String, String?, bool)>[
-          ('Analytics Consent', 'Help improve AcademyOS', false),
+          ('Analytics Consent', 'Help improve the app', false),
           ('Marketing Communications', 'Receive promotional content', false),
         ],
       ),
@@ -526,7 +541,7 @@ class AccessibilitySettings extends StatelessWidget {
         ],
       ),
     ],
-    footer: "Text Size follows your phone's font size. AcademyOS follows WCAG 2.1 AA standards.",
+    footer: "Text Size follows your phone's font size. This app follows WCAG 2.1 AA standards.",
   );
 }
 
@@ -575,11 +590,6 @@ class StorageManagement extends StatelessWidget {
           if (ok && context.mounted) _toast(context, 'Cache cleared.');
         },
       ),
-      BpMenuItem(
-        icon: LucideIcons.download,
-        label: 'Manage Downloads',
-        onTap: () => openModule(context, BpModule.downloads),
-      ),
       const _LocalToggle(
         label: 'Auto-delete Old Recordings',
         description: 'Remove recordings older than 30 days',
@@ -623,8 +633,8 @@ class AboutSaamaveda extends StatelessWidget {
       Column(
         children: <Widget>[
           Image.asset('assets/brand/saamaveda_logo.png', height: 52),
-          const SizedBox(height: 12),
-          Text('Saamaveda AcademyOS', style: Bp.serif(22)),
+          const SizedBox(height: SvSpace.s12),
+          Text('SaMaVeDa Music Academy', style: Bp.serif(22)),
           Text('Version 1.0.0', style: Bp.sans(12, color: Bp.muted)),
         ],
       ),
@@ -649,19 +659,14 @@ class AboutSaamaveda extends StatelessWidget {
           label: 'Open Source Licenses',
           onTap: () => showLicensePage(
             context: context,
-            applicationName: 'Saamaveda AcademyOS',
+            applicationName: 'SaMaVeDa Music Academy',
           ),
         ),
       ]),
       _group('Connect', <Widget>[
         BpMenuItem(
-          icon: LucideIcons.headset,
-          label: 'Contact Academy',
-          onTap: () => openModule(context, BpModule.support),
-        ),
-        BpMenuItem(
           icon: LucideIcons.star,
-          label: 'Rate AcademyOS',
+          label: 'Rate SaMaVeDa Music Academy',
           onTap: () => openModule(context, BpModule.rateApp),
         ),
       ]),
@@ -791,7 +796,7 @@ Future<void> showDeviceActions(
       'Last active 3 days ago — Jubilee Hills, Hyderabad',
       style: Bp.sans(12, color: Bp.muted),
     ),
-    const SizedBox(height: 12),
+    const SizedBox(height: SvSpace.s12),
     for (final (IconData i, String l, bool d)
         in const <(IconData, String, bool)>[
           (LucideIcons.info, 'View Session Details', false),
@@ -1004,7 +1009,7 @@ class _SecurityOverviewState extends State<SecurityOverview> {
                 Row(
                   children: <Widget>[
                     Text('75', style: Bp.serif(36)),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: SvSpace.s12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1192,7 +1197,7 @@ class _SecurityOverviewState extends State<SecurityOverview> {
             bpOpen(context, p);
           },
         ),
-      const SizedBox(height: 8),
+      const SizedBox(height: SvSpace.s8),
       Text(
         'Last security check: 2 days ago',
         textAlign: TextAlign.center,
@@ -1295,7 +1300,7 @@ class _ChangePasswordState extends State<ChangePassword> {
         suffix: _new.text.isEmpty
             ? null
             : Padding(
-                padding: const EdgeInsets.only(right: 12),
+                padding: const EdgeInsets.only(right: SvSpace.s12),
                 child: Center(
                   widthFactor: 1,
                   child: Text(
@@ -1332,7 +1337,7 @@ class _ChangePasswordState extends State<ChangePassword> {
                   size: 14,
                   color: ok ? Bp.success : Bp.chevron,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: SvSpace.s8),
                 Text(r, style: Bp.sans(12)),
               ],
             ),
@@ -1467,7 +1472,7 @@ class _TwoFactorSetupState extends State<TwoFactorSetup> {
               'Select how you want to receive your verification code',
               style: Bp.sans(12, color: Bp.muted),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SvSpace.s12),
             for (final (String m, String d) in const <(String, String)>[
               ('Authenticator App', 'Google Authenticator or similar'),
               ('SMS Verification', 'Code sent to +91 ****1234'),
@@ -1482,7 +1487,7 @@ class _TwoFactorSetupState extends State<TwoFactorSetup> {
                   Navigator.pop(s);
                 },
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: SvSpace.s8),
             ],
           ],
         ),
@@ -1551,7 +1556,9 @@ class _TwoFactorVerifyState extends State<TwoFactorVerify> {
           errorText: _failed
               ? 'Invalid verification code. Please try again.'
               : null,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(SvRadius.lg),
+          ),
         ),
       ),
       if (_failed)
@@ -1626,7 +1633,7 @@ class BackupCodes extends StatelessWidget {
               onPressed: () => _toast(context, 'Preview: sample codes copied.'),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: SvSpace.s12),
           Expanded(
             child: BpButton(
               'Download',
@@ -1688,10 +1695,10 @@ class TwoFactorDisabled extends StatelessWidget {
         onSecondary: () => Navigator.of(context).maybePop(),
       ),
       Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(SvSpace.s12),
         decoration: BoxDecoration(
           color: Bp.lateFill,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(SvRadius.lg),
         ),
         child: Text(
           'Your account security has been reduced. Enable 2FA again to protect your account from unauthorized access.',
@@ -1858,7 +1865,7 @@ class _SecurityAlertsState extends State<SecurityAlerts> {
                     Text(w, style: Bp.sans(10, color: Bp.muted)),
                   ],
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: SvSpace.s4),
                 Text(d, style: Bp.sans(12, color: Bp.muted)),
                 if (a != null)
                   Align(
@@ -1966,14 +1973,14 @@ class BiometricSetup extends StatelessWidget {
           Row(
             children: <Widget>[
               Icon(LucideIcons.scanFace, size: 18, color: Bp.maroon),
-              SizedBox(width: 8),
+              SizedBox(width: SvSpace.s8),
               Text('Face ID'),
             ],
           ),
           Row(
             children: <Widget>[
               Icon(LucideIcons.fingerprint, size: 18, color: Bp.maroon),
-              SizedBox(width: 8),
+              SizedBox(width: SvSpace.s8),
               Text('Fingerprint'),
             ],
           ),

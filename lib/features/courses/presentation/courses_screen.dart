@@ -1,7 +1,10 @@
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/brand_button.dart';
 import '../../../core/widgets/draft_content.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/replaceable_image.dart';
@@ -18,8 +21,12 @@ class CoursesScreen extends StatefulWidget {
     super.key,
     required this.onCourseSelected,
     this.onBranchesSelected,
+    this.onBookDemo,
     this.courses = CourseCatalog.courses,
   });
+
+  /// "Not sure which course?" card at the end; hidden when null.
+  final VoidCallback? onBookDemo;
 
   final ValueChanged<Course> onCourseSelected;
 
@@ -75,7 +82,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
             AppSpace.l,
             AppSpace.l,
             AppSpace.l,
-            0,
+            SvSpace.s0,
           ),
           sliver: SliverList.list(
             children: <Widget>[
@@ -86,6 +93,12 @@ class _CoursesScreenState extends State<CoursesScreen> {
                   style: Theme.of(context).textTheme.displaySmall
                       ?.copyWith(color: scheme.primary, height: null),
                 ),
+              ),
+              const SizedBox(height: AppSpace.xs),
+              Text(
+                'Vocal, Violin and Keyboard.',
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(color: scheme.onSurfaceVariant),
               ),
               const SizedBox(height: AppSpace.l),
               _SearchField(controller: _query),
@@ -139,7 +152,7 @@ class _CoursesScreenState extends State<CoursesScreen> {
           SliverPadding(
             padding: const EdgeInsets.fromLTRB(
               AppSpace.l,
-              0,
+              SvSpace.s0,
               AppSpace.l,
               AppSpace.xxl,
             ),
@@ -153,6 +166,16 @@ class _CoursesScreenState extends State<CoursesScreen> {
                 ),
               ),
             ),
+          ),
+        if (widget.onBookDemo case final VoidCallback book)
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.l,
+              SvSpace.s0,
+              AppSpace.l,
+              AppSpace.xxl,
+            ),
+            sliver: SliverToBoxAdapter(child: _NotSure(onBookDemo: book)),
           ),
       ],
     );
@@ -173,7 +196,7 @@ class _BranchesEntry extends StatelessWidget {
     final TextTheme text = Theme.of(context).textTheme;
     return Semantics(
       button: true,
-      label: 'Our Branches',
+      label: 'Our five branches',
       excludeSemantics: true,
       child: Material(
         color: scheme.surfaceContainer,
@@ -207,7 +230,7 @@ class _BranchesEntry extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        'Our Branches',
+                        'Our five branches',
                         style: text.titleLarge?.copyWith(fontSize: 20),
                       ),
                       const SizedBox(height: AppSpace.xs),
@@ -625,6 +648,46 @@ class _NoResults extends StatelessWidget {
             label: 'Browse All Courses',
             onPressed: onBrowseAll,
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Canonical Figma "Not sure which course?" closing card: maroon, gold CTA.
+class _NotSure extends StatelessWidget {
+  const _NotSure({required this.onBookDemo});
+
+  final VoidCallback onBookDemo;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme text = Theme.of(context).textTheme;
+    final AppTokens tokens = AppTokens.of(context);
+    return Container(
+      padding: const EdgeInsets.all(AppSpace.xl),
+      decoration: BoxDecoration(
+        color: scheme.primary,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Semantics(
+            header: true,
+            child: Text(
+              'Not sure which course?',
+              style: text.titleLarge?.copyWith(color: tokens.onHero),
+            ),
+          ),
+          const SizedBox(height: AppSpace.xs),
+          Text(
+            'Hear a class first. The demo class is free.',
+            style: text.bodyMedium?.copyWith(color: tokens.onHero),
+          ),
+          const SizedBox(height: AppSpace.l),
+          BrandButton(label: 'Book a Free Demo Class', onPressed: onBookDemo),
         ],
       ),
     );

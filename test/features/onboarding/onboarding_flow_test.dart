@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hemanthreddy/design_system/design_system.dart' show SvPill;
 import 'package:hemanthreddy/features/guest/screens/my_journey_screen.dart';
 import 'package:hemanthreddy/features/identity/presentation/sign_in_screens.dart';
 import 'package:material_ui/material_ui.dart';
@@ -308,7 +309,7 @@ void main() {
             final Finder button = find.ancestor(
               of: find.text(label),
               matching: find.byWidgetPredicate(
-                (Widget w) => w is ButtonStyleButton,
+                (Widget w) => w is ButtonStyleButton || w is SvPill,
               ),
             );
             expect(tester.getSize(button).height, greaterThanOrEqualTo(48));

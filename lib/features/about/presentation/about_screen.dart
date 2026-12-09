@@ -140,31 +140,9 @@ class AboutScreen extends StatelessWidget {
               ),
             ),
             draft<String>(AboutContent.mission, (String v) => _Mission(v)),
-            draft<List<(String, String)>>(
-              AboutContent.stats,
-              (List<(String, String)> v) => _Stats(stats: v),
-            ),
-            draft<List<String>>(
-              AboutContent.awards,
-              (List<String> v) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: <Widget>[
-                  const SectionHeader(title: 'Awards & Recognition'),
-                  for (final String a in v)
-                    Padding(
-                      padding: const EdgeInsets.only(top: AppSpace.s),
-                      child: Text('★  $a', style: text.bodyMedium),
-                    ),
-                ],
-              ),
-            ),
             draft<String>(
-              AboutContent.phone,
-              (String v) => Text(
-                'Contact (Figma): $v · ${AboutContent.email.value} · '
-                '${AboutContent.officeHours.value}',
-                style: text.bodySmall,
-              ),
+              AboutContent.officeHours,
+              (String v) => Text(v, style: text.bodySmall),
             ),
             const SizedBox(height: AppSpace.xxl),
             padded(const SectionHeader(title: 'What we teach')),
@@ -178,7 +156,7 @@ class AboutScreen extends StatelessWidget {
               padded(
                 NavRow(
                   icon: Icons.school_outlined,
-                  title: 'Our gurus',
+                  title: 'Our teachers',
                   subtitle: 'The teachers of Vocal, Violin and Keyboard',
                   onTap: open,
                 ),

@@ -1,6 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../branches/data/branch_catalog.dart';
 import '../../branches/domain/branch.dart';
 import '../../discover/discover_routes.dart';
@@ -73,11 +75,11 @@ class ChildProfile extends StatelessWidget {
             onPrimary: () => ppLinkChild(context),
           )
         else ...<Widget>[
-          const SizedBox(height: 20),
+          const SizedBox(height: SvSpace.s20),
           Row(
             children: <Widget>[
               BpAvatar(size: 80, asset: child.avatar, name: child.name),
-              const SizedBox(width: 16),
+              const SizedBox(width: SvSpace.s16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -156,7 +158,7 @@ class ChildProfile extends StatelessWidget {
         PpRow('Overall Progress', '${((child.progress ?? 0) * 100).round()}%'),
         const SizedBox(height: 6),
         TpBar(child.progress ?? 0),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         for (final (String k, String v) in s.academicNext) PpRow(k, v),
       ],
     ),
@@ -165,7 +167,7 @@ class ChildProfile extends StatelessWidget {
       children: <Widget>[
         for (int i = 0; i < s.goals.length; i++)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
+            padding: const EdgeInsets.symmetric(vertical: SvSpace.s4),
             child: Row(
               children: <Widget>[
                 Icon(Icons.circle, size: 6, color: i < 3 ? Bp.gold : Bp.maroon),
@@ -186,7 +188,7 @@ class ChildProfile extends StatelessWidget {
         Row(
           children: <Widget>[
             BpAvatar(size: 52, asset: s.teacherAvatar, name: s.teacherName),
-            const SizedBox(width: 12),
+            const SizedBox(width: SvSpace.s12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -212,14 +214,7 @@ class ChildProfile extends StatelessWidget {
                 onPressed: () => ppOpen(context, const MessageDetail()),
               ),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: BpButton(
-                'View Profile',
-                outlined: true,
-                onPressed: () => ppOpen(context, const TeacherDetail()),
-              ),
-            ),
+            // 'View Profile' (TeacherDetail) hidden from navigation (D97).
           ],
         ),
       ],
@@ -236,7 +231,7 @@ class ChildProfile extends StatelessWidget {
       children: <Widget>[
         for (final (String k, String v) in s.milestones) ...<Widget>[
           TpEyebrow(k),
-          const SizedBox(height: 4),
+          const SizedBox(height: SvSpace.s4),
           Text(
             v,
             style: k == s.milestones.first.$1
@@ -309,7 +304,7 @@ class TeacherDetail extends StatelessWidget {
       back: true,
       children: <Widget>[
         const TpHeader(title: 'Teacher Profile'),
-        const SizedBox(height: 20),
+        const SizedBox(height: SvSpace.s20),
         Center(
           child: BpAvatar(
             size: 96,
@@ -317,10 +312,10 @@ class TeacherDetail extends StatelessWidget {
             name: s.teacherName,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SvSpace.s12),
         Text(s.teacherName, textAlign: TextAlign.center, style: Bp.serif(24)),
         Text(
-          'Carnatic Vocal Guru',
+          'Carnatic Vocal Teacher',
           textAlign: TextAlign.center,
           style: Bp.sans(13, color: Bp.muted),
         ),
@@ -330,7 +325,7 @@ class TeacherDetail extends StatelessWidget {
             for (final (String k, String v) in s.teacherDetails) PpRow(k, v),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         Row(
           children: <Widget>[
             Expanded(
@@ -354,7 +349,7 @@ class TeacherDetail extends StatelessWidget {
           ],
         ),
         PpCard(
-          title: "Guru's Recent Remark",
+          title: "Teacher's Recent Remark",
           children: <Widget>[
             Text(
               '"${s.guruRemark}"',
@@ -435,14 +430,14 @@ class _ParentSettingsState extends State<ParentSettings> {
           children: <Widget>[
             Row(
               children: <Widget>[
-                BpAvatar(size: 52, name: preview ? 'Priya Sharma' : null),
-                const SizedBox(width: 12),
+                BpAvatar(size: 52, name: preview ? 'Testparent Four' : null),
+                const SizedBox(width: SvSpace.s12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
-                        preview ? 'Priya Sharma' : 'Parent or guardian',
+                        preview ? 'Testparent Four' : 'Parent or guardian',
                         style: Bp.serif(20),
                       ),
                       Text(
@@ -568,7 +563,7 @@ class _ParentSettingsState extends State<ParentSettings> {
           ),
         ),
         _row('Licenses', onTap: () => showLicensePage(context: context)),
-        const SizedBox(height: 20),
+        const SizedBox(height: SvSpace.s20),
         BpButton(
           'Sign Out',
           outlined: true,
@@ -576,7 +571,7 @@ class _ParentSettingsState extends State<ParentSettings> {
           icon: LucideIcons.logOut,
           onPressed: () => ppSignOut(context),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SvSpace.s12),
         Text(
           'SaMaVeDa Music Academy',
           textAlign: TextAlign.center,
@@ -628,7 +623,7 @@ class ParentSupport extends StatelessWidget {
               const TpEyebrow('YOUR ASSIGNED BRANCH'),
               const SizedBox(height: 6),
               Text('${child.branch} Branch', style: Bp.serif(20)),
-              const SizedBox(height: 4),
+              const SizedBox(height: SvSpace.s4),
               Text(
                 s?.branchLine ?? 'Open the branch page for its details.',
                 style: Bp.sans(12, color: Bp.muted),
@@ -680,7 +675,7 @@ class ParentSupport extends StatelessWidget {
           const PpCaps('OFFICE HOURS'),
           PpTile(
             title: s.teacherName,
-            body: 'Guru - Carnatic Vocal',
+            body: 'Teacher - Carnatic Vocal',
             fill: Bp.sand,
             leading: BpAvatar(size: 40, asset: s.teacherAvatar),
             meta: TextButton(
@@ -748,7 +743,7 @@ class _ParentFeesState extends State<ParentFees> {
       back: true,
       children: <Widget>[
         const TpHeader(title: 'Fees & Financials'),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
@@ -788,7 +783,7 @@ class _ParentFeesState extends State<ParentFees> {
                             borderRadius: BorderRadius.circular(3),
                           ),
                         ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: SvSpace.s4),
                         Text('Q${q + 1}', style: Bp.sans(10, color: Bp.muted)),
                       ],
                     ),
@@ -796,7 +791,7 @@ class _ParentFeesState extends State<ParentFees> {
                 ],
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SvSpace.s8),
             Text(
               '2 of 4 installments paid • Next: Q3 (Aug 15)',
               style: Bp.sans(12, color: Bp.muted),
@@ -834,7 +829,7 @@ class _ParentFeesState extends State<ParentFees> {
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         BpChips(
           labels: const <String>['Receipts', 'Breakdown', 'Accounts'],
           selected: _tab,

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,12 +16,28 @@ enum LockedFeature {
     message:
         'Lessons, Practice and feedback open to enrolled students after '
         'sign-in.',
-    figmaFeatures: Pending(<(String, String)>[
-      ('Weekly Video Lessons', 'Lineage-pure ragas recorded by Gurus'),
-      ('Assignments & Feedback', 'Submit recordings for customized critique'),
-      ('Swara Practice Tools', 'Interactive digital shruti tanpura helpers'),
-      ('Concert Perform Tracker', 'Stage metrics, Sabha points & progress log'),
-    ]),
+    figmaFeatures: Pending(
+      kReleaseMode
+          ? <(String, String)>[]
+          : <(String, String)>[
+              (
+                'Weekly Video Lessons',
+                'Lineage-pure ragas recorded by teachers',
+              ),
+              (
+                'Assignments & Feedback',
+                'Submit recordings for customized critique',
+              ),
+              (
+                'Swara Practice Tools',
+                'Interactive digital shruti tanpura helpers',
+              ),
+              (
+                'Concert Perform Tracker',
+                'Stage metrics, Sabha points & progress log',
+              ),
+            ],
+    ),
   ),
   schedule(
     icon: Icons.event_note_outlined,
@@ -28,13 +45,17 @@ enum LockedFeature {
     message:
         'Class schedules and batches become available to enrolled students '
         'after sign-in.',
-    figmaFeatures: Pending(<(String, String)>[
-      (
-        'Flexible Timings Available',
-        'We offer several weekly slots across morning, afternoon, and '
-            'evening batches to fit working professionals and students alike.',
-      ),
-    ]),
+    figmaFeatures: Pending(
+      kReleaseMode
+          ? <(String, String)>[]
+          : <(String, String)>[
+              (
+                'Flexible Timings Available',
+                'We offer several weekly slots across morning, afternoon, and '
+                    'evening batches to fit working professionals and students alike.',
+              ),
+            ],
+    ),
   );
 
   const LockedFeature({

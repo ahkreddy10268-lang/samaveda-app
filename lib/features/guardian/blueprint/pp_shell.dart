@@ -1,14 +1,16 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+import '../../discover/discover_tab.dart';
+import '../../identity/domain/session.dart';
 import '../../student/blueprint/bp_kit.dart';
 import '../../teacher/blueprint/tp_kit.dart';
 import 'parent_data.dart';
-import 'pp_child.dart';
 import 'pp_comms.dart';
-import 'pp_home.dart';
 import 'pp_learning.dart';
 import 'pp_schedule.dart';
+import '../presentation/parent_tabs.dart';
 
 /// Data and actions for every Parent Experience screen.
 class ParentScope extends InheritedWidget {
@@ -49,9 +51,18 @@ class ParentScope extends InheritedWidget {
 void ppOpen(BuildContext context, Widget page) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
-/// Returns to the shell and shows [tab].
+/// Returns to the shell and shows [tab]. The archived tabs (negative ids)
+/// are pages inside the child profile now (D85), so they open as pages.
 void ppGo(BuildContext context, int tab) {
   final ParentScope scope = ParentScope.of(context);
+  if (tab < 0) {
+    if (scope.current == null) return;
+    return ppOpen(context, switch (tab) {
+      ParentShell.progress => const LearningProgress(),
+      ParentShell.schedule => const AttendanceScreen(),
+      _ => const ParentChildProfile(),
+    });
+  }
   Navigator.of(context).popUntil((Route<dynamic> r) => r.isFirst);
   scope.selectTab(tab);
 }
@@ -102,23 +113,34 @@ Future<void> ppSignOut(BuildContext context) async {
 /// Home · Progress · Schedule · Communication · Profile, the tab each frame
 /// highlights. Android Back on another tab returns Home.
 class ParentShell extends StatefulWidget {
-  const ParentShell({super.key, required this.data, required this.onSignOut});
+  const ParentShell({
+    super.key,
+    required this.session,
+    required this.data,
+    required this.onSignOut,
+  });
 
+  final ActiveSession session;
   final ParentData data;
   final VoidCallback onSignOut;
 
-  static const int home = 0;
-  static const int progress = 1;
-  static const int schedule = 2;
-  static const int communication = 3;
-  static const int profile = 4;
+  static const int family = 0;
+  static const int hub = 1;
+  static const int discover = 2;
+  static const int account = 3;
+
+  /// Archived tab names kept for the archived screens' links.
+  static const int home = family;
+  static const int communication = hub;
+  static const int progress = -1;
+  static const int schedule = -2;
+  static const int profile = -3;
 
   static const List<(IconData, String)> tabs = <(IconData, String)>[
-    (LucideIcons.house, 'Home'),
-    (LucideIcons.chartColumn, 'Progress'),
-    (LucideIcons.clock, 'Schedule'),
-    (LucideIcons.megaphone, 'Communication'),
-    (LucideIcons.user, 'Profile'),
+    (LucideIcons.users, 'Family'),
+    (LucideIcons.messagesSquare, 'Hub'),
+    (LucideIcons.compass, 'Discover'),
+    (LucideIcons.user, 'Account'),
   ];
 
   @override
@@ -153,12 +175,11 @@ class _ParentShellState extends State<ParentShell> {
           backgroundColor: Bp.canvas,
           body: IndexedStack(
             index: _index,
-            children: const <Widget>[
-              ParentDashboard(),
-              LearningProgress(),
-              AttendanceScreen(),
-              AcademyMessages(),
-              ChildProfile(),
+            children: <Widget>[
+              const FamilyTab(),
+              const AcademyMessages(),
+              const DiscoverTab(),
+              ParentAccountTab(session: widget.session),
             ],
           ),
           bottomNavigationBar: BpNavBar(
@@ -183,7 +204,7 @@ class PpCaps extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(top: top, bottom: 12),
+    padding: EdgeInsets.only(top: top, bottom: SvSpace.s12),
     child: Semantics(header: true, child: TpEyebrow(text)),
   );
 }
@@ -212,9 +233,9 @@ class PpQuickGrid extends StatelessWidget {
                 excludeSemantics: true,
                 child: Material(
                   color: Bp.sand,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(SvRadius.xl),
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(SvRadius.xl),
                     onTap: onTap,
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: 86),
@@ -236,7 +257,7 @@ class PpQuickGrid extends StatelessWidget {
                               ),
                               child: Icon(icon, size: 16, color: Bp.maroon),
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: SvSpace.s8),
                             Text(
                               label,
                               textAlign: TextAlign.center,
@@ -268,25 +289,22 @@ class PpStat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String? s = sub;
+    if (s == null) return SvStatTile(value: value, label: label);
+    final SvColors c = SvColors.of(context);
     return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: Bp.sandCard(),
+      padding: const EdgeInsets.all(SvSpace.s16),
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(SvRadius.xl),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          if (s != null) ...<Widget>[
-            Text(
-              label,
-              style: Bp.sans(11, weight: Bp.semi, color: Bp.muted),
-            ),
-            const SizedBox(height: 6),
-          ],
-          Text(value, style: Bp.serif(24)),
+          Text(label, style: SvType.label.copyWith(color: c.textSecondaryAa)),
+          const SizedBox(height: 6),
+          Text(value, style: SvType.statLarge.copyWith(color: c.primary)),
           const SizedBox(height: 2),
-          Text(
-            s ?? label,
-            style: Bp.sans(s == null ? 12 : 11, color: Bp.muted),
-          ),
+          Text(s, style: SvType.meta.copyWith(color: c.textSecondaryAa)),
         ],
       ),
     );
@@ -348,7 +366,7 @@ class PpCard extends StatelessWidget {
     final String? t = title;
     final Widget? tr = trailing;
     return Padding(
-      padding: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.only(top: SvSpace.s16),
       child: Material(
         color: fill,
         borderRadius: BorderRadius.circular(20),
@@ -356,13 +374,13 @@ class PpCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(20),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(SvSpace.s16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 if (t != null)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.only(bottom: SvSpace.s12),
                     child: Row(
                       children: <Widget>[
                         Expanded(
@@ -373,7 +391,7 @@ class PpCard extends StatelessWidget {
                         ),
                         // Shrinks and wraps at large text sizes.
                         if (tr != null) ...<Widget>[
-                          const SizedBox(width: 8),
+                          const SizedBox(width: SvSpace.s8),
                           Flexible(child: tr),
                         ],
                       ],
@@ -405,7 +423,7 @@ class PpRow extends StatelessWidget {
         Expanded(
           child: Text(label, style: Bp.sans(12, color: Bp.muted)),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: SvSpace.s12),
         Expanded(
           flex: 2,
           child: Text(
@@ -433,7 +451,7 @@ class PpLink extends StatelessWidget {
       onPressed: onTap,
       style: TextButton.styleFrom(
         minimumSize: const Size(48, 40),
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.symmetric(horizontal: SvSpace.s4),
       ),
       child: Text(
         label,
@@ -483,7 +501,10 @@ class PpTile extends StatelessWidget {
               padding: const EdgeInsets.all(14),
               child: Row(
                 children: <Widget>[
-                  if (l != null) ...<Widget>[l, const SizedBox(width: 12)],
+                  if (l != null) ...<Widget>[
+                    l,
+                    const SizedBox(width: SvSpace.s12),
+                  ],
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -508,7 +529,10 @@ class PpTile extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (m != null) ...<Widget>[const SizedBox(width: 8), m],
+                  if (m != null) ...<Widget>[
+                    const SizedBox(width: SvSpace.s8),
+                    m,
+                  ],
                   if (onTap != null && m == null)
                     const Icon(
                       LucideIcons.chevronRight,
@@ -538,7 +562,7 @@ class PpDate extends StatelessWidget {
     height: 52,
     decoration: BoxDecoration(
       color: Bp.maroon,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(SvRadius.lg),
     ),
     alignment: Alignment.center,
     child: Column(
@@ -586,13 +610,13 @@ class PpBars extends StatelessWidget {
           for (int i = 0; i < values.length; i++)
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4),
+                padding: const EdgeInsets.symmetric(horizontal: SvSpace.s4),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     if (t != null && t[i].isNotEmpty)
                       Text(t[i], style: Bp.sans(9, weight: Bp.bold)),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: SvSpace.s4),
                     Container(
                       height: values[i] <= 0
                           ? 10
@@ -603,7 +627,7 @@ class PpBars extends StatelessWidget {
                             : i == highlight
                             ? Bp.gold
                             : Bp.maroon,
-                        borderRadius: BorderRadius.circular(4),
+                        borderRadius: BorderRadius.circular(SvRadius.sm),
                       ),
                     ),
                     const SizedBox(height: 6),

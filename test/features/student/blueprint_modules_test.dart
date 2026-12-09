@@ -1,12 +1,15 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/features/identity/domain/session.dart';
 import 'package:hemanthreddy/features/student/blueprint/bp_modules.dart';
+import 'package:hemanthreddy/features/student/blueprint/bp_notifications.dart';
 import 'package:hemanthreddy/features/student/blueprint/bp_shell.dart';
 import 'package:hemanthreddy/features/student/blueprint/student_data.dart';
 import 'package:hemanthreddy/features/student/presentation/student_home.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/test_app.dart';
 import '../identity/identity_admin_test.dart' show app;
@@ -16,9 +19,9 @@ const ActiveSession student = ActiveSession(uid: 's', role: AppRole.student);
 /// Blueprint sample values that must never reach a real account.
 const List<String> samples = <String>[
   '₹',
-  'Ananya',
-  'Guru Lakshmi',
-  'Lakshmi Gurukkal',
+  'Testchild Five',
+  'Your Vocal teacher',
+  'Your Vocal teacher',
   'Kochi',
   '+91 40 1234 5678',
   'support@saamaveda.academy',
@@ -56,6 +59,8 @@ Future<void> openEach(WidgetTester tester, StudentData data) async {
 }
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
+
   testWidgets('every module opens in preview', (tester) async {
     await openEach(tester, StudentData.preview);
   });
@@ -89,36 +94,87 @@ void main() {
     expect(find.text('Not available yet'), findsOneWidget);
   });
 
-  testWidgets(
-    'preview: fee payment walks review, confirm, processing, result',
-    (tester) async {
-      setViewport(tester, logical: const Size(412, 915));
-      await tester.pumpWidget(
-        app(
-          StudentHome(
-            session: student,
-            data: StudentData.preview,
-            onSignOut: () {},
-          ),
+  test('no student route reaches a payment screen (static)', () {
+    // The archived fee, membership and payment screens stay in the repo but
+    // nothing outside their own files may build them or import their files.
+    const Set<String> archived = <String>{
+      'lib/features/student/blueprint/bp_fees.dart',
+      'lib/features/student/blueprint/bp_membership.dart',
+      'lib/features/student/blueprint/bp_payment.dart',
+    };
+    final RegExp screens = RegExp(
+      r'\b(FeeStatus|PaymentHistory|PaymentDetail|InstallmentSchedule|'
+      r'PaymentReview|FeePaymentResult|PaymentProcessing|MembershipOverview|'
+      r'BenefitsDetail|ComparePlans|UpgradePlan|MembershipRenewal|'
+      r'MembershipPayment|MembershipPaymentResult|InvoiceDetail|'
+      r'ReceiptViewer|MembershipHistory)\b',
+    );
+    final RegExp imports = RegExp(
+      r"import '[^']*(bp_fees|bp_membership)\.dart'",
+    );
+    final List<String> hits = <String>[
+      for (final FileSystemEntity f in Directory(
+        'lib',
+      ).listSync(recursive: true))
+        if (f is File && f.path.endsWith('.dart') && !archived.contains(f.path))
+          for (final String line in f.readAsLinesSync())
+            if (screens.hasMatch(line) || imports.hasMatch(line))
+              '${f.path}: ${line.trim()}',
+    ];
+    expect(hits, isEmpty);
+  });
+
+  testWidgets('fee notification detail has no payment buttons', (tester) async {
+    setViewport(tester, logical: const Size(412, 915));
+    final StudentNotification fee = StudentData.preview.notifications
+        .firstWhere((StudentNotification n) => n.category == 'Fee Status');
+    await tester.pumpWidget(
+      app(
+        StudentScope(
+          data: StudentData.preview,
+          onSignOut: () {},
+          selectTab: (_) {},
+          child: NotificationDetail(n: fee),
         ),
-      );
-      await tester.pumpAndSettle();
-      openModule(tester.element(find.text('Quick Services')), BpModule.fees);
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Pay Now'));
-      await tester.tap(find.text('Pay Now'));
-      await tester.pumpAndSettle();
-      expect(find.text('Review Payment'), findsOneWidget);
-      await tester.ensureVisible(find.text('Pay ₹5,900'));
-      await tester.tap(find.text('Pay ₹5,900'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Confirm'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('Processing Payment...'), findsOneWidget);
-      await tester.pump(const Duration(seconds: 2));
-      await tester.pumpAndSettle();
-      expect(find.text('Payment Successful!'), findsOneWidget);
-    },
-  );
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(fee.title), findsOneWidget);
+    expect(find.text('Pay Now'), findsNothing);
+    expect(find.text('View Fee Details'), findsNothing);
+  });
+
+  testWidgets('D97: Fees, Membership, Downloads, Certificates and Support '
+      'have no menu entry on Home or Me', (tester) async {
+    setViewport(tester, logical: const Size(412, 2400));
+    await tester.pumpWidget(
+      app(
+        StudentHome(
+          session: student,
+          data: StudentData.forAccount('Student'),
+          onSignOut: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    const List<String> hidden = <String>[
+      'Fee Status',
+      'Membership',
+      'Membership and fees',
+      'Downloads',
+      // Bare 'Certificates' stays: the Home stats count is not a link.
+      'Certificates and achievements',
+      'Support',
+      'Support Center',
+    ];
+    for (final String t in hidden) {
+      expect(find.text(t), findsNothing, reason: 'Home: $t');
+    }
+    expect(find.text('Attendance'), findsWidgets);
+    await tester.tap(find.text('Me').last);
+    await tester.pumpAndSettle();
+    for (final String t in hidden) {
+      expect(find.text(t), findsNothing, reason: 'Me: $t');
+    }
+  });
 }

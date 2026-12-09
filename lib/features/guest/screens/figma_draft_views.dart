@@ -237,7 +237,7 @@ class FacultyDraftList extends StatelessWidget {
   }
 }
 
-/// Figma `screen-faculty-profile` (`12652:21304`). Only Smt. Gayatri Devi
+/// Figma `screen-faculty-profile` (`12652:21304`). Only Vocal teacher 2 (VT-02)
 /// has profile copy in Figma; the others show their row details.
 class FacultyProfileScreen extends StatelessWidget {
   const FacultyProfileScreen({super.key, required this.guru});
@@ -262,7 +262,7 @@ class FacultyProfileScreen extends StatelessWidget {
             SliverToBoxAdapter(
               child: DetailHero(
                 media: FigmaDrafts.profileHero,
-                label: 'Guru',
+                label: 'Teacher',
                 title: guru.name,
                 height: 260,
                 backTooltip: 'Back',
@@ -362,7 +362,7 @@ class TestimonialsDraft extends StatelessWidget {
             quote: q,
             name: n,
             role: r,
-            avatar: FigmaDrafts.avatarHarika,
+            avatar: FigmaDrafts.avatarTestimonial,
           ),
           const SizedBox(height: AppSpace.l),
           for (final (String quote, String name, String meta)
@@ -488,48 +488,14 @@ class ContactDraft extends StatelessWidget {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme text = Theme.of(context).textTheme;
     final Color gold = AppTokens.of(context).link;
-    Widget card(IconData icon, String label, String value) => Container(
-      margin: const EdgeInsets.only(bottom: AppSpace.m),
-      padding: const EdgeInsets.all(AppSpace.l),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-      ),
-      child: Row(
-        children: <Widget>[
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-            ),
-            child: Icon(icon, size: 18, color: scheme.primary),
-          ),
-          const SizedBox(width: AppSpace.m),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                label.toUpperCase(),
-                style: text.labelSmall?.copyWith(color: gold),
-              ),
-              Text(value, style: text.titleSmall),
-            ],
-          ),
-        ],
-      ),
-    );
     return DraftContent(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           DraftPhoto(FigmaDrafts.contactEntrance, height: 130),
           const SizedBox(height: AppSpace.l),
-          card(Icons.call_outlined, 'Phone Support', FigmaDrafts.phone),
-          card(Icons.mail_outline, 'Email Address', FigmaDrafts.email),
           const SizedBox(height: AppSpace.s),
-          Text('Our Gurukuls', style: text.titleLarge),
+          Text('Our branches', style: text.titleLarge),
           const SizedBox(height: AppSpace.m),
           for (final (String name, String address) in FigmaDrafts.gurukuls)
             Container(

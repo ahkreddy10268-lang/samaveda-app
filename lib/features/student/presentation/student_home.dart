@@ -37,6 +37,10 @@ class StudentHome extends StatelessWidget {
       : StudentData.forAccount(session.label);
 
   @override
-  Widget build(BuildContext context) =>
-      StudentShell(data: data ?? dataFor(session), onSignOut: onSignOut);
+  Widget build(BuildContext context) => StudentShell(
+    data: data ?? dataFor(session),
+    onSignOut: onSignOut,
+    accountId: session.uid,
+    studentId: session.studentId,
+  );
 }

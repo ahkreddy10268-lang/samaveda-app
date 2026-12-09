@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/sound/sound_port.dart';
 import '../../../core/theme/guest_theme.dart';
 
 import '../../../core/theme/app_tokens.dart';
@@ -44,6 +45,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
   Future<void> _send() async {
     if (_sending) return;
     setState(() => _sending = true);
+    unawaited(Sound.cue(SoundCue.step3));
     SubmissionResult result;
     try {
       result = await widget.repository.submit(widget.request);
@@ -51,6 +53,7 @@ class _BookingReviewScreenState extends State<BookingReviewScreen> {
       result = const DemoRequestFailed();
     }
     if (result case DemoRequestSubmitted(:final String reference)) {
+      unawaited(Sound.cue(SoundCue.requestSent));
       // Convenience copy for My Journey; never delays the confirmation.
       unawaited(
         LastRequestStore.save(

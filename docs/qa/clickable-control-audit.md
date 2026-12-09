@@ -21,9 +21,9 @@ Run 2026-11-28 on `main` (working tree, uncommitted); rerun after the Teacher Ex
 | Parent (5 Figma tabs, one linked child, D80) | 69 | 0 |
 | Parent preview (Figma sample) | 118 | 0 |
 | Admin (5 tabs, preview repository; D81) | 67 | 0 |
-| Student — Fresh preview | 294 | 0 |
-| Student — Established preview | 425 | 0 |
-| Student — real account | 252 | 0 |
+| Student — Fresh preview | 259 | 0 |
+| Student — Established preview | 357 | 0 |
+| Student — real account | 244 | 0 |
 | **Total** | **1,465** | **0** |
 
 Static scan: no empty handlers (`() {}`) in `lib/`; the only `onPressed:

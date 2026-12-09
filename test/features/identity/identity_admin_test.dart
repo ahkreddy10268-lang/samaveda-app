@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/core/theme/app_theme.dart';
@@ -8,6 +9,7 @@ import 'package:hemanthreddy/features/admin/data/academy_repository.dart';
 import 'package:hemanthreddy/features/admin/presentation/admin_people.dart';
 import 'package:hemanthreddy/features/admin/presentation/admin_shell.dart';
 import 'package:hemanthreddy/features/admin/presentation/admin_staff.dart';
+import 'package:hemanthreddy/features/family/family_repository.dart' show Fee;
 import 'package:hemanthreddy/features/guardian/presentation/guardian_home.dart';
 import 'package:hemanthreddy/features/identity/data/identity_service.dart';
 import 'package:hemanthreddy/features/identity/domain/session.dart';
@@ -65,6 +67,11 @@ class FakeIdentity implements IdentityService {
 
 class FakeRepo implements AcademyRepository {
   List<StudentRecord> studentList = <StudentRecord>[];
+
+  /// Drives the M06 banner in tests.
+  final ValueNotifier<bool> saved = ValueNotifier<bool>(false);
+  @override
+  ValueListenable<bool> get showingSavedData => saved;
   final List<String> calls = <String>[];
   int reauthFailures = 0;
 
@@ -110,6 +117,40 @@ class FakeRepo implements AcademyRepository {
   Stream<List<StaffRecord>> staff() => Stream.value(const <StaffRecord>[]);
   @override
   Stream<List<AuditEntry>> audit() => Stream.value(const <AuditEntry>[]);
+  List<Fee> feeList = <Fee>[];
+  @override
+  Stream<List<Fee>> fees(ActiveSession s) => Stream.value(feeList);
+  @override
+  Future<void> createInvoice({
+    required String studentId,
+    required String period,
+    required int amountPaise,
+    required String dueDate,
+    String? label,
+  }) => _write('fee $studentId $period $amountPaise $dueDate $label', null);
+  @override
+  Future<void> recordDeskPayment(
+    String invoiceId, {
+    required String method,
+    String? paidBy,
+    String? upiRef,
+  }) => _write('pay $invoiceId $method $paidBy $upiRef', null);
+  @override
+  Future<void> undoPayment(String paymentId) =>
+      _write('undoPay $paymentId', null);
+  List<MakeupRequest> makeupList = <MakeupRequest>[];
+  @override
+  Stream<List<MakeupRequest>> makeupRequests(ActiveSession s) =>
+      Stream.value(makeupList);
+  @override
+  Future<void> decideMakeup(
+    String requestId, {
+    required bool confirm,
+    String? note,
+  }) => _write(
+    'makeup $requestId ${confirm ? 'confirm' : 'decline'} $note',
+    null,
+  );
   @override
   Future<String> createStudent({
     required String firstName,
@@ -205,7 +246,7 @@ void main() {
         'see Staff', (tester) async {
       await show(tester, admin);
       expect(find.byType(AdminShell), findsOneWidget);
-      expect(find.text('Staff'), findsNWidgets(2)); // tab + Home staff count
+      expect(find.text('Staff'), findsOneWidget); // Home staff count
       identity.controller.add(staff);
       await tester.pumpAndSettle();
       expect(find.byType(AdminShell), findsOneWidget);
@@ -217,7 +258,7 @@ void main() {
       repo.studentList = <StudentRecord>[
         const StudentRecord(
           id: 's1',
-          firstName: 'Asha',
+          firstName: 'Testchild One',
           lastName: 'Test',
           branchId: 'gachibowli',
           courseIds: <String>['vocal'],
@@ -241,45 +282,60 @@ void main() {
         ),
       );
       expect(find.byType(GuardianHome), findsOneWidget);
-      expect(find.text('Asha Test'), findsOneWidget);
+      expect(find.text('Testchild One Test'), findsOneWidget);
       expect(find.text('Other Child'), findsNothing);
-      await tester.tap(find.text('Profile').last);
+      await tester.tap(find.text('Account').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Settings'));
-      await tester.pumpAndSettle();
-      final Finder signOut = find.text('Sign Out');
-      await tester.scrollUntilVisible(signOut, 300);
+      expect(find.text('+91 98000 00101'), findsOneWidget);
+      final Finder signOut = find.text('Sign out');
+      await tester.scrollUntilVisible(
+        signOut,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(signOut);
       await tester.pumpAndSettle();
-      expect(find.text('Sign Out?'), findsOneWidget);
+      expect(find.text('Sign out?'), findsOneWidget);
       expect(identity.calls, isNot(contains('signOut')));
-      await tester.tap(find.text('Sign Out').last);
+      await tester.tap(find.text('Sign out').last);
       await tester.pumpAndSettle();
       expect(identity.calls, contains('signOut'));
     });
 
-    for (final (Session s, String title) in <(Session, String)>[
-      (
-        const UnapprovedSession('+919811111111'),
-        "This account isn't linked yet",
-      ),
-      (const DisabledSession(), 'Account disabled'),
-      (const ExpiredSession(), 'Session expired'),
-    ]) {
+    for (final (Session s, String title, String action)
+        in <(Session, String, String)>[
+          (
+            const UnapprovedSession('+919811111111'),
+            'This account isn’t linked yet',
+            'Sign out',
+          ),
+          (const DisabledSession(), 'Account disabled', 'OK'),
+          (const ExpiredSession(), 'Session expired', 'Sign in again'),
+        ]) {
       testWidgets('$title state offers a way out', (tester) async {
         await show(tester, s);
         expect(find.text(title), findsOneWidget);
-        await tester.tap(find.byType(FilledButton));
+        await tester.tap(find.text(action));
         expect(identity.calls, contains('signOut'));
       });
     }
+
+    testWidgets('not linked (email account) keeps the plain card', (
+      tester,
+    ) async {
+      await show(tester, const UnapprovedSession('name@academy.example'));
+      expect(
+        find.textContaining('name@academy.example is not registered'),
+        findsOneWidget,
+      );
+    });
 
     testWidgets('teachers get the Teacher Home, students the Student Home', (
       tester,
     ) async {
       await show(tester, const ActiveSession(uid: 't', role: AppRole.teacher));
       expect(find.byType(TeacherHome), findsOneWidget);
-      expect(find.text('Pranam, Guru'), findsOne);
+      expect(find.text('Namaskaram'), findsOne);
       await show(tester, const ActiveSession(uid: 's', role: AppRole.student));
       expect(find.byType(StudentHome), findsOneWidget);
       expect(find.text('Quick Services'), findsWidgets);
@@ -468,7 +524,7 @@ void main() {
 
       await tester.enterText(
         find.widgetWithText(TextFormField, 'First name'),
-        'Asha',
+        'Testchild One',
       );
       await tester.enterText(
         find.widgetWithText(TextFormField, 'Last name'),
@@ -477,7 +533,9 @@ void main() {
       await tester.tap(find.widgetWithText(FilterChip, 'Violin'));
       await tester.tap(find.text('Create student'));
       await tester.pumpAndSettle();
-      expect(repo.calls, <String>['student Asha Test gachibowli violin']);
+      expect(repo.calls, <String>[
+        'student Testchild One Test gachibowli violin',
+      ]);
     });
 
     for (final bool localTest in <bool>[false, true]) {
@@ -516,7 +574,10 @@ void main() {
             find.byType(TextFormField).at(0),
             'kavya@samaveda.test',
           );
-          await tester.enterText(find.byType(TextFormField).at(1), 'Kavya T');
+          await tester.enterText(
+            find.byType(TextFormField).at(1),
+            'Testparent Eight',
+          );
           await tester.tap(find.text('Kondapur'));
           await tester.tap(find.text('Save invitation'));
           await tester.pumpAndSettle();

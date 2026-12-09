@@ -1,4 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../design_system/design_system.dart';
+
 import 'package:url_launcher/url_launcher.dart';
 
 /// Links that leave the app (maps, phone). Tests replace [opener].
@@ -29,9 +32,7 @@ abstract final class ExternalLinks {
     Uri uri, {
     required String failure,
   }) async {
-    final ScaffoldMessengerState? messenger = ScaffoldMessenger.maybeOf(
-      context,
-    );
+    final void Function(String) toast = svToaster(context);
     bool ok;
     try {
       ok = await opener(uri);
@@ -39,7 +40,7 @@ abstract final class ExternalLinks {
       ok = false;
     }
     if (!ok) {
-      messenger?.showSnackBar(SnackBar(content: Text(failure)));
+      toast(failure);
     }
   }
 }

@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../../../core/content/audience.dart';
 import '../../../core/content/media_ref.dart';
 import '../domain/community_post.dart';
@@ -30,43 +32,46 @@ class BundledCommunityRepository implements PublicCommunityRepository {
 /// quote are not academy records, and publishing any real equivalent needs
 /// the person's (or a guardian's) consent.
 abstract final class CommunityCatalog {
-  static const List<CommunityPost> posts = <CommunityPost>[
-    CommunityPost(
-      id: 'figma-recital-ananya',
-      kind: CommunityPostKind.recital,
-      title: "Ananya's Violin Solo",
-      body: 'Raaga Kalyani • Talam Adi',
-      // Figma reference photo: review builds only (unverified post).
-      image: MediaRef(
-        assetPath: 'assets/reference/figma/recital_violin.jpg',
-        semanticLabel: '',
-      ),
-    ),
-    CommunityPost(
-      id: 'figma-recital-srinivas',
-      kind: CommunityPostKind.recital,
-      title: "Srinivas' Vocal Debut",
-      body: 'Raaga Bhairavi • Varnam',
-      // Figma reference photo: review builds only (unverified post).
-      image: MediaRef(
-        assetPath: 'assets/reference/figma/recital_vocal.jpg',
-        semanticLabel: '',
-      ),
-    ),
-    CommunityPost(
-      id: 'figma-testimonial-harika',
-      kind: CommunityPostKind.testimonial,
-      title: 'Harika Krishnan',
-      body:
-          "Under Guru Ravikiran's instruction, my understanding of classical "
-          'raaga structures transformed completely. Truly a sacred '
-          'experience.',
-      attribution: 'Vocal Student • 2 Years',
-      // Figma reference photo: review builds only (unverified post).
-      image: MediaRef(
-        assetPath: 'assets/reference/figma/avatar_harika.jpg',
-        semanticLabel: '',
-      ),
-    ),
-  ];
+  // Samples are compiled out of release builds, not only hidden.
+  static const List<CommunityPost> posts = kReleaseMode
+      ? <CommunityPost>[]
+      : <CommunityPost>[
+          CommunityPost(
+            id: 'figma-recital-violin',
+            kind: CommunityPostKind.recital,
+            title: "Testchild Five's Violin Solo",
+            body: 'Raaga Kalyani • Talam Adi',
+            // Figma reference photo: review builds only (unverified post).
+            image: MediaRef(
+              assetPath: 'assets/reference/figma/recital_violin.jpg',
+              semanticLabel: '',
+            ),
+          ),
+          CommunityPost(
+            id: 'figma-recital-vocal',
+            kind: CommunityPostKind.recital,
+            title: "Testparent Nine's Vocal Debut",
+            body: 'Raaga Bhairavi • Varnam',
+            // Figma reference photo: review builds only (unverified post).
+            image: MediaRef(
+              assetPath: 'assets/reference/figma/recital_vocal.jpg',
+              semanticLabel: '',
+            ),
+          ),
+          CommunityPost(
+            id: 'figma-testimonial-vocal',
+            kind: CommunityPostKind.testimonial,
+            title: 'Testchild Twenty',
+            body:
+                "Under my Vocal teacher's instruction, my understanding of classical "
+                'raaga structures transformed completely. Truly a sacred '
+                'experience.',
+            attribution: 'Vocal Student • 2 Years',
+            // Figma reference photo: review builds only (unverified post).
+            image: MediaRef(
+              assetPath: 'assets/reference/figma/avatar_harika.jpg',
+              semanticLabel: '',
+            ),
+          ),
+        ];
 }

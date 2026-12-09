@@ -3,17 +3,24 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../design_system/design_system.dart';
+
 import '../../../core/widgets/brand_page.dart';
+import '../../../core/widgets/offline_banner.dart';
 import '../../admin/data/academy_repository.dart';
 import '../../admin/presentation/admin_shell.dart';
+import '../../entry/account_state_screen.dart';
 import '../../student/presentation/student_home.dart';
 import '../../teacher/presentation/teacher_home.dart';
 import '../../guardian/presentation/guardian_home.dart';
 import '../data/identity_service.dart';
 import '../domain/session.dart';
 import 'sign_in_screens.dart';
+import '../../family/family_repository.dart';
+import '../../teacher/data/class_repository.dart';
+import '../../events/events_data.dart';
+import '../../messages/messages.dart';
+import '../../../core/sound/sound_port.dart';
 
 /// Gives guest screens access to sign-in when a backend is configured.
 class IdentityScope extends InheritedWidget {
@@ -37,8 +44,16 @@ class SessionGate extends StatefulWidget {
     required this.service,
     required this.guest,
     this.repository,
+    this.classes,
+    this.family,
+    this.messages,
     this.welcome,
+    this.signOutOnOpen = false,
   });
+
+  /// D99: every app open goes Splash → intro → Login, even for an account
+  /// that was signed in last time, so the saved session is ended first.
+  final bool signOutOnOpen;
 
   final IdentityService service;
   final Widget guest;
@@ -50,15 +65,62 @@ class SessionGate extends StatefulWidget {
   /// Defaults to the Firestore repository.
   final AcademyRepository? repository;
 
+  /// Parent and student reads about a child (D90); same default rule.
+  final FamilyRepository? family;
+
+  /// Questions, messages and announcements (D90 step 6); same default rule.
+  final MessagesRepository? messages;
+
+  /// Teacher class records; defaults to Firestore when [repository] is the
+  /// default too (preview and test builds pass their own or none).
+  final ClassRepository? classes;
+
   @override
   State<SessionGate> createState() => _SessionGateState();
 }
 
 class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
   late final AcademyRepository _repo = widget.repository ?? AcademyRepository();
+  late final ClassRepository? _classes =
+      widget.classes ??
+      (widget.repository == null ? FirestoreClassRepository() : null);
+  late final FamilyRepository? _family =
+      widget.family ??
+      (widget.repository == null ? FirestoreFamilyRepository() : null);
+
+  late final MessagesRepository? _messages =
+      widget.messages ??
+      (widget.repository == null ? FirestoreMessagesRepository() : null);
+
+  /// Gives a parent, student or teacher home the child reads, when there are any.
+  /// M06 for teachers: the strip shows while their classes come from cache.
+  Widget _teacherFrame(Widget home) => switch (_classes) {
+    final FirestoreClassRepository c => OfflineFrame(
+      saved: c.showingSavedData,
+      child: home,
+    ),
+    _ => home,
+  };
+
+  Widget _withFamily(Widget home) {
+    final FamilyRepository? f = _family;
+    return _withMessages(
+      f == null ? home : FamilyHost(repository: f, child: home),
+    );
+  }
+
+  Widget _withMessages(Widget home) {
+    final MessagesRepository? m = _messages;
+    return m == null ? home : MessagesHost(repository: m, child: home);
+  }
+
   late final StreamSubscription<Session> _sub;
   Session _session = const SessionLoading();
   late bool _showWelcome = widget.welcome != null;
+
+  /// True until the open-time sign-out finishes; restored sessions are
+  /// ignored meanwhile so no Home flashes before Login.
+  late bool _opening = widget.signOutOnOpen;
 
   /// The account whose pages may be open; cleared when access ends.
   String? _activeUid;
@@ -67,7 +129,16 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (widget.repository == null) {
+      EventsScope.active ??= FirestoreEventsRepository();
+    }
     _sub = widget.service.sessions().listen(_show);
+    if (_opening) {
+      widget.service.signOut().whenComplete(() {
+        _opening = false;
+        _show(const SignedOut());
+      });
+    }
   }
 
   @override
@@ -86,6 +157,7 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
 
   void _show(Session s) {
     if (!mounted) return;
+    if (_opening && s is! SessionLoading) return;
     if (s is SessionLoading) return setState(() => _session = s);
     final String? uid = s is ActiveSession ? s.uid : null;
     // Signed out, disabled, expired or another account: close every page
@@ -93,6 +165,8 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
     if (_activeUid != null && uid != _activeUid) {
       Navigator.of(context).popUntil((Route<dynamic> r) => r.isFirst);
     }
+    // The role home appears for this account: one soft Sa (if sound is on).
+    if (uid != null && uid != _activeUid) Sound.cue(SoundCue.signedIn);
     _activeUid = uid;
     setState(() {
       _session = s;
@@ -109,6 +183,7 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
 
   void _signInAgain() {
     _leave();
+    if (widget.welcome != null) return setState(() => _showWelcome = true);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => SignInScreen(service: widget.service),
@@ -132,24 +207,48 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
               ),
               _ => widget.guest,
             },
-            ActiveSession(role: AppRole.admin || AppRole.staff) => AdminShell(
-              session: session,
-              repository: _repo,
-              service: widget.service,
+            // M06: the screens that read academy records show the offline
+            // strip while those records come from the phone's saved copy.
+            ActiveSession(role: AppRole.admin || AppRole.staff) => OfflineFrame(
+              saved: _repo.showingSavedData,
+              child: _withMessages(
+                AdminShell(
+                  session: session,
+                  repository: _repo,
+                  service: widget.service,
+                ),
+              ),
             ),
-            ActiveSession(role: AppRole.guardian) => GuardianHome(
-              session: session,
-              repository: _repo,
-              onSignOut: signOut,
+            ActiveSession(role: AppRole.guardian) => OfflineFrame(
+              saved: _repo.showingSavedData,
+              child: _withFamily(
+                GuardianHome(
+                  session: session,
+                  repository: _repo,
+                  onSignOut: signOut,
+                ),
+              ),
             ),
-            ActiveSession(role: AppRole.teacher) => TeacherHome(
-              session: session,
-              onSignOut: signOut,
+            ActiveSession(role: AppRole.teacher) => _teacherFrame(
+              _withFamily(
+                TeacherHome(
+                  session: session,
+                  onSignOut: signOut,
+                  classes: _classes,
+                ),
+              ),
             ),
-            ActiveSession(role: AppRole.student) => StudentHome(
-              session: session,
-              onSignOut: signOut,
+            ActiveSession(role: AppRole.student) => _withFamily(
+              StudentHome(session: session, onSignOut: signOut),
             ),
+            // G05 names a mobile number; email accounts keep the plain card.
+            UnapprovedSession(:final String identifier)
+                when identifier.startsWith('+91') =>
+              AccountStateScreen(
+                state: AccountState.notLinked,
+                mobileNumber: identifier.substring(3),
+                onPrimary: signOut,
+              ),
             UnapprovedSession(:final String identifier) => AccountStatusScreen(
               icon: Icons.person_search_outlined,
               title: "This account isn't linked yet",
@@ -158,20 +257,13 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
                   'the academy to add it, then sign in again.',
               onSignOut: signOut,
             ),
-            DisabledSession() => AccountStatusScreen(
-              icon: Icons.block_outlined,
-              title: 'Account disabled',
-              message:
-                  'This account has been disabled. Please contact the academy.',
-              onSignOut: _leave,
-              signOutLabel: 'OK',
+            DisabledSession() => AccountStateScreen(
+              state: AccountState.disabled,
+              onPrimary: _leave,
             ),
-            ExpiredSession() => AccountStatusScreen(
-              icon: Icons.lock_clock_outlined,
-              title: 'Session expired',
-              message: 'For your security, please sign in again.',
-              onSignOut: _signInAgain,
-              signOutLabel: 'Sign in again',
+            ExpiredSession() => AccountStateScreen(
+              state: AccountState.sessionExpired,
+              onPrimary: _signInAgain,
             ),
           };
         },
@@ -215,15 +307,15 @@ class AccountStatusScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
-    value: AppTheme.systemBars,
+    value: SvTheme.systemBars(Brightness.light),
     child: Scaffold(
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpace.xxl),
+            padding: const EdgeInsets.all(SvSpace.s24),
             child: ConstrainedBox(
               constraints: const BoxConstraints(
-                maxWidth: AppSize.contentMaxWidth,
+                maxWidth: SvLayout.contentMaxWidth,
               ),
               // One full-width card that owns its action (D33).
               child: BrandEmptyState(

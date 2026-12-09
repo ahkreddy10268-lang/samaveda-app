@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/sound/sound_port.dart';
 import '../../../core/theme/guest_theme.dart';
 
 import '../../../core/theme/app_tokens.dart';
@@ -71,6 +74,7 @@ class _BookingDetailsScreenState extends State<BookingDetailsScreen> {
   void _continue() {
     setState(() => _triedSubmit = true);
     if (!_form.currentState!.validate()) return;
+    unawaited(Sound.cue(SoundCue.step2));
     final bool child = _for == BookingFor.myChild;
     final DemoRequest request = DemoRequest(
       courseId: widget.course.id,

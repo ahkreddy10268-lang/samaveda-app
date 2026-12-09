@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/sound/sound_port.dart';
 import '../../../core/theme/guest_theme.dart';
 
 import '../../../core/theme/app_tokens.dart';
@@ -62,19 +65,22 @@ class _DemoRequestScreenState extends State<DemoRequestScreen> {
   bool get _ready =>
       _course != null && _branch != null && _date != null && _time != null;
 
-  void _continue() => Navigator.of(context).push(
-    guestRoute<void>(
-      builder: (_) => BookingDetailsScreen(
-        course: _course!,
-        branch: _branch!,
-        preferredDate: _date,
-        preferredTime: _time,
-        repository: widget.repository,
-        draft: _draft,
-        onDraft: (DemoRequest d) => _draft = d,
+  void _continue() {
+    unawaited(Sound.cue(SoundCue.step1));
+    Navigator.of(context).push(
+      guestRoute<void>(
+        builder: (_) => BookingDetailsScreen(
+          course: _course!,
+          branch: _branch!,
+          preferredDate: _date,
+          preferredTime: _time,
+          repository: widget.repository,
+          draft: _draft,
+          onDraft: (DemoRequest d) => _draft = d,
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
