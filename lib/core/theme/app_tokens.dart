@@ -29,14 +29,6 @@ abstract final class AppRadius {
   static const double xl = 24;
 }
 
-/// Motion — spec "Motion & Transitions".
-abstract final class AppMotion {
-  static const Duration fast = Duration(milliseconds: 150);
-  static const Duration normal = Duration(milliseconds: 250);
-  static const Duration slow = Duration(milliseconds: 400);
-  static const Curve standard = Cubic(0.4, 0, 0.2, 1);
-}
-
 /// Fixed component dimensions taken from Figma.
 abstract final class AppSize {
   static const double navBarHeight = 64; // spec nav.height

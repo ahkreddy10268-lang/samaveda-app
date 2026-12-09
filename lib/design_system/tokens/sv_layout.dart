@@ -26,9 +26,10 @@ abstract final class SvRadius {
   static const double full = 999;
 }
 
-/// Minimum interactive size (WCAG 2.5.8 floor is 24; the app uses 44).
+/// Minimum interactive size. Figma draws 44 (iOS); Android's tap-target
+/// guideline is 48, and accessibility wins over Figma (batch 6).
 abstract final class SvTarget {
-  static const double min = 44;
+  static const double min = 48;
 }
 
 /// Layout limits that are not Figma variables.

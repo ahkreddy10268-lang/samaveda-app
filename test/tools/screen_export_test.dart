@@ -87,71 +87,73 @@ Future<void> _shoot(
 void main() {
   setUpAll(_fonts);
 
-  testWidgets('guest', (WidgetTester t) async {
-    await _shoot(t, 'guest', const GuestTabs(), <String>[
-      'Home',
-      'Courses',
-      'Events',
-      'Community',
-      'Journey',
-    ], theme: AppTheme.guest());
-  }, skip: !_on);
-
-  testWidgets('student', (WidgetTester t) async {
-    await _shoot(
-      t,
-      'student',
-      StudentHome(
-        session: const ActiveSession(uid: 's', role: AppRole.student),
-        data: StudentData.forAccount('Student'),
-        onSignOut: () {},
-      ),
-      <String>['Home', 'Learning', 'Practice', 'Growth', 'Me'],
-    );
-  }, skip: !_on);
-
-  testWidgets('parent', (WidgetTester t) async {
-    await _shoot(
-      t,
-      'parent',
-      GuardianHome(
-        session: parent,
-        repository: FakeRepo(),
-        data: ParentData.preview,
-        onSignOut: () {},
-      ),
-      parentTabs,
-    );
-  }, skip: !_on);
-
-  testWidgets('teacher', (WidgetTester t) async {
-    await _shoot(
-      t,
-      'teacher',
-      TeacherHome(
-        session: const ActiveSession(uid: 't', role: AppRole.teacher),
-        // The canonical frames show a real teacher before classes exist.
-        data: TeacherData.forAccount('Vocal teacher 1'),
-        classes: _NoClasses(),
-        onSignOut: () {},
-      ),
-      <String>['Today', 'Calendar', 'Students', 'Families', 'More'],
-    );
-  }, skip: !_on);
-
-  testWidgets('admin', (WidgetTester t) async {
-    await _shoot(
-      t,
-      'admin',
-      AdminShell(
-        session: const ActiveSession(uid: 'a', role: AppRole.admin),
-        repository: const PreviewAcademyRepository(),
-        service: PreviewIdentityService(),
-      ),
-      <String>['Home', 'Admissions', 'People', 'Fees', 'More'],
-    );
-  }, skip: !_on);
+  for (final RoleScreens r in roleScreens()) {
+    testWidgets(r.role, (WidgetTester t) async {
+      await _shoot(t, r.role, r.home(), r.tabs, theme: r.theme);
+    }, skip: !_on);
+  }
 }
+
+/// Every role's shell as the canonical frames show it, shared with the
+/// accessibility guideline test (batch 6).
+typedef RoleScreens = ({
+  String role,
+  Widget Function() home,
+  List<String> tabs,
+  ThemeData? theme,
+});
+
+List<RoleScreens> roleScreens() => <RoleScreens>[
+  (
+    role: 'guest',
+    home: () => const GuestTabs(),
+    tabs: <String>['Home', 'Courses', 'Events', 'Community', 'Journey'],
+    theme: AppTheme.guest(),
+  ),
+  (
+    role: 'student',
+    home: () => StudentHome(
+      session: const ActiveSession(uid: 's', role: AppRole.student),
+      data: StudentData.forAccount('Student'),
+      onSignOut: () {},
+    ),
+    tabs: <String>['Home', 'Learning', 'Practice', 'Growth', 'Me'],
+    theme: null,
+  ),
+  (
+    role: 'parent',
+    home: () => GuardianHome(
+      session: parent,
+      repository: FakeRepo(),
+      data: ParentData.preview,
+      onSignOut: () {},
+    ),
+    tabs: parentTabs,
+    theme: null,
+  ),
+  (
+    role: 'teacher',
+    home: () => TeacherHome(
+      session: const ActiveSession(uid: 't', role: AppRole.teacher),
+      // The canonical frames show a real teacher before classes exist.
+      data: TeacherData.forAccount('Vocal teacher 1'),
+      classes: _NoClasses(),
+      onSignOut: () {},
+    ),
+    tabs: <String>['Today', 'Calendar', 'Students', 'Families', 'More'],
+    theme: null,
+  ),
+  (
+    role: 'admin',
+    home: () => AdminShell(
+      session: const ActiveSession(uid: 'a', role: AppRole.admin),
+      repository: const PreviewAcademyRepository(),
+      service: PreviewIdentityService(),
+    ),
+    tabs: <String>['Home', 'Admissions', 'People', 'Fees', 'More'],
+    theme: null,
+  ),
+];
 
 /// A real teacher before the academy assigns classes.
 class _NoClasses implements ClassRepository {

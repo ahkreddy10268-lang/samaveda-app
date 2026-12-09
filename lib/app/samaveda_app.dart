@@ -6,7 +6,6 @@ import '../features/guest/screens/guest_info_screens.dart';
 import '../core/preview/preview_mode.dart';
 import '../design_system/design_system.dart';
 import '../core/backend/backend.dart';
-import '../core/theme/app_tokens.dart';
 import '../features/booking/presentation/open_demo_booking.dart';
 import '../features/admin/data/preview_academy_repository.dart';
 import '../features/identity/data/identity_service.dart';
@@ -137,14 +136,14 @@ void replayOnboarding(BuildContext context) {
 
 /// Cross-fade between top-level stages; instant under reduced motion.
 Route<void> fadeRoute(Widget page) => PageRouteBuilder<void>(
-  transitionDuration: AppMotion.slow,
+  transitionDuration: SvMotion.standard.slow,
   pageBuilder: (BuildContext context, _, _) => page,
   transitionsBuilder:
       (BuildContext context, Animation<double> a, _, Widget child) =>
           MediaQuery.disableAnimationsOf(context)
           ? child
           : FadeTransition(
-              opacity: CurvedAnimation(parent: a, curve: AppMotion.standard),
+              opacity: CurvedAnimation(parent: a, curve: SvMotion.emphasized),
               child: child,
             ),
 );

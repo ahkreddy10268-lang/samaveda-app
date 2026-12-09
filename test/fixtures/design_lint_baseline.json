@@ -13,7 +13,6 @@
   "color-literal": 23
  },
  "lib/core/theme/app_tokens.dart": {
-  "duration-number": 3,
   "color-literal": 1,
   "box-shadow": 1
  },
