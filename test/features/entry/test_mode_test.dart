@@ -44,9 +44,7 @@ void main() {
 
   test('outside test mode the error code is not shown', () {
     expect(
-      failureText(
-        const AuthFailure(AuthFailureKind.wrongCode, 'invalid-code'),
-      ),
+      failureText(const AuthFailure(AuthFailureKind.wrongCode, 'invalid-code')),
       failureMessage(AuthFailureKind.wrongCode),
     );
   });
@@ -74,5 +72,16 @@ void main() {
     await tapText(t, 'Admin');
     expect(h.auth.calls, isEmpty);
     expect(find.text('Student'), findsOneWidget);
+  });
+
+  testWidgets('email sign-in reached from Student has a neutral title', (
+    WidgetTester t,
+  ) async {
+    final Harness h = Harness();
+    await t.pumpWidget(h.app(home: const StaffSignInScreen(neutral: true)));
+    await t.pumpAndSettle();
+    expect(find.text('Sign in with email'), findsOneWidget);
+    expect(find.text('Staff sign-in'), findsNothing);
+    expect(find.text('Email'), findsOneWidget);
   });
 }

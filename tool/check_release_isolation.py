@@ -22,9 +22,10 @@ PROHIBITED = [
     'fresh.student@samaveda.test', 'existing.student@samaveda.test', 'Fresh@123', 'Existing@123',
     # Admin preview repository (D81)
     'Preview Owner', 'owner@preview.test', 'teacher@preview.test', 'SMV-PREVW1', 'Preview Testparent',
-    # Test and preview names (no real-sounding names, 2026-12-08)
-    'Testchild', 'Testparent', 'Your Vocal teacher', 'Your Violin teacher', 'Your Keyboard teacher',
-    '(VT-01)', '(VT-02)', '(VT-03)', '(MT-01)', '(VN-01)', '(VN-02)',
+    # Made-up test and preview names (2026-12-08). Teacher labels such as
+    # "Vocal teacher 1 (VT-01)" and "Your Vocal teacher" are the approved
+    # format (owner, 2026-12-09) and are not banned.
+    'Testchild', 'Testparent',
     # Test mode (TEST_MODE=true, debug only)
     'Test-Only-2026!', 'owner@samaveda.test', 'gachibowli.staff@samaveda.test',
     'teacher@samaveda.test', 'testchild2.student@samaveda.test', 'verificationCodes',

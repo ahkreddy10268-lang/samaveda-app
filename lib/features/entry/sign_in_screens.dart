@@ -321,7 +321,11 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
 
 /// G04 Staff sign-in — teachers, admins and the owner.
 class StaffSignInScreen extends StatefulWidget {
-  const StaffSignInScreen({super.key});
+  const StaffSignInScreen({super.key, this.neutral = false});
+
+  /// Test mode, reached from the Student role: "Sign in with email" instead
+  /// of the staff wording (D92).
+  final bool neutral;
 
   @override
   State<StaffSignInScreen> createState() => _StaffSignInScreenState();
@@ -345,7 +349,11 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
   Future<void> _signIn() async {
     final bool emailOk = isValidEmail(_email.text);
     setState(() {
-      _emailError = emailOk ? null : 'Enter your work email.';
+      _emailError = emailOk
+          ? null
+          : widget.neutral
+          ? 'Enter your email.'
+          : 'Enter your work email.';
       _formError = emailOk && _password.text.isEmpty
           ? 'Enter your password.'
           : null;
@@ -363,7 +371,9 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
   Future<void> _reset() async {
     if (!isValidEmail(_email.text)) {
       setState(
-        () => _emailError = 'Enter your work email, then tap Reset password.',
+        () => _emailError = widget.neutral
+            ? 'Enter your email, then tap Reset password.'
+            : 'Enter your work email, then tap Reset password.',
       );
       return;
     }
@@ -392,12 +402,14 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
   Widget build(BuildContext context) {
     return AutofillGroup(
       child: EntryScaffold(
-        title: 'Staff sign-in',
-        subtitle: 'Use the email the academy invited.',
+        title: widget.neutral ? 'Sign in with email' : 'Staff sign-in',
+        subtitle: widget.neutral
+            ? 'Use the email the academy gave you.'
+            : 'Use the email the academy invited.',
         bottom: SvPill(label: 'Sign in', busy: _busy, onPressed: _signIn),
         children: <Widget>[
           SvField(
-            label: 'Work email',
+            label: widget.neutral ? 'Email' : 'Work email',
             controller: _email,
             keyboardType: TextInputType.emailAddress,
             autofillHints: const <String>[

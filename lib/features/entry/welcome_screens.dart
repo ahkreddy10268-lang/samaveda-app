@@ -210,7 +210,7 @@ class ChooseRoleScreen extends StatelessWidget {
           onTap: () => _push<void>(
             context,
             TestMode.enabled && signIn
-                ? const StaffSignInScreen()
+                ? const StaffSignInScreen(neutral: true)
                 : const StudentAccessScreen(),
           ),
         ),
