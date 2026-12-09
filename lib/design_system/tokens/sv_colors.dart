@@ -35,31 +35,33 @@ class SvColors extends ThemeExtension<SvColors> {
     required this.onBrand,
     required this.scrim,
     required this.accentOnBrand,
+    required this.heroFill,
   });
 
   static const SvColors light = SvColors(
-    primary: Color(0xFF5C1A1B),
-    accent: Color(0xFFB8860B),
-    background: Color(0xFFFFFDF7),
-    surface: Color(0xFFF5F0E8),
-    textPrimary: Color(0xFF2D2D2D),
-    textSecondary: Color(0xFF8A8480),
+    primary: Color(0xFF4C0315),
+    accent: Color(0xFF775A00),
+    background: Color(0xFFFFF8F6),
+    surface: Color(0xFFF8EBE6),
+    textPrimary: Color(0xFF201A18),
+    textSecondary: Color(0xFF857371),
     white: Color(0xFFFFFFFF),
     success: Color(0xFF27AE60),
     error: Color(0xFFEB5757),
     info: Color(0xFF2C5B7C),
-    textSecondaryAa: Color(0xFF6B6360),
+    textSecondaryAa: Color(0xFF554243),
     gold700: Color(0xFF8B6508),
-    successAa: Color(0xFF2E7D32),
+    successAa: Color(0xFF2A7530), // D99: ≥ 4.5:1 on the FFF8F6 canvas
     errorAa: Color(0xFFC62828),
-    iconInactive: Color(0xFF8A8480),
-    divider: Color(0xFFEDE6DA),
-    gold300: Color(0xFFF5C752),
-    neutral300: Color(0xFFB9B2AE),
-    brandFill: Color(0xFF5C1A1B),
+    iconInactive: Color(0xFF857371),
+    divider: Color(0xFFECE0DB),
+    gold300: Color(0xFFFECE57),
+    neutral300: Color(0xFFD8C2BF),
+    brandFill: Color(0xFF4C0315),
     onBrand: Color(0xFFFFFFFF),
     scrim: Color(0xFF1C0D0D),
-    accentOnBrand: Color(0xFFF5C752),
+    accentOnBrand: Color(0xFFFECE57),
+    heroFill: Color(0xFF6A1B29),
   );
 
   static const SvColors dark = SvColors(
@@ -85,6 +87,7 @@ class SvColors extends ThemeExtension<SvColors> {
     onBrand: Color(0xFFF7E9E6),
     scrim: Color(0xFF000000),
     accentOnBrand: Color(0xFFD9A93A),
+    heroFill: Color(0xFF6E2B29),
   );
 
   /// Scrim layer opacity behind sheets and dialogs.
@@ -117,6 +120,10 @@ class SvColors extends ThemeExtension<SvColors> {
   /// 12 px text. Light reuses the gold-300 value; Dark keeps accent.
   final Color accentOnBrand;
 
+  /// D99: the role-home hero card (Five Role Home `#6A1B29`), a step lighter
+  /// than [brandFill] so the maroon pills inside it still read.
+  final Color heroFill;
+
   static SvColors of(BuildContext context) =>
       Theme.of(context).extension<SvColors>() ?? light;
 
@@ -143,6 +150,7 @@ class SvColors extends ThemeExtension<SvColors> {
     onBrand,
     scrim,
     accentOnBrand,
+    heroFill,
   ];
 
   static SvColors _fromList(List<Color> c) => SvColors(
@@ -168,6 +176,7 @@ class SvColors extends ThemeExtension<SvColors> {
     onBrand: c[19],
     scrim: c[20],
     accentOnBrand: c[21],
+    heroFill: c[22],
   );
 
   @override

@@ -89,7 +89,12 @@ void main() {
             c.brandFill,
             4.5,
           ),
-          ('accent initial on brand-fill (large)', c.accent, c.brandFill, 3),
+          (
+            'accent initial on brand-fill (large)',
+            c.accentOnBrand,
+            c.brandFill,
+            3,
+          ),
           (
             'inactive icon on background (graphic)',
             c.iconInactive,

@@ -32,13 +32,13 @@ class SvHeroCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(SvSpace.s20),
       decoration: BoxDecoration(
-        color: c.brandFill,
+        color: c.heroFill,
         borderRadius: BorderRadius.circular(SvRadius.x2l),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Container(width: 24, height: 2, color: c.accent),
+          Container(width: 24, height: 2, color: c.accentOnBrand),
           const SizedBox(height: SvSpace.s8),
           Text(eyebrow, style: SvType.label.copyWith(color: c.accentOnBrand)),
           const SizedBox(height: SvSpace.s8),

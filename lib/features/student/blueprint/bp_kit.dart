@@ -11,16 +11,16 @@ import '../../../design_system/design_system.dart';
 /// ivory canvas, sand and white-with-hairline cards, maroon, gold,
 /// Cormorant Bold headings, Manrope body, Lucide icons (D64).
 abstract final class Bp {
-  static const Color canvas = AppPalette.ivory50; // #FFFDF7
-  static const Color sand = AppPalette.sand100; // #F5F0E8
-  static const Color border = Color(0xFFEBE6DF);
-  static const Color maroon = AppPalette.maroon500; // #5C1A1B
-  static const Color gold = AppPalette.gold500; // #B8860B
-  static const Color goldInk = AppPalette.gold700; // #8B6508
-  static const Color ink = AppPalette.neutral900; // #2D2D2D
-  static const Color muted = AppPalette.neutral600; // #6B6360
-  static const Color chevron = AppPalette.neutral500; // #8A8480
-  static const Color navFill = Color(0xFFFFFCF7);
+  static const Color canvas = Color(0xFFFFF8F6); // D99
+  static const Color sand = Color(0xFFF8EBE6); // D99
+  static const Color border = Color(0xFFECE0DB);
+  static const Color maroon = Color(0xFF4C0315); // D99
+  static const Color gold = Color(0xFF775A00); // D99
+  static const Color goldInk = Color(0xFF735700); // D99
+  static const Color ink = Color(0xFF201A18); // D99
+  static const Color muted = Color(0xFF554243); // D99
+  static const Color chevron = Color(0xFF857371); // D99
+  static const Color navFill = Color(0xFFFFF8F6);
   static const Color success = Color(0xFF27AE60);
   static const Color successFill = Color(0xFFE8F5E9);
   static const Color danger = Color(0xFFB71C1C);
@@ -28,8 +28,8 @@ abstract final class Bp {
   static const Color holiday = Color(0xFFEB5757);
   static const Color late = Color(0xFFE27D18);
   static const Color lateFill = Color(0xFFFDF2E9);
-  static const Color tipFill = Color(0xFFFAF5EF);
-  static const Color tipBorder = Color(0xFFE6DFD5);
+  static const Color tipFill = Color(0xFFFDF1EC);
+  static const Color tipBorder = Color(0xFFECE0DB);
   static const Color white = AppPalette.white;
 
   static TextStyle serif(double size, {Color color = maroon}) => TextStyle(

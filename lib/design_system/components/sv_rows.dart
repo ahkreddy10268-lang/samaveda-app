@@ -107,7 +107,10 @@ class SvInitialsDisc extends StatelessWidget {
           letter.characters.isEmpty
               ? ''
               : letter.characters.first.toUpperCase(),
-          style: SvType.sectionTitle.copyWith(color: c.accent, height: 1),
+          style: SvType.sectionTitle.copyWith(
+            color: c.accentOnBrand,
+            height: 1,
+          ),
         ),
       ),
     );
@@ -158,8 +161,8 @@ class SvNavRow extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: iconData == null
-                  ? SvIconView(icon, size: 20, color: c.accent)
-                  : Icon(iconData, size: 20, color: c.accent),
+                  ? SvIconView(icon, size: 20, color: c.accentOnBrand)
+                  : Icon(iconData, size: 20, color: c.accentOnBrand),
             ),
             const SizedBox(width: 14),
             Expanded(

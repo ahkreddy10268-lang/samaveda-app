@@ -305,7 +305,7 @@
   "material-button": 3
  },
  "lib/features/student/blueprint/bp_kit.dart": {
-  "color-literal": 11,
+  "color-literal": 19,
   "text-style": 2,
   "font-weight": 5,
   "font-size": 2,

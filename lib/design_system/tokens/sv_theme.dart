@@ -16,7 +16,10 @@ abstract final class SvTheme {
       primary: c.primary,
       onPrimary: c.onBrand,
       secondary: c.accent,
-      onSecondary: c.textPrimary,
+      onSecondary: c.onBrand,
+      // D99: selected chips use the Figma gold pill with dark text.
+      secondaryContainer: c.gold300,
+      onSecondaryContainer: c.textPrimary,
       error: c.errorAa,
       onError: c.onBrand,
       surface: c.background,
