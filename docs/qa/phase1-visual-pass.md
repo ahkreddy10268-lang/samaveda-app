@@ -123,3 +123,21 @@ The canonical frames are A01 12706:2861, A02 12706:2961 and A04 12706:3102. **D8
 - **Guideline tests.** `test/a11y/role_guidelines_test.dart` opens every tab root of Guest, Student, Parent, Teacher and Admin at text scale 1.0, 1.3 and 2.0 (15 tests). Each checks the Android tap-target (48), labelled tap-target and text-contrast guidelines, and that no layout exception (overflow) is thrown. It renders the same screens as the exporter (`roleScreens()` in `test/tools/screen_export_test.dart`).
 - **Tap target 44 → 48.** The one failure was Student Practice "Change Sa" (SvTextAction, 44 high). `SvTarget.min` is now 48: Figma draws 44 (iOS), and accessibility wins over Figma. Goldens regenerated for this reason only: gallery light/dark and entry welcome/staff light/dark (text actions 4 px taller). **Figma update needed** (target minimum 48).
 - **Motion.** `AppMotion` is removed. The app fade route, splash intro and onboarding paging/dots use `SvMotion` (slow 400 → 450 ms, normal 250 → 200 ms, curve → `SvMotion.emphasized`). Reduced-motion handling is unchanged.
+
+## Batch 7: final gate
+
+- `flutter analyze`: no issues. `flutter test`: 619 passed, 5 skipped (opt-in exporter), 0 failed.
+- Release isolation (`flutter build apk --release --target-platform android-arm64` + `tool/check_release_isolation.py`): 0 prohibited strings.
+- Phone: **not checked.** No device was attached (`adb devices` empty). Run `tool/install_phone.sh` and check logcat when the phone is connected.
+
+### Design-lint allow-list: not empty, justified
+
+550 hits in 78 files (Phase 0 baseline: 1,303).
+
+| Group | Hits | Why it stays |
+|---|---|---|
+| Guest, booking, onboarding, `core/theme` | 154 | D73/D94: Guest keeps the old theme, its Material buttons and its token definitions. Approved exception. |
+| Student and Parent blueprint kits (`student/blueprint`, `guardian/blueprint`) | 189 | Mostly off-grid gaps (6, 10, 14, 18) and the Bp colour constants the Figma Blueprint draws. Snapping them changes the drawn layouts, so each needs a visual check per screen. Material buttons are mainly Material dialog actions. |
+| Other role and shared screens | 207 | Same off-grid gaps, dialog `TextButton`/`FilledButton` actions, and a few font sizes inside admin/event cards. |
+
+The next shrink is per screen: decide each off-grid gap against Figma, then move dialog actions onto an Sv dialog component (none exists yet).
