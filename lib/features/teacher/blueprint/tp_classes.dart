@@ -117,7 +117,7 @@ class ClassSessionRow extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: SvSpace.s8),
                 Text(
                   '${branchName(s.branchId)} Branch · ${s.studentIds.length} '
                   '${s.studentIds.length == 1 ? 'student' : 'students'}',
@@ -141,7 +141,7 @@ class ClassSessionRow extends StatelessWidget {
                     style: Bp.sans(13, color: Bp.muted),
                   ),
                 ],
-                const SizedBox(height: 12),
+                const SizedBox(height: SvSpace.s12),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -267,13 +267,13 @@ class _MarkAttendanceState extends State<MarkAttendance> {
           subtitle: '${s.name} · ${dayLabel(s.date)}',
           size: 30,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SvSpace.s12),
         Text(
           s.notices.isEmpty ? 'Everyone starts as present. Tap to change.' : "Everyone starts as present, except parents' notices. Tap to change.",
           style: Bp.sans(14, color: Bp.muted),
         ),
         if (_error case final String e) ...<Widget>[
-          const SizedBox(height: 12),
+          const SizedBox(height: SvSpace.s12),
           Semantics(
             liveRegion: true,
             child: Text(
@@ -282,7 +282,7 @@ class _MarkAttendanceState extends State<MarkAttendance> {
             ),
           ),
         ],
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         if (s.studentIds.isEmpty)
           BpCard(
             sand: true,
@@ -303,7 +303,7 @@ class _MarkAttendanceState extends State<MarkAttendance> {
                 ? null
                 : (Mark m) => setState(() => _marks[id] = m),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: SvSpace.s12),
         ],
       ],
     );
@@ -377,29 +377,30 @@ class _TeacherStudentsRealState extends State<TeacherStudentsReal> {
       children: <Widget>[
         TpHeader(
           title: 'Students',
+          // T05 (`12705:2699`).
           subtitle: roster == null
               ? 'Loading…'
+              : all.isEmpty
+              ? 'Students assigned to you'
               : '${all.length} ${all.length == 1 ? 'student' : 'students'} in your classes',
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
+        // Hidden while there is nothing to search (the frame draws it).
         if (all.isNotEmpty) ...<Widget>[
-          TextField(
-            decoration: const InputDecoration(
-              labelText: 'Search your students',
-              prefixIcon: Icon(LucideIcons.search),
-            ),
+          SvField(
+            label: 'Search',
+            hint: 'Search your students',
             onChanged: (String v) => setState(() => _query = v.trim()),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: SvSpace.s16),
         ],
         if (roster != null && all.isEmpty)
-          BpCard(
-            sand: true,
-            child: Text(
-              'No students yet. Students appear here when the academy adds '
-              'them to your classes.',
-              style: Bp.sans(14, color: Bp.muted),
-            ),
+          const TpEmpty(
+            icon: LucideIcons.users,
+            title: 'No students assigned yet',
+            message:
+                'Students appear here when the academy assigns them to your '
+                'classes.',
           )
         else if (all.isNotEmpty && shown.isEmpty)
           Text(
@@ -417,7 +418,7 @@ class _TeacherStudentsRealState extends State<TeacherStudentsReal> {
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: SvSpace.s12),
         ],
       ],
     );
@@ -564,9 +565,9 @@ class _ObservationSheetState extends State<_ObservationSheet> {
             child: Text('Add an observation', style: Bp.serif(24)),
           ),
           Text(widget.student.name, style: Bp.sans(14, color: Bp.muted)),
-          const SizedBox(height: 16),
+          const SizedBox(height: SvSpace.s16),
           Text('Area', style: Bp.sans(14, weight: Bp.semi)),
-          const SizedBox(height: 8),
+          const SizedBox(height: SvSpace.s8),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -579,7 +580,7 @@ class _ObservationSheetState extends State<_ObservationSheet> {
                 ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: SvSpace.s16),
           TextField(
             controller: _text,
             enabled: !_saving,
@@ -595,7 +596,7 @@ class _ObservationSheetState extends State<_ObservationSheet> {
             style: Bp.sans(12, color: Bp.muted),
           ),
           if (_error case final String e) ...<Widget>[
-            const SizedBox(height: 8),
+            const SizedBox(height: SvSpace.s8),
             Semantics(
               liveRegion: true,
               child: Text(
@@ -604,12 +605,12 @@ class _ObservationSheetState extends State<_ObservationSheet> {
               ),
             ),
           ],
-          const SizedBox(height: 16),
+          const SizedBox(height: SvSpace.s16),
           BpButton(
             _saving ? 'Saving…' : 'Save observation',
             onPressed: _saving ? null : _save,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: SvSpace.s8),
           BpButton(
             'Cancel',
             outlined: true,
@@ -720,7 +721,7 @@ class _SetPracticeState extends State<SetPractice> {
                 style: Bp.sans(14, weight: Bp.semi, color: Bp.danger),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SvSpace.s8),
           ],
           BpButton(
             _saving ? 'Sending…' : 'Send to $_who',
@@ -734,7 +735,7 @@ class _SetPracticeState extends State<SetPractice> {
           subtitle: 'For ${widget.session.name}',
           size: 30,
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         TextField(
           controller: _title,
           enabled: !_saving,
@@ -753,7 +754,7 @@ class _SetPracticeState extends State<SetPractice> {
           'Students and families see this exactly as written.',
           style: Bp.sans(12, color: Bp.muted),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SvSpace.s12),
         TextField(
           controller: _steps,
           enabled: !_saving,
@@ -763,7 +764,7 @@ class _SetPracticeState extends State<SetPractice> {
             labelText: 'Steps (optional, one per line)',
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SvSpace.s12),
         Row(
           children: <Widget>[
             Expanded(
@@ -789,9 +790,9 @@ class _SetPracticeState extends State<SetPractice> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SvSpace.s12),
         Text('For', style: Bp.sans(14, weight: Bp.semi)),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -813,7 +814,7 @@ class _SetPracticeState extends State<SetPractice> {
           ],
         ),
         if (!_wholeClass) ...<Widget>[
-          const SizedBox(height: 8),
+          const SizedBox(height: SvSpace.s8),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -831,7 +832,7 @@ class _SetPracticeState extends State<SetPractice> {
             ],
           ),
         ],
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           value: _recording,

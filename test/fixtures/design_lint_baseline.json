@@ -266,12 +266,11 @@
   "colors": 1
  },
  "lib/features/messages/messages.dart": {
-  "insets-number": 5,
-  "gap-number": 10,
-  "radius-number": 1
+  "insets-number": 3,
+  "radius-number": 1,
+  "gap-number": 2
  },
  "lib/features/messages/role_messages.dart": {
-  "gap-number": 5,
   "insets-number": 1
  },
  "lib/features/onboarding/presentation/onboarding_screen.dart": {
@@ -346,21 +345,18 @@
   "material-button": 3
  },
  "lib/features/teacher/blueprint/tp_classes.dart": {
-  "gap-number": 26,
+  "gap-number": 3,
   "material-button": 1
  },
  "lib/features/teacher/blueprint/tp_kit.dart": {
-  "insets-number": 7,
-  "gap-number": 4,
-  "radius-number": 2
- },
- "lib/features/teacher/blueprint/tp_more.dart": {
-  "gap-number": 4
+  "gap-number": 2,
+  "insets-number": 2,
+  "radius-number": 1
  },
  "lib/features/teacher/blueprint/tp_screens.dart": {
-  "gap-number": 114,
   "font-weight": 1,
-  "radius-number": 9,
-  "insets-number": 13
+  "gap-number": 29,
+  "radius-number": 5,
+  "insets-number": 5
  }
 }

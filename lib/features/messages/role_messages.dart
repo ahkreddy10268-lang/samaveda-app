@@ -46,7 +46,7 @@ class FamilyMessages extends StatelessWidget {
   Widget build(BuildContext context) => TpPage(
     children: <Widget>[
       const TpHeader(title: 'Messages', size: 32),
-      const SizedBox(height: 8),
+      const SizedBox(height: SvSpace.s8),
       StreamBuilder<List<Thread>>(
         stream: repository.familyThreads(guardianId),
         builder: (BuildContext context, AsyncSnapshot<List<Thread>> s) {
@@ -168,7 +168,7 @@ class StudentQuestions extends StatelessWidget {
           back: true,
           children: <Widget>[
             const TpHeader(title: 'Ask your teacher', size: 28),
-            const SizedBox(height: 16),
+            const SizedBox(height: SvSpace.s16),
             _note(
               'You can ask questions once you’re in a class with a teacher.',
             ),
@@ -256,12 +256,12 @@ class TeacherInbox extends StatelessWidget {
     return TpPage(
       children: <Widget>[
         const TpHeader(title: 'Families', size: 32),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         Text(
           'Questions sent after 9 pm appear here at 7:00 am.',
           style: Bp.sans(13, color: Bp.muted),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: SvSpace.s12),
         BpButton(
           'New announcement',
           outlined: true,
@@ -350,7 +350,7 @@ class BranchInbox extends StatelessWidget {
     back: true,
     children: <Widget>[
       const TpHeader(title: 'Family messages', size: 30),
-      const SizedBox(height: 12),
+      const SizedBox(height: SvSpace.s12),
       BpButton(
         'New announcement',
         outlined: true,

@@ -490,7 +490,7 @@ class _ThreadPageState extends State<ThreadPage> {
               children: <Widget>[
                 if (_error case final String e)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.only(bottom: SvSpace.s8),
                     child: Semantics(
                       liveRegion: true,
                       child: Text(
@@ -517,10 +517,10 @@ class _ThreadPageState extends State<ThreadPage> {
       children: <Widget>[
         TpHeader(title: widget.title, size: 28),
         if (widget.note case final String n) ...<Widget>[
-          const SizedBox(height: 8),
+          const SizedBox(height: SvSpace.s8),
           Text(n, style: Bp.sans(13, color: Bp.muted)),
         ],
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         if (stream == null)
           _Note('No messages yet.')
         else
@@ -558,7 +558,7 @@ class _ThreadPageState extends State<ThreadPage> {
                 },
           ),
         if (widget.readOnlyNote case final String n) ...<Widget>[
-          const SizedBox(height: 12),
+          const SizedBox(height: SvSpace.s12),
           Text(n, style: Bp.sans(13, color: Bp.muted)),
         ],
       ],
@@ -593,7 +593,7 @@ class _Bubble extends StatelessWidget {
     child: Container(
       constraints: const BoxConstraints(maxWidth: 320),
       margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(SvSpace.s12),
       decoration: BoxDecoration(
         color: mine ? Bp.maroon : Bp.sand,
         borderRadius: BorderRadius.circular(14),
@@ -610,7 +610,7 @@ class _Bubble extends StatelessWidget {
             message.text,
             style: Bp.sans(15, color: mine ? Bp.white : Bp.ink),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: SvSpace.s4),
           Text(
             held
                 ? 'Sent · delivered to your teacher at 7:00 am'
@@ -798,14 +798,14 @@ class _AnnouncementComposerState extends State<AnnouncementComposer> {
     ),
     children: <Widget>[
       const TpHeader(title: 'New announcement', size: 28),
-      const SizedBox(height: 8),
+      const SizedBox(height: SvSpace.s8),
       Text(
         'Families see it in their app. For one family, send a message instead.',
         style: Bp.sans(13, color: Bp.muted),
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: SvSpace.s16),
       Text('To', style: Bp.sans(14, weight: Bp.semi)),
-      const SizedBox(height: 8),
+      const SizedBox(height: SvSpace.s8),
       Wrap(
         spacing: 8,
         runSpacing: 8,
@@ -818,7 +818,7 @@ class _AnnouncementComposerState extends State<AnnouncementComposer> {
             ),
         ],
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: SvSpace.s16),
       TextField(
         controller: _title,
         enabled: !_sending,

@@ -36,7 +36,10 @@ class TpPage extends StatelessWidget {
               Align(
                 alignment: Alignment.centerLeft,
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 4, top: 4),
+                  padding: const EdgeInsets.only(
+                    left: SvSpace.s4,
+                    top: SvSpace.s4,
+                  ),
                   child: BpBackButton(
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
@@ -44,13 +47,23 @@ class TpPage extends StatelessWidget {
               ),
             Expanded(
               child: ListView(
-                padding: EdgeInsets.fromLTRB(16, back ? 4 : 24, 16, 24),
+                padding: EdgeInsets.fromLTRB(
+                  SvSpace.s16,
+                  back ? SvSpace.s4 : SvSpace.s24,
+                  SvSpace.s16,
+                  SvSpace.s24,
+                ),
                 children: children,
               ),
             ),
             if (pinned != null)
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                padding: const EdgeInsets.fromLTRB(
+                  SvSpace.s16,
+                  SvSpace.s8,
+                  SvSpace.s16,
+                  SvSpace.s16,
+                ),
                 child: pinned,
               ),
           ],
@@ -111,7 +124,7 @@ class TpHeader extends StatelessWidget {
                 child: Text(title, style: Bp.serif(size)),
               ),
               if (s != null) ...<Widget>[
-                const SizedBox(height: 4),
+                const SizedBox(height: SvSpace.s4),
                 Text(s, style: Bp.sans(14, color: Bp.muted)),
               ],
             ],
@@ -180,7 +193,7 @@ class TpPill extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
     decoration: BoxDecoration(
       color: fill,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(SvRadius.md),
     ),
     child: Text(label, style: SvType.label.copyWith(color: color)),
   );
@@ -210,7 +223,7 @@ class TpEmpty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 48),
+    padding: const EdgeInsets.only(top: SvSpace.s48),
     child: SvEmptyState(
       iconData: icon,
       title: title,
@@ -251,7 +264,7 @@ class TpSuccess extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        const SizedBox(height: 48),
+        const SizedBox(height: SvSpace.s48),
         Semantics(
           liveRegion: true,
           child: SvEmptyState(
@@ -321,7 +334,7 @@ class TpStars extends StatelessWidget {
                       radius: 22,
                       onTap: () => rate(i),
                       child: Padding(
-                        padding: const EdgeInsets.all(4),
+                        padding: const EdgeInsets.all(SvSpace.s4),
                         child: Icon(
                           LucideIcons.star,
                           size: 20,

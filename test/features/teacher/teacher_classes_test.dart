@@ -195,8 +195,24 @@ void main() {
     );
   });
 
-  testWidgets('a day with no classes says so', (WidgetTester t) async {
+  testWidgets('a week with no classes shows the T02 empty state', (
+    WidgetTester t,
+  ) async {
     await openCalendar(t, FakeClasses(<ClassSession>[]));
+    expect(find.text('No classes this week'), findsOneWidget);
+    expect(find.text('This week'), findsOneWidget);
+  });
+
+  testWidgets('a day with no classes says so', (WidgetTester t) async {
+    final DateTime d = DateTime.parse(today);
+    // A class on another day of this week keeps the week non-empty.
+    final DateTime other = d.weekday == 1
+        ? d.add(const Duration(days: 1))
+        : d.subtract(const Duration(days: 1));
+    await openCalendar(
+      t,
+      FakeClasses(<ClassSession>[session(date: dayKey(other))]),
+    );
     expect(find.textContaining('No classes on '), findsOneWidget);
   });
 

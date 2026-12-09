@@ -15,6 +15,7 @@ import 'package:hemanthreddy/features/identity/domain/session.dart';
 import 'package:hemanthreddy/features/student/blueprint/student_data.dart';
 import 'package:hemanthreddy/features/student/presentation/student_home.dart';
 import 'package:hemanthreddy/features/teacher/blueprint/teacher_data.dart';
+import 'package:hemanthreddy/features/teacher/data/class_repository.dart';
 import 'package:hemanthreddy/features/teacher/presentation/teacher_home.dart';
 
 import '../features/guardian/guardian_home_test.dart' show parent, parentTabs;
@@ -129,7 +130,9 @@ void main() {
       'teacher',
       TeacherHome(
         session: const ActiveSession(uid: 't', role: AppRole.teacher),
-        data: TeacherData.preview,
+        // The canonical frames show a real teacher before classes exist.
+        data: TeacherData.forAccount('Vocal teacher 1'),
+        classes: _NoClasses(),
         onSignOut: () {},
       ),
       <String>['Today', 'Calendar', 'Students', 'Families', 'More'],
@@ -148,4 +151,30 @@ void main() {
       <String>['Home', 'Admissions', 'People', 'Fees', 'More'],
     );
   }, skip: !_on);
+}
+
+/// A real teacher before the academy assigns classes.
+class _NoClasses implements ClassRepository {
+  @override
+  Stream<List<ClassSession>> sessions(String u, String f, String t) =>
+      Stream<List<ClassSession>>.value(const <ClassSession>[]);
+  @override
+  Stream<Map<String, RosterStudent>> roster(String u) =>
+      Stream<Map<String, RosterStudent>>.value(const <String, RosterStudent>{});
+  @override
+  Future<Map<String, Mark>> marks(ClassSession s) async => <String, Mark>{};
+  @override
+  Future<void> markAttendance(String id, Map<String, Mark> m) async {}
+  @override
+  Future<void> setPractice({
+    required String batchId,
+    required String title,
+    required String instructions,
+    required List<String> steps,
+    String? due,
+    List<String> studentIds = const <String>[],
+    bool askRecording = false,
+  }) async {}
+  @override
+  Future<void> addObservation(String id, String area, String text) async {}
 }

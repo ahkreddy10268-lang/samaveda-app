@@ -73,3 +73,16 @@ Compared against P01 Family 12704:1808, P05 Hub 12704:2050, P06 Discover 12704:2
 | Account | Identity card with an icon and a sans title; branch subtitle | Minor | Fixed: serif title, no icon; "Find the branch your child attends". |
 | Account | Extra "Help and support", "Events" and "Waiting list" rows (D90) | Minor | Kept: they are live features with no Figma frame yet. **Figma update needed.** |
 | Account | Phone shown unformatted (+919800000101), where Figma groups it as +91 98000 00101 | Minor | Kept. This is a formatting helper for batch 5 (copy). |
+
+## Teacher (batch 3)
+
+Compared against T01 Today 12705:2423, T02 Calendar 12705:2528, T05 Students 12705:2699, T10 Families 12705:2973 and T12 More 12705:3106. The renders use a real teacher with an empty class repository, as a new teacher sees it in production. The exporter used to render the debug sample.
+
+| Tab | Gap | Severity | Outcome |
+|---|---|---|---|
+| Today | Real teachers saw "Pranam, {name}", quick tiles, a "No batches" line and a quote card | Major | Fixed to T01: "Pranam", "Teacher · {branches}", SvHeroCard "No classes assigned yet", "Today's work" pending cards, "Academy notices" row to Discover. When classes exist, they list under "Today's classes". The debug sample keeps its archived layout. |
+| Calendar | "Today's Schedule", single-letter chips, "No Classes Today" with dead CTAs | Major | Fixed to T02: "Calendar / This week", Mon–Sun chips, "No classes this week" card and footnote. A day with no classes in a busy week still says "No classes on …". |
+| Students | No title; "Contact Academy Administration" CTA | Major | Fixed to T05: title, "Students assigned to you", "No students assigned yet". Search (SvField) shows only when there are students; Figma draws it on the empty state. **Figma update needed.** |
+| Families | "No Messages Yet / Enjoy your free time!" with rows that went nowhere | Major | Fixed to T10: "Families / Family Engagement Hub", "No conversations yet", "Announcements to a class" pending card. The live inbox (D90) is unchanged. The pending text "Needs classes and a messaging backend." is Figma copy and is flagged for batch 5. |
+| More | The profile card has an icon and chevron (it opens the profile) | Minor | Kept: it is a working link. |
+| Today | SvPendingCard uses an info icon; Figma uses a feature icon | Minor | Kept; component-level. |

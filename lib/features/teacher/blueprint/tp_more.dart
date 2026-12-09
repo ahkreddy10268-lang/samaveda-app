@@ -1,6 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../discover/discover_routes.dart';
 import '../../events/events_data.dart';
 import '../../events/events_screens.dart';
@@ -43,14 +45,14 @@ class TeacherMore extends StatelessWidget {
     return TpPage(
       children: <Widget>[
         const TpHeader(title: 'More'),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         BpMenuItem(
           icon: LucideIcons.user,
           label: d.name,
           description: d.role,
           onTap: () => tpOpen(context, const TeacherWorkspace()),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         BpMenuItem(
           icon: LucideIcons.chartLine,
           label: 'Insights',
@@ -79,7 +81,7 @@ class TeacherMore extends StatelessWidget {
           description: 'How the academy uses information',
           onTap: () => tpOpen(context, const PrivacyTermsScreen()),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         BpMenuItem(
           icon: LucideIcons.messageCircleQuestion,
           label: 'Student questions',
@@ -116,7 +118,7 @@ class TeacherMore extends StatelessWidget {
                 )
               : _pending(context, 'Recital performers', _records),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         BpMenuItem(
           icon: LucideIcons.logOut,
           label: 'Sign out',

@@ -152,55 +152,47 @@ void main() {
       tester,
     ) async {
       await showTeacher(tester);
-      expect(find.text('Pranam, Teacher'), findsOneWidget);
+      // T01 (`12705:2423`).
+      expect(find.text('Pranam'), findsOneWidget);
       for (final String t in <String>[
-        'Mark Attendance',
-        'Review Practice',
-        "Today's Batches",
+        'No classes assigned yet',
+        'Attendance to mark',
+        'Practice to review',
+        'Academy notices',
       ]) {
-        expect(find.text(t), findsOneWidget, reason: t);
+        expect(find.text(t, skipOffstage: false), findsOneWidget, reason: t);
       }
       // Hidden until the owner sends its Figma frame (D97).
       expect(find.text('Assign HW'), findsNothing);
-      expect(find.textContaining('No batches assigned yet'), findsOneWidget);
       for (final Pattern p in <Pattern>[
         'Testparent One',
         'Testchild Five',
         'Testchild Eight',
         'Veena',
+        'Upanishadic',
       ]) {
         expect(find.textContaining(p), findsNothing, reason: '$p leaked');
       }
       await tester.tap(find.text('Students').last);
       await tester.pumpAndSettle();
-      expect(find.text('No Students Yet'), findsOneWidget);
+      expect(find.text('No students assigned yet'), findsOneWidget);
       await tester.tap(find.text('Calendar').last);
       await tester.pumpAndSettle();
-      expect(find.text('No Classes Today'), findsOneWidget);
-      await tester.ensureVisible(find.text('Plan Upcoming Lessons'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Plan Upcoming Lessons'));
-      await tester.pumpAndSettle();
-      expect(find.text('Not available yet'), findsOneWidget);
-      await tester.tap(find.text('OK'));
-      await tester.pumpAndSettle();
+      expect(find.text('No classes this week'), findsOneWidget);
+      expect(find.text('Plan Upcoming Lessons'), findsNothing);
       await tester.tap(find.text('Families').last);
       await tester.pumpAndSettle();
+      expect(find.text('No conversations yet'), findsOneWidget);
       expect(find.text('Review Assignments'), findsNothing); // D97
     });
 
-    testWidgets('real account: Review Practice shows nothing to review; '
-        'More signs out after confirmation', (tester) async {
+    testWidgets('real account: More opens the profile and signs out after '
+        'confirmation', (tester) async {
       int signOuts = 0;
       setViewport(tester, logical: const Size(412, 915));
       await tester.pumpWidget(
         app(TeacherHome(session: teacher, onSignOut: () => signOuts++)),
       );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Review Practice'));
-      await tester.pumpAndSettle();
-      expect(find.text('Nothing to Review'), findsOneWidget);
-      await tester.pageBack();
       await tester.pumpAndSettle();
       await tester.tap(find.text('More').last);
       await tester.pumpAndSettle();
