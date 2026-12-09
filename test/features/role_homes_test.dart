@@ -335,7 +335,7 @@ void main() {
       // The preview repository holds one new synthetic enquiry.
       expect(find.text('New enquiries waiting'), findsOneWidget);
       expect(find.textContaining('1 demo request is waiting'), findsOneWidget);
-      await tester.scrollUntilVisible(find.text('Admission pipeline'), 300);
+      await tester.scrollUntilVisible(find.text('Admissions Pipeline'), 300);
       for (final String stage in <String>[
         'Enquiry',
         'Demo scheduled',

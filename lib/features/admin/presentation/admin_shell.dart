@@ -122,7 +122,7 @@ class AdminContext {
   bool get isAdmin => session.role == AppRole.admin;
 }
 
-/// Academy operations centre (Figma "Admin Home — Academy operations").
+/// Academy operations centre (Figma "Admin Home" `12868:24932`, D99).
 /// Everything shown is a live count or record from the existing queries;
 /// nothing financial, no attendance and no invented trend.
 class _HomeTab extends StatelessWidget {
@@ -133,6 +133,7 @@ class _HomeTab extends StatelessWidget {
 
   static const int admissionsTab = 1;
   static const int peopleTab = 2;
+  static const int moreTab = 4;
 
   @override
   Widget build(BuildContext context) {
@@ -145,9 +146,14 @@ class _HomeTab extends StatelessWidget {
     // listener each.
     Stream<List<EnquiryRecord>> enquiries() => repo.enquiries(s);
     Stream<List<AdmissionRecord>> admissions() => repo.admissions(s);
-    return HomeScroll(
+    return SvHomePage(
+      bar: SvHomeBar(
+        roleLabel: ctx.isAdmin ? 'Academy operations' : 'Branch desk',
+        initial: s.label ?? 'A',
+        onAvatar: () => onOpenTab(moreTab),
+      ),
       children: <Widget>[
-        HomeGreeting(title: 'Academy Overview', subtitle: scope),
+        SvGreeting(subtitle: scope),
         const SizedBox(height: SvSpace.s16),
         const SyntheticDataBanner(),
         const SizedBox(height: SvSpace.s16),
@@ -158,12 +164,10 @@ class _HomeTab extends StatelessWidget {
             final int fresh = (e.data ?? const <EnquiryRecord>[])
                 .where((EnquiryRecord r) => r.status == 'new')
                 .length;
-            // Counts stay in the Manrope body line: Cormorant's 1 reads as I
-            // (D16).
-            return HomeHeroCard(
-              eyebrow: 'ACADEMY OPERATIONS',
+            return SvHeroCard(
+              eyebrow: 'Central operations desk',
               title: fresh == 0 ? 'Admissions' : 'New enquiries waiting',
-              message: e.data == null
+              body: e.data == null
                   ? 'Checking demo requests…'
                   : fresh == 0
                   ? 'No new demo requests. Admissions in progress are one tap '
@@ -173,15 +177,13 @@ class _HomeTab extends StatelessWidget {
                         'from Admissions.'
                   : '$fresh demo requests are waiting for review. Move them '
                         'forward from Admissions.',
-              action: HeroActionButton(
-                label: fresh == 0 ? 'Open admissions' : 'Review enquiries',
-                onPressed: () => onOpenTab(admissionsTab),
-              ),
+              actionLabel: fresh == 0 ? 'Open admissions' : 'Review enquiries',
+              onAction: () => onOpenTab(admissionsTab),
             );
           },
         ),
         HomeSection(
-          title: 'Live overview',
+          title: 'Academy Network Status',
           children: <Widget>[
             // Two columns that flex with the screen (review V-1, V-2; D16).
             _CountRow(
@@ -219,7 +221,7 @@ class _HomeTab extends StatelessWidget {
           ],
         ),
         HomeSection(
-          title: 'Admission pipeline',
+          title: 'Admissions Pipeline',
           action: SectionAction(
             label: 'Open',
             semanticLabel: 'Open admissions',
@@ -256,7 +258,7 @@ class _HomeTab extends StatelessWidget {
           ],
         ),
         HomeSection(
-          title: ctx.isAdmin ? 'Branches' : 'Your branches',
+          title: ctx.isAdmin ? 'Branch Operations' : 'Your branches',
           children: <Widget>[
             _BranchStudents(
               stream: repo.students(s),
@@ -266,7 +268,7 @@ class _HomeTab extends StatelessWidget {
           ],
         ),
         HomeSection(
-          title: 'Quick actions',
+          title: 'Operations Desk',
           children: <Widget>[
             if (MessagesScope.of(context) case final MessagesRepository m)
               NavRow(
@@ -390,7 +392,7 @@ class _HomeTab extends StatelessWidget {
           ],
         ),
         HomeSection(
-          title: 'Waiting on the academy',
+          title: 'Administrative & Compliance',
           children: <Widget>[
             NavRow(
               icon: Icons.rule_outlined,

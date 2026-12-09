@@ -84,7 +84,10 @@ class _OnBrandPill extends StatelessWidget {
           child: InkWell(
             onTap: onPressed,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 44, minWidth: 150),
+              constraints: const BoxConstraints(
+                minHeight: SvTarget.min,
+                minWidth: 150,
+              ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: SvSpace.s20),
                 child: Center(

@@ -291,7 +291,8 @@ class SvHomeBar extends StatelessWidget {
   }
 }
 
-/// A role home page: brand bar, then [children], scrolling.
+/// A role home page: brand bar, then [children], scrolling. Built in one
+/// pass (not lazily) so a section's live query is listened to once.
 class SvHomePage extends StatelessWidget {
   const SvHomePage({super.key, required this.bar, required this.children});
 
@@ -301,18 +302,21 @@ class SvHomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SafeArea(
     bottom: false,
-    child: ListView(
+    child: SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
         SvSpace.screen,
         SvSpace.s8,
         SvSpace.screen,
         SvSpace.s48,
       ),
-      children: <Widget>[
-        bar,
-        const SizedBox(height: SvSpace.s20),
-        ...children,
-      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          bar,
+          const SizedBox(height: SvSpace.s20),
+          ...children,
+        ],
+      ),
     ),
   );
 }
