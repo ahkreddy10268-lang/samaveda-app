@@ -208,8 +208,8 @@ class _GalleryHomeState extends State<GalleryHome> {
             for (int i = 0; i < 2; i++) ...<Widget>[
               SvSlotOption(
                 time: i == 0
-                    ? 'Sat 14 Dec · 10:00 – 10:45 am'
-                    : 'Sun 15 Dec · 4:00 – 4:45 pm',
+                    ? 'Sat 14 Dec · 10:00 – 10:45 AM'
+                    : 'Sun 15 Dec · 4:00 – 4:45 PM',
                 meta: 'Nallagandla · Keyboard',
                 selected: _slot == i,
                 onTap: () => setState(() => _slot = i),
@@ -246,14 +246,14 @@ class _GalleryHomeState extends State<GalleryHome> {
             _gap,
             const SvMessageBubble(
               text: 'Please practise the second varisai twice today.',
-              meta: '10:42 am',
+              meta: '10:42 AM',
               fromMe: false,
               sender: 'Your Vocal teacher',
             ),
             _gap8,
             const SvMessageBubble(
               text: 'Done, recording attached.',
-              meta: '6:15 pm',
+              meta: '6:15 PM',
               fromMe: true,
             ),
             _gap,
@@ -363,7 +363,7 @@ class _GalleryHomeState extends State<GalleryHome> {
             SvEmptyState(
               icon: SvIcon.offline,
               title: 'You’re offline',
-              message: 'Showing what was saved at 9:40 am. Changes need a connection.',
+              message: 'Showing what was saved at 9:40 AM. Changes need a connection.',
               actionLabel: 'Try again',
               onAction: () {},
             ),

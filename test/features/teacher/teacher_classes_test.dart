@@ -236,9 +236,9 @@ void main() {
   });
 
   test('time and day labels', () {
-    expect(timeLabel('17:30'), '5:30 pm');
-    expect(timeLabel('00:05'), '12:05 am');
-    expect(timeLabel('12:00'), '12:00 pm');
+    expect(timeLabel('17:30'), '5:30 PM');
+    expect(timeLabel('00:05'), '12:05 AM');
+    expect(timeLabel('12:00'), '12:00 PM');
     expect(dayLabel('2026-12-10'), 'Thu 10 Dec');
   });
 }

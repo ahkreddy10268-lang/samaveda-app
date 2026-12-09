@@ -1672,7 +1672,7 @@ class _AllConversationsState extends State<AllConversations> {
           SvPendingCard(
             feature: 'Announcements to a class',
             purpose: 'Send one update to every family in a class.',
-            opensWhen: 'Needs classes and a messaging backend.',
+            opensWhen: 'Opens when classes and the Hub are set up.',
           ),
         ],
       );

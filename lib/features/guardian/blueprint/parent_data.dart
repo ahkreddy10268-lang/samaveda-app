@@ -645,7 +645,7 @@ class ParentSample {
         ),
         (
           'Monthly Fee Payment Reminder',
-          'October fees due by Oct 25. Late fee of Rs 200 applies after.',
+          'October fees due by Oct 25. Late fee of ₹200 applies after.',
           false,
         ),
       ];

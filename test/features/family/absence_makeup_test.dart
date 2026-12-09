@@ -76,7 +76,7 @@ void main() {
     final FakeFamily r = FakeFamily(classes: const <Enrolment>[violin]);
     await t.pumpWidget(page(r, DateTime(2026, 12, 10))); // Thursday
     await t.pumpAndSettle();
-    expect(find.text('Today · 5:30 pm'), findsOneWidget);
+    expect(find.text('Today · 5:30 PM'), findsOneWidget);
     await tapText(t, 'Running late');
     await tapText(t, '10 min');
     expect(r.calls, <String>['reportLate b1_2026-12-10 10']);
@@ -128,7 +128,7 @@ void main() {
     await t.pumpWidget(page(r, DateTime(2026, 12, 11)));
     await t.pumpAndSettle();
     await tapText(t, 'Ask for a make-up');
-    expect(find.text('Sat 12 Dec · 10:00 am'), findsOneWidget);
+    expect(find.text('Sat 12 Dec · 10:00 AM'), findsOneWidget);
     expect(find.text('Violin Beginners B · 1 place left'), findsOneWidget);
     await tapText(t, 'Ask for this class');
     expect(r.calls, <String>['requestMakeup b1_2026-12-08 b2_2026-12-12']);

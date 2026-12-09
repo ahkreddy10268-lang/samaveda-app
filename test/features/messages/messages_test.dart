@@ -153,7 +153,7 @@ void main() {
     expect(find.text('Send'), findsNothing);
   });
 
-  testWidgets('teacher does not see a question before 7:00 am', (t) async {
+  testWidgets('teacher does not see a question before 7:00 AM', (t) async {
     setViewport(t, logical: const Size(412, 1400));
     final FakeMessages m = FakeMessages()
       ..threads = <Thread>[
@@ -234,7 +234,7 @@ void main() {
     );
     await t.pumpAndSettle();
     expect(
-      find.textContaining('after 9 pm reach your teacher at 7:00 am'),
+      find.textContaining('after 9 PM reach your teacher at 7:00 AM'),
       findsOneWidget,
     );
     await t.enterText(find.byType(TextField), 'Is Sarali 4 slow?');
@@ -264,11 +264,11 @@ void main() {
     final DateTime now = DateTime(2026, 12, 10, 18);
     expect(
       whenLabel(DateTime(2026, 12, 10, 17, 5).millisecondsSinceEpoch, now: now),
-      '5:05 pm',
+      '5:05 PM',
     );
     expect(
       whenLabel(DateTime(2026, 12, 8, 9, 0).millisecondsSinceEpoch, now: now),
-      'Tue 8 Dec, 9:00 am',
+      'Tue 8 Dec, 9:00 AM',
     );
   });
 }

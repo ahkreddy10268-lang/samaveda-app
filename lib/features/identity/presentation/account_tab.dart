@@ -8,6 +8,7 @@ import '../../../core/widgets/nav_row.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../discover/discover_routes.dart';
+import '../../entry/entry_contract.dart' show formatMobile;
 import '../domain/session.dart';
 import 'privacy_terms_screen.dart';
 
@@ -47,7 +48,11 @@ class AccountTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final String? label = session.label;
+    final String? raw = session.label;
+    // E.164 Indian mobiles read "+91 98000 00101" like everywhere else.
+    final String? label = raw != null && RegExp(r'^\+91\d{10}$').hasMatch(raw)
+        ? formatMobile(raw.substring(3))
+        : raw;
     return BrandPage(
       title: title,
       children: <Widget>[

@@ -361,7 +361,7 @@ String whenLabel(int ms, {DateTime? now}) {
   final DateTime t = DateTime.fromMillisecondsSinceEpoch(ms);
   final int h = t.hour % 12 == 0 ? 12 : t.hour % 12;
   final String time =
-      '$h:${t.minute.toString().padLeft(2, '0')} ${t.hour >= 12 ? 'pm' : 'am'}';
+      '$h:${t.minute.toString().padLeft(2, '0')} ${t.hour >= 12 ? 'PM' : 'AM'}';
   final String day = dayKey(t);
   return day == dayKey(now ?? DateTime.now())
       ? time
@@ -613,7 +613,7 @@ class _Bubble extends StatelessWidget {
           const SizedBox(height: SvSpace.s4),
           Text(
             held
-                ? 'Sent · delivered to your teacher at 7:00 am'
+                ? 'Sent · delivered to your teacher at 7:00 AM'
                 : whenLabel(message.sentAt),
             style: Bp.sans(11, color: mine ? Bp.white : Bp.muted),
           ),

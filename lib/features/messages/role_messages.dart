@@ -196,7 +196,7 @@ class StudentQuestions extends StatelessWidget {
             threadId: exists ? id : null,
             note:
                 'Your parent can read your questions. Questions sent after '
-                '9 pm reach your teacher at 7:00 am. $_houseRules',
+                '9 PM reach your teacher at 7:00 AM. $_houseRules',
             firstMessage: (String text) =>
                 repository.askQuestion(teacher!, text),
           );
@@ -261,7 +261,7 @@ class TeacherInbox extends StatelessWidget {
         const TpHeader(title: 'Families', size: 32),
         const SizedBox(height: SvSpace.s8),
         Text(
-          'Questions sent after 9 pm appear here at 7:00 am.',
+          'Questions sent after 9 PM appear here at 7:00 AM.',
           style: Bp.sans(13, color: Bp.muted),
         ),
         const SizedBox(height: SvSpace.s12),

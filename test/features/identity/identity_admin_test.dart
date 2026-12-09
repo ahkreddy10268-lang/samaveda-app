@@ -286,6 +286,7 @@ void main() {
       expect(find.text('Other Child'), findsNothing);
       await tester.tap(find.text('Account').last);
       await tester.pumpAndSettle();
+      expect(find.text('+91 98000 00101'), findsOneWidget);
       final Finder signOut = find.text('Sign out');
       await tester.scrollUntilVisible(
         signOut,

@@ -241,7 +241,7 @@ void main() {
     repo.studentList = <StudentRecord>[testchild1];
     await show(tester);
     await tab(tester, 'Account');
-    expect(find.textContaining('9800000101'), findsWidgets);
+    expect(find.textContaining('98000 00101'), findsWidgets);
     await tapText(tester, 'Sign out');
     expect(find.text('Sign out?'), findsOneWidget);
     await tester.tap(find.text('Cancel'));

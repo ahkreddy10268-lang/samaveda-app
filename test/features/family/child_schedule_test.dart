@@ -70,7 +70,7 @@ void main() {
     expect(r.asked, <String>['stu-testchild2']);
     expect(find.text('Schedule and attendance'), findsOneWidget);
     expect(find.text('Testchild Two'), findsOneWidget);
-    expect(find.text('Tue and Thu · 5:30 pm · 45 min'), findsOneWidget);
+    expect(find.text('Tue and Thu · 5:30 PM · 45 min'), findsOneWidget);
     expect(find.text('Kondapur Branch'), findsOneWidget);
     // December only: 2 attended (present + late), 1 late, 1 absent.
     Finder stat(String label) => find.descendant(

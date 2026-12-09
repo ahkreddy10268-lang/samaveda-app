@@ -105,3 +105,15 @@ The canonical frames are A01 12706:2861, A02 12706:2961 and A04 12706:3102. **D8
 - **Skeletons.** List-loading spinners in Family (schedule, growth, fees, absence, practice), Events, Teacher Calendar and Messages (inbox, threads, staff lists) now use `SvSkeleton`. It pulses, is static under Reduce Motion and announces "Loading" once. Busy spinners inside buttons stay. Test: `teacher_classes_test.dart` "a loading week shows the skeleton".
 - **Offline strip (M06).** Admin and Parent already had `OfflineFrame` (D89). Teacher now has it too: `FirestoreClassRepository` routes its two read streams (sessions, roster) through the same read-only `SavedDataTracker`, with no write, collection or rule changes. Student still reads no live academy records, so it has no strip (D89).
 - Not covered by a widget test: the Teacher `OfflineFrame` switch in `session_gate.dart`, because it needs a Firestore-backed repository. The tracker itself is covered by the D89 tests.
+
+## Batch 5: copy (audit section G)
+
+| Item | Before | After |
+|---|---|---|
+| Times | `5:30 pm`, `7:00 am` in teacher classes, messages, quiet hours and the gallery | `5:30 PM`, `7:00 AM`, matching the dominant "9:30 AM" style. Gallery goldens regenerated for this text change only. |
+| Currency | `Rs 200` (debug parent sample) | `₹200` |
+| Phone on Parent Account | `+919800000101` | `+91 98000 00101` (reuses `formatMobile`) |
+| Teacher Families pending card | "Needs classes and a messaging backend." | "Opens when classes and the Hub are set up." |
+| Mridangam / Veena / unverified claims / invented emails and landline | — | Already removed in batch 1; a fresh scan of `lib` finds them only in code comments that explain the correction. |
+
+**Owner decisions still open (unchanged):** "Vocal & String Disciplines" and "GURU-SHISHYA PARAMPARA" copy (batch 1 flags). Class names `GuruWorkspace` and `AboutSaamaveda` are code identifiers, not visible text.

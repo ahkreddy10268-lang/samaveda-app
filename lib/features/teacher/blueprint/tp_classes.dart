@@ -59,7 +59,7 @@ String timeLabel(String hhmm) {
   final List<String> p = hhmm.split(':');
   if (p.length != 2) return hhmm;
   final int h = int.tryParse(p[0]) ?? 0;
-  final String ap = h >= 12 ? 'pm' : 'am';
+  final String ap = h >= 12 ? 'PM' : 'AM';
   return '${h % 12 == 0 ? 12 : h % 12}:${p[1]} $ap';
 }
 
