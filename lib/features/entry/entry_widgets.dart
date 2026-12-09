@@ -106,7 +106,7 @@ class EntrySteps extends StatelessWidget {
                   const SizedBox(width: SvSpace.s12),
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.only(top: 4),
+                      padding: const EdgeInsets.only(top: SvSpace.s4),
                       child: Text(
                         steps[i],
                         style: SvType.support.copyWith(color: c.textPrimary),

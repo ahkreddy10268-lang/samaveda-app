@@ -176,6 +176,7 @@ class SvTextAction extends StatelessWidget {
     final SvColors c = SvColors.of(context);
     return Semantics(
       button: true,
+      enabled: onPressed != null,
       label: semanticLabel ?? label,
       excludeSemantics: true,
       onTap: onPressed,
@@ -193,7 +194,10 @@ class SvTextAction extends StatelessWidget {
               widthFactor: 1,
               child: Text(
                 label,
-                style: (style ?? SvType.button).copyWith(color: c.gold700),
+                // Disabled reads as secondary text, not as an action.
+                style: (style ?? SvType.button).copyWith(
+                  color: onPressed == null ? c.textSecondaryAa : c.gold700,
+                ),
               ),
             ),
           ),

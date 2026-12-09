@@ -291,7 +291,6 @@ class _PhoneSignInScreenState extends State<PhoneSignInScreen> {
   @override
   Widget build(BuildContext context) {
     final bool codeStep = _verificationId != null;
-    final ColorScheme scheme = Theme.of(context).colorScheme;
     return FormPage(
       title: 'Parent sign-in',
       subtitle: _preview
@@ -359,19 +358,17 @@ class _PhoneSignInScreenState extends State<PhoneSignInScreen> {
           Wrap(
             alignment: WrapAlignment.spaceBetween,
             children: <Widget>[
-              TextButton(
+              SvTextAction(
+                label: 'Change number',
                 onPressed: _busy
                     ? null
                     : () => setState(() => _verificationId = null),
-                style: TextButton.styleFrom(foregroundColor: scheme.primary),
-                child: const Text('Change number'),
               ),
-              TextButton(
+              SvTextAction(
+                label: _resendIn > 0
+                    ? 'Resend in ${_resendIn}s'
+                    : 'Resend code',
                 onPressed: _busy || _resendIn > 0 ? null : _send,
-                style: TextButton.styleFrom(foregroundColor: scheme.primary),
-                child: Text(
-                  _resendIn > 0 ? 'Resend in ${_resendIn}s' : 'Resend code',
-                ),
               ),
             ],
           ),
@@ -462,7 +459,6 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
     return FormPage(
       title: widget.title,
       subtitle: _preview
@@ -528,13 +524,9 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
         const SizedBox(height: SvSpace.s8),
         Align(
           alignment: Alignment.centerLeft,
-          child: TextButton(
+          child: SvTextAction(
+            label: 'Set or reset your password',
             onPressed: _busy ? null : _reset,
-            style: TextButton.styleFrom(
-              foregroundColor: scheme.primary,
-              minimumSize: const Size(48, 48),
-            ),
-            child: const Text('Set or reset your password'),
           ),
         ),
       ],

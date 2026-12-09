@@ -31,3 +31,19 @@ Kept on purpose:
   built (layout notes, not content).
 - Figma Guest CTAs are gold-300/maroon; code is the gold-700 Button component
   (D94). Figma needs the update.
+
+## Entry and sign-in
+
+Entry screens already have light goldens checked against Figma
+(`test/features/entry/goldens`: welcome, choose sign-in, phone, code,
+staff, not linked, student access, activate parent).
+
+| Screen | Figma frame | Result |
+|---|---|---|
+| Sign in — choose role | 12738:1572 | Matches. Figma wrong: role icons are emoji glyphs (♪ 🎓 ⚙️); code uses the bp/NavRow icon discs. Figma's back button is the system Back here (D77). |
+| Phone, code, staff, not linked, student access, activate parent, welcome | G02–G05, 12738:* | Matches (goldens unchanged) |
+
+Code changes: the identity screens' "Change number", "Resend code" and
+"Set or reset your password" are `SvTextAction` (no Material buttons left in
+Entry). `SvTextAction` now shows and announces its disabled state
+("Resend in 30s" reads as secondary text, not a live link).

@@ -174,9 +174,10 @@ class _GalleryHomeState extends State<GalleryHome> {
               opensWhen: 'Opens when your first class is done',
             ),
             _section('Rows'),
-            const SvSectionHeader(
+            SvSectionHeader(
               title: 'Your family',
               actionLabel: 'View all',
+              onAction: () {},
             ),
             SvPersonRow(
               name: 'Testchild One',
