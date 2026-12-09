@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/brand_page.dart';
 import '../../../core/widgets/form_page.dart';
+import '../../../core/widgets/pending_feature_card.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../booking/domain/contact_validation.dart';
@@ -57,15 +58,34 @@ class _PeopleTabState extends State<PeopleTab> {
         subtitle: 'Students and their guardians',
         children: <Widget>[
           const SizedBox(height: AppSpace.l),
-          SegmentedButton<bool>(
-            segments: const <ButtonSegment<bool>>[
-              ButtonSegment<bool>(value: false, label: Text('Students')),
-              ButtonSegment<bool>(value: true, label: Text('Guardians')),
-            ],
-            selected: <bool>{_guardians},
-            showSelectedIcon: false,
-            onSelectionChanged: (Set<bool> v) =>
-                setState(() => _guardians = v.single),
+          // Live counts on the segments (Figma `12722:1617`).
+          StreamBuilder<List<StudentRecord>>(
+            stream: ctx.repository.students(ctx.session),
+            builder: (BuildContext c, AsyncSnapshot<List<StudentRecord>> st) =>
+                StreamBuilder<List<GuardianRecord>>(
+                  stream: ctx.repository.guardians(ctx.session),
+                  builder:
+                      (BuildContext c, AsyncSnapshot<List<GuardianRecord>> g) {
+                        String n(List<Object>? l) =>
+                            l == null ? '' : '  ${l.length}';
+                        return SegmentedButton<bool>(
+                          segments: <ButtonSegment<bool>>[
+                            ButtonSegment<bool>(
+                              value: false,
+                              label: Text('Students${n(st.data)}'),
+                            ),
+                            ButtonSegment<bool>(
+                              value: true,
+                              label: Text('Guardians${n(g.data)}'),
+                            ),
+                          ],
+                          selected: <bool>{_guardians},
+                          showSelectedIcon: false,
+                          onSelectionChanged: (Set<bool> v) =>
+                              setState(() => _guardians = v.single),
+                        );
+                      },
+                ),
           ),
           const SizedBox(height: AppSpace.m),
           TextField(
@@ -120,11 +140,12 @@ class _PeopleTabState extends State<PeopleTab> {
                             title: s.fullName,
                             subtitle: '${branchName(s.branchId)} Branch',
                             tags: <String>[
-                              for (final String c in s.courseIds) courseName(c),
+                              s.courseIds.map(courseName).join(' · '),
+                              if (s.guardianIds.isEmpty)
+                                'No guardian yet'
+                              else
+                                'Guardian linked',
                             ],
-                            chip: s.guardianIds.isEmpty
-                                ? const StatusChip('No guardian', strong: true)
-                                : null,
                             onTap: () => openPage(
                               context,
                               StudentDetail(ctx: ctx, studentId: s.id),
@@ -174,17 +195,31 @@ class StudentDetail extends StatelessWidget {
         return DetailPage(
           title: s.fullName,
           subtitle:
-              '${branchName(s.branchId)} · ${s.courseIds.map(courseName).join(', ')}'
-              '${s.synthetic ? ' · Test record' : ''}',
+              '${branchName(s.branchId)} Branch'
+              '${s.synthetic ? ' · test record' : ''}',
           children: <Widget>[
+            const SizedBox(height: AppSpace.l),
+            InfoCard(<(String, String)>[
+              ('Courses', s.courseIds.map(courseName).join(', ')),
+              ('Branch', branchName(s.branchId)),
+              ('Status', 'Active'),
+            ]),
             const SizedBox(height: AppSpace.xxl),
             const SectionHeader(title: 'Guardians'),
             const SizedBox(height: AppSpace.s),
             _GuardiansOf(ctx: ctx, student: s),
             const SizedBox(height: AppSpace.m),
-            PillButton.outlined(
-              label: 'Link a guardian',
-              onPressed: () => _linkGuardian(context, ctx, s),
+            if (s.guardianIds.isNotEmpty)
+              PillButton.outlined(
+                label: 'Link another guardian',
+                onPressed: () => _linkGuardian(context, ctx, s),
+              ),
+            const SizedBox(height: AppSpace.m),
+            PendingFeatureCard(
+              icon: Icons.groups_outlined,
+              title: 'Teacher and class',
+              message: 'Assign ${s.firstName} to a teacher and class.',
+              waitingFor: 'Academy decision 5: teaching structure.',
             ),
             const SizedBox(height: AppSpace.xxl),
             const SectionHeader(title: 'Admission'),
@@ -210,6 +245,15 @@ class _GuardiansOf extends StatelessWidget {
   Widget build(BuildContext context) => RecordStream<GuardianLink>(
     stream: ctx.repository.linksForStudent(ctx.session, student.id),
     empty: 'No guardian linked yet. Admission needs at least one.',
+    // Figma A05: the designed empty card with the one action.
+    emptyWidget: BrandEmptyState(
+      icon: Icons.family_restroom_outlined,
+      title: 'No guardian linked',
+      message:
+          'Link a guardian so they can see ${student.firstName} in the app.',
+      actionLabel: 'Link guardian',
+      onAction: () => _linkGuardian(context, ctx, student),
+    ),
     builder: (BuildContext context, List<GuardianLink> links) =>
         StreamBuilder<List<GuardianRecord>>(
           stream: ctx.repository.guardians(ctx.session),
@@ -284,57 +328,79 @@ Future<void> _linkGuardian(
   }
   String guardianId = options.first.id;
   String relationship = relationships.first;
-  final bool? ok = await showDialog<bool>(
+  // Figma A07 "Link guardian — sheet" (`12706:3290`).
+  final bool? ok = await showModalBottomSheet<bool>(
     context: context,
-    builder: (BuildContext ctxDialog) => StatefulBuilder(
-      builder: (BuildContext c, StateSetter setState) => AlertDialog(
-        title: Text('Link a guardian to ${s.firstName}'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            DropdownButtonFormField<String>(
-              initialValue: guardianId,
-              isExpanded: true,
-              decoration: brandInputDecoration(c, 'Guardian'),
-              items: <DropdownMenuItem<String>>[
-                for (final GuardianRecord g in options)
-                  DropdownMenuItem<String>(
-                    value: g.id,
-                    child: Text('${g.displayName} · ${g.phone}'),
-                  ),
-              ],
-              onChanged: (String? v) =>
-                  setState(() => guardianId = v ?? guardianId),
-            ),
-            const SizedBox(height: AppSpace.l),
-            DropdownButtonFormField<String>(
-              initialValue: relationship,
-              decoration: brandInputDecoration(c, 'Relationship'),
-              items: <DropdownMenuItem<String>>[
-                for (final String r in relationships)
-                  DropdownMenuItem<String>(value: r, child: Text(_cap(r))),
-              ],
-              onChanged: (String? v) =>
-                  setState(() => relationship = v ?? relationship),
-            ),
-            const SizedBox(height: AppSpace.m),
-            const Text(
-              'Confirm you have verified this person is the student\'s '
-              'guardian before linking.',
-            ),
-          ],
-        ),
-        actions: <Widget>[
-          TextButton(
-            onPressed: () => Navigator.pop(ctxDialog, false),
-            child: const Text('Cancel'),
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (BuildContext sheet) => StatefulBuilder(
+      builder: (BuildContext c, StateSetter setState) {
+        final TextTheme text = Theme.of(c).textTheme;
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            AppSpace.xl,
+            0,
+            AppSpace.xl,
+            AppSpace.xl + MediaQuery.viewInsetsOf(c).bottom,
           ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctxDialog, true),
-            child: const Text('Verify & link'),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Semantics(
+                  header: true,
+                  child: Text('Link a guardian', style: text.headlineSmall),
+                ),
+                const SizedBox(height: AppSpace.l),
+                DropdownButtonFormField<String>(
+                  initialValue: guardianId,
+                  isExpanded: true,
+                  decoration: brandInputDecoration(c, 'Guardian'),
+                  items: <DropdownMenuItem<String>>[
+                    for (final GuardianRecord g in options)
+                      DropdownMenuItem<String>(
+                        value: g.id,
+                        child: Text(
+                          '${g.displayName} · ${g.phone}',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                  ],
+                  onChanged: (String? v) =>
+                      setState(() => guardianId = v ?? guardianId),
+                ),
+                const SizedBox(height: AppSpace.l),
+                Text('Relationship', style: text.bodyMedium),
+                const SizedBox(height: AppSpace.s),
+                Wrap(
+                  spacing: AppSpace.s,
+                  runSpacing: AppSpace.s,
+                  children: <Widget>[
+                    for (final String r in relationships)
+                      ChoiceChip(
+                        label: Text(_cap(r)),
+                        selected: relationship == r,
+                        onSelected: (_) => setState(() => relationship = r),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: AppSpace.l),
+                Text(
+                  'Confirm you have verified this person is '
+                  "${s.firstName}'s guardian before linking.",
+                  style: text.bodySmall,
+                ),
+                const SizedBox(height: AppSpace.xl),
+                PillButton.filled(
+                  label: 'Link guardian',
+                  onPressed: () => Navigator.pop(sheet, true),
+                ),
+              ],
+            ),
           ),
-        ],
-      ),
+        );
+      },
     ),
   );
   if (ok == true && context.mounted) {

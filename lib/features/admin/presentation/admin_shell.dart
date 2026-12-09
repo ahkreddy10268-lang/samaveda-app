@@ -8,16 +8,16 @@ import '../../../core/widgets/brand_button.dart';
 import '../../../core/widgets/brand_page.dart';
 import '../../../core/widgets/home_widgets.dart';
 import '../../../core/widgets/nav_row.dart';
-import '../../../core/widgets/pending_feature_card.dart';
 import '../../../core/widgets/pill_button.dart';
-import '../../../core/widgets/section_header.dart';
 import '../../identity/data/identity_service.dart';
+import '../../identity/presentation/notifications_screen.dart';
 import '../../identity/domain/session.dart';
 import '../data/academy_records.dart';
 import '../data/academy_repository.dart';
 import 'admin_admissions.dart';
 import 'admin_common.dart';
 import 'admin_people.dart';
+import 'admin_setup.dart';
 import 'admin_staff.dart';
 
 /// Academy administration for admins (all branches) and branch staff.
@@ -134,7 +134,6 @@ class _HomeTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final AcademyRepository repo = ctx.repository;
     final ActiveSession s = ctx.session;
-    final int moreTab = ctx.isAdmin ? 4 : 3;
     final String scope = ctx.isAdmin
         ? 'Owner / Admin · all branches'
         : 'Branch staff · ${s.branches.map(branchName).join(', ')}';
@@ -205,10 +204,13 @@ class _HomeTab extends StatelessWidget {
                 ),
                 label: 'Open admissions',
               ),
-              right: _Count<EnquiryRecord>(
-                stream: enquiries(),
-                label: 'New enquiries',
-              ),
+              // Staff list is admin-only (rules); branch staff see enquiries.
+              right: ctx.isAdmin
+                  ? _Count<StaffRecord>(stream: repo.staff(), label: 'Staff')
+                  : _Count<EnquiryRecord>(
+                      stream: enquiries(),
+                      label: 'New enquiries',
+                    ),
             ),
           ],
         ),
@@ -307,22 +309,19 @@ class _HomeTab extends StatelessWidget {
                 icon: Icons.history_outlined,
                 title: 'Activity log',
                 subtitle: 'Every change, who made it and when',
-                onTap: () => onOpenTab(moreTab),
+                onTap: () => openPage(context, ActivityLogScreen(ctx: ctx)),
               ),
             ],
           ],
         ),
-        const HomeSection(
+        HomeSection(
           title: 'Waiting on the academy',
           children: <Widget>[
-            PendingFeatureCard(
+            NavRow(
               icon: Icons.rule_outlined,
               title: 'Academy setup',
-              message:
-                  'Five decisions are open before real records can be '
-                  'stored: Firebase project, privacy and consent, staff '
-                  'invitations, student sign-in and teaching structure.',
-              waitingFor: 'Listed in the academy decision register.',
+              subtitle: 'Five decisions open before real records are stored',
+              onTap: () => openPage(context, const AcademySetupScreen()),
             ),
           ],
         ),
@@ -558,26 +557,26 @@ class _MoreTab extends StatelessWidget {
       title: 'More',
       subtitle: ctx.session.label,
       children: <Widget>[
-        if (ctx.isAdmin) ...<Widget>[
-          const SizedBox(height: AppSpace.xl),
-          const SectionHeader(title: 'Audit history'),
-          const SizedBox(height: AppSpace.s),
-          RecordStream<AuditEntry>(
-            stream: ctx.repository.audit(),
-            empty: 'No changes recorded yet.',
-            builder: (BuildContext context, List<AuditEntry> entries) => Column(
-              children: <Widget>[
-                for (final AuditEntry e in entries)
-                  RecordTile(
-                    title: e.action,
-                    subtitle:
-                        '${e.actorRole} · ${e.targetType} ${e.targetId.substring(0, e.targetId.length.clamp(0, 8))}'
-                        '${e.at == null ? '' : ' · ${e.at!.toLocal().toString().substring(0, 16)}'}',
-                  ),
-              ],
-            ),
+        const SizedBox(height: AppSpace.xl),
+        if (ctx.isAdmin)
+          NavRow(
+            icon: Icons.history_outlined,
+            title: 'Activity log',
+            subtitle: 'Every change, who made it and when',
+            onTap: () => openPage(context, ActivityLogScreen(ctx: ctx)),
           ),
-        ],
+        NavRow(
+          icon: Icons.notifications_none_outlined,
+          title: 'Notifications',
+          subtitle: 'Academy updates',
+          onTap: () => openPage(context, const NotificationsScreen()),
+        ),
+        NavRow(
+          icon: Icons.rule_outlined,
+          title: 'Academy setup',
+          subtitle: 'Decisions waiting for the academy',
+          onTap: () => openPage(context, const AcademySetupScreen()),
+        ),
         const SizedBox(height: AppSpace.xxl),
         PillButton.outlined(
           label: 'Sign out',
@@ -603,4 +602,88 @@ class _MoreTab extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Figma A12 "Activity log" (`12706:3559`): the latest 50 server-written
+/// audit entries. Admins read them; nobody can edit them (rules).
+class ActivityLogScreen extends StatelessWidget {
+  const ActivityLogScreen({super.key, required this.ctx});
+
+  final AdminContext ctx;
+
+  static const Map<String, String> _labels = <String, String>{
+    'staff.invited': 'Staff invited',
+    'account.disabled': 'Account disabled',
+    'account.enabled': 'Account enabled',
+    'guardian.created': 'Guardian created',
+    'student.created': 'Student created',
+    'guardian.linked': 'Guardian linked',
+    'guardian.unlinked': 'Guardian unlinked',
+    'guardian.activated': 'Guardian activated',
+    'consent.recorded': 'Consent recorded',
+    'admission.created': 'Admission started',
+    'admission.status': 'Admission moved',
+    'demoRequest.created': 'Demo request',
+  };
+
+  static const Map<String, String> _roles = <String, String>{
+    'admin': 'Admin',
+    'staff': 'Staff',
+    'teacher': 'Teacher',
+    'guardian': 'Guardian',
+  };
+
+  /// "Admin · 10:49" today, "Admin · 26 Nov 10:49" otherwise.
+  static String when(AuditEntry e, DateTime now) {
+    final String who = _roles[e.actorRole] ?? 'Guest';
+    final DateTime? t = e.at?.toLocal();
+    if (t == null) return who;
+    String two(int n) => n.toString().padLeft(2, '0');
+    const List<String> m = <String>[
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    final bool today =
+        t.year == now.year && t.month == now.month && t.day == now.day;
+    return '$who · ${today ? '' : '${t.day} ${m[t.month - 1]} '}'
+        '${two(t.hour)}:${two(t.minute)}';
+  }
+
+  @override
+  Widget build(BuildContext context) => DetailPage(
+    title: 'Activity log',
+    subtitle: 'Latest 50 changes',
+    children: <Widget>[
+      const SizedBox(height: AppSpace.l),
+      RecordStream<AuditEntry>(
+        stream: ctx.repository.audit(),
+        empty: 'No changes recorded yet.',
+        emptyWidget: const BrandEmptyState(
+          icon: Icons.history_outlined,
+          title: 'No activity yet',
+          message: 'Changes to records appear here as they happen.',
+        ),
+        builder: (BuildContext context, List<AuditEntry> list) =>
+            InfoCard(<(String, String)>[
+              for (final AuditEntry e in list)
+                (_labels[e.action] ?? e.action, when(e, DateTime.now())),
+            ]),
+      ),
+      const SizedBox(height: AppSpace.m),
+      Text(
+        'Read-only. Entries are written by the server, never edited.',
+        style: Theme.of(context).textTheme.bodySmall,
+      ),
+    ],
+  );
 }

@@ -54,6 +54,24 @@ void main() {
       expect(find.text('GUEST APP'), findsOneWidget);
     });
 
+    testWidgets('Login → Activate your account → back; Guest still works '
+        'from Activate', (tester) async {
+      await signedOut(tester);
+      await tester.tap(find.bySemanticsLabel('Skip introduction'));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text(SignInScreen.activateTitle),
+        200,
+      );
+      await tester.tap(find.text(SignInScreen.activateTitle));
+      await tester.pumpAndSettle();
+      expect(find.text('Accept your email invitation'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Guest'), 200);
+      await tester.tap(find.text('Guest'));
+      await tester.pumpAndSettle();
+      expect(find.text('GUEST APP'), findsOneWidget);
+    });
+
     testWidgets('Back on Login returns to onboarding', (tester) async {
       await signedOut(tester);
       await tester.tap(find.bySemanticsLabel('Skip introduction'));

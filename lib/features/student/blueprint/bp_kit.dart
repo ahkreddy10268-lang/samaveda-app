@@ -1389,14 +1389,17 @@ Future<bool> showBpDialog(
               const SizedBox(height: 20),
               Row(
                 children: <Widget>[
-                  Expanded(
-                    child: BpButton(
-                      cancel,
-                      outlined: true,
-                      onPressed: () => Navigator.pop(ctx, false),
+                  // An empty [cancel] gives a single-button notice.
+                  if (cancel.isNotEmpty) ...<Widget>[
+                    Expanded(
+                      child: BpButton(
+                        cancel,
+                        outlined: true,
+                        onPressed: () => Navigator.pop(ctx, false),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
+                    const SizedBox(width: 12),
+                  ],
                   Expanded(
                     child: BpButton(
                       confirm,
@@ -1416,10 +1419,18 @@ Future<bool> showBpDialog(
 /// Student bottom `nav-bar` (Home · Progress · Schedule · Messages ·
 /// Profile): 64 high, #FFFCF7, Manrope 10, maroon when active.
 class BpNavBar extends StatelessWidget {
-  const BpNavBar({super.key, required this.index, required this.onSelected});
+  const BpNavBar({
+    super.key,
+    required this.index,
+    required this.onSelected,
+    this.entries = items,
+  });
 
   final int index;
   final ValueChanged<int> onSelected;
+
+  /// Icon and label per tab; the Teacher app passes its own five (D79).
+  final List<(IconData, String)> entries;
 
   static const List<(IconData, String)> items = <(IconData, String)>[
     (LucideIcons.house, 'Home'),
@@ -1441,12 +1452,12 @@ class BpNavBar extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         child: Row(
           children: <Widget>[
-            for (int i = 0; i < items.length; i++)
+            for (int i = 0; i < entries.length; i++)
               Expanded(
                 child: Semantics(
                   selected: i == index,
                   button: true,
-                  label: '${items[i].$2}, tab ${i + 1} of ${items.length}',
+                  label: '${entries[i].$2}, tab ${i + 1} of ${entries.length}',
                   excludeSemantics: true,
                   child: InkWell(
                     borderRadius: BorderRadius.circular(12),
@@ -1458,18 +1469,22 @@ class BpNavBar extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: <Widget>[
                           Icon(
-                            items[i].$1,
+                            entries[i].$1,
                             size: 22,
                             color: i == index ? Bp.maroon : Bp.chevron,
                           ),
                           const SizedBox(height: 4),
-                          Text(
-                            items[i].$2,
-                            maxLines: 1,
-                            style: Bp.sans(
-                              10,
-                              weight: i == index ? Bp.semi : Bp.medium,
-                              color: i == index ? Bp.maroon : Bp.muted,
+                          // Long labels ("Communication") shrink, never clip.
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              entries[i].$2,
+                              maxLines: 1,
+                              style: Bp.sans(
+                                10,
+                                weight: i == index ? Bp.semi : Bp.medium,
+                                color: i == index ? Bp.maroon : Bp.muted,
+                              ),
                             ),
                           ),
                         ],

@@ -53,7 +53,7 @@ States key: L loading · E empty · X error/offline · R restricted · P pending
 | G07 | Session expired | SessionGate | Token rejected | `12703:1709` | EmptyState | Sign in again | — | Auth | — | Designed | Built+device |
 | G08 | Offline / error | Any data screen | Network or load failure | `12703:1727` | EmptyState | Try again | X | — | — | Designed | Built+tests (`AsyncContent`) |
 | G09 | Confirm password | Any admin write | Fresh sign-in for admin actions | `12703:1745` | Dialog over scrim | Confirm, Cancel | V, X | `requireCaller(fresh)` | — | Designed | Built+tests |
-| G10 | Notifications | Bell / More | Notification list | `12703:1810` | EmptyState + PendingCard | — | E, P | none | 1 | Designed | Not built |
+| G10 | Notifications | Bell / More | Notification list | `12703:1810` | EmptyState + PendingCard | — | E, P | none | 1 | Designed | Built (`notifications_screen.dart`; Teacher More; tests, emulator) |
 
 ### Guest (22)
 
@@ -101,7 +101,7 @@ event registration success (rules undefined), booking manage/WhatsApp
 | P06 | Discover | Discover tab | Public content | `12704:2102` | NavRows | Open public screens | — | bundled | — | Designed | Built+device |
 | P07 | Account | Account tab | Identity, privacy, help, sign out | `12704:2211` | Card, NavRows, outlined Pill | Privacy, branches, sign out | — | session | — | Designed | Built+device |
 | P08 | Sign out — confirm | P07 | Prevent accidental sign-out | `12704:2290` | Dialog | Cancel / Sign out | — | Auth | — | Designed | Built+device |
-| P09 | Consent (layout) | P04 › consent | Future consent form | `12704:2341` | PendingCard, preview card, disabled Field, disabled Pill | none until approved | P | `recordGuardianConsent` (refuses) | 2 | Designed-layout | Not built |
+| P09 | Consent (layout) | P04 › consent | Future consent form | `12704:2341` | PendingCard, preview card, disabled Field, disabled Pill | none until approved | P | `recordGuardianConsent` (refuses) | 2 | Designed-layout | Built (`ConsentLayoutScreen`, opens from "Not requested yet"; button disabled; tests) |
 
 ### Student (7) — blocked on student accounts (decision 4)
 
@@ -117,20 +117,22 @@ event registration success (rules undefined), booking manage/WhatsApp
 
 ### Teacher / Guru (12) — blocked on teaching structure (decision 5)
 
+> **Superseded 2026-11-28 (D79).** The Teacher app now implements the Figma page "Teacher Experience" (`12252:6970`) instead of these v2 frames. Status of all 251 frames: `teacher-experience-reconciliation.md`. The rows below are kept for history.
+
 | ID | Screen (confirmed module) | Nav | Purpose | Figma | Layout & components | Interactions | States | Backend | Design | Impl. |
 |---|---|---|---|---|---|---|---|---|---|---|
 | T01 | Teacher Dashboard | Today tab | Today's work | `12705:2423` (ref 12129:77953) | HeroCard, PendingCards, NavRow | Open notices | L, E, P | assignments, schedules | Designed-layout | Built in pending state (Figma `12714:1542`; emulator verified) |
-| T02 | Calendar & Schedule | Calendar tab | Week of classes | `12705:2528` | Day strip, EmptyState | Pick day, open class | L, E | schedules | Designed | Not built |
+| T02 | Calendar & Schedule | Calendar tab | Week of classes | `12705:2528` | Day strip, EmptyState | Pick day, open class | L, E | schedules | Designed | Built (real current week, selectable day, empty; tests, emulator) |
 | T03 | Live Teaching Workspace | T02 › class | Run sheet in the room (not video) | `12705:2614` | Run-sheet card, notes Field, 2 small pills | Mark attendance, set practice, save notes | P, S, X | classes, lesson segments | Designed-layout | Not built |
 | T04 | Smart Attendance | T03 | One-pass attendance | `12705:2651` | Pending, student rows + Chip, Pill | Toggle status, save | P, S, X, offline | attendance model | Designed-layout | Not built |
-| T05 | Students Management | Students tab | Assigned students | `12705:2699` | Search Field, EmptyState | Search, open student | L, E, X | `teacherUids` | Designed | Not built |
+| T05 | Students Management | Students tab | Assigned students | `12705:2699` | Search Field, EmptyState | Search, open student | L, E, X | `teacherUids` | Designed | Built (search + empty state; tests, emulator) |
 | T06 | Student Profile Workspace | T05 › student | Growth, practice, family contact | `12705:2769` | Growth card, NavRows | Add observation, history, message | L, P | observations, practice | Designed-layout | Not built |
 | T07 | Practice Management | T03, T06 | Set practice | `12705:2832` | 4 Fields, disabled Pill | Fill, set | V, P, S | practice model | Designed-layout | Not built |
 | T08 | Practice Review & Coaching | T01, T06 | Review a submission | `12705:2879` | PendingCard (recording), feedback Field, Pill | Send feedback | P, S, X | practice + storage | Designed-layout | Not built |
 | T09 | Musical Growth & Assessment | T06 | Write observations | `12705:2928` | PendingCard (no scale), Fields per dimension, Pill | Save | V, S, X | observation model | Designed-layout | Not built |
-| T10 | Family Engagement Hub (teacher) | Families tab | Message families | `12705:2973` | EmptyState, PendingCard | — | E, P | messaging | Designed | Not built |
-| T11 | Academy Intelligence Center | More › Insights | Patterns from own classes | `12705:3049` | 3 PendingCards | — | P | aggregates | Designed | Not built |
-| T12 | More (Global System Experience) | More tab | Profile, insights, notifications, Discover, privacy, sign out | `12705:3106` | Card, NavRows, Pill | Navigate, sign out | — | session | Designed | Not built |
+| T10 | Family Engagement Hub (teacher) | Families tab | Message families | `12705:2973` | EmptyState, PendingCard | — | E, P | messaging | Designed | Built (tests, emulator) |
+| T11 | Academy Intelligence Center | More › Insights | Patterns from own classes | `12705:3049` | 3 PendingCards | — | P | aggregates | Designed | Built (`TeacherInsightsScreen`; tests) |
+| T12 | More (Global System Experience) | More tab | Profile, insights, notifications, Discover, privacy, sign out | `12705:3106` | Card, NavRows, Pill | Navigate, sign out | — | session | Designed | Built (tests, emulator) |
 
 ### Admin / Owner — mobile (14)
 
@@ -140,16 +142,16 @@ event registration success (rules undefined), booking manage/WhatsApp
 | A02 | Admissions | Admissions tab | Enquiries and admissions | `12706:2961` | Chips (filter), PersonRows | Filter, open | L, E, X | `demoRequests`, `admissions` | — | Designed | Built+device (redesigned 2026-11-27: Figma `12722:1543`; emulator) |
 | A03 | Admission detail | A02 › item | Status and next steps | `12706:3038` | InfoRows, NavRows (moves) | Move status (note for Close) | V, X, S | `updateAdmissionStatus` | — | Designed | Built+device |
 | A04 | People — students | People tab | Students list | `12706:3102` | Chips, search, PersonRows, Pill | Search, add | L, E, X | `students` | — | Designed | Built+device |
-| A05 | Student detail | A04 › student | Record, guardians, teaching | `12706:3195` | InfoRows, EmptyState, PendingCard | Link guardian | E, P | `linkGuardian` | 5 | Designed | Built+device (refine: teaching card) |
+| A05 | Student detail | A04 › student | Record, guardians, teaching | `12706:3195` | InfoRows, EmptyState, PendingCard | Link guardian | E, P | `linkGuardian` | 5 | Designed | Built (info card, empty card, teaching pending; D81 tests) |
 | A06 | Add student | A04 › Add | Create record | `12706:3248` | Fields, course chips, TestBanner, Pill | Save | V, X, S | `createStudent` | 2 | Designed | Built+device |
-| A07 | Link guardian (sheet) | A05 | Choose guardian + relationship | `12706:3290` | Bottom sheet, Field, chips, Pill | Link | V, X, S | `linkGuardian` | — | Designed | Built (dialog; sheet is a refinement) |
+| A07 | Link guardian (sheet) | A05 | Choose guardian + relationship | `12706:3290` | Bottom sheet, Field, chips, Pill | Link | V, X, S | `linkGuardian` | — | Designed | Built as bottom sheet (D81, tests) |
 | A08 | Staff | Staff tab (admin) | Staff list | `12706:3323` | PersonRows, Pill | Invite, open | L, E, X | `users` | — | Designed | Built+device |
 | A09 | Invite staff | A08 › Invite | Create staff account | `12706:3407` | Fields, role/branch chips, Pill | Save invitation | V, X | `inviteStaff` | 3 | Designed | Built+device |
 | A10 | Invitation saved, not sent | A09 result | Honest result | `12706:3451` | EmptyState, PendingCard | Back to staff | S, P | `pending_delivery` | 3 | Designed | Built+tests |
-| A11 | Disable account | A08/People | Remove access | `12706:3486` | Destructive Dialog | Cancel / Disable | X, S | `setAccountDisabled` | — | Designed | Built+device (refine copy) |
-| A12 | Activity log | More / Home | Audit trail | `12706:3559` | InfoRows card | Scroll | L, E, X | `auditLogs` | — | Designed | Built+device |
-| A13 | Academy setup | Home | Open academy decisions | `12706:3588` | 5 PendingCards | — | P | static | 1–5 | Designed | Not built |
-| A14 | Teaching setup (layout) | A13 | Teachers, classes, schedules | `12706:3670` | PendingCard, NavRows | — | P | none | 5 | Designed-layout | Not built |
+| A11 | Disable account | A08/People | Remove access | `12706:3486` | Destructive Dialog | Cancel / Disable | X, S | `setAccountDisabled` | — | Designed | Built (Figma copy, D81 tests) |
+| A12 | Activity log | More / Home | Audit trail | `12706:3559` | InfoRows card | Scroll | L, E, X | `auditLogs` | — | Designed | Built as own screen (D81, tests) |
+| A13 | Academy setup | Home | Open academy decisions | `12706:3588` | 5 PendingCards | — | P | static | 1–5 | Designed | Built (`admin_setup.dart`, from Admin Home; tests) |
+| A14 | Teaching setup (layout) | A13 | Teachers, classes, schedules | `12706:3670` | PendingCard, NavRows | — | P | none | 5 | Designed-layout | Built (layout preview, rows not actionable; tests) |
 
 ## Totals
 
@@ -219,3 +221,32 @@ Full mapping: `docs/product/student-experience-audit.md`.
 | Learning, Practice, Musical Growth, Growth area | `student_tabs.dart` | Built (timer local; rest pending or empty) |
 | Discover, Schedule, Attendance, Notifications, Personal information, Membership and fees, Certificates and achievements, Downloads, Settings, Help and support | `student_pages.dart` | Built as honest empty or pending states |
 | Practice log (data) | `lib/features/student/data/practice_log.dart` | On the phone only |
+
+## Full-application audit (2026-11-28)
+
+Built from Blueprint v2 this round: G10, P09, T02, T05, T10, T11, T12, A13,
+A14 (D78). Still not built, and why:
+
+| ID | Screen | Why not |
+|---|---|---|
+| T03, T04, T06–T09 | Live Teaching Workspace, Smart Attendance, Student Profile Workspace, Practice Management, Practice Review, Growth & Assessment | Reached only from an assigned class or student; none can exist until teaching structure (decision 5) and the attendance, practice and observation models exist. Their entry points show designed empty states instead of dead links. |
+| GU04 | Course questions | Answers not approved (content). |
+| S00–S06 rows above | Superseded by the 209-frame Student blueprint (`student-experience-audit.md`). |
+
+The Welcome screen row in "Student and shared entry" is superseded by D77/D78:
+Login now carries Sign in, Guest and Activate your account.
+Status of every screen: `application-functionality-status.md`. Navigation:
+`complete-navigation-map.md`.
+
+## Parent Experience (2026-11-30, D80)
+
+The Parent Product Blueprint page holds **167** frames (the 164 above counted an earlier version). Totals: 34 implemented, 12 equivalent, 3 duplicate, 12 need approval, 106 blocked, 0 missing. Per-frame list with node IDs: `parent-experience-reconciliation.md`. Flutter: `lib/features/guardian/blueprint/` (`parent_data.dart`, `pp_shell.dart`, `pp_home.dart`, `pp_child.dart`, `pp_learning.dart`, `pp_schedule.dart`, `pp_comms.dart`); entry `guardian/presentation/guardian_home.dart`. The Family/Hub/Discover/Account screens (D4) are replaced; the P09 consent layout is kept.
+
+## Admin portal (2026-12-01, D81)
+
+20 mobile Admin frames reviewed against Flutter renders; full table with
+node IDs in `admin-experience-reconciliation.md`. Complete 14, equivalent
+3 (A06, A09 role control, A13 card style), blocked 1 (A14, decision 5),
+reference-only desktop frames 37 (Sprint 8, D24). New in this round:
+`ActivityLogScreen`, `EnquiryDetail`, `InvitationSavedScreen`, A07 sheet,
+A05 detail cards, A03 "Move to" rows.

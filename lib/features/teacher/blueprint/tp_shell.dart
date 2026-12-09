@@ -1,0 +1,142 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/widgets/detail_page.dart' show confirm;
+import '../../student/blueprint/bp_kit.dart';
+import 'teacher_data.dart';
+import 'tp_screens.dart';
+
+/// Data and actions for every Teacher Experience screen.
+class TeacherScope extends InheritedWidget {
+  const TeacherScope({
+    super.key,
+    required this.data,
+    required this.onSignOut,
+    required this.selectTab,
+    required super.child,
+  });
+
+  final TeacherData data;
+  final VoidCallback onSignOut;
+  final ValueChanged<int> selectTab;
+
+  /// Pages pushed on the app navigator sit above the shell, so they fall
+  /// back to the shell's registered scope.
+  // ponytail: one Teacher shell at a time; use a nested navigator if that changes.
+  static TeacherScope? active;
+
+  static TeacherScope of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<TeacherScope>() ?? active!;
+
+  @override
+  bool updateShouldNotify(TeacherScope old) => data != old.data;
+}
+
+/// Pushes a Teacher page.
+void tpOpen(BuildContext context, Widget page) =>
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+
+/// Runs an action that needs teaching data or a backend. Preview builds
+/// walk the Figma flow ([simulate]); real accounts never fake success and
+/// are told why the action is unavailable (same rule as Student, D65).
+Future<void> tpAct(
+  BuildContext context, {
+  required String action,
+  required VoidCallback simulate,
+  String reason =
+      'It opens once the academy assigns your classes and students.',
+}) async {
+  if (TeacherScope.of(context).data.synthetic) return simulate();
+  await showBpDialog(
+    context,
+    icon: LucideIcons.info,
+    title: 'Not available yet',
+    message: '$action is not available yet. $reason',
+    confirm: 'OK',
+  );
+}
+
+/// Asks before signing out.
+Future<void> tpSignOut(BuildContext context) async {
+  final TeacherScope scope = TeacherScope.of(context);
+  final bool ok = await confirm(
+    context,
+    title: 'Log out?',
+    message:
+        'You will return to the public app. Sign in again with your work '
+        'email to open your teaching workspace.',
+    action: 'Log Out',
+  );
+  if (ok) scope.onSignOut();
+}
+
+/// The Teacher app (Figma page "Teacher Experience", D79): bottom
+/// navigation Dashboard · Students · Schedule · Messages · Profile
+/// (component `BottomNavigation` `12459:392`). Android Back on another tab
+/// returns to the Dashboard.
+class TeacherShell extends StatefulWidget {
+  const TeacherShell({super.key, required this.data, required this.onSignOut});
+
+  final TeacherData data;
+  final VoidCallback onSignOut;
+
+  static const int dashboard = 0;
+  static const int students = 1;
+  static const int schedule = 2;
+  static const int messages = 3;
+  static const int profile = 4;
+
+  static const List<(IconData, String)> tabs = <(IconData, String)>[
+    (LucideIcons.house, 'Dashboard'),
+    (LucideIcons.user, 'Students'),
+    (LucideIcons.calendar, 'Schedule'),
+    (LucideIcons.mail, 'Messages'),
+    (LucideIcons.settings, 'Profile'),
+  ];
+
+  @override
+  State<TeacherShell> createState() => _TeacherShellState();
+}
+
+class _TeacherShellState extends State<TeacherShell> {
+  int _index = 0;
+
+  void _select(int i) => setState(() => _index = i);
+
+  @override
+  void dispose() {
+    TeacherScope.active = null;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => TeacherScope.active = TeacherScope(
+    data: widget.data,
+    onSignOut: widget.onSignOut,
+    selectTab: _select,
+    child: PopScope(
+      canPop: _index == 0,
+      onPopInvokedWithResult: (bool didPop, _) {
+        if (!didPop) _select(0);
+      },
+      child: Scaffold(
+        backgroundColor: Bp.canvas,
+        body: IndexedStack(
+          index: _index,
+          children: const <Widget>[
+            TeacherDashboard(),
+            MyStudents(),
+            TodaySchedule(),
+            AllConversations(),
+            GuruWorkspace(),
+          ],
+        ),
+        bottomNavigationBar: BpNavBar(
+          index: _index,
+          onSelected: _select,
+          entries: TeacherShell.tabs,
+        ),
+      ),
+    ),
+  );
+}

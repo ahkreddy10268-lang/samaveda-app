@@ -1,0 +1,421 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:hemanthreddy/features/admin/data/academy_records.dart';
+import 'package:hemanthreddy/features/admin/data/preview_academy_repository.dart';
+import 'package:hemanthreddy/features/admin/presentation/admin_admissions.dart';
+import 'package:hemanthreddy/features/admin/presentation/admin_common.dart';
+import 'package:hemanthreddy/features/admin/presentation/admin_people.dart';
+import 'package:hemanthreddy/features/admin/presentation/admin_shell.dart';
+import 'package:hemanthreddy/features/admin/presentation/admin_staff.dart';
+import 'package:hemanthreddy/features/identity/domain/session.dart';
+
+import '../../helpers/test_app.dart';
+import '../identity/identity_admin_test.dart'
+    show FakeIdentity, FakeRepo, admin, app, staff;
+
+/// FakeRepo with records for the Admin screens (synthetic only).
+class _Repo extends FakeRepo {
+  List<AuditEntry> auditList = <AuditEntry>[];
+  List<EnquiryRecord> enquiryList = <EnquiryRecord>[];
+  List<AdmissionRecord> admissionList = <AdmissionRecord>[];
+  List<GuardianRecord> guardianList = <GuardianRecord>[];
+  List<StaffRecord> staffList = <StaffRecord>[];
+  bool auditFails = false;
+  int staffReads = 0;
+
+  @override
+  Stream<List<AuditEntry>> audit() => auditFails
+      ? Stream<List<AuditEntry>>.error(Exception('denied'))
+      : Stream.value(auditList);
+  @override
+  Stream<List<EnquiryRecord>> enquiries(ActiveSession s) =>
+      Stream.value(enquiryList);
+  @override
+  Stream<List<AdmissionRecord>> admissions(ActiveSession s) =>
+      Stream.value(admissionList);
+  @override
+  Stream<List<GuardianRecord>> guardians(ActiveSession s) =>
+      Stream.value(guardianList);
+  @override
+  Stream<List<StaffRecord>> staff() {
+    staffReads++;
+    return Stream.value(staffList);
+  }
+}
+
+const StudentRecord _meera = StudentRecord(
+  id: 'st-meera',
+  firstName: 'Meera',
+  lastName: 'Sample',
+  branchId: 'miyapur',
+  courseIds: <String>['keyboard'],
+  synthetic: true,
+);
+
+const EnquiryRecord _diya = EnquiryRecord(
+  id: 'dq1',
+  contactName: 'Test Parent',
+  mobile: '9800000103',
+  courseId: 'violin',
+  branchId: 'gachibowli',
+  status: 'new',
+  learnerFirstName: 'Diya',
+  reference: 'SMV-TEST01',
+);
+
+AdminContext _ctx(FakeRepo repo, {ActiveSession session = admin}) =>
+    AdminContext(session: session, repository: repo, identity: FakeIdentity());
+
+Future<void> _open(WidgetTester t, Widget page) async {
+  setViewport(t, logical: const Size(412, 1400));
+  await t.pumpWidget(app(page));
+  await t.pumpAndSettle();
+}
+
+Future<void> _tap(WidgetTester t, Finder f) async {
+  await t.ensureVisible(f);
+  await t.pumpAndSettle();
+  await t.tap(f);
+  await t.pumpAndSettle();
+}
+
+void main() {
+  group('A12 Activity log', () {
+    testWidgets('shows server entries read-only, opened from Home', (t) async {
+      final _Repo repo = _Repo()
+        ..auditList = <AuditEntry>[
+          AuditEntry(
+            action: 'guardian.linked',
+            actorRole: 'admin',
+            targetType: 'student',
+            targetId: 'st-meera',
+            at: DateTime.now(),
+          ),
+          const AuditEntry(
+            action: 'demoRequest.created',
+            actorRole: '',
+            targetType: 'demoRequest',
+            targetId: 'dq1',
+          ),
+        ];
+      await _open(
+        t,
+        AdminShell(session: admin, repository: repo, service: FakeIdentity()),
+      );
+      await _tap(t, find.text('Activity log').first);
+      expect(find.text('Latest 50 changes'), findsOneWidget);
+      expect(find.text('Guardian linked'), findsOneWidget);
+      expect(find.textContaining('Admin · '), findsOneWidget);
+      expect(find.text('Demo request'), findsOneWidget);
+      expect(find.text('Guest'), findsOneWidget);
+      expect(
+        find.text(
+          'Read-only. Entries are written by the server, never edited.',
+        ),
+        findsOneWidget,
+      );
+      // No edit or delete control on the log.
+      expect(find.byType(FilledButton), findsNothing);
+      expect(find.byType(TextButton), findsNothing);
+      expect(find.byType(Dismissible), findsNothing);
+    });
+
+    testWidgets('empty and error states', (t) async {
+      final _Repo repo = _Repo();
+      await _open(t, ActivityLogScreen(ctx: _ctx(repo)));
+      expect(find.text('No activity yet'), findsOneWidget);
+      repo.auditFails = true;
+      await _open(t, ActivityLogScreen(ctx: _ctx(repo)));
+      expect(find.textContaining("Couldn't load records"), findsOneWidget);
+    });
+
+    test('time label: today shows the time, older entries the date', () {
+      final DateTime now = DateTime(2026, 12, 1, 12);
+      expect(
+        ActivityLogScreen.when(
+          AuditEntry(
+            action: 'x',
+            actorRole: 'staff',
+            targetType: 't',
+            targetId: 'i',
+            at: DateTime(2026, 12, 1, 9, 5),
+          ),
+          now,
+        ),
+        'Staff · 09:05',
+      );
+      expect(
+        ActivityLogScreen.when(
+          AuditEntry(
+            action: 'x',
+            actorRole: 'admin',
+            targetType: 't',
+            targetId: 'i',
+            at: DateTime(2026, 11, 26, 23, 17),
+          ),
+          now,
+        ),
+        'Admin · 26 Nov 23:17',
+      );
+    });
+  });
+
+  group('Home and More', () {
+    testWidgets('admin: Staff tile is a live count; More reaches '
+        'Notifications and Academy setup', (t) async {
+      final _Repo repo = _Repo()
+        ..staffList = const <StaffRecord>[
+          StaffRecord(
+            uid: 'u1',
+            displayName: 'Test Teacher',
+            email: 't@samaveda.test',
+            role: 'teacher',
+            status: 'invited',
+          ),
+        ];
+      await _open(
+        t,
+        AdminShell(session: admin, repository: repo, service: FakeIdentity()),
+      );
+      expect(find.text('Staff'), findsWidgets); // tile + tab
+      await t.tap(find.text('More'));
+      await t.pumpAndSettle();
+      await _tap(t, find.text('Notifications'));
+      expect(find.text('No notifications yet'), findsOneWidget);
+      // Nothing is fabricated: no notification rows.
+      expect(find.text('Push notifications'), findsOneWidget);
+      await t.pageBack();
+      await t.pumpAndSettle();
+      await _tap(t, find.text('Academy setup'));
+      expect(find.text('Decisions the academy still needs to make'), findsOne);
+    });
+
+    testWidgets('branch staff: no Staff tab, no staff query, no Activity '
+        'log', (t) async {
+      final _Repo repo = _Repo();
+      await _open(
+        t,
+        AdminShell(session: staff, repository: repo, service: FakeIdentity()),
+      );
+      expect(repo.staffReads, 0);
+      expect(find.text('New enquiries'), findsOneWidget);
+      expect(find.text('Staff'), findsNothing);
+      await t.tap(find.text('More'));
+      await t.pumpAndSettle();
+      expect(find.text('Activity log'), findsNothing);
+      expect(find.text('Notifications'), findsOneWidget);
+    });
+
+    testWidgets('preview data stays inside the branch staff scope', (t) async {
+      await _open(
+        t,
+        AdminShell(
+          session: staff, // Gachibowli only
+          repository: const PreviewAcademyRepository(),
+          service: FakeIdentity(),
+        ),
+      );
+      await t.tap(find.text('People'));
+      await t.pumpAndSettle();
+      expect(find.text('Asha Testchild'), findsOneWidget);
+      expect(find.text('Meera Sample'), findsNothing); // Miyapur
+      expect(find.text('Veer Testchild'), findsNothing); // Kondapur
+    });
+  });
+
+  group('A02 enquiries', () {
+    testWidgets('list masks the number; Details shows it and says a request '
+        'is not a class', (t) async {
+      final _Repo repo = _Repo()..enquiryList = <EnquiryRecord>[_diya];
+      await _open(t, Scaffold(body: AdmissionsTab(ctx: _ctx(repo))));
+      expect(find.text('1 waiting'), findsOneWidget);
+      expect(find.text('Diya'), findsOneWidget);
+      expect(find.textContaining('9800000103'), findsNothing);
+      expect(
+        find.text('+91 ••••••••03 · Asked for a free demo class'),
+        findsOneWidget,
+      );
+      await _tap(t, find.text('Details'));
+      expect(find.text('SMV-TEST01'), findsOneWidget);
+      expect(find.text('+91 9800000103'), findsOneWidget);
+      expect(find.textContaining('not a confirmed class'), findsOneWidget);
+      // Details has no action that books or confirms anything.
+      expect(find.byType(FilledButton), findsNothing);
+      expect(repo.calls, isEmpty);
+    });
+
+    test('maskedMobile keeps only the last two digits', () {
+      expect(maskedMobile('9800000103'), '+91 ••••••••03');
+      expect(maskedMobile('12'), '+91 ••••');
+    });
+  });
+
+  group('A03 admission detail', () {
+    testWidgets('Move to rows: each move asks for a note and is recorded', (
+      t,
+    ) async {
+      final _Repo repo = _Repo()
+        ..admissionList = const <AdmissionRecord>[
+          AdmissionRecord(
+            id: 'ad1',
+            courseId: 'vocal',
+            branchId: 'gachibowli',
+            status: AdmissionStatus.enquiry,
+            label: 'Demo enquiry',
+            reference: 'SMV-6EZWUW',
+          ),
+        ];
+      await _open(t, AdmissionDetail(ctx: _ctx(repo), admissionId: 'ad1'));
+      expect(find.text('SMV-6EZWUW'), findsOneWidget);
+      expect(find.text('Move to'), findsOneWidget);
+      expect(find.text('Records who moved it and when'), findsWidgets);
+      expect(find.text('Asks for a reason'), findsOneWidget);
+      await _tap(t, find.text('Demo scheduled'));
+      // Cancel records nothing.
+      await t.tap(find.text('Cancel'));
+      await t.pumpAndSettle();
+      expect(repo.calls, isEmpty);
+      await _tap(t, find.text('Demo scheduled'));
+      await t.tap(find.text('Confirm'));
+      await t.pumpAndSettle();
+      expect(repo.calls, <String>['move ad1 demo_scheduled']);
+    });
+  });
+
+  group('A05 / A07 student and guardian link', () {
+    testWidgets('no guardian: empty card, sheet links with the chosen '
+        'relationship; teaching stays pending', (t) async {
+      final _Repo repo = _Repo()
+        ..studentList = <StudentRecord>[_meera]
+        ..guardianList = const <GuardianRecord>[
+          GuardianRecord(
+            id: 'g9',
+            displayName: 'Nolink Testparent',
+            phone: '+919800000103',
+            status: 'invited',
+            synthetic: true,
+          ),
+        ];
+      await _open(t, StudentDetail(ctx: _ctx(repo), studentId: 'st-meera'));
+      expect(find.text('Miyapur Branch · test record'), findsOneWidget);
+      expect(find.text('Keyboard'), findsOneWidget);
+      expect(find.text('No guardian linked'), findsOneWidget);
+      expect(find.text('Teacher and class'), findsOneWidget);
+      expect(
+        find.text('Academy decision 5: teaching structure.'),
+        findsOneWidget,
+      );
+      await _tap(t, find.text('Link guardian'));
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(find.text('Link a guardian'), findsOneWidget);
+      await t.tap(find.widgetWithText(ChoiceChip, 'Father'));
+      await t.pumpAndSettle();
+      await t.tap(find.widgetWithText(FilledButton, 'Link guardian').last);
+      await t.pumpAndSettle();
+      expect(repo.calls, <String>['link st-meera g9 father']);
+    });
+
+    testWidgets('closing the sheet links nothing', (t) async {
+      final _Repo repo = _Repo()
+        ..studentList = <StudentRecord>[_meera]
+        ..guardianList = const <GuardianRecord>[
+          GuardianRecord(
+            id: 'g9',
+            displayName: 'Nolink Testparent',
+            phone: '+919800000103',
+            status: 'invited',
+          ),
+        ];
+      await _open(t, StudentDetail(ctx: _ctx(repo), studentId: 'st-meera'));
+      await _tap(t, find.text('Link guardian'));
+      await t.tapAt(const Offset(200, 40)); // the scrim
+      await t.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(repo.calls, isEmpty);
+    });
+  });
+
+  group('G09 / A10 / A11 privileged actions', () {
+    testWidgets('re-auth: an expired admin sign-in asks for the password '
+        'and retries once', (t) async {
+      final _Repo repo = _Repo()
+        ..reauthFailures = 1
+        ..staffList = const <StaffRecord>[
+          StaffRecord(
+            uid: 'u1',
+            displayName: 'Test Teacher',
+            email: 't@samaveda.test',
+            role: 'teacher',
+            status: 'active',
+            branches: <String>['kondapur'],
+          ),
+        ];
+      final FakeIdentity id = FakeIdentity();
+      await _open(
+        t,
+        Scaffold(
+          body: StaffTab(
+            ctx: AdminContext(session: admin, repository: repo, identity: id),
+          ),
+        ),
+      );
+      expect(find.text('Teacher · Kondapur\nt@samaveda.test'), findsOneWidget);
+      await _tap(t, find.text('Test Teacher'));
+      expect(find.text('Disable Test Teacher?'), findsOneWidget);
+      expect(
+        find.textContaining('You can enable the account again.'),
+        findsOneWidget,
+      );
+      await t.tap(find.widgetWithText(FilledButton, 'Disable'));
+      await t.pumpAndSettle();
+      expect(find.text('Confirm it’s you'), findsOneWidget);
+      expect(find.textContaining('sign-in from the last hour'), findsOneWidget);
+      expect(repo.calls, isEmpty);
+      await t.enterText(find.byType(TextField), 'pw');
+      await t.tap(find.text('Confirm'));
+      await t.pumpAndSettle();
+      expect(id.calls, contains('reauth pw'));
+      expect(repo.calls, <String>['disable u1']);
+    });
+
+    testWidgets('A10: saved invitation is a page that says nothing was sent', (
+      t,
+    ) async {
+      await _open(t, const InvitationSavedScreen());
+      expect(find.text('Invitation saved, not sent'), findsOneWidget);
+      expect(find.text('Back to staff'), findsOneWidget);
+      expect(find.text('Email invitations'), findsOneWidget);
+      expect(find.textContaining('sent to'), findsNothing);
+      expect(find.textContaining('oobCode'), findsNothing);
+    });
+  });
+
+  testWidgets('every Admin root fits at 2x text on 320 dp', (t) async {
+    setViewport(t, logical: const Size(320, 640));
+    final _Repo repo = _Repo()
+      ..enquiryList = <EnquiryRecord>[_diya]
+      ..studentList = <StudentRecord>[_meera];
+    await t.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(
+          size: Size(320, 640),
+          textScaler: TextScaler.linear(2),
+        ),
+        child: app(
+          AdminShell(session: admin, repository: repo, service: FakeIdentity()),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    for (final String tab in <String>[
+      'Admissions',
+      'People',
+      'Staff',
+      'More',
+    ]) {
+      await t.tap(find.text(tab).last);
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull, reason: tab);
+    }
+  });
+}

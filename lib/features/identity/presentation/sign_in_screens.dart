@@ -61,7 +61,8 @@ enum EntryRole {
   final AppRole previewRole;
 }
 
-/// Role selection (Welcome → Sign in / Activate → this screen, D58). No
+/// Role selection (Onboarding → Sign in, with Activate and Guest below it;
+/// D58, D77). No
 /// public registration: every account is created by the academy, so each
 /// role leads to its own sign-in or its own activation explanation.
 ///
@@ -151,6 +152,28 @@ class SignInScreen extends StatelessWidget {
             title: 'Guest',
             subtitle: 'Explore the academy without an account',
             onTap: guest,
+          ),
+        ],
+        if (!activating) ...<Widget>[
+          const SizedBox(height: AppSpace.l),
+          Text(
+            'First time?',
+            style: text.titleMedium?.copyWith(color: scheme.primary),
+          ),
+          const SizedBox(height: AppSpace.s),
+          NavRow(
+            icon: Icons.key_outlined,
+            title: activateTitle,
+            subtitle: 'How parents, teachers and students get access',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => SignInScreen(
+                  service: service,
+                  mode: EntryMode.activate,
+                  onGuest: onGuest,
+                ),
+              ),
+            ),
           ),
         ],
       ],

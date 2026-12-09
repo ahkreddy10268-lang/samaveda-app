@@ -15,7 +15,13 @@ PROHIBITED = [
     'SAM-2024-0142', 'TXN9876543210', 'INV-2025', 'RCP-2025', 'TKT-1042', 'FB-2847',
     '₹5,000', '₹60,000', '₹70,800', '75% attendance', 'minimum of 75',
     '+91 40 1234 5678', 'support@saamaveda.academy', 'Kochi', 'Jayanagar',
+    'Lakshmi Devi', 'LAKSHMI DEVI', 'EMP-2019-042', '98402 12345', 'Venkatesh Prasad', 'Aditya Raghavan',
+    'Srinivas Krishnan', 'shankarabharanam_ananya', '84% Goal met', 'Profile 85% Complete', 'Margazhi festival',
+    'SVA-2024-0847', 'Arjun Sharma', '₹12,500', '94120 12044', 'parent.desk@', 'Chowdiah',
+    'Vidyashankar', 'parent.sharma@example.com', 'Portal Admin', 'Vocal Intermediate Group B',
     'fresh.student@samaveda.test', 'existing.student@samaveda.test', 'Fresh@123', 'Existing@123',
+    # Admin preview repository (D81)
+    'Preview Owner', 'owner@preview.test', 'teacher@preview.test', 'SMV-PREVW1', 'Preview Testparent',
 ]
 
 def main(apk, emulator=False):

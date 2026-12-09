@@ -1,11 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/features/admin/data/preview_academy_repository.dart';
+import 'package:hemanthreddy/features/admin/presentation/admin_setup.dart';
 import 'package:hemanthreddy/features/admin/presentation/admin_shell.dart';
 import 'package:hemanthreddy/features/identity/data/preview_identity_service.dart';
 import 'package:hemanthreddy/features/identity/domain/session.dart';
 import 'package:hemanthreddy/features/student/blueprint/student_data.dart';
 import 'package:hemanthreddy/features/student/presentation/student_home.dart';
+import 'package:hemanthreddy/features/teacher/blueprint/teacher_data.dart';
+import 'package:hemanthreddy/features/teacher/blueprint/tp_screens.dart';
 import 'package:hemanthreddy/features/teacher/presentation/teacher_home.dart';
 
 import '../helpers/test_app.dart';
@@ -88,28 +91,170 @@ void main() {
     });
   });
 
-  group('Teacher Home', () {
-    testWidgets('assignments not configured: no invented classes', (
-      tester,
-    ) async {
+  group('Teacher Home (Figma Teacher Experience, D79)', () {
+    Future<void> showTeacher(WidgetTester tester, {TeacherData? data}) async {
       setViewport(tester, logical: const Size(412, 915));
       await tester.pumpWidget(
-        app(TeacherHome(session: teacher, onSignOut: () {})),
+        app(TeacherHome(session: teacher, data: data, onSignOut: () {})),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Teaching assignments not configured yet'), findsOne);
-      expect(find.text('Teacher · Gachibowli'), findsOneWidget);
+    }
+
+    testWidgets('real account: frame layout, empty states, no sample', (
+      tester,
+    ) async {
+      await showTeacher(tester);
+      expect(find.text('Pranam, Guru'), findsOneWidget);
+      for (final String t in <String>[
+        'Mark Attendance',
+        'Review Practice',
+        'Assign HW',
+        "Today's Batches",
+      ]) {
+        expect(find.text(t), findsOneWidget, reason: t);
+      }
+      expect(find.textContaining('No batches assigned yet'), findsOneWidget);
+      for (final Pattern p in <Pattern>[
+        'Lakshmi',
+        'Ananya',
+        'Aditya',
+        'Veena',
+      ]) {
+        expect(find.textContaining(p), findsNothing, reason: '$p leaked');
+      }
+      await tester.tap(find.text('Students').last);
+      await tester.pumpAndSettle();
+      expect(find.text('No Students Yet'), findsOneWidget);
+      await tester.tap(find.text('Schedule').last);
+      await tester.pumpAndSettle();
+      expect(find.text('No Classes Today'), findsOneWidget);
+      await tester.ensureVisible(find.text('Plan Upcoming Lessons'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Plan Upcoming Lessons'));
+      await tester.pumpAndSettle();
+      expect(find.text('Not available yet'), findsOneWidget);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Messages').last);
+      await tester.pumpAndSettle();
+      expect(find.text('Review Assignments'), findsOneWidget);
+    });
+
+    testWidgets('real account: Review Practice shows nothing to review; '
+        'Profile signs out after confirmation', (tester) async {
+      int signOuts = 0;
+      setViewport(tester, logical: const Size(412, 915));
+      await tester.pumpWidget(
+        app(TeacherHome(session: teacher, onSignOut: () => signOuts++)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Review Practice'));
+      await tester.pumpAndSettle();
+      expect(find.text('Nothing to Review'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Profile').last);
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Log Out'),
+        300,
+        scrollable: find
+            .descendant(
+              of: find.byType(GuruWorkspace),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.tap(find.text('Log Out'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Log Out').last);
+      await tester.pumpAndSettle();
+      expect(signOuts, 1);
+    });
+
+    testWidgets('preview: sample batches, Start Session → live class → '
+        'End → Attendance Saved → Back to Schedule', (tester) async {
+      await showTeacher(tester, data: TeacherData.preview);
+      expect(find.text('Pranam, Smt. Lakshmi Devi'), findsOneWidget);
+      expect(find.text('VIOLIN ADVANCED'), findsOneWidget);
+      expect(find.textContaining('Veena'), findsNothing);
+      await tester.tap(find.text('Start Session'));
+      await tester.pumpAndSettle(const Duration(milliseconds: 300));
+      expect(find.text('Active Attendance'), findsOneWidget);
+      // Meera is absent in the frame; mark her present, then select all.
+      await tester.tap(find.bySemanticsLabel(RegExp('^Meera S, absent')));
+      await tester.pump();
       expect(
-        find.bySemanticsLabel(RegExp('Layout preview of the daily schedule')),
+        find.bySemanticsLabel(RegExp('^Meera S, present')),
         findsOneWidget,
       );
-      // Scroll past the Hub row so the bottom bar does not cover it.
-      await tester.scrollUntilVisible(find.text('Academy notices'), 300);
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+      await tester.scrollUntilVisible(
+        find.text('End Classroom Session'),
+        300,
+        scrollable: find
+            .descendant(
+              of: find.byType(LiveClass),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.tap(find.text('End Classroom Session'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(find.text('End Session'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Attendance Saved'), findsOneWidget);
+      expect(find.text('6 Present • 0 Absent'), findsOneWidget);
+      await tester.tap(find.text('Back to Schedule'));
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text("Today's Schedule"), findsOneWidget);
+    });
+
+    testWidgets('preview: students filter and search; profile tabs', (
+      tester,
+    ) async {
+      await showTeacher(tester, data: TeacherData.preview);
+      await tester.tap(find.text('Students').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Family Engagement Hub'));
+      expect(find.text('Ananya Sharma'), findsOneWidget);
+      await tester.tap(find.text('Violin').first);
       await tester.pumpAndSettle();
-      expect(find.text('Messages with families'), findsOneWidget);
+      expect(find.text('Ananya Sharma'), findsNothing);
+      expect(find.text('Sai Prashant'), findsOneWidget);
+      await tester.tap(find.text('All'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'zzz');
+      await tester.pumpAndSettle();
+      expect(find.text('No students found'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Ananya');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ananya Sharma'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lesson 12: Shankarabharanam'), findsOneWidget);
+      await tester.tap(find.text('Progress'));
+      await tester.pumpAndSettle();
+      expect(find.text("Ananya's Journey"), findsOneWidget);
+      await tester.tap(find.text('Readiness'));
+      await tester.pumpAndSettle();
+      expect(find.text('Skill Assessment Matrix'), findsOneWidget);
+    });
+
+    testWidgets('preview: review workspace re-rates and submits', (
+      tester,
+    ) async {
+      await showTeacher(tester, data: TeacherData.preview);
+      await tester.tap(find.text('Review Practice'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Review Submission').first);
+      await tester.pumpAndSettle();
+      expect(find.text('4.3 / 5.0'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Rhythm 5 stars'));
+      await tester.pump();
+      expect(find.text('4.5 / 5.0'), findsOneWidget);
+      await tester.tap(find.text('Submit Review'));
+      await tester.pumpAndSettle();
+      expect(find.text('Review Submitted'), findsOneWidget);
     });
   });
 
@@ -145,6 +290,69 @@ void main() {
       expect(find.text('0 students'), findsWidgets);
       await tester.tap(find.text('Review enquiries'), warnIfMissed: false);
     });
+
+    testWidgets('Academy setup (A13) lists five decisions; teaching '
+        'structure opens the A14 layout', (tester) async {
+      setViewport(tester, logical: const Size(412, 915));
+      await tester.pumpWidget(
+        app(
+          AdminShell(
+            session: admin,
+            repository: const PreviewAcademyRepository(),
+            service: PreviewIdentityService(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(find.text('Academy setup'), 300);
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -150));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Academy setup'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AcademySetupScreen), findsOneWidget);
+      expect(find.text('Decision needed from the academy'), findsNWidgets(5));
+      await tester.scrollUntilVisible(find.text('Teaching structure'), 200);
+      await tester.ensureVisible(find.text('Teaching structure'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Teaching structure'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TeachingSetupScreen), findsOneWidget);
+      expect(find.text('Not open yet'), findsOneWidget);
+    });
+  });
+
+  group('Teacher tabs fit at 360 dp and 2× text', () {
+    for (final (String name, TeacherData data) in <(String, TeacherData)>[
+      ('real', TeacherData.forAccount('Guru')),
+      ('preview', TeacherData.preview),
+    ]) {
+      testWidgets(name, (tester) async {
+        setViewport(tester, logical: const Size(360, 4000));
+        await tester.pumpWidget(
+          MediaQuery(
+            data: const MediaQueryData(
+              size: Size(360, 4000),
+              textScaler: TextScaler.linear(2),
+            ),
+            child: app(
+              TeacherHome(session: teacher, data: data, onSignOut: () {}),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        for (final String tab in <String>[
+          'Students',
+          'Schedule',
+          'Messages',
+          'Profile',
+          'Dashboard',
+        ]) {
+          await tester.tap(find.text(tab).last);
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull, reason: '$name $tab');
+        }
+      });
+    }
   });
 
   group('No overflow at 320 dp and 2× text', () {

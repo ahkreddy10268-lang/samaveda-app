@@ -96,7 +96,10 @@ class _PasswordDialogState extends State<_PasswordDialog> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        const Text('For security, enter your password to continue.'),
+        const Text(
+          'For admin actions the academy needs a sign-in from the last '
+          'hour. Enter your password to continue.',
+        ),
         const SizedBox(height: AppSpace.l),
         TextField(
           controller: _pw,
@@ -343,7 +346,8 @@ class SummaryStrip extends StatelessWidget {
                     Text(
                       label,
                       textAlign: TextAlign.center,
-                      style: text.labelSmall?.copyWith(
+                      // Figma strips use plain, untracked labels.
+                      style: text.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
@@ -364,11 +368,15 @@ class RecordStream<T> extends StatelessWidget {
     required this.stream,
     required this.builder,
     required this.empty,
+    this.emptyWidget,
   });
 
   final Stream<List<T>> stream;
   final Widget Function(BuildContext, List<T>) builder;
   final String empty;
+
+  /// Replaces the compact [empty] note where Figma designs a full empty card.
+  final Widget? emptyWidget;
 
   @override
   Widget build(BuildContext context) => StreamBuilder<List<T>>(
@@ -384,7 +392,8 @@ class RecordStream<T> extends StatelessWidget {
       // Skeleton shaped like the rows it replaces (D34).
       if (data == null) return const _ListSkeleton();
       if (data.isEmpty) {
-        return _ListNote(icon: Icons.inbox_outlined, text: empty);
+        return emptyWidget ??
+            _ListNote(icon: Icons.inbox_outlined, text: empty);
       }
       return builder(context, data);
     },
@@ -424,6 +433,68 @@ class SyntheticDataBanner extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Label/value rows in one tonal card (Figma A03 and A05 detail cards).
+class InfoCard extends StatelessWidget {
+  const InfoCard(this.rows, {super.key});
+
+  final List<(String, String)> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final TextTheme text = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpace.l,
+        vertical: AppSpace.s,
+      ),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(AppRadius.lg + 4),
+      ),
+      child: Column(
+        children: <Widget>[
+          for (final (String label, String value) in rows)
+            MergeSemantics(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpace.s),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      label,
+                      style: text.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpace.l),
+                    Expanded(
+                      child: Text(
+                        value,
+                        textAlign: TextAlign.end,
+                        style: text.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "+91 ••••••••00": list screens show only the last two digits (Figma
+/// A02); the full number stays on the record's detail page.
+String maskedMobile(String mobile) {
+  final String d = mobile.replaceAll(RegExp(r'\D'), '');
+  if (d.length < 4) return '+91 ••••';
+  return '+91 ${'•' * (d.length - 2)}${d.substring(d.length - 2)}';
 }
 
 /// Branches this session may act on.

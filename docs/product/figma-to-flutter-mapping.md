@@ -412,3 +412,87 @@ Every frame above renders in both preview experiences.
 | loading, 404 | `12652:22589/22624` | skeletons, `NotFoundScreen` |
 
 Theme: `AppTheme.guest()` via `GuestTheme` / `guestRoute` (Guest screens only).
+
+
+## Role screens added 2026-11-28 (Blueprint v2, D78)
+
+| Frame | Node | Flutter |
+|---|---|---|
+| G10 Notifications | `12703:1810` | `lib/features/identity/presentation/notifications_screen.dart` |
+| P09 Consent (layout) | `12704:2341` | `ConsentLayoutScreen` in `lib/features/guardian/presentation/child_profile_screen.dart` |
+| T02 Calendar | `12705:2528` | `_CalendarTab` in `lib/features/teacher/presentation/teacher_home.dart` |
+| T05 Students | `12705:2699` | `_StudentsTab` (same file) |
+| T10 Families | `12705:2973` | `_FamiliesTab` (same file) |
+| T11 Insights | `12705:3049` | `TeacherInsightsScreen` (same file) |
+| T12 More | `12705:3106` | `AccountTab(extra:)` in `teacher_home.dart` |
+| A13 Academy setup | `12706:3588` | `AcademySetupScreen` in `lib/features/admin/presentation/admin_setup.dart` |
+| A14 Teaching setup | `12706:3670` | `TeachingSetupScreen` (same file) |
+
+## Teacher Experience page (D79, supersedes the T-rows above)
+
+| Frame | Node | Flutter (`lib/features/teacher/blueprint/`) |
+|---|---|---|
+| screen-teacher-home | `12292:68482` | `TeacherDashboard` (`tp_screens.dart`) |
+| screen-teacher-schedule / screen-empty-no-classes | `12292:68581` / `12292:70589` | `TodaySchedule` |
+| screen-live-class | `12292:68693` | `LiveClass` |
+| screen-success-attendance | `12292:70681` | `AttendanceSaved` |
+| screen-student-list-overview / screen-empty-no-students | `12292:68778` / `12292:70636` | `MyStudents` |
+| screen-student-profile, journey, guru-journal, readiness | `12292:68929/69190/69014/69105` | `StudentProfile` tabs |
+| screen-practice-review-overview | `12292:69736` | `PracticeReviews` |
+| screen-review-workspace / review-success | `12397:72155` / `12302:73357` | `ReviewWorkspace` |
+| screen-assignments-overview | `12292:69893` | `Assignments` |
+| screen-conversation-list / screen-messages-empty | `12401:78336` / `12429:69847` | `AllConversations` |
+| screen-chat-conversation | `12401:78441` | `ChatScreen` |
+| screen-profile-dashboard | `12408:69937` | `GuruWorkspace` |
+| BottomNavigation (component) | `12459:392` | `TeacherShell` + `BpNavBar(entries:)` |
+
+Data: `teacher_data.dart` (preview sample, real-account empty). Shell and
+actions: `tp_shell.dart`. Shared pieces: `tp_kit.dart`.
+
+## Parent Experience page (D80, supersedes the Family/Hub/Discover/Account shell)
+
+| Figma frame | Node | Flutter |
+|---|---|---|
+| Dashboard | `12578:20015` | `ParentDashboard` (`pp_home.dart`) |
+| Family Switcher / Dialog — Switch Child | `12578:20972` / `12612:80434` | `showFamily` (sheet + dialog) |
+| Today Class Detail / Dialog — Join Class | `12583:77497` / `12583:77535` | `TodayClassDetail`, `joinClass` |
+| Action Required Detail / Dialog — Mark Complete | `12583:77806` / `12583:77566` | `ActionRequiredDetail` |
+| Sheet — Quick Actions | `12583:77745` | `showQuickActions` |
+| Child Profile / Teacher Detail | `12578:20062` / `12584:77362` | `ChildProfile`, `TeacherDetail` (`pp_child.dart`) |
+| Learning Progress | `12578:20111` | `LearningProgress` (`pp_learning.dart`) |
+| Practice Overview / Guidance Overview | `12578:20255` / `12578:20532` | `PracticeOverview`, `GuidanceOverview` |
+| Certificates | `12578:20426` | `ParentCertificates` |
+| Attendance / Dialog — Request Leave | `12578:20179` / `12590:78531` | `AttendanceScreen`, `requestLeave` (`pp_schedule.dart`) |
+| Dialog — Contact Teacher | `12584:78025` | `contactTeacher` (sheet) |
+| Events | `12578:20341` | `ParentEvents` |
+| Communication / Message Detail / Dialog — Mark All Read | `12578:20306` / `12598:78340` / `12602:78725` | `AcademyMessages`, `MessageDetail` (`pp_comms.dart`) |
+| Notifications / Notification Detail | `12578:20606` / `12612:80246` | `ParentNotifications`, `NotificationDetail` |
+| Fees | `12578:20381` | `ParentFees` (`pp_child.dart`) |
+| Support | `12578:20664` | `ParentSupport` |
+| Settings / Dialog — Sign Out | `12578:20730` / `12612:80455` | `ParentSettings`, `ppSignOut` |
+| Global Search | `12578:20789` | `ParentSearch` |
+| Empty / Success States | `12578:20844` / `12578:20908` | per-module `TpEmpty`; `_LeaveSubmitted` |
+| Dashboard Empty / Dashboard Loading / Loading Skeleton / Error Network | `12583:77398` / `12583:77355` / `12612:3466` / `12612:3420` | `_NoChildLinked`, `ParentLoading`, `ParentNetworkError` |
+
+Shared kit reused: `Bp` tokens, `BpButton`, `BpChips`, `BpAvatar`, `BpToggleRow`, `BpNavBar`, `showBpSheet`, `showBpDialog` (student); `TpPage`, `TpHeader`, `TpSection`, `TpEyebrow`, `TpPill`, `TpEmpty`, `TpBar`, `TpSuccess` (teacher). Two shared-kit changes: `showBpDialog` hides Cancel when its label is empty; `BpNavBar` labels scale down instead of clipping.
+
+## Admin portal (D81)
+
+| Frame | Node | Flutter |
+|---|---|---|
+| G09 Confirm password | `12703:1745` | `_PasswordDialog` (`admin_common.dart`) |
+| Admin Home | `12714:1643` (A01 `12706:2861`, M01 `12708:3422`) | `_HomeTab` (`admin_shell.dart`) |
+| A02 Admissions | `12722:1543` (`12706:2961`) | `AdmissionsTab`, `_EnquiryCard`, `EnquiryDetail` (`admin_admissions.dart`) |
+| A03 Admission detail | `12706:3038` | `AdmissionDetail` |
+| A04 People | `12722:1617` (`12706:3102`) | `PeopleTab` (`admin_people.dart`) |
+| A05 Student detail | `12706:3195` | `StudentDetail` |
+| A06 Add student | `12706:3248` | `StudentForm` |
+| A07 Link guardian sheet | `12706:3290` | `_linkGuardian` |
+| A08 Staff | `12722:1687` (`12706:3323`) | `StaffTab` (`admin_staff.dart`) |
+| A09 Invite staff | `12706:3407` | `InviteStaffForm` |
+| A10 Invitation saved, not sent | `12706:3451` | `InvitationSavedScreen` |
+| A11 Disable account | `12706:3486` | `StaffTab._manage` |
+| A12 Activity log | `12706:3559` | `ActivityLogScreen` (`admin_shell.dart`) |
+| A13 Academy setup | `12706:3588` | `AcademySetupScreen` (`admin_setup.dart`) |
+| A14 Teaching setup | `12706:3670` | `TeachingSetupScreen` |
+| G10 Notifications (shared) | `12703:1810` | `NotificationsScreen`, from Admin More |
