@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hemanthreddy/features/community/presentation/community_screen.dart';
 import 'package:hemanthreddy/features/events/presentation/events_screen.dart';
-import 'package:hemanthreddy/features/guest/screens/guest_info_screens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/core/platform/external_links.dart';
 import 'package:hemanthreddy/features/branches/data/branch_catalog.dart';
