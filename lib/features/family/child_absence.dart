@@ -458,7 +458,7 @@ class _MakeupPageState extends State<MakeupPage> {
             );
           }
           if (!s.hasData) {
-            return const Center(child: CircularProgressIndicator());
+            return const SvSkeleton();
           }
           if (s.data!.isEmpty) {
             return _note(

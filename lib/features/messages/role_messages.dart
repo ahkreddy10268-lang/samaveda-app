@@ -87,7 +87,7 @@ class FamilyMessages extends StatelessWidget {
               if (s.hasError)
                 _note(_loadError)
               else if (!s.hasData)
-                const Center(child: CircularProgressIndicator())
+                const SvSkeleton()
               else if (all.isEmpty)
                 _note('No messages yet.')
               else
@@ -121,7 +121,7 @@ class FamilyMessages extends StatelessWidget {
         builder: (BuildContext context, AsyncSnapshot<List<Announcement>> s) {
           if (s.hasError) return _note(_loadError);
           if (!s.hasData) {
-            return const Center(child: CircularProgressIndicator());
+            return const SvSkeleton();
           }
           if (s.data!.isEmpty) return _note('No announcements yet.');
           return Column(
@@ -180,7 +180,10 @@ class StudentQuestions extends StatelessWidget {
         builder: (BuildContext context, AsyncSnapshot<List<Thread>> t) {
           if (!e.hasData || !t.hasData) {
             return const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
+              body: Padding(
+                padding: EdgeInsets.all(SvSpace.s16),
+                child: SvSkeleton(),
+              ),
             );
           }
           final String id = 'q_${studentId}_$teacher';
@@ -273,7 +276,7 @@ class TeacherInbox extends StatelessWidget {
           builder: (BuildContext context, AsyncSnapshot<List<Thread>> s) {
             if (s.hasError) return _note(_loadError);
             if (!s.hasData) {
-              return const Center(child: CircularProgressIndicator());
+              return const SvSkeleton();
             }
             final List<Thread> shown = <Thread>[
               for (final Thread t in s.data!)
@@ -312,7 +315,7 @@ class TeacherInbox extends StatelessWidget {
           builder: (BuildContext context, AsyncSnapshot<List<Announcement>> s) {
             if (s.hasError) return _note(_loadError);
             if (!s.hasData) {
-              return const Center(child: CircularProgressIndicator());
+              return const SvSkeleton();
             }
             if (s.data!.isEmpty) return _note('No announcements sent yet.');
             return Column(
@@ -371,7 +374,7 @@ class BranchInbox extends StatelessWidget {
         builder: (BuildContext context, AsyncSnapshot<List<Thread>> s) {
           if (s.hasError) return _note(_loadError);
           if (!s.hasData) {
-            return const Center(child: CircularProgressIndicator());
+            return const SvSkeleton();
           }
           if (s.data!.isEmpty) return _note('No messages yet.');
           return Column(
@@ -402,7 +405,7 @@ class BranchInbox extends StatelessWidget {
         builder: (BuildContext context, AsyncSnapshot<List<Announcement>> s) {
           if (s.hasError) return _note(_loadError);
           if (!s.hasData) {
-            return const Center(child: CircularProgressIndicator());
+            return const SvSkeleton();
           }
           if (s.data!.isEmpty) return _note('No announcements sent yet.');
           return Column(

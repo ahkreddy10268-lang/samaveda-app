@@ -177,20 +177,31 @@ class FirestoreClassRepository implements ClassRepository {
 
   final FirebaseFirestore _db;
   final FirebaseFunctions _fn;
+  final SavedDataTracker _saved = SavedDataTracker();
+
+  /// True while classes or the roster come from the phone's saved copy (M06,
+  /// read-only as in D89).
+  ValueListenable<bool> get showingSavedData => _saved.showing;
+
+  Stream<QuerySnapshot<Json>> _live(Query<Json> q) => _saved.track(
+    q.snapshots(includeMetadataChanges: true),
+    (QuerySnapshot<Json> s) => s.metadata.isFromCache,
+  );
 
   @override
   Stream<List<ClassSession>> sessions(
     String teacherUid,
     String from,
     String to,
-  ) => _db
-      .collection('sessions')
-      .where('teacherUid', isEqualTo: teacherUid)
-      .where('date', isGreaterThanOrEqualTo: from)
-      .where('date', isLessThanOrEqualTo: to)
-      .orderBy('date')
-      .snapshots()
-      .map(
+  ) =>
+      _live(
+        _db
+            .collection('sessions')
+            .where('teacherUid', isEqualTo: teacherUid)
+            .where('date', isGreaterThanOrEqualTo: from)
+            .where('date', isLessThanOrEqualTo: to)
+            .orderBy('date'),
+      ).map(
         (QuerySnapshot<Json> s) =>
             <ClassSession>[
               for (final QueryDocumentSnapshot<Json> d in s.docs)
@@ -202,11 +213,12 @@ class FirestoreClassRepository implements ClassRepository {
       );
 
   @override
-  Stream<Map<String, RosterStudent>> roster(String teacherUid) => _db
-      .collection('students')
-      .where('teacherUids', arrayContains: teacherUid)
-      .snapshots()
-      .map(
+  Stream<Map<String, RosterStudent>> roster(String teacherUid) =>
+      _live(
+        _db
+            .collection('students')
+            .where('teacherUids', arrayContains: teacherUid),
+      ).map(
         (QuerySnapshot<Json> s) => <String, RosterStudent>{
           for (final QueryDocumentSnapshot<Json> d in s.docs)
             d.id: RosterStudent(

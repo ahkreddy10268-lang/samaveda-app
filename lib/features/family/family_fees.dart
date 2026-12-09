@@ -73,7 +73,7 @@ class FamilyFees extends StatelessWidget {
           builder: (BuildContext context, AsyncSnapshot<List<Fee>> s) {
             if (s.hasError) return _note(_loadError);
             if (!s.hasData) {
-              return const Center(child: CircularProgressIndicator());
+              return const SvSkeleton();
             }
             final List<Fee> due = s.data!.where((Fee f) => !f.paid).toList()
               ..sort((Fee a, Fee b) => a.dueDate.compareTo(b.dueDate));
@@ -102,7 +102,7 @@ class FamilyFees extends StatelessWidget {
           builder: (BuildContext context, AsyncSnapshot<List<Receipt>> s) {
             if (s.hasError) return _note(_loadError);
             if (!s.hasData) {
-              return const Center(child: CircularProgressIndicator());
+              return const SvSkeleton();
             }
             final List<Receipt> all =
                 s.data!.where((Receipt r) => !r.voided).toList()..sort(

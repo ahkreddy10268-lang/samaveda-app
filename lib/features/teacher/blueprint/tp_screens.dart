@@ -1085,7 +1085,7 @@ class _TodayScheduleState extends State<TodaySchedule> {
                     );
                   }
                   if (!snap.hasData) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const SvSkeleton();
                   }
                   if (snap.data!.isEmpty) return const _NoClassesWeek();
                   final String key = dayKey(

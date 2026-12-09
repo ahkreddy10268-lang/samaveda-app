@@ -125,7 +125,7 @@ class ObservationsOf extends StatelessWidget {
           ),
         );
       }
-      if (!s.hasData) return const Center(child: CircularProgressIndicator());
+      if (!s.hasData) return const SvSkeleton();
       return builder(s.data!);
     },
   );

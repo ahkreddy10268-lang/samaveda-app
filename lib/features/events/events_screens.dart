@@ -49,7 +49,7 @@ Widget _streamList<T>(
   stream: stream,
   builder: (BuildContext context, AsyncSnapshot<List<T>> s) {
     if (s.hasError) return _note(_loadError);
-    if (!s.hasData) return const Center(child: CircularProgressIndicator());
+    if (!s.hasData) return const SvSkeleton();
     if (s.data!.isEmpty) return _note(empty);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -309,7 +309,7 @@ class _FamilyWaitlistState extends State<FamilyWaitlist> {
           builder: (BuildContext context, AsyncSnapshot<List<WaitlistEntry>> s) {
             if (s.hasError) return _note(_loadError);
             if (!s.hasData) {
-              return const Center(child: CircularProgressIndicator());
+              return const SvSkeleton();
             }
             if (s.data!.isEmpty) {
               return _note(

@@ -118,7 +118,7 @@ class ChildPractice extends StatelessWidget {
             );
           }
           if (!s.hasData) {
-            return const Center(child: CircularProgressIndicator());
+            return const SvSkeleton();
           }
           final ({int minutes, int days}) w = lastWeek(
             s.data!,
@@ -151,7 +151,7 @@ class ChildPractice extends StatelessWidget {
             );
           }
           if (!s.hasData) {
-            return const Center(child: CircularProgressIndicator());
+            return const SvSkeleton();
           }
           if (s.data!.isEmpty) {
             return _note(

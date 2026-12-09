@@ -79,7 +79,7 @@ class ChildSchedule extends StatelessWidget {
             builder: (BuildContext context, AsyncSnapshot<List<Enrolment>> s) {
               if (s.hasError) return _note(_loadError);
               if (!s.hasData) {
-                return const Center(child: CircularProgressIndicator());
+                return const SvSkeleton();
               }
               if (s.data!.isEmpty) {
                 return _note(
@@ -176,7 +176,7 @@ class ChildSchedule extends StatelessWidget {
                   children: <Widget>[
                     const TpSection('This month'),
                     if (!s.hasData)
-                      const Center(child: CircularProgressIndicator())
+                      const SvSkeleton()
                     else if (mine.isEmpty)
                       _note('No classes marked this month yet.')
                     else

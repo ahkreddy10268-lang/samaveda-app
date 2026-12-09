@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/features/admin/data/academy_repository.dart';
 import 'package:hemanthreddy/features/identity/domain/session.dart';
 import 'package:hemanthreddy/features/teacher/blueprint/tp_classes.dart';
+import 'package:hemanthreddy/design_system/design_system.dart';
 import 'package:hemanthreddy/features/teacher/data/class_repository.dart';
 import 'package:hemanthreddy/features/teacher/presentation/teacher_home.dart';
 
@@ -111,6 +112,7 @@ Future<void> openCalendar(WidgetTester t, FakeClasses repo) async {
 }
 
 void main() {
+  loadingStates();
   testWidgets("Today lists today's real class with Mark attendance", (
     WidgetTester t,
   ) async {
@@ -238,5 +240,29 @@ void main() {
     expect(timeLabel('00:05'), '12:05 am');
     expect(timeLabel('12:00'), '12:00 pm');
     expect(dayLabel('2026-12-10'), 'Thu 10 Dec');
+  });
+}
+
+/// Never answers: the week stays loading.
+class _Pending extends FakeClasses {
+  _Pending() : super(<ClassSession>[]);
+  @override
+  Stream<List<ClassSession>> sessions(String uid, String from, String to) =>
+      StreamController<List<ClassSession>>().stream;
+}
+
+void loadingStates() {
+  testWidgets('a loading week shows the skeleton, not a spinner', (
+    WidgetTester t,
+  ) async {
+    await t.pumpWidget(
+      app(TeacherHome(session: teacher, onSignOut: () {}, classes: _Pending())),
+    );
+    await t.pump();
+    await t.tap(find.text('Calendar'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.byType(SvSkeleton), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 }

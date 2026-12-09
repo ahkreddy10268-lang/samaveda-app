@@ -99,3 +99,9 @@ The canonical frames are A01 12706:2861, A02 12706:2961 and A04 12706:3102. **D8
 | Fees | "Add a fee" and "Record payment" were the gold demo CTA (BrandButton) | Minor | Fixed: brand SvPill. Gold stays reserved for "Book a Free Demo Class" (D94). |
 | Fees, Make-ups | Material Filled/Outlined buttons for Record payment / Undo / Confirm / Decline | Minor | Fixed: SvPill filled or outlined. Dialog actions stay Material dialog buttons. |
 | More | Matches the AM01 sections (D84) | — | No change. |
+
+## Batch 4: states
+
+- **Skeletons.** List-loading spinners in Family (schedule, growth, fees, absence, practice), Events, Teacher Calendar and Messages (inbox, threads, staff lists) now use `SvSkeleton`. It pulses, is static under Reduce Motion and announces "Loading" once. Busy spinners inside buttons stay. Test: `teacher_classes_test.dart` "a loading week shows the skeleton".
+- **Offline strip (M06).** Admin and Parent already had `OfflineFrame` (D89). Teacher now has it too: `FirestoreClassRepository` routes its two read streams (sessions, roster) through the same read-only `SavedDataTracker`, with no write, collection or rule changes. Student still reads no live academy records, so it has no strip (D89).
+- Not covered by a widget test: the Teacher `OfflineFrame` switch in `session_gate.dart`, because it needs a Firestore-backed repository. The tracker itself is covered by the D89 tests.

@@ -534,7 +534,7 @@ class _ThreadPageState extends State<ThreadPage> {
                     );
                   }
                   if (!s.hasData) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const SvSkeleton();
                   }
                   final List<ThreadMessage> shown = <ThreadMessage>[
                     for (final ThreadMessage m in s.data!)

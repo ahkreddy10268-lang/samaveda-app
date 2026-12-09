@@ -88,6 +88,15 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
       (widget.repository == null ? FirestoreMessagesRepository() : null);
 
   /// Gives a parent, student or teacher home the child reads, when there are any.
+  /// M06 for teachers: the strip shows while their classes come from cache.
+  Widget _teacherFrame(Widget home) => switch (_classes) {
+    final FirestoreClassRepository c => OfflineFrame(
+      saved: c.showingSavedData,
+      child: home,
+    ),
+    _ => home,
+  };
+
   Widget _withFamily(Widget home) {
     final FamilyRepository? f = _family;
     return _withMessages(
@@ -204,11 +213,13 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
                 ),
               ),
             ),
-            ActiveSession(role: AppRole.teacher) => _withFamily(
-              TeacherHome(
-                session: session,
-                onSignOut: signOut,
-                classes: _classes,
+            ActiveSession(role: AppRole.teacher) => _teacherFrame(
+              _withFamily(
+                TeacherHome(
+                  session: session,
+                  onSignOut: signOut,
+                  classes: _classes,
+                ),
               ),
             ),
             ActiveSession(role: AppRole.student) => _withFamily(
