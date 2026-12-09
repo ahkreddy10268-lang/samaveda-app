@@ -140,7 +140,7 @@ class _CertificatesOverviewState extends State<CertificatesOverview> {
                 Row(
                   children: <Widget>[
                     const Icon(LucideIcons.award, color: Bp.gold),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: SvSpace.s8),
                     const Spacer(),
                     Flexible(
                       flex: 4,
@@ -169,7 +169,7 @@ class _CertificatesOverviewState extends State<CertificatesOverview> {
                   'Awarded June 15, 2024',
                   style: Bp.sans(12, color: Bp.muted),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: SvSpace.s12),
                 Row(
                   children: <Widget>[
                     Expanded(
@@ -178,7 +178,7 @@ class _CertificatesOverviewState extends State<CertificatesOverview> {
                         onPressed: () => _downloadSheet(context),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: SvSpace.s12),
                     Expanded(
                       child: BpButton(
                         'Share',
@@ -205,7 +205,7 @@ class _CertificatesOverviewState extends State<CertificatesOverview> {
                   'Estimated: August 2024',
                   style: Bp.sans(12, color: Bp.muted),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: SvSpace.s8),
                 Row(
                   children: <Widget>[
                     Expanded(
@@ -332,13 +332,13 @@ Future<void> _certificateFilters(BuildContext context) => showBpSheet<void>(
                 groups[g].$1,
                 style: Bp.sans(12, weight: Bp.semi, color: Bp.muted),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: SvSpace.s8),
               BpChips(
                 labels: groups[g].$2,
                 selected: sel[g],
                 onSelected: (int i) => set(() => sel[g] = i),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: SvSpace.s16),
             ],
           ],
         ),
@@ -352,7 +352,7 @@ Future<void> _certificateFilters(BuildContext context) => showBpSheet<void>(
               onPressed: () => Navigator.pop(s),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: SvSpace.s12),
           Expanded(
             child: BpButton('Apply Filters', onPressed: () => Navigator.pop(s)),
           ),
@@ -397,7 +397,7 @@ Future<void> _downloadSheet(BuildContext context) => showBpSheet<void>(
           );
         },
       ),
-    const SizedBox(height: 8),
+    const SizedBox(height: SvSpace.s8),
     BpButton('Cancel', outlined: true, onPressed: () => Navigator.pop(s)),
   ],
 );
@@ -449,10 +449,10 @@ class CertificateDetail extends StatelessWidget {
     title: 'Certificate Detail',
     children: <Widget>[
       Container(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(SvSpace.s20),
         decoration: BoxDecoration(
           color: Bp.maroon,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(SvRadius.xl),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -468,7 +468,7 @@ class CertificateDetail extends StatelessWidget {
                 const BpBadge('VERIFIED', fill: Bp.success),
               ],
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: SvSpace.s16),
             Text(
               'Basics of Swara — Module 1',
               style: Bp.serif(22, color: Bp.white),
@@ -485,7 +485,7 @@ class CertificateDetail extends StatelessWidget {
         child: Row(
           children: <Widget>[
             const Icon(LucideIcons.qrCode, size: 48, color: Bp.maroon),
-            const SizedBox(width: 16),
+            const SizedBox(width: SvSpace.s16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -541,16 +541,16 @@ class CertificatePreview extends StatelessWidget {
     title: 'Certificate Preview',
     children: <Widget>[
       Container(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(SvSpace.s24),
         decoration: BoxDecoration(
           color: Bp.white,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(SvRadius.lg),
           border: Border.all(color: Bp.gold, width: 3),
         ),
         child: Column(
           children: <Widget>[
             Text('SaMaVeDa Music Academy', style: Bp.serif(20)),
-            const SizedBox(height: 8),
+            const SizedBox(height: SvSpace.s8),
             Text(
               'CERTIFICATE OF COMPLETION',
               style: Bp.sans(
@@ -560,20 +560,20 @@ class CertificatePreview extends StatelessWidget {
                 spacing: 1.2,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: SvSpace.s16),
             Text(
               'This certifies that Testchild Five has successfully completed the course',
               textAlign: TextAlign.center,
               style: Bp.sans(12),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SvSpace.s8),
             Text(
               'Basics of Swara — Module 1',
               textAlign: TextAlign.center,
               style: Bp.serif(22),
             ),
             Text('in Carnatic Vocal', style: Bp.sans(12, color: Bp.muted)),
-            const SizedBox(height: 20),
+            const SizedBox(height: SvSpace.s20),
             Row(
               children: <Widget>[
                 Expanded(
@@ -600,7 +600,7 @@ class CertificatePreview extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SvSpace.s12),
             Text(
               'Credential ID: VER-2024-SAM-0142-M1',
               style: Bp.sans(10, color: Bp.muted),
@@ -636,9 +636,9 @@ class _CertificateVerificationState extends State<CertificateVerification> {
     Widget header(IconData i, Color c, String t) => Column(
       children: <Widget>[
         Text('SaMaVeDa Music Academy', style: Bp.serif(16, color: Bp.goldInk)),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         Icon(i, size: 56, color: c),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         Text(t, style: Bp.serif(24, color: c)),
       ],
     );
@@ -838,15 +838,15 @@ class AchievementsOverview extends StatelessWidget {
       ),
       children: <Widget>[
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(SvSpace.s16),
           decoration: BoxDecoration(
             color: Bp.maroon,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(SvRadius.xl),
           ),
           child: Row(
             children: <Widget>[
               const Icon(LucideIcons.trophy, color: Bp.gold, size: 28),
-              const SizedBox(width: 12),
+              const SizedBox(width: SvSpace.s12),
               Expanded(
                 child: Text(
                   'You have earned 5 achievement milestones!',
@@ -997,7 +997,7 @@ Future<void> _achievementActions(BuildContext context) => showBpSheet<void>(
           f();
         },
       ),
-    const SizedBox(height: 8),
+    const SizedBox(height: SvSpace.s8),
     BpButton('Cancel', outlined: true, onPressed: () => Navigator.pop(s)),
   ],
 );
@@ -1030,19 +1030,19 @@ Future<void> _achievementFilters(BuildContext context) => showBpSheet<void>(
                 groups[g].$1,
                 style: Bp.sans(12, weight: Bp.semi, color: Bp.muted),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: SvSpace.s8),
               BpChips(
                 labels: groups[g].$2,
                 selected: sel[g],
                 onSelected: (int i) => set(() => sel[g] = i),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: SvSpace.s16),
             ],
           ],
         ),
       ),
       BpButton('Apply Filters', onPressed: () => Navigator.pop(s)),
-      const SizedBox(height: 8),
+      const SizedBox(height: SvSpace.s8),
       BpButton('Reset All', outlined: true, onPressed: () => Navigator.pop(s)),
     ];
   },
@@ -1056,20 +1056,22 @@ Future<void> _shareAchievement(BuildContext context) async {
     barrierColor: Colors.black.withValues(alpha: 0.4),
     builder: (BuildContext ctx) => Dialog(
       backgroundColor: Bp.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(SvRadius.xl),
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(SvSpace.s24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Text('Share Achievement', style: Bp.serif(20)),
-            const SizedBox(height: 8),
+            const SizedBox(height: SvSpace.s8),
             Text(
               'Choose how you would like to share your 7-Day Practice Streak achievement.',
               style: Bp.sans(14, color: Bp.muted),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: SvSpace.s16),
             for (final String o in const <String>[
               'Share as Image',
               'Share Link',
@@ -1080,7 +1082,7 @@ Future<void> _shareAchievement(BuildContext context) async {
                 outlined: true,
                 onPressed: () => Navigator.pop(ctx, o),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: SvSpace.s8),
             ],
             TextButton(
               onPressed: () => Navigator.pop(ctx),
@@ -1169,12 +1171,12 @@ class AchievementDetail extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             Text('Milestone Information', style: Bp.serif(18)),
-            const SizedBox(height: 8),
+            const SizedBox(height: SvSpace.s8),
             Text(
               'Part of the Foundation Journey milestone. 5 of 12 achievements completed.',
               style: Bp.sans(12),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SvSpace.s8),
             Row(
               children: <Widget>[
                 Expanded(
@@ -1274,7 +1276,7 @@ class MilestoneDetail extends StatelessWidget {
               'Complete 12 foundation achievements to earn the Foundation Certificate',
               style: Bp.sans(12, color: Bp.muted),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SvSpace.s12),
             Row(
               children: <Widget>[
                 Text('42%', style: Bp.serif(28)),
@@ -1374,7 +1376,7 @@ class _AchievementTimelineState extends State<AchievementTimeline> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       BpBadge(type, fill: Bp.sand, color: Bp.goldInk),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: SvSpace.s4),
                       Text(t, style: Bp.sans(14, weight: Bp.semi)),
                       Text(s, style: Bp.sans(12, color: Bp.muted)),
                     ],
@@ -1437,7 +1439,7 @@ class AchievementSearch extends StatelessWidget {
       Row(
         children: <Widget>[
           Text('Sort by', style: Bp.sans(12, color: Bp.muted)),
-          const SizedBox(width: 8),
+          const SizedBox(width: SvSpace.s8),
           Text('Most Recent', style: Bp.sans(12, weight: Bp.semi)),
         ],
       ),

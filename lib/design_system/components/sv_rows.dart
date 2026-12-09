@@ -120,15 +120,23 @@ class SvNavRow extends StatelessWidget {
   const SvNavRow({
     super.key,
     required this.title,
-    required this.icon,
+    this.icon = SvIcon.chevron,
     required this.onTap,
     this.subtitle,
+    this.iconData,
+    this.trailing,
   });
 
   final String title;
   final String? subtitle;
   final SvIcon icon;
+
+  /// A Lucide or Material glyph instead of [icon], same 20 px accent.
+  final IconData? iconData;
   final VoidCallback? onTap;
+
+  /// Replaces the chevron (a menu, a count, a second action).
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -149,7 +157,9 @@ class SvNavRow extends StatelessWidget {
                 color: c.brandFill,
                 shape: BoxShape.circle,
               ),
-              child: SvIconView(icon, size: 20, color: c.accent),
+              child: iconData == null
+                  ? SvIconView(icon, size: 20, color: c.accent)
+                  : Icon(iconData, size: 20, color: c.accent),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -161,7 +171,8 @@ class SvNavRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 14),
-            SvIconView(SvIcon.chevron, size: 20, color: c.iconInactive),
+            trailing ??
+                SvIconView(SvIcon.chevron, size: 20, color: c.iconInactive),
           ],
         ),
       ),

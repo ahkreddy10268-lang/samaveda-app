@@ -47,3 +47,16 @@ Code changes: the identity screens' "Change number", "Resend code" and
 "Set or reset your password" are `SvTextAction` (no Material buttons left in
 Entry). `SvTextAction` now shows and announces its disabled state
 ("Resend in 30s" reads as secondary text, not a live link).
+
+## Student (batch 3)
+
+Compared against the canonical frames Home 12740:1542, Learning 12740:1647, Practice 12740:1721, Growth 12740:1780 and Me 12741:1542. Renders come from `test/tools/screen_export_test.dart`.
+
+| Tab | Gap | Severity | Outcome |
+|---|---|---|---|
+| Home | Archived Dashboard; Figma shows the Namaste greeting, academy feed, riyaz card, Today, Musical Growth and Shortcuts | Major | **Kept by D87.** The owner needs to decide whether Home moves to the canonical frame. |
+| Learning, Me | Bp rows, headers, toggles, empty and pending cards were hand-built | Minor | Fixed: `bp_kit` now delegates to SvNavRow, SvSectionHeader, SvToggleRow, SvEmptyState and SvPendingCard. Sign out is an outlined pill. |
+| Practice | Timer card was white with a maroon pill; Figma uses the brand-fill hero with a gold action | Major | Fixed: brand fill, r24, accent eyebrow, gold SvPill. The Shruti drone and Swara keyboard (D91) are not in the frame; kept. |
+| Growth | "How it works" set in sans; Figma uses the serif card title | Minor | Fixed. The icons sit in maroon circles, where Figma uses bare glyphs; kept for contrast. |
+
+`SvNavRow` gains `iconData` and `trailing`, so Bp menu rows can use it.

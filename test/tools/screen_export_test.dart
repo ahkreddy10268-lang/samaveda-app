@@ -102,7 +102,7 @@ void main() {
       'student',
       StudentHome(
         session: const ActiveSession(uid: 's', role: AppRole.student),
-        data: StudentData.established,
+        data: StudentData.forAccount('Student'),
         onSignOut: () {},
       ),
       <String>['Home', 'Learning', 'Practice', 'Growth', 'Me'],

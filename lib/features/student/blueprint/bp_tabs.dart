@@ -5,8 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../../core/sound/sound_port.dart';
-import '../../../design_system/components/sv_buttons.dart' show SvPressScale;
 import '../../sound/sound_screens.dart';
 import '../../courses/data/course_catalog.dart';
 import '../../courses/domain/course.dart';
@@ -61,36 +62,11 @@ class BpPendingCard extends StatelessWidget {
   final String body;
   final String opens;
 
+  // bp/PendingCard (Phase 1 batch 3). Figma draws its own info glyph, so
+  // [icon] is not shown.
   @override
-  Widget build(BuildContext context) => BpCard(
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        BpIconBox(icon),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(title, style: Bp.sans(14, weight: Bp.semi)),
-              const SizedBox(height: 4),
-              Text(body, style: Bp.sans(12, color: Bp.muted)),
-              const SizedBox(height: 8),
-              Row(
-                children: <Widget>[
-                  const Icon(LucideIcons.clock, size: 12, color: Bp.goldInk),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(opens, style: Bp.sans(12, color: Bp.goldInk)),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) =>
+      SvPendingCard(feature: title, purpose: body, opensWhen: opens);
 }
 
 Widget _subtitle(String s) => Text(s, style: Bp.sans(14, color: Bp.muted));
@@ -239,8 +215,13 @@ class GrowthTab extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text('How it works', style: Bp.sans(14, weight: Bp.semi)),
-            const SizedBox(height: 4),
+            Text(
+              'How it works',
+              style: SvType.cardTitle.copyWith(
+                color: SvColors.of(context).primary,
+              ),
+            ),
+            const SizedBox(height: SvSpace.s4),
             Text(
               'Your teacher’s written observations will appear under each '
               'area. The academy has not set a scale or schedule for them '
@@ -283,7 +264,7 @@ class MeTab extends StatelessWidget {
           child: Row(
             children: <Widget>[
               const BpIconBox(LucideIcons.shield),
-              const SizedBox(width: 12),
+              const SizedBox(width: SvSpace.s12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -296,7 +277,7 @@ class MeTab extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         const BpSectionTitle('Your account'),
         BpMenuItem(
           icon: LucideIcons.user,
@@ -316,7 +297,7 @@ class MeTab extends StatelessWidget {
           description: 'Questions about classes, fees or the app',
           onTap: () => openModule(context, BpModule.helpFeedback),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         const BpSectionTitle('Privacy'),
         BpMenuItem(
           icon: LucideIcons.shieldCheck,
@@ -324,7 +305,7 @@ class MeTab extends StatelessWidget {
           description: 'How the academy uses your information',
           onTap: () => bpOpen(context, const PrivacyTermsScreen()),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         const BpSectionTitle('Help'),
         BpMenuItem(
           icon: LucideIcons.mapPin,
@@ -332,12 +313,12 @@ class MeTab extends StatelessWidget {
           description: 'Find your nearest SaMaVeDa Music Academy branch',
           onTap: () => DiscoverRoutes.branches(context),
         ),
-        const SizedBox(height: 8),
-        BpMenuItem(
-          icon: LucideIcons.logOut,
-          label: 'Sign out',
-          danger: true,
-          onTap: () => bpSignOut(context),
+        const SizedBox(height: SvSpace.s8),
+        // Figma Me: an outlined pill, not a red row.
+        BpButton(
+          'Sign out',
+          outlined: true,
+          onPressed: () => bpSignOut(context),
         ),
       ],
     );
@@ -599,6 +580,7 @@ class _PracticeTabState extends State<PracticeTab> with WidgetsBindingObserver {
     final Duration e = _elapsed;
     _shown = e.inSeconds;
     final DateTime now = PracticeTab.clock();
+    final SvColors sv = SvColors.of(context);
     return BpPage(
       title: 'Practice',
       back: false,
@@ -607,20 +589,20 @@ class _PracticeTabState extends State<PracticeTab> with WidgetsBindingObserver {
         _subtitle('Your daily riyaz'),
         // Not a BpCard: its InkWell would merge the timer, button and note
         // into one screen-reader node.
+        // Figma 12740:1721: the brand-fill hero with a gold action.
         Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(SvSpace.s20),
           decoration: BoxDecoration(
-            color: Bp.white,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Bp.border),
+            color: sv.brandFill,
+            borderRadius: BorderRadius.circular(SvRadius.x2l),
           ),
           child: Column(
             children: <Widget>[
               Text(
                 'PRACTICE TIMER',
-                style: Bp.sans(12, weight: Bp.semi, color: Bp.goldInk),
+                style: SvType.label.copyWith(color: sv.accentOnBrand),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: SvSpace.s8),
               // Screen readers get whole minutes, not a per-second stream.
               Semantics(
                 container: true,
@@ -629,14 +611,19 @@ class _PracticeTabState extends State<PracticeTab> with WidgetsBindingObserver {
                     ? 'Practising, ${e.inMinutes} minutes'
                     : 'Practice timer stopped',
                 excludeSemantics: true,
-                child: Text(_clockText(e), style: Bp.serif(48)),
+                child: Text(
+                  _clockText(e),
+                  style: Bp.serif(48, color: sv.onBrand),
+                ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: SvSpace.s12),
               SvPressScale(
                 enabled: _loaded && !_busy && !_broken,
-                child: BpButton(
-                  running ? 'Stop practice' : 'Start practice',
+                child: SvPill(
+                  label: running ? 'Stop practice' : 'Start practice',
                   icon: running ? LucideIcons.square : LucideIcons.play,
+                  style: SvPillStyle.gold,
+                  expand: true,
                   busy: _busy,
                   onPressed: !_loaded || _broken
                       ? null
@@ -645,7 +632,7 @@ class _PracticeTabState extends State<PracticeTab> with WidgetsBindingObserver {
                       : _start,
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: SvSpace.s12),
               Text(
                 _broken
                     ? 'Practice can’t be saved on this phone right now.'
@@ -657,7 +644,7 @@ class _PracticeTabState extends State<PracticeTab> with WidgetsBindingObserver {
                           'waiting to send. They send when you’re online.'
                     : 'Your teacher and parent see your practice minutes.',
                 textAlign: TextAlign.center,
-                style: Bp.sans(12, color: _broken ? Bp.danger : Bp.muted),
+                style: SvType.support.copyWith(color: sv.onBrand),
               ),
             ],
           ),
@@ -712,7 +699,7 @@ class _PracticeTabState extends State<PracticeTab> with WidgetsBindingObserver {
                 children: <Widget>[
                   for (final PracticeTask t in tasks) ...<Widget>[
                     PracticeTaskCard(task: t),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: SvSpace.s12),
                   ],
                 ],
               );
@@ -774,16 +761,18 @@ class _MinutesDialogState extends State<_MinutesDialog> {
   @override
   Widget build(BuildContext context) => Dialog(
     backgroundColor: Bp.white,
-    insetPadding: const EdgeInsets.symmetric(horizontal: 32),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    insetPadding: const EdgeInsets.symmetric(horizontal: SvSpace.s32),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(SvRadius.xl),
+    ),
     child: Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(SvSpace.s24),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           Text('How long did you practise?', style: Bp.serif(20)),
-          const SizedBox(height: 16),
+          const SizedBox(height: SvSpace.s16),
           TextField(
             controller: _text,
             autofocus: true,
@@ -798,9 +787,9 @@ class _MinutesDialogState extends State<_MinutesDialog> {
               border: const OutlineInputBorder(),
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: SvSpace.s20),
           BpButton('Save', onPressed: _save),
-          const SizedBox(height: 8),
+          const SizedBox(height: SvSpace.s8),
           BpButton(
             'Discard session',
             outlined: true,

@@ -26,9 +26,9 @@ Widget _group(String title, List<Widget> rows) => Column(
       title.toUpperCase(),
       style: Bp.sans(10, weight: Bp.bold, color: Bp.muted, spacing: 0.8),
     ),
-    const SizedBox(height: 8),
+    const SizedBox(height: SvSpace.s8),
     for (int i = 0; i < rows.length; i++) ...<Widget>[
-      if (i > 0) const SizedBox(height: 8),
+      if (i > 0) const SizedBox(height: SvSpace.s8),
       rows[i],
     ],
   ],
@@ -80,9 +80,9 @@ Future<String?> _choose(
                 selected: picked == o,
                 onTap: () => set(() => picked = o),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: SvSpace.s8),
             ],
-            const SizedBox(height: 8),
+            const SizedBox(height: SvSpace.s8),
             BpButton('Apply', onPressed: () => Navigator.pop(s, picked)),
           ],
         ),
@@ -633,7 +633,7 @@ class AboutSaamaveda extends StatelessWidget {
       Column(
         children: <Widget>[
           Image.asset('assets/brand/saamaveda_logo.png', height: 52),
-          const SizedBox(height: 12),
+          const SizedBox(height: SvSpace.s12),
           Text('SaMaVeDa Music Academy', style: Bp.serif(22)),
           Text('Version 1.0.0', style: Bp.sans(12, color: Bp.muted)),
         ],
@@ -796,7 +796,7 @@ Future<void> showDeviceActions(
       'Last active 3 days ago — Jubilee Hills, Hyderabad',
       style: Bp.sans(12, color: Bp.muted),
     ),
-    const SizedBox(height: 12),
+    const SizedBox(height: SvSpace.s12),
     for (final (IconData i, String l, bool d)
         in const <(IconData, String, bool)>[
           (LucideIcons.info, 'View Session Details', false),
@@ -1009,7 +1009,7 @@ class _SecurityOverviewState extends State<SecurityOverview> {
                 Row(
                   children: <Widget>[
                     Text('75', style: Bp.serif(36)),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: SvSpace.s12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1197,7 +1197,7 @@ class _SecurityOverviewState extends State<SecurityOverview> {
             bpOpen(context, p);
           },
         ),
-      const SizedBox(height: 8),
+      const SizedBox(height: SvSpace.s8),
       Text(
         'Last security check: 2 days ago',
         textAlign: TextAlign.center,
@@ -1300,7 +1300,7 @@ class _ChangePasswordState extends State<ChangePassword> {
         suffix: _new.text.isEmpty
             ? null
             : Padding(
-                padding: const EdgeInsets.only(right: 12),
+                padding: const EdgeInsets.only(right: SvSpace.s12),
                 child: Center(
                   widthFactor: 1,
                   child: Text(
@@ -1337,7 +1337,7 @@ class _ChangePasswordState extends State<ChangePassword> {
                   size: 14,
                   color: ok ? Bp.success : Bp.chevron,
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: SvSpace.s8),
                 Text(r, style: Bp.sans(12)),
               ],
             ),
@@ -1472,7 +1472,7 @@ class _TwoFactorSetupState extends State<TwoFactorSetup> {
               'Select how you want to receive your verification code',
               style: Bp.sans(12, color: Bp.muted),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: SvSpace.s12),
             for (final (String m, String d) in const <(String, String)>[
               ('Authenticator App', 'Google Authenticator or similar'),
               ('SMS Verification', 'Code sent to +91 ****1234'),
@@ -1487,7 +1487,7 @@ class _TwoFactorSetupState extends State<TwoFactorSetup> {
                   Navigator.pop(s);
                 },
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: SvSpace.s8),
             ],
           ],
         ),
@@ -1556,7 +1556,9 @@ class _TwoFactorVerifyState extends State<TwoFactorVerify> {
           errorText: _failed
               ? 'Invalid verification code. Please try again.'
               : null,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(SvRadius.lg),
+          ),
         ),
       ),
       if (_failed)
@@ -1631,7 +1633,7 @@ class BackupCodes extends StatelessWidget {
               onPressed: () => _toast(context, 'Preview: sample codes copied.'),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: SvSpace.s12),
           Expanded(
             child: BpButton(
               'Download',
@@ -1693,10 +1695,10 @@ class TwoFactorDisabled extends StatelessWidget {
         onSecondary: () => Navigator.of(context).maybePop(),
       ),
       Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(SvSpace.s12),
         decoration: BoxDecoration(
           color: Bp.lateFill,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(SvRadius.lg),
         ),
         child: Text(
           'Your account security has been reduced. Enable 2FA again to protect your account from unauthorized access.',
@@ -1863,7 +1865,7 @@ class _SecurityAlertsState extends State<SecurityAlerts> {
                     Text(w, style: Bp.sans(10, color: Bp.muted)),
                   ],
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: SvSpace.s4),
                 Text(d, style: Bp.sans(12, color: Bp.muted)),
                 if (a != null)
                   Align(
@@ -1971,14 +1973,14 @@ class BiometricSetup extends StatelessWidget {
           Row(
             children: <Widget>[
               Icon(LucideIcons.scanFace, size: 18, color: Bp.maroon),
-              SizedBox(width: 8),
+              SizedBox(width: SvSpace.s8),
               Text('Face ID'),
             ],
           ),
           Row(
             children: <Widget>[
               Icon(LucideIcons.fingerprint, size: 18, color: Bp.maroon),
-              SizedBox(width: 8),
+              SizedBox(width: SvSpace.s8),
               Text('Fingerprint'),
             ],
           ),

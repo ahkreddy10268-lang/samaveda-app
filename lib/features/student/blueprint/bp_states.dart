@@ -1,6 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import 'bp_home.dart';
 import 'bp_kit.dart';
 import 'bp_shell.dart';
@@ -46,7 +48,7 @@ class SessionExpiredState extends StatelessWidget {
     color: Bp.canvas,
     child: SafeArea(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(SvSpace.s24),
         child: Center(
           child: BpEmpty(
             icon: LucideIcons.lockKeyhole,
@@ -77,19 +79,19 @@ class ListLoadingState extends StatelessWidget {
               const Row(
                 children: <Widget>[
                   BpSkeleton(height: 48, width: 48, radius: 8),
-                  SizedBox(width: 12),
+                  SizedBox(width: SvSpace.s12),
                   Expanded(
                     child: Column(
                       children: <Widget>[
                         BpSkeleton(),
-                        SizedBox(height: 8),
+                        SizedBox(height: SvSpace.s8),
                         BpSkeleton(height: 12),
                       ],
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: SvSpace.s16),
             ],
           ],
         ),

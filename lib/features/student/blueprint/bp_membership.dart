@@ -1,6 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import 'bp_kit.dart';
 import 'bp_modules.dart';
 import 'bp_payment.dart';
@@ -36,7 +38,7 @@ class MembershipCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: Bp.maroon,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(SvRadius.xl),
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -55,7 +57,7 @@ class MembershipCard extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(SvSpace.s20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
@@ -69,7 +71,7 @@ class MembershipCard extends StatelessWidget {
                         shape: BoxShape.circle,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: SvSpace.s8),
                     Flexible(
                       child: Text(
                         'SaMaVeDa',
@@ -78,7 +80,7 @@ class MembershipCard extends StatelessWidget {
                         style: Bp.serif(14, color: Bp.white),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: SvSpace.s12),
                     const Spacer(),
                     // Large text: the badge shrinks instead of overflowing.
                     Flexible(
@@ -102,14 +104,14 @@ class MembershipCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: SvSpace.s32),
                 Text(title, style: Bp.serif(22, color: Bp.white)),
                 if (sub != null) ...<Widget>[
-                  const SizedBox(height: 4),
+                  const SizedBox(height: SvSpace.s4),
                   Text(sub, style: Bp.sans(12, color: Bp.white)),
                 ],
                 if (facts.isNotEmpty) ...<Widget>[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: SvSpace.s8),
                   Wrap(
                     spacing: 24,
                     runSpacing: 8,
@@ -119,7 +121,7 @@ class MembershipCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(k, style: Bp.sans(10, color: Bp.gold)),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: SvSpace.s4),
                             Text(
                               v,
                               style: Bp.sans(
@@ -156,7 +158,7 @@ class _Check extends StatelessWidget {
         size: 14,
         color: locked ? Bp.muted : Bp.success,
       ),
-      const SizedBox(width: 8),
+      const SizedBox(width: SvSpace.s8),
       Expanded(
         child: Text(
           text,
@@ -259,15 +261,15 @@ class _MembershipOverviewState extends State<MembershipOverview> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
           BpSectionTitle('Membership Benefits'),
-          SizedBox(height: 12),
+          SizedBox(height: SvSpace.s12),
           _Check('Unlimited Classes & Remedial Sessions'),
-          SizedBox(height: 8),
+          SizedBox(height: SvSpace.s8),
           _Check('Practice Studio Access (By Reservation)'),
-          SizedBox(height: 8),
+          SizedBox(height: SvSpace.s8),
           _Check('Workshop & Concert Ticket Discounts'),
-          SizedBox(height: 8),
+          SizedBox(height: SvSpace.s8),
           _Check('Prameya Certificate Level Eligibility'),
-          SizedBox(height: 8),
+          SizedBox(height: SvSpace.s8),
           _Check('SaMaVeDa Music Academy Community Access'),
         ],
       ),
@@ -276,7 +278,7 @@ class _MembershipOverviewState extends State<MembershipOverview> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         const BpSectionTitle('Enrollment History'),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         BpCard(
           radius: 12,
           onTap: () => bpOpen(context, const MembershipHistory()),
@@ -290,7 +292,7 @@ class _MembershipOverviewState extends State<MembershipOverview> {
                       'Enrolled - Vocal Foundation',
                       style: Bp.sans(12, weight: Bp.bold),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: SvSpace.s4),
                     Text('Jan 15, 2024', style: Bp.sans(12, color: Bp.muted)),
                   ],
                 ),
@@ -305,16 +307,16 @@ class _MembershipOverviewState extends State<MembershipOverview> {
       ],
     ),
     Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(SvSpace.s12),
       decoration: BoxDecoration(
         color: Bp.white,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(SvRadius.lg),
         border: Border.all(color: Bp.gold),
       ),
       child: Row(
         children: <Widget>[
           const Icon(LucideIcons.info, size: 16, color: Bp.goldInk),
-          const SizedBox(width: 12),
+          const SizedBox(width: SvSpace.s12),
           Expanded(
             child: Text(
               'Next scheduled renewal review: January 15, 2025',
@@ -337,10 +339,10 @@ class _MembershipOverviewState extends State<MembershipOverview> {
           ],
         ),
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(SvSpace.s12),
           decoration: BoxDecoration(
             color: expired ? Bp.dangerFill : Bp.lateFill,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(SvRadius.lg),
           ),
           child: Row(
             children: <Widget>[
@@ -349,7 +351,7 @@ class _MembershipOverviewState extends State<MembershipOverview> {
                 size: 16,
                 color: expired ? Bp.danger : Bp.late,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: SvSpace.s12),
               Expanded(
                 child: Text(
                   expired
@@ -491,18 +493,18 @@ class ComparePlans extends StatelessWidget {
                   if (current) const BpBadge('CURRENT PLAN'),
                 ],
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: SvSpace.s4),
               Text(
                 price,
                 style: Bp.sans(14, weight: Bp.bold, color: Bp.goldInk),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: SvSpace.s12),
               for (final String i in items) ...<Widget>[
                 _Check(i),
-                const SizedBox(height: 8),
+                const SizedBox(height: SvSpace.s8),
               ],
               if (!current) ...<Widget>[
-                const SizedBox(height: 4),
+                const SizedBox(height: SvSpace.s4),
                 BpButton(
                   'Select Plan',
                   onPressed: () => bpAct(
@@ -659,9 +661,9 @@ class _MembershipRenewalState extends State<MembershipRenewal> {
                   selected: picked == i,
                   onTap: () => set(() => picked = i),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: SvSpace.s12),
               ],
-              const SizedBox(height: 8),
+              const SizedBox(height: SvSpace.s8),
               BpButton(
                 'Continue',
                 onPressed: () => Navigator.pop(sheet, picked),
@@ -792,7 +794,7 @@ class _MembershipPaymentState extends State<MembershipPayment> {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: SvSpace.s8),
             const BpKeyValue(
               'Vocal Foundation Renewal (1 Year)',
               '₹60,000',
@@ -932,9 +934,9 @@ class InvoiceDetail extends StatelessWidget {
                 BpBadge.status('Paid'),
               ],
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: SvSpace.s4),
             Text('#INV-2025-0142', style: Bp.serif(22)),
-            const SizedBox(height: 4),
+            const SizedBox(height: SvSpace.s4),
             Text('Date: January 15, 2025', style: Bp.sans(12, color: Bp.muted)),
             Text('Testchild Five', style: Bp.sans(12, weight: Bp.semi)),
           ],
@@ -998,9 +1000,9 @@ class ReceiptViewer extends StatelessWidget {
               textAlign: TextAlign.center,
               style: Bp.sans(12, color: Bp.muted),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: SvSpace.s16),
             const Divider(height: 1, color: Bp.border),
-            const SizedBox(height: 16),
+            const SizedBox(height: SvSpace.s16),
             for (final (String k, String v) in const <(String, String)>[
               ('Receipt No', '#RCP-2025-0142'),
               ('Date', 'January 15, 2025'),
@@ -1043,7 +1045,7 @@ class ReceiptViewer extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: SvSpace.s12),
           Expanded(
             child: BpButton(
               'Share',
@@ -1121,7 +1123,7 @@ class MembershipHistory extends StatelessWidget {
           child: Row(
             children: <Widget>[
               SizedBox(
-                width: 64,
+                width: SvSpace.s64,
                 child: Text(
                   d,
                   style: Bp.sans(12, weight: Bp.bold, color: Bp.goldInk),

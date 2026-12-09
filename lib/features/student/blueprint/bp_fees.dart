@@ -99,10 +99,10 @@ class _FeeStatusState extends State<FeeStatus> {
           onSelected: (int i) => setState(() => _s = FeeState.values[i]),
         ),
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(SvSpace.s12),
           decoration: BoxDecoration(
             color: tone.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(SvRadius.lg),
           ),
           child: Row(
             children: <Widget>[
@@ -113,7 +113,7 @@ class _FeeStatusState extends State<FeeStatus> {
                 size: 16,
                 color: tone,
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: SvSpace.s12),
               Expanded(
                 child: Text(
                   banner,
@@ -133,19 +133,19 @@ class _FeeStatusState extends State<FeeStatus> {
                 size: 14,
                 valueWeight: Bp.bold,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: SvSpace.s12),
               BpKeyValue('Paid', paid, size: 14, valueColor: Bp.success),
-              const SizedBox(height: 12),
+              const SizedBox(height: SvSpace.s12),
               BpKeyValue(
                 'Outstanding',
                 outstanding,
                 size: 14,
                 valueColor: Bp.danger,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: SvSpace.s12),
               BpKeyValue('Installments', inst, size: 14),
               if (_s != FeeState.overdue && _s != FeeState.cleared) ...<Widget>[
-                const SizedBox(height: 12),
+                const SizedBox(height: SvSpace.s12),
                 Text(
                   'Academic Session: 2024-25 • Course: Vocal Foundation',
                   style: Bp.sans(12, color: Bp.muted),
@@ -171,7 +171,7 @@ class _FeeStatusState extends State<FeeStatus> {
               Row(
                 children: <Widget>[
                   Icon(LucideIcons.smartphone, size: 16, color: Bp.maroon),
-                  SizedBox(width: 12),
+                  SizedBox(width: SvSpace.s12),
                   Expanded(child: Text('UPI (****1234)')),
                   BpBadge('Primary', fill: Bp.sand, color: Bp.goldInk),
                 ],
@@ -292,17 +292,17 @@ class _FeeStatusState extends State<FeeStatus> {
                 'PENDING CONFIRMATION',
                 style: Bp.sans(10, weight: Bp.bold, color: Bp.late),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: SvSpace.s4),
               Text('August 2024', style: Bp.serif(20)),
-              const SizedBox(height: 8),
+              const SizedBox(height: SvSpace.s8),
               const BpKeyValue('AMOUNT', '₹5,000'),
-              const SizedBox(height: 8),
+              const SizedBox(height: SvSpace.s8),
               Text('Payment initiated via UPI', style: Bp.sans(12)),
               Text(
                 'If not confirmed within 24 hours, please retry.',
                 style: Bp.sans(12, color: Bp.muted),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: SvSpace.s12),
               Row(
                 children: <Widget>[
                   Expanded(
@@ -315,7 +315,7 @@ class _FeeStatusState extends State<FeeStatus> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: SvSpace.s12),
                   Expanded(
                     child: BpButton(
                       'Retry Payment',
@@ -386,14 +386,14 @@ class _DueCard extends StatelessWidget {
             color: danger ? Bp.danger : Bp.goldInk,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: SvSpace.s4),
         Text(amount, style: Bp.serif(28)),
-        const SizedBox(height: 12),
+        const SizedBox(height: SvSpace.s12),
         for (final (String k, String v) in rows) ...<Widget>[
           BpKeyValue(k, v),
-          const SizedBox(height: 8),
+          const SizedBox(height: SvSpace.s8),
         ],
-        const SizedBox(height: 4),
+        const SizedBox(height: SvSpace.s4),
         BpButton(
           action,
           onPressed: onAction,
@@ -428,7 +428,7 @@ class _TxnRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               Text(month, style: Bp.sans(14, weight: Bp.semi)),
-              const SizedBox(height: 4),
+              const SizedBox(height: SvSpace.s4),
               Text(detail, style: Bp.sans(12, color: Bp.muted)),
             ],
           ),
@@ -542,7 +542,7 @@ class _PaymentHistoryState extends State<PaymentHistory> {
           'Transaction Status',
           style: Bp.sans(12, weight: Bp.semi, color: Bp.muted),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         StatefulBuilder(
           builder: (BuildContext c, StateSetter set) => BpChips(
             labels: _f,
@@ -550,23 +550,23 @@ class _PaymentHistoryState extends State<PaymentHistory> {
             onSelected: (int i) => set(() => picked = i),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         Text(
           'Date Range',
           style: Bp.sans(12, weight: Bp.semi, color: Bp.muted),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         const BpKeyValue('From', '01/01/2024', size: 14),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         const BpKeyValue('To', '31/12/2024', size: 14),
-        const SizedBox(height: 16),
+        const SizedBox(height: SvSpace.s16),
         Text(
           'Academic Year',
           style: Bp.sans(12, weight: Bp.semi, color: Bp.muted),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         Text('Academic Year 2024-25', style: Bp.sans(14, weight: Bp.semi)),
-        const SizedBox(height: 20),
+        const SizedBox(height: SvSpace.s20),
         Row(
           children: <Widget>[
             Expanded(
@@ -579,7 +579,7 @@ class _PaymentHistoryState extends State<PaymentHistory> {
                 },
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: SvSpace.s12),
             Expanded(
               child: BpButton(
                 'Apply Filters',
@@ -770,7 +770,7 @@ class _PaymentReviewState extends State<PaymentReview> {
               'PAYMENT ITEM',
               style: Bp.sans(10, weight: Bp.bold, color: Bp.muted),
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: SvSpace.s4),
             Text('Monthly Installment — August 2024', style: Bp.serif(18)),
             Text(
               'Course: Vocal Foundation (2024-25)',

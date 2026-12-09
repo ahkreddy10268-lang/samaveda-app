@@ -1,6 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import 'bp_attendance.dart';
 import 'bp_kit.dart';
 import 'bp_shell.dart';
@@ -153,7 +155,7 @@ class _NotificationCard extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(n.body, style: Bp.sans(12, color: Bp.muted)),
-        const SizedBox(height: 8),
+        const SizedBox(height: SvSpace.s8),
         Row(
           children: <Widget>[
             Expanded(
@@ -194,23 +196,23 @@ class NotificationDetail extends StatelessWidget {
                 '${n.category} · ${n.time}',
                 style: Bp.sans(12, color: Bp.muted),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: SvSpace.s8),
               Text(n.title, style: Bp.serif(22)),
-              const SizedBox(height: 12),
+              const SizedBox(height: SvSpace.s12),
               Text(n.detail ?? n.body, style: Bp.sans(14)),
               if (note != null) ...<Widget>[
-                const SizedBox(height: 12),
+                const SizedBox(height: SvSpace.s12),
                 Container(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(SvSpace.s12),
                   decoration: BoxDecoration(
                     color: Bp.white,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(SvRadius.lg),
                     border: Border.all(color: Bp.gold),
                   ),
                   child: Row(
                     children: <Widget>[
                       const Icon(LucideIcons.info, size: 16, color: Bp.goldInk),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: SvSpace.s12),
                       Expanded(child: Text(note, style: Bp.sans(12))),
                     ],
                   ),
