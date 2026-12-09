@@ -125,10 +125,16 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> openChild(WidgetTester tester, String name) async {
-    await tester.tap(find.text(name).first);
-    await tester.pumpAndSettle();
-  }
+  // D99: the child cards sit below the hero, so scroll them into view.
+  Future<void> reveal(WidgetTester tester, String text) =>
+      tester.scrollUntilVisible(
+        find.text(text),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+
+  Future<void> openChild(WidgetTester tester, String name) =>
+      tapText(tester, name);
 
   testWidgets('canonical navigation: Family, Hub, Discover, Account', (
     tester,
@@ -155,8 +161,9 @@ void main() {
       GuardianLink(studentId: 's1', guardianId: 'g1', relationship: 'mother'),
     ];
     await show(tester);
+    await reveal(tester, 'Gachibowli Branch');
     expect(find.text('Testchild One'), findsOneWidget);
-    expect(find.text('Gachibowli Branch · Vocal'), findsOneWidget);
+    expect(find.text('Gachibowli Branch'), findsOneWidget);
     expect(find.textContaining('Other Family'), findsNothing);
     expect(find.textContaining('Testparent Three'), findsNothing);
 
@@ -219,6 +226,7 @@ void main() {
   testWidgets('two children: each profile shows that child', (tester) async {
     repo.studentList = <StudentRecord>[testchild1, testchild2];
     await show(tester);
+    await reveal(tester, 'Testchild One');
     expect(find.text('Testchild One'), findsOneWidget);
     await openChild(tester, 'Testchild Two');
     expect(find.text('Kondapur Branch'), findsOneWidget);
@@ -285,7 +293,9 @@ void main() {
   group('preview (Figma sample, debug only)', () {
     testWidgets('family lists the sample children', (tester) async {
       await show(tester, data: ParentData.preview);
+      await reveal(tester, 'Testchild Five');
       expect(find.text('Testchild Five'), findsOneWidget);
+      await reveal(tester, 'Testchild Six');
       expect(find.text('Testchild Six'), findsOneWidget);
     });
 

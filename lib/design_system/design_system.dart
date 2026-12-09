@@ -4,6 +4,7 @@ library;
 export 'components/sv_buttons.dart';
 export 'components/sv_cards.dart';
 export 'components/sv_field.dart';
+export 'components/sv_home.dart';
 export 'components/sv_navigation.dart';
 export 'components/sv_overlays.dart';
 export 'components/sv_rows.dart';

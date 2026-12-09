@@ -7,8 +7,8 @@ import '../tokens/sv_motion.dart';
 import '../tokens/sv_type.dart';
 import 'sv_buttons.dart';
 
-/// bp/HeroCard — the one next step. brand-fill, radius 24, padding 20,
-/// accent rule, eyebrow, title, body, background-coloured action pill.
+/// bp/HeroCard — the one next step. D99 (Five Role Home): hero maroon,
+/// radius 12, padding 20, gold eyebrow, serif title, body, gold action pill.
 class SvHeroCard extends StatelessWidget {
   const SvHeroCard({
     super.key,
@@ -33,13 +33,11 @@ class SvHeroCard extends StatelessWidget {
       padding: const EdgeInsets.all(SvSpace.s20),
       decoration: BoxDecoration(
         color: c.heroFill,
-        borderRadius: BorderRadius.circular(SvRadius.x2l),
+        borderRadius: BorderRadius.circular(SvRadius.lg),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Container(width: 24, height: 2, color: c.accentOnBrand),
-          const SizedBox(height: SvSpace.s8),
           Text(eyebrow, style: SvType.label.copyWith(color: c.accentOnBrand)),
           const SizedBox(height: SvSpace.s8),
           Semantics(
@@ -52,7 +50,7 @@ class SvHeroCard extends StatelessWidget {
           const SizedBox(height: SvSpace.s8),
           Text(body, style: SvType.support.copyWith(color: c.onBrand)),
           if (actionLabel != null) ...<Widget>[
-            const SizedBox(height: SvSpace.s8),
+            const SizedBox(height: SvSpace.s16),
             _OnBrandPill(label: actionLabel!, onPressed: onAction),
           ],
         ],
@@ -78,8 +76,10 @@ class _OnBrandPill extends StatelessWidget {
       child: SvPressScale(
         enabled: onPressed != null,
         child: Material(
-          color: c.background,
-          shape: const StadiumBorder(),
+          color: c.gold300,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(SvRadius.md),
+          ),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onPressed,
@@ -91,7 +91,7 @@ class _OnBrandPill extends StatelessWidget {
                   widthFactor: 1,
                   child: Text(
                     label,
-                    style: SvType.button.copyWith(color: c.primary),
+                    style: SvType.button.copyWith(color: c.textPrimary),
                   ),
                 ),
               ),
