@@ -3,21 +3,33 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/test_mode/test_mode.dart';
+
 import '../../design_system/design_system.dart';
 import 'account_state_screen.dart';
 import 'entry_contract.dart';
 import 'entry_widgets.dart';
+import 'test_sign_in_screen.dart';
 
 /// Applies a sign-in result: hands a signed-in role to the app, opens the
 /// not-linked / disabled screens, and returns any other failure so the
-/// screen can show it inline. Returns null when the result was handled.
-AuthFailureKind? _route(
+/// screen can show it inline (see [failureText]). Returns null when the
+/// result was handled.
+AuthFailure? _route(
   BuildContext context,
   AuthOutcome outcome, {
   String? mobile,
   required VoidCallback retry,
 }) {
   final EntryScope scope = EntryScope.of(context);
+  // Test mode: failures that open their own screen still show the raw code.
+  if (TestMode.enabled &&
+      outcome is AuthFailure &&
+      (outcome.kind == AuthFailureKind.offline ||
+          outcome.kind == AuthFailureKind.notLinked ||
+          outcome.kind == AuthFailureKind.disabled)) {
+    showSvToast(context, 'Test mode · error code: ${outcome.code ?? 'none'}');
+  }
   switch (outcome) {
     case AuthFailure(kind: AuthFailureKind.offline):
       _showOffline(context, retry);
@@ -43,12 +55,18 @@ AuthFailureKind? _route(
         ),
       );
       return null;
-    case AuthFailure(:final AuthFailureKind kind):
-      return kind;
+    case AuthFailure():
+      return outcome;
     case AuthCodeSent() || AuthResetRequested():
       return null;
   }
 }
+
+/// The inline message for [f]; in test mode it ends with the backend's own
+/// error code, so "backend unreachable" and "wrong code" read differently.
+String failureText(AuthFailure f) => TestMode.enabled
+    ? '${failureMessage(f.kind)}\nTest mode · error code: ${f.code ?? 'none'}'
+    : failureMessage(f.kind);
 
 /// G08 Offline: a full screen over the form; Try again closes it and
 /// repeats the action that failed.
@@ -107,13 +125,13 @@ class _PhoneSignInScreenState extends State<PhoneSignInScreen> {
       );
       return;
     }
-    final AuthFailureKind? inline = _route(
+    final AuthFailure? inline = _route(
       context,
       outcome,
       mobile: digits,
       retry: _send,
     );
-    if (inline != null) setState(() => _error = failureMessage(inline));
+    if (inline != null) setState(() => _error = failureText(inline));
   }
 
   @override
@@ -163,6 +181,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
   String? _error;
   bool _busy = false;
   bool _resending = false;
+  int _sends = 0; // re-reads the test-mode code hint after a resend
 
   @override
   void didChangeDependencies() {
@@ -200,13 +219,13 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
         .verifyPhoneCode(_code.text);
     if (!mounted) return;
     setState(() => _busy = false);
-    final AuthFailureKind? inline = _route(
+    final AuthFailure? inline = _route(
       context,
       outcome,
       mobile: widget.mobileNumber,
       retry: _verify,
     );
-    if (inline != null) setState(() => _error = failureMessage(inline));
+    if (inline != null) setState(() => _error = failureText(inline));
   }
 
   Future<void> _resend() async {
@@ -220,17 +239,18 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
     setState(() => _resending = false);
     if (outcome is AuthCodeSent) {
       _code.clear();
+      _sends++;
       _startCountdown();
       showSvToast(context, 'A new code is on its way.');
       return;
     }
-    final AuthFailureKind? inline = _route(
+    final AuthFailure? inline = _route(
       context,
       outcome,
       mobile: widget.mobileNumber,
       retry: _resend,
     );
-    if (inline != null) setState(() => _error = failureMessage(inline));
+    if (inline != null) setState(() => _error = failureText(inline));
   }
 
   @override
@@ -285,6 +305,15 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
                   onPressed: _resending ? null : _resend,
                 ),
         ),
+        if (TestMode.enabled)
+          TestCodeHint(
+            key: ValueKey<int>(_sends),
+            mobileNumber: widget.mobileNumber,
+            onUse: (String code) => setState(() {
+              _code.text = code;
+              _error = null;
+            }),
+          ),
       ],
     );
   }
@@ -327,8 +356,8 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
         .signInWithEmail(_email.text.trim(), _password.text);
     if (!mounted) return;
     setState(() => _busy = false);
-    final AuthFailureKind? inline = _route(context, outcome, retry: _signIn);
-    if (inline != null) setState(() => _formError = failureMessage(inline));
+    final AuthFailure? inline = _route(context, outcome, retry: _signIn);
+    if (inline != null) setState(() => _formError = failureText(inline));
   }
 
   Future<void> _reset() async {

@@ -25,6 +25,10 @@ PROHIBITED = [
     # Test and preview names (no real-sounding names, 2026-12-08)
     'Testchild', 'Testparent', 'Your Vocal teacher', 'Your Violin teacher', 'Your Keyboard teacher',
     '(VT-01)', '(VT-02)', '(VT-03)', '(MT-01)', '(VN-01)', '(VN-02)',
+    # Test mode (TEST_MODE=true, debug only)
+    'Test-Only-2026!', 'owner@samaveda.test', 'gachibowli.staff@samaveda.test',
+    'teacher@samaveda.test', 'testchild2.student@samaveda.test', 'verificationCodes',
+    'Test mode · error code', 'Parent with 2 children',
 ]
 
 def main(apk, emulator=False):

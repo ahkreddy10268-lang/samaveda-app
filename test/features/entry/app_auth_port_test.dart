@@ -154,6 +154,23 @@ void main() {
     }
   });
 
+  test('failures keep the backend error code (shown in test mode)', () async {
+    String? codeOf(AuthOutcome o) => (o as AuthFailure).code;
+    await port.sendPhoneCode('9800000101');
+    fake.failCodeOnVerify = true;
+    fake.failCode = 'network-request-failed';
+    expect(codeOf(await port.verifyPhoneCode('1')), 'network-request-failed');
+    fake.failCode = 'invalid-verification-code';
+    expect(
+      codeOf(await port.verifyPhoneCode('1')),
+      'invalid-verification-code',
+    );
+    fake
+      ..failCode = null
+      ..after = const id.UnapprovedSession('+919800000101');
+    expect(codeOf(await port.verifyPhoneCode('1')), 'not-linked');
+  });
+
   test('send error is mapped', () async {
     fake.failCode = 'too-many-requests';
     expect(

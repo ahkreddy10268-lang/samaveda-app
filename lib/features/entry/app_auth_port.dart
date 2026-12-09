@@ -56,7 +56,7 @@ class AppAuthPort implements AuthPort {
     } on id.AuthFailure catch (e) {
       // Same answer whether or not the address exists.
       if (e.code == 'user-not-found') return const AuthResetRequested();
-      return AuthFailure(failureKind(e.code));
+      return AuthFailure(failureKind(e.code), e.code);
     }
   }
 
@@ -89,15 +89,26 @@ class AppAuthPort implements AuthPort {
           ),
           id.UnapprovedSession() => const AuthFailure(
             AuthFailureKind.notLinked,
+            'not-linked',
           ),
-          id.DisabledSession() => const AuthFailure(AuthFailureKind.disabled),
-          _ => const AuthFailure(AuthFailureKind.unknown),
+          id.DisabledSession() => const AuthFailure(
+            AuthFailureKind.disabled,
+            'disabled',
+          ),
+          _ => AuthFailure(AuthFailureKind.unknown, '${s.runtimeType}'),
         },
-        onError: (Object _) => const AuthFailure(AuthFailureKind.unknown),
+        // The session never settled: usually Firestore or Functions on the
+        // emulator host are unreachable even though Auth answered.
+        onError: (Object e) => AuthFailure(
+          AuthFailureKind.unknown,
+          e is TimeoutException ? 'timeout' : '${e.runtimeType}',
+        ),
       );
 
-  static AuthOutcome _mapError(Object e) =>
-      AuthFailure(failureKind(e is id.AuthFailure ? e.code : null));
+  static AuthOutcome _mapError(Object e) {
+    final String? code = e is id.AuthFailure ? e.code : null;
+    return AuthFailure(failureKind(code), code ?? '${e.runtimeType}');
+  }
 }
 
 SvRole svRole(id.AppRole role) => switch (role) {

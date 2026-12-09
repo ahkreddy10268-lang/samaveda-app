@@ -1,10 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/test_mode/test_mode.dart';
 import '../../design_system/design_system.dart';
 import 'entry_contract.dart';
 import 'entry_widgets.dart';
 import 'sign_in_screens.dart';
+import 'test_sign_in_screen.dart';
 import '../sound/sound_screens.dart';
 
 Future<T?> _push<T>(BuildContext context, Widget screen) =>
@@ -97,6 +99,14 @@ class WelcomeScreen extends StatelessWidget {
                 ),
               ],
             ),
+            if (TestMode.enabled) ...<Widget>[
+              const SizedBox(height: SvSpace.s16),
+              SvPill(
+                label: '${TestSignInScreen.title} (test mode)',
+                style: SvPillStyle.outlined,
+                onPressed: () => _push<void>(context, const TestSignInScreen()),
+              ),
+            ],
           ],
         ),
       ),

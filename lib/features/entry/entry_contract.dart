@@ -42,8 +42,12 @@ class AuthResetRequested extends AuthOutcome {
 }
 
 class AuthFailure extends AuthOutcome {
-  const AuthFailure(this.kind);
+  const AuthFailure(this.kind, [this.code]);
   final AuthFailureKind kind;
+
+  /// The backend's own error code (e.g. `network-request-failed`,
+  /// `invalid-verification-code`, `timeout`). Shown only in test mode.
+  final String? code;
 }
 
 /// The only way the entry screens reach authentication. The app implements
