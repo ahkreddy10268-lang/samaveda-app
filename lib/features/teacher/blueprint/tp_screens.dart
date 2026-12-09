@@ -80,12 +80,11 @@ class TeacherDashboard extends StatelessWidget {
     ];
     final String? notice = d.notice;
     if (!d.synthetic) return const _RealToday();
-    return TpPage(
+    return _TeacherHomePage(
       children: <Widget>[
-        TpHeader(
-          title: 'Pranam, ${d.name}',
-          subtitle: 'Teacher Companion • ${d.dateLine ?? _today()}',
-          size: 32,
+        SvGreeting(
+          name: d.name,
+          subtitle: 'Teacher · ${d.dateLine ?? _today()}',
         ),
         const SizedBox(height: SvSpace.s24),
         Row(
@@ -174,8 +173,33 @@ class TeacherDashboard extends StatelessWidget {
   }
 }
 
-/// T01 (`12705:2423`): a real teacher's Today. Before classes exist the
-/// hero says so and the two jobs show when they open.
+/// Teacher home frame (Figma "Teacher Home" `12868:24614`, D99): brand bar
+/// over the page.
+class _TeacherHomePage extends StatelessWidget {
+  const _TeacherHomePage({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final TeacherScope scope = TeacherScope.of(context);
+    return Scaffold(
+      backgroundColor: Bp.canvas,
+      body: SvHomePage(
+        bar: SvHomeBar(
+          roleLabel: 'Teacher portal',
+          initial: scope.data.name,
+          onAvatar: () => scope.selectTab(TeacherShell.more),
+        ),
+        children: children,
+      ),
+    );
+  }
+}
+
+/// T01 (`12705:2423`) in the Teacher Home layout (D99): a real teacher's
+/// Today. Before classes exist the hero says so and the jobs show when
+/// they open.
 class _RealToday extends StatelessWidget {
   const _RealToday();
 
@@ -186,25 +210,54 @@ class _RealToday extends StatelessWidget {
       for (final String id in scope.branches)
         BranchCatalog.byId(id)?.name ?? id,
     ];
-    return TpPage(
+    final String name = scope.data.name;
+    return _TeacherHomePage(
       children: <Widget>[
-        TpHeader(
-          title: 'Pranam',
+        SvGreeting(
+          name: name == 'Teacher' ? null : name,
           subtitle: branches.isEmpty
               ? 'Teacher'
               : 'Teacher · ${branches.join(', ')}',
-          size: 32,
         ),
         const SizedBox(height: SvSpace.s24),
         if (scope.classes != null)
           const _TodayClasses()
         else
           const _NoClassesHero(),
+        const SizedBox(height: SvSpace.s24),
+        const SvSectionHeader(title: 'Workspace Utilities'),
+        const SizedBox(height: SvSpace.s8),
+        SvShortcutGrid(
+          items: <SvShortcut>[
+            (
+              icon: LucideIcons.calendar,
+              label: 'Class Calendar',
+              onTap: () => scope.selectTab(TeacherShell.calendar),
+            ),
+            (
+              icon: LucideIcons.users,
+              label: 'My Students',
+              onTap: () => scope.selectTab(TeacherShell.students),
+            ),
+            (
+              icon: LucideIcons.messagesSquare,
+              label: 'Family Messages',
+              onTap: () => scope.selectTab(TeacherShell.families),
+            ),
+            (
+              icon: LucideIcons.bell,
+              label: 'Notifications',
+              onTap: () => tpOpen(context, const NotificationsScreen()),
+            ),
+          ],
+        ),
         const SizedBox(height: SvSpace.s12),
-        SvNavRow(
+        const SvSectionHeader(title: 'Circulars & Guidelines'),
+        const SizedBox(height: SvSpace.s8),
+        SvUpdateRow(
+          icon: LucideIcons.megaphone,
           title: 'Academy notices',
           subtitle: 'Latest from Discover',
-          iconData: LucideIcons.megaphone,
           onTap: () => DiscoverRoutes.community(context),
         ),
       ],

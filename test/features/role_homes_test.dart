@@ -153,14 +153,20 @@ void main() {
     ) async {
       await showTeacher(tester);
       // T01 (`12705:2423`).
-      expect(find.text('Pranam'), findsOneWidget);
+      expect(find.text('Namaskaram'), findsOneWidget);
       for (final String t in <String>[
         'No classes assigned yet',
         'Attendance to mark',
         'Practice to review',
+        'Workspace Utilities',
         'Academy notices',
       ]) {
-        expect(find.text(t, skipOffstage: false), findsOneWidget, reason: t);
+        await tester.scrollUntilVisible(
+          find.text(t),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text(t), findsOneWidget, reason: t);
       }
       // Hidden until the owner sends its Figma frame (D97).
       expect(find.text('Assign HW'), findsNothing);
@@ -224,7 +230,7 @@ void main() {
     testWidgets('preview: sample batches, Start Session → live class → '
         'End → Attendance Saved → Back to Schedule', (tester) async {
       await showTeacher(tester, data: TeacherData.preview);
-      expect(find.text('Pranam, Vocal teacher 1 (VT-01)'), findsOneWidget);
+      expect(find.text('Namaskaram, Vocal teacher 1 (VT-01)'), findsOneWidget);
       expect(find.text('VIOLIN ADVANCED'), findsOneWidget);
       expect(find.textContaining('Veena'), findsNothing);
       await tester.tap(find.text('Start Session'));
