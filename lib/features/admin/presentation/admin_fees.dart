@@ -1,7 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_tokens.dart';
+import '../../../design_system/design_system.dart';
+
 import '../../../core/widgets/brand_button.dart';
 import '../../../core/widgets/brand_page.dart';
 import '../../../core/widgets/form_page.dart';
@@ -33,12 +34,12 @@ class FeesTab extends StatelessWidget {
           ? 'All branches'
           : ctx.session.branches.map(branchName).join(', '),
       children: <Widget>[
-        const SizedBox(height: AppSpace.l),
+        const SizedBox(height: SvSpace.s16),
         BrandButton(
           label: 'Add a fee',
           onPressed: () => openPage(context, FeeForm(ctx: ctx)),
         ),
-        const SizedBox(height: AppSpace.l),
+        const SizedBox(height: SvSpace.s16),
         RecordStream<Fee>(
           stream: ctx.repository.fees(ctx.session),
           empty: 'No fees added yet.',
@@ -60,7 +61,7 @@ class FeesTab extends StatelessWidget {
                       ? 'Nothing due'
                       : '${due.length} due · $overdue overdue',
                 ),
-                const SizedBox(height: AppSpace.m),
+                const SizedBox(height: SvSpace.s12),
                 for (final Fee f in due)
                   _FeeCard(
                     fee: f,
@@ -71,9 +72,9 @@ class FeesTab extends StatelessWidget {
                     ),
                   ),
                 if (paid.isNotEmpty) ...<Widget>[
-                  const SizedBox(height: AppSpace.l),
+                  const SizedBox(height: SvSpace.s16),
                   const SectionHeader(title: 'Paid'),
-                  const SizedBox(height: AppSpace.m),
+                  const SizedBox(height: SvSpace.s12),
                   for (final Fee f in paid.take(30))
                     _FeeCard(
                       fee: f,
@@ -161,9 +162,9 @@ class _FeeCard extends StatelessWidget {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final Widget? a = action;
     return Card(
-      margin: const EdgeInsets.only(bottom: AppSpace.m),
+      margin: const EdgeInsets.only(bottom: SvSpace.s12),
       child: Padding(
-        padding: const EdgeInsets.all(AppSpace.m),
+        padding: const EdgeInsets.all(SvSpace.s12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
@@ -185,7 +186,7 @@ class _FeeCard extends StatelessWidget {
                 fontWeight: overdue ? FontWeight.w600 : null,
               ),
             ),
-            if (a != null) ...<Widget>[const SizedBox(height: AppSpace.s), a],
+            if (a != null) ...<Widget>[const SizedBox(height: SvSpace.s8), a],
           ],
         ),
       ),
@@ -219,10 +220,10 @@ class _PaymentSheetState extends State<_PaymentSheet> {
   @override
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.fromLTRB(
-      AppSpace.l,
+      SvSpace.s16,
       0,
-      AppSpace.l,
-      AppSpace.l + MediaQuery.viewInsetsOf(context).bottom,
+      SvSpace.s16,
+      SvSpace.s16 + MediaQuery.viewInsetsOf(context).bottom,
     ),
     child: SingleChildScrollView(
       child: Column(
@@ -234,9 +235,9 @@ class _PaymentSheetState extends State<_PaymentSheet> {
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           Text('${widget.fee.studentName} · ${monthLabel(widget.fee.period)}'),
-          const SizedBox(height: AppSpace.l),
+          const SizedBox(height: SvSpace.s16),
           Wrap(
-            spacing: AppSpace.s,
+            spacing: SvSpace.s8,
             children: <Widget>[
               for (final MapEntry<String, String> m in payMethods.entries)
                 ChoiceChip(
@@ -246,7 +247,7 @@ class _PaymentSheetState extends State<_PaymentSheet> {
                 ),
             ],
           ),
-          const SizedBox(height: AppSpace.l),
+          const SizedBox(height: SvSpace.s16),
           TextField(
             controller: _paidBy,
             maxLength: 80,
@@ -264,7 +265,7 @@ class _PaymentSheetState extends State<_PaymentSheet> {
                 'UPI reference (optional)',
               ),
             ),
-          const SizedBox(height: AppSpace.m),
+          const SizedBox(height: SvSpace.s12),
           BrandButton(
             label: 'Record payment',
             onPressed: () => Navigator.of(context).pop((
@@ -356,9 +357,9 @@ class _FeeFormState extends State<FeeForm> {
     busy: _busy,
     onCta: _save,
     children: <Widget>[
-      const SizedBox(height: AppSpace.l),
+      const SizedBox(height: SvSpace.s16),
       const SyntheticDataBanner(),
-      const SizedBox(height: AppSpace.l),
+      const SizedBox(height: SvSpace.s16),
       StreamBuilder<List<StudentRecord>>(
         stream: widget.ctx.repository.students(widget.ctx.session),
         builder:
@@ -380,9 +381,9 @@ class _FeeFormState extends State<FeeForm> {
                   onChanged: (StudentRecord? r) => setState(() => _student = r),
                 ),
       ),
-      const SizedBox(height: AppSpace.l),
+      const SizedBox(height: SvSpace.s16),
       Wrap(
-        spacing: AppSpace.s,
+        spacing: SvSpace.s8,
         children: <Widget>[
           for (final String p in _periods)
             ChoiceChip(
@@ -392,7 +393,7 @@ class _FeeFormState extends State<FeeForm> {
             ),
         ],
       ),
-      const SizedBox(height: AppSpace.l),
+      const SizedBox(height: SvSpace.s16),
       TextField(
         controller: _amount,
         keyboardType: TextInputType.number,
@@ -401,7 +402,7 @@ class _FeeFormState extends State<FeeForm> {
         ],
         decoration: brandInputDecoration(context, 'Amount in rupees'),
       ),
-      const SizedBox(height: AppSpace.l),
+      const SizedBox(height: SvSpace.s16),
       TextField(
         controller: _label,
         maxLength: 60,
@@ -412,7 +413,7 @@ class _FeeFormState extends State<FeeForm> {
         style: Theme.of(context).textTheme.bodySmall,
       ),
       if (_error case final String e) ...<Widget>[
-        const SizedBox(height: AppSpace.m),
+        const SizedBox(height: SvSpace.s12),
         Semantics(
           liveRegion: true,
           child: Text(

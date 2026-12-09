@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../design_system/design_system.dart';
+
 import '../../../core/widgets/brand_page.dart';
 import '../../../core/widgets/offline_banner.dart';
 import '../../admin/data/academy_repository.dart';
@@ -280,15 +280,15 @@ class AccountStatusScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnnotatedRegion<SystemUiOverlayStyle>(
-    value: AppTheme.systemBars,
+    value: SvTheme.systemBars(Brightness.light),
     child: Scaffold(
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpace.xxl),
+            padding: const EdgeInsets.all(SvSpace.s24),
             child: ConstrainedBox(
               constraints: const BoxConstraints(
-                maxWidth: AppSize.contentMaxWidth,
+                maxWidth: SvLayout.contentMaxWidth,
               ),
               // One full-width card that owns its action (D33).
               child: BrandEmptyState(

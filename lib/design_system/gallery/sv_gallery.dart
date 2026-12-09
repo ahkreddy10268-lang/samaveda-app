@@ -117,7 +117,7 @@ class _GalleryHomeState extends State<GalleryHome> {
               ],
             ),
             _section('Buttons'),
-            SvPill(label: 'Book a Free Demo Class', onPressed: () {}),
+            SvPill(label: 'Save changes', onPressed: () {}),
             _gap8,
             SvPill(
               label: 'Continue',
@@ -125,7 +125,11 @@ class _GalleryHomeState extends State<GalleryHome> {
               onPressed: () {},
             ),
             _gap8,
-            SvPill(label: 'Pay now', style: SvPillStyle.gold, onPressed: () {}),
+            SvPill(
+              label: 'Book a Free Demo Class',
+              style: SvPillStyle.gold,
+              onPressed: () {},
+            ),
             _gap8,
             const SvPill(label: 'Unavailable', onPressed: null),
             _gap8,

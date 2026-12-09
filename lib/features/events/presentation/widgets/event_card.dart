@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../design_system/design_system.dart';
+
 import '../../../../core/content/pending.dart';
-import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/widgets/draft_content.dart';
 import '../../domain/academy_event.dart';
 
@@ -37,7 +38,6 @@ class EventCard extends StatelessWidget {
     }
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme text = Theme.of(context).textTheme;
-    final AppTokens tokens = AppTokens.of(context);
     final DateTime? day = showField(context, event.date) ? event.day : null;
     final String? venue = showField(context, event.venue)
         ? event.venue!.value
@@ -59,24 +59,26 @@ class EventCard extends StatelessWidget {
         color: scheme.surfaceContainer,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: tokens.cardBorder),
+          side: BorderSide(color: SvColors.of(context).white),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(AppSpace.l),
+            padding: const EdgeInsets.all(SvSpace.s16),
             child: Row(
               children: <Widget>[
                 _DateTile(day: day),
-                const SizedBox(width: AppSpace.l),
+                const SizedBox(width: SvSpace.s16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       Text(
                         event.category.label.toUpperCase(),
-                        style: text.labelSmall?.copyWith(color: tokens.link),
+                        style: text.labelSmall?.copyWith(
+                          color: SvColors.of(context).gold700,
+                        ),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -84,7 +86,7 @@ class EventCard extends StatelessWidget {
                         style: text.titleMedium?.copyWith(fontSize: 18),
                       ),
                       if (meta.isNotEmpty) ...<Widget>[
-                        const SizedBox(height: AppSpace.xs),
+                        const SizedBox(height: SvSpace.s4),
                         Text(
                           meta,
                           style: text.bodySmall?.copyWith(
@@ -103,7 +105,7 @@ class EventCard extends StatelessWidget {
       ),
     );
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpace.m),
+      padding: const EdgeInsets.only(top: SvSpace.s12),
       child: DraftContent(verified: event.verified, child: card),
     );
   }
@@ -119,33 +121,32 @@ class _DateTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final AppTokens tokens = AppTokens.of(context);
     final TextTheme text = Theme.of(context).textTheme;
     final DateTime? d = day;
     return Container(
       width: 56,
       constraints: const BoxConstraints(minHeight: 64),
-      padding: const EdgeInsets.symmetric(vertical: AppSpace.s),
+      padding: const EdgeInsets.symmetric(vertical: SvSpace.s8),
       decoration: BoxDecoration(
         color: scheme.primary,
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        borderRadius: BorderRadius.circular(SvRadius.lg),
       ),
       child: d == null
-          ? Icon(Icons.event_outlined, color: tokens.iconOnBrand)
+          ? Icon(Icons.event_outlined, color: SvColors.of(context).accent)
           : Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
                 Text(
                   _months[d.month - 1],
                   style: text.titleMedium?.copyWith(
-                    color: tokens.iconOnBrand,
+                    color: SvColors.of(context).accent,
                     fontSize: 14,
                   ),
                 ),
                 Text(
                   '${d.day}',
                   style: text.displaySmall?.copyWith(
-                    color: tokens.onHero,
+                    color: SvColors.of(context).background,
                     fontSize: 24,
                     height: 1.1,
                   ),

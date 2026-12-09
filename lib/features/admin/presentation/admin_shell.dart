@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/app_tokens.dart';
+import '../../../design_system/design_system.dart';
+
 import '../../../core/widgets/app_bottom_nav.dart';
 import '../../../core/widgets/brand_button.dart';
 import '../../../core/widgets/brand_page.dart';
@@ -86,7 +86,7 @@ class _AdminShellState extends State<AdminShell> {
     ];
     final int index = _index.clamp(0, tabs.length - 1);
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: AppTheme.systemBars,
+      value: SvTheme.systemBars(Brightness.light),
       child: Scaffold(
         body: SafeArea(
           bottom: false,
@@ -148,9 +148,9 @@ class _HomeTab extends StatelessWidget {
     return HomeScroll(
       children: <Widget>[
         HomeGreeting(title: 'Academy Overview', subtitle: scope),
-        const SizedBox(height: AppSpace.l),
+        const SizedBox(height: SvSpace.s16),
         const SyntheticDataBanner(),
-        const SizedBox(height: AppSpace.l),
+        const SizedBox(height: SvSpace.s16),
         // The one hero (D15): what needs the admin's attention first.
         StreamBuilder<List<EnquiryRecord>>(
           stream: enquiries(),
@@ -194,7 +194,7 @@ class _HomeTab extends StatelessWidget {
                 label: 'Guardians',
               ),
             ),
-            const SizedBox(height: AppSpace.m),
+            const SizedBox(height: SvSpace.s12),
             _CountRow(
               left: _Count<AdmissionRecord>(
                 stream: admissions().map(
@@ -421,12 +421,12 @@ class _Pipeline extends StatelessWidget {
         final List<AdmissionRecord>? all = snap.data;
         return Container(
           padding: const EdgeInsets.symmetric(
-            horizontal: AppSpace.s,
-            vertical: AppSpace.m,
+            horizontal: SvSpace.s8,
+            vertical: SvSpace.s12,
           ),
           decoration: BoxDecoration(
             color: scheme.surfaceContainer,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
+            borderRadius: BorderRadius.circular(SvRadius.xl),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -490,7 +490,7 @@ class _BranchStudents extends StatelessWidget {
         final List<StudentRecord>? all = snap.data;
         return Material(
           color: scheme.surfaceContainer,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderRadius: BorderRadius.circular(SvRadius.xl),
           clipBehavior: Clip.antiAlias,
           child: Column(
             children: <Widget>[
@@ -500,8 +500,8 @@ class _BranchStudents extends StatelessWidget {
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 48),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpace.l,
-                      vertical: AppSpace.s,
+                      horizontal: SvSpace.s16,
+                      vertical: SvSpace.s8,
                     ),
                     decoration: BoxDecoration(
                       border: i == 0
@@ -567,10 +567,10 @@ class _Count<T> extends StatelessWidget {
       builder: (BuildContext context, AsyncSnapshot<List<T>> snap) => SizedBox(
         width: double.infinity,
         child: Container(
-          padding: const EdgeInsets.all(AppSpace.l),
+          padding: const EdgeInsets.all(SvSpace.s16),
           decoration: BoxDecoration(
             color: scheme.surfaceContainer,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
+            borderRadius: BorderRadius.circular(SvRadius.xl),
           ),
           child: MergeSemantics(
             child: Column(
@@ -613,7 +613,7 @@ class _CountRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         Expanded(child: left),
-        const SizedBox(width: AppSpace.m),
+        const SizedBox(width: SvSpace.s12),
         Expanded(child: right),
       ],
     ),
@@ -642,7 +642,7 @@ class _MoreTab extends StatelessWidget {
     DetailPage(
       title: title,
       children: <Widget>[
-        const SizedBox(height: AppSpace.l),
+        const SizedBox(height: SvSpace.s16),
         PendingFeatureCard(
           icon: icon,
           title: 'Not available yet',
@@ -672,7 +672,7 @@ class _MoreTab extends StatelessWidget {
       title: 'More',
       subtitle: 'Everything that isn’t a daily task',
       children: <Widget>[
-        const SizedBox(height: AppSpace.xl),
+        const SizedBox(height: SvSpace.s20),
         const SectionHeader(title: 'People and classes'),
         if (ctx.isAdmin)
           NavRow(
@@ -705,7 +705,7 @@ class _MoreTab extends StatelessWidget {
           'Teacher leave and cover',
           'Who is away, which classes need cover',
         ),
-        const SizedBox(height: AppSpace.l),
+        const SizedBox(height: SvSpace.s16),
         const SectionHeader(title: 'Families'),
         _row(
           context,
@@ -725,7 +725,7 @@ class _MoreTab extends StatelessWidget {
           'Fee reminders',
           'When and how families are reminded',
         ),
-        const SizedBox(height: AppSpace.l),
+        const SizedBox(height: SvSpace.s16),
         const SectionHeader(title: 'Academy'),
         _row(
           context,
@@ -753,7 +753,7 @@ class _MoreTab extends StatelessWidget {
           subtitle: 'Academy updates',
           onTap: () => openPage(context, const NotificationsScreen()),
         ),
-        const SizedBox(height: AppSpace.xxl),
+        const SizedBox(height: SvSpace.s24),
         PillButton.outlined(
           label: 'Sign out',
           // Same confirmation as every other role (design decision D8).
@@ -769,7 +769,7 @@ class _MoreTab extends StatelessWidget {
             if (ok) ctx.identity.signOut();
           },
         ),
-        const SizedBox(height: AppSpace.s),
+        const SizedBox(height: SvSpace.s8),
         Text(
           'Signed in as ${ctx.session.label ?? ctx.session.role.name}.',
           textAlign: TextAlign.center,
@@ -840,7 +840,7 @@ class ActivityLogScreen extends StatelessWidget {
     title: 'Activity log',
     subtitle: 'Latest 50 changes',
     children: <Widget>[
-      const SizedBox(height: AppSpace.l),
+      const SizedBox(height: SvSpace.s16),
       RecordStream<AuditEntry>(
         stream: ctx.repository.audit(),
         empty: 'No changes recorded yet.',
@@ -855,7 +855,7 @@ class ActivityLogScreen extends StatelessWidget {
                 (_labels[e.action] ?? e.action, when(e, DateTime.now())),
             ]),
       ),
-      const SizedBox(height: AppSpace.m),
+      const SizedBox(height: SvSpace.s12),
       Text(
         'Read-only. Entries are written by the server, never edited.',
         style: Theme.of(context).textTheme.bodySmall,

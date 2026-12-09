@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../guest/data/figma_drafts.dart';
 import '../../guest/screens/figma_draft_views.dart';
 
 import '../../../core/content/pending.dart';
-import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/brand_backdrop.dart';
 import '../../../core/widgets/detail_scaffold.dart';
 import '../../../core/widgets/draft_content.dart';
@@ -50,10 +51,10 @@ class EventDetailScreen extends StatelessWidget {
         : BranchCatalog.byId(event.branchId!);
 
     Widget padded(Widget child) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.l),
+      padding: const EdgeInsets.symmetric(horizontal: SvSpace.s16),
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: AppSize.contentMaxWidth),
+          constraints: const BoxConstraints(maxWidth: SvLayout.contentMaxWidth),
           child: SizedBox(width: double.infinity, child: child),
         ),
       ),
@@ -67,14 +68,14 @@ class EventDetailScreen extends StatelessWidget {
       if (!showField(context, field)) return const SizedBox.shrink();
       return padded(
         Padding(
-          padding: const EdgeInsets.only(top: AppSpace.xxl),
+          padding: const EdgeInsets.only(top: SvSpace.s24),
           child: DraftContent(
             verified: field!.verified,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
                 SectionHeader(title: title),
-                const SizedBox(height: AppSpace.s),
+                const SizedBox(height: SvSpace.s8),
                 body(field.value),
               ],
             ),
@@ -128,7 +129,7 @@ class EventDetailScreen extends StatelessWidget {
                 children: <Widget>[
                   for (final (String name, String role) in v)
                     Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpace.s),
+                      padding: const EdgeInsets.only(bottom: SvSpace.s8),
                       child: MergeSemantics(
                         child: Row(
                           children: <Widget>[
@@ -136,7 +137,7 @@ class EventDetailScreen extends StatelessWidget {
                             for (final DraftGuru g in FigmaDrafts.faculty)
                               if (g.name.endsWith(name)) ...<Widget>[
                                 DraftAvatar(g.photo, size: 44),
-                                const SizedBox(width: AppSpace.m),
+                                const SizedBox(width: SvSpace.s12),
                               ],
                             Expanded(
                               child: Column(
@@ -162,9 +163,9 @@ class EventDetailScreen extends StatelessWidget {
               ),
             ),
             if (branch != null) ...<Widget>[
-              const SizedBox(height: AppSpace.xxl),
+              const SizedBox(height: SvSpace.s24),
               padded(const SectionHeader(title: 'Hosting branch')),
-              const SizedBox(height: AppSpace.m),
+              const SizedBox(height: SvSpace.s12),
               padded(
                 BranchList(
                   branches: <Branch>[branch],
@@ -172,14 +173,14 @@ class EventDetailScreen extends StatelessWidget {
                 ),
               ),
             ],
-            const SizedBox(height: AppSpace.xxl),
+            const SizedBox(height: SvSpace.s24),
             padded(const SectionHeader(title: 'Explore our courses')),
-            const SizedBox(height: AppSpace.l),
+            const SizedBox(height: SvSpace.s16),
             CourseCarousel(
               courses: CourseCatalog.courses,
               onCourseSelected: onCourseSelected,
             ),
-            const SizedBox(height: AppSpace.xxl),
+            const SizedBox(height: SvSpace.s24),
           ],
         ),
       ],
@@ -216,12 +217,12 @@ class _Facts extends StatelessWidget {
     if (rows.isEmpty) return const SizedBox.shrink();
     return padded(
       Padding(
-        padding: const EdgeInsets.only(top: AppSpace.xl),
+        padding: const EdgeInsets.only(top: SvSpace.s20),
         child: Column(
           children: <Widget>[
             for (final Widget r in rows)
               Padding(
-                padding: const EdgeInsets.only(bottom: AppSpace.s),
+                padding: const EdgeInsets.only(bottom: SvSpace.s8),
                 child: r,
               ),
           ],
@@ -251,7 +252,7 @@ class _Fact extends StatelessWidget {
           ),
           child: Icon(icon, size: 18, color: scheme.primary),
         ),
-        const SizedBox(width: AppSpace.m),
+        const SizedBox(width: SvSpace.s12),
         Expanded(
           child: Text(label, style: Theme.of(context).textTheme.bodyMedium),
         ),
@@ -270,7 +271,7 @@ class _Check extends StatelessWidget {
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpace.m),
+      padding: const EdgeInsets.only(bottom: SvSpace.s12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
@@ -279,15 +280,15 @@ class _Check extends StatelessWidget {
             height: 18,
             decoration: BoxDecoration(
               color: scheme.primary,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
+              borderRadius: BorderRadius.circular(SvRadius.md),
             ),
             child: Icon(
               Icons.check,
               size: 12,
-              color: AppTokens.of(context).onHero,
+              color: SvColors.of(context).background,
             ),
           ),
-          const SizedBox(width: AppSpace.m),
+          const SizedBox(width: SvSpace.s12),
           Expanded(
             child: Text(label, style: Theme.of(context).textTheme.bodySmall),
           ),

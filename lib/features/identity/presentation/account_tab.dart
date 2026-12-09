@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_tokens.dart';
+import '../../../design_system/design_system.dart';
+
 import '../../../core/widgets/brand_page.dart';
 import '../../../core/widgets/detail_page.dart' show confirm;
 import '../../../core/widgets/nav_row.dart';
@@ -51,17 +52,17 @@ class AccountTab extends StatelessWidget {
     return BrandPage(
       title: title,
       children: <Widget>[
-        const SizedBox(height: AppSpace.xxl),
+        const SizedBox(height: SvSpace.s24),
         Container(
-          padding: const EdgeInsets.all(AppSpace.l),
+          padding: const EdgeInsets.all(SvSpace.s16),
           decoration: BoxDecoration(
             color: scheme.surfaceContainer,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
+            borderRadius: BorderRadius.circular(SvRadius.xl),
           ),
           child: Row(
             children: <Widget>[
               Icon(Icons.verified_user_outlined, color: scheme.secondary),
-              const SizedBox(width: AppSpace.m),
+              const SizedBox(width: SvSpace.s12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,9 +82,9 @@ class AccountTab extends StatelessWidget {
           ),
         ),
         ...extra,
-        const SizedBox(height: AppSpace.xxl),
+        const SizedBox(height: SvSpace.s24),
         const SectionHeader(title: 'Privacy'),
-        const SizedBox(height: AppSpace.m),
+        const SizedBox(height: SvSpace.s12),
         NavRow(
           icon: Icons.privacy_tip_outlined,
           title: 'Privacy and terms',
@@ -92,16 +93,16 @@ class AccountTab extends StatelessWidget {
             MaterialPageRoute<void>(builder: (_) => const PrivacyTermsScreen()),
           ),
         ),
-        const SizedBox(height: AppSpace.l),
+        const SizedBox(height: SvSpace.s16),
         const SectionHeader(title: 'Help'),
-        const SizedBox(height: AppSpace.m),
+        const SizedBox(height: SvSpace.s12),
         NavRow(
           icon: Icons.storefront_outlined,
           title: 'Visit a branch',
           subtitle: 'Find your nearest SaMaVeDa branch',
           onTap: () => DiscoverRoutes.branches(context),
         ),
-        const SizedBox(height: AppSpace.xxl),
+        const SizedBox(height: SvSpace.s24),
         PillButton.outlined(
           label: 'Sign out',
           onPressed: () => _signOut(context),

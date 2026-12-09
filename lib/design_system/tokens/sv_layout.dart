@@ -30,3 +30,10 @@ abstract final class SvRadius {
 abstract final class SvTarget {
   static const double min = 44;
 }
+
+/// Layout limits that are not Figma variables.
+abstract final class SvLayout {
+  /// Widest a content column grows on tablets and landscape (402 px frames
+  /// are the design target).
+  static const double contentMaxWidth = 600;
+}

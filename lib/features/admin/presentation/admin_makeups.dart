@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_tokens.dart';
+import '../../../design_system/design_system.dart';
+
 import '../../teacher/blueprint/tp_classes.dart' show dayLabel, timeLabel;
 import '../data/academy_records.dart';
 import 'admin_common.dart';
@@ -42,7 +43,7 @@ class MakeupRequestsScreen extends StatelessWidget {
     title: 'Make-up requests',
     subtitle: 'Families asking for another class time',
     children: <Widget>[
-      const SizedBox(height: AppSpace.l),
+      const SizedBox(height: SvSpace.s16),
       RecordStream<MakeupRequest>(
         stream: ctx.repository.makeupRequests(ctx.session),
         empty: 'No make-up requests waiting.',
@@ -51,9 +52,9 @@ class MakeupRequestsScreen extends StatelessWidget {
           children: <Widget>[
             for (final MakeupRequest r in list)
               Card(
-                margin: const EdgeInsets.only(bottom: AppSpace.m),
+                margin: const EdgeInsets.only(bottom: SvSpace.s12),
                 child: Padding(
-                  padding: const EdgeInsets.all(AppSpace.m),
+                  padding: const EdgeInsets.all(SvSpace.s12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
@@ -70,9 +71,9 @@ class MakeupRequestsScreen extends StatelessWidget {
                         '${branchName(r.branchId)}',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
-                      const SizedBox(height: AppSpace.s),
+                      const SizedBox(height: SvSpace.s8),
                       Wrap(
-                        spacing: AppSpace.s,
+                        spacing: SvSpace.s8,
                         children: <Widget>[
                           FilledButton(
                             onPressed: () => _decide(context, r, confirm: true),

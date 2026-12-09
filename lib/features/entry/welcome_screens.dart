@@ -92,9 +92,10 @@ class WelcomeScreen extends StatelessWidget {
                   label: 'Explore as a guest',
                   onPressed: () => scope.actions.onExploreGuest(context),
                 ),
-                const SizedBox(height: SvSpace.s4),
-                EntryPlainAction(
+                const SizedBox(height: SvSpace.s8),
+                SvPill(
                   label: 'Book a Free Demo Class',
+                  style: SvPillStyle.gold,
                   onPressed: () => scope.actions.onBookDemo(context),
                 ),
               ],

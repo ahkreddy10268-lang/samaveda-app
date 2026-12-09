@@ -109,9 +109,11 @@ class AppTokens extends ThemeExtension<AppTokens> {
     imageSlot: AppPalette.imageSlot,
   );
 
+  /// "Book a Free Demo Class" is the same gold-700 pill everywhere (D27,
+  /// D94): the Figma Button component uses color/gold-700 with white text.
   static const AppTokens light = AppTokens(
-    ctaBackground: AppPalette.gold300,
-    ctaForeground: AppPalette.maroon500,
+    ctaBackground: AppPalette.gold700,
+    ctaForeground: AppPalette.white,
     accentLine: AppPalette.gold500,
     onHero: AppPalette.ivory50,
     heroScrim: AppPalette.heroScrim,

@@ -1,7 +1,8 @@
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_tokens.dart';
+import '../../../design_system/design_system.dart';
+
 import '../../../core/widgets/brand_page.dart';
 import '../../../core/widgets/detail_page.dart';
 import '../../../core/widgets/nav_row.dart';
@@ -39,7 +40,7 @@ class FamilyTab extends StatelessWidget {
       title: 'My Family',
       subtitle: 'Your children at SaMaVeDa Music Academy',
       children: <Widget>[
-        const SizedBox(height: AppSpace.xl),
+        const SizedBox(height: SvSpace.s20),
         if (kids.isEmpty)
           const BrandEmptyState(
             icon: Icons.family_restroom_outlined,
@@ -51,7 +52,7 @@ class FamilyTab extends StatelessWidget {
         else ...<Widget>[
           if (scope.data.synthetic) ...<Widget>[
             const TestRecordNotice(),
-            const SizedBox(height: AppSpace.l),
+            const SizedBox(height: SvSpace.s16),
           ],
           for (int i = 0; i < kids.length; i++)
             _ChildCard(
@@ -83,23 +84,23 @@ class _ChildCard extends StatelessWidget {
     final TextTheme text = Theme.of(context).textTheme;
     final String line = '${child.branch} Branch · ${child.course}';
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpace.m),
+      padding: const EdgeInsets.only(bottom: SvSpace.s12),
       child: Semantics(
         button: true,
         label: '${child.name}, $line. Open profile',
         excludeSemantics: true,
         child: Material(
           color: scheme.surfaceContainer,
-          borderRadius: BorderRadius.circular(AppRadius.xl),
+          borderRadius: BorderRadius.circular(SvRadius.x2l),
           child: InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.xl),
+            borderRadius: BorderRadius.circular(SvRadius.x2l),
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.all(AppSpace.l),
+              padding: const EdgeInsets.all(SvSpace.s16),
               child: Row(
                 children: <Widget>[
                   InitialsDisc(name: child.firstName, size: 52),
-                  const SizedBox(width: AppSpace.l),
+                  const SizedBox(width: SvSpace.s16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -108,7 +109,7 @@ class _ChildCard extends StatelessWidget {
                           child.name,
                           style: text.titleMedium?.copyWith(fontSize: 20),
                         ),
-                        const SizedBox(height: AppSpace.xs),
+                        const SizedBox(height: SvSpace.s4),
                         Text(
                           line,
                           style: text.bodySmall?.copyWith(
@@ -156,12 +157,12 @@ class ParentChildProfile extends StatelessWidget {
       subtitle: '${c.branch} Branch',
       children: <Widget>[
         if (scope.data.synthetic) ...<Widget>[
-          const SizedBox(height: AppSpace.l),
+          const SizedBox(height: SvSpace.s16),
           const TestRecordNotice(),
         ],
-        const SizedBox(height: AppSpace.xxl),
+        const SizedBox(height: SvSpace.s24),
         const SectionHeader(title: 'Classes'),
-        const SizedBox(height: AppSpace.m),
+        const SizedBox(height: SvSpace.s12),
         NavRow(
           icon: Icons.music_note_outlined,
           title: c.course,
@@ -185,9 +186,9 @@ class ParentChildProfile extends StatelessWidget {
                 const AttendanceScreen(),
           ),
         ),
-        const SizedBox(height: AppSpace.xxl),
+        const SizedBox(height: SvSpace.s24),
         const SectionHeader(title: 'Musical Growth'),
-        const SizedBox(height: AppSpace.m),
+        const SizedBox(height: SvSpace.s12),
         NavRow(
           icon: Icons.auto_graph_outlined,
           title: "${c.firstName}'s progress",
@@ -205,9 +206,9 @@ class ParentChildProfile extends StatelessWidget {
                 const LearningProgress(),
           ),
         ),
-        const SizedBox(height: AppSpace.xxl),
+        const SizedBox(height: SvSpace.s24),
         const SectionHeader(title: 'Practice'),
-        const SizedBox(height: AppSpace.m),
+        const SizedBox(height: SvSpace.s12),
         NavRow(
           icon: Icons.library_music_outlined,
           title: 'Practice from the teacher',
@@ -225,9 +226,9 @@ class ParentChildProfile extends StatelessWidget {
                 const PracticeOverview(),
           ),
         ),
-        const SizedBox(height: AppSpace.xxl),
+        const SizedBox(height: SvSpace.s24),
         const SectionHeader(title: 'Your consent'),
-        const SizedBox(height: AppSpace.m),
+        const SizedBox(height: SvSpace.s12),
         _Consent(child: c),
       ],
     );
