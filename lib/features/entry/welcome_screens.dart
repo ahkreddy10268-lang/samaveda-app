@@ -204,7 +204,15 @@ class ChooseRoleScreen extends StatelessWidget {
               ? 'Learning, practice and Musical Growth'
               : 'Set up by the academy with your family',
           icon: SvIcon.music,
-          onTap: () => _push<void>(context, const StudentAccessScreen()),
+          // Test mode only: seeded students sign in by email. Release keeps
+          // the pending screen until the student-login policy is decided
+          // (open decision D92, tied to the age cutoff).
+          onTap: () => _push<void>(
+            context,
+            TestMode.enabled && signIn
+                ? const StaffSignInScreen()
+                : const StudentAccessScreen(),
+          ),
         ),
         entryGap,
         SvNavRow(
