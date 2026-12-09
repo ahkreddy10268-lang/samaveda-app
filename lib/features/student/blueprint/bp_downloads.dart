@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../discover/discover_routes.dart';
 import 'bp_kit.dart';
 import 'bp_modules.dart';
@@ -70,8 +72,7 @@ const List<(String, List<_File>)> _sections = <(String, List<_File>)>[
   ),
 ];
 
-void _toast(BuildContext c, String m) =>
-    ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(m)));
+void _toast(BuildContext c, String m) => showSvToast(c, m);
 
 /// `Local Storage` card: used / total with a bar.
 class _StorageCard extends StatelessWidget {

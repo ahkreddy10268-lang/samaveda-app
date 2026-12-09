@@ -2,6 +2,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../design_system/design_system.dart';
+
 import '../../core/backend/backend.dart';
 import '../../core/backend/offline.dart';
 import '../admin/data/academy_repository.dart' show AcademyFailure;
@@ -768,18 +770,12 @@ class _AnnouncementComposerState extends State<AnnouncementComposer> {
     setState(() => _error = error);
     if (error != null) return;
     setState(() => _sending = true);
-    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final void Function(String) toast = svToaster(context);
     final NavigatorState nav = Navigator.of(context);
     try {
       final int n = await widget.send(_to!, title, body);
       nav.pop();
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            'Announcement sent to $n ${n == 1 ? 'family' : 'families'}.',
-          ),
-        ),
-      );
+      toast('Announcement sent to $n ${n == 1 ? 'family' : 'families'}.');
     } on AcademyFailure catch (f) {
       if (mounted) {
         setState(

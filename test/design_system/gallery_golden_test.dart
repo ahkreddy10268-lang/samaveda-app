@@ -40,7 +40,7 @@ void main() {
 
   for (final ThemeMode mode in <ThemeMode>[ThemeMode.light, ThemeMode.dark]) {
     testWidgets('gallery ${mode.name}', (WidgetTester t) async {
-      t.view.physicalSize = const Size(402 * 2, 5200 * 2);
+      t.view.physicalSize = const Size(402 * 2, 5500 * 2);
       t.view.devicePixelRatio = 2;
       addTearDown(t.view.reset);
       t.platformDispatcher.platformBrightnessTestValue = mode == ThemeMode.dark

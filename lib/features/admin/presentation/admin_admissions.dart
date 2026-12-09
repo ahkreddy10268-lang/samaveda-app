@@ -486,12 +486,9 @@ Future<String?> _pickStudent(
       .toList();
   if (!context.mounted) return null;
   if (options.isEmpty) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Create the student record first (People › Add student).',
-        ),
-      ),
+    showSvToast(
+      context,
+      'Create the student record first (People › Add student).',
     );
     return null;
   }

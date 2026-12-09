@@ -463,13 +463,13 @@ class SvSlotOption extends StatelessWidget {
   const SvSlotOption({
     super.key,
     required this.time,
-    required this.meta,
+    this.meta,
     required this.selected,
     required this.onTap,
   });
 
   final String time;
-  final String meta;
+  final String? meta;
   final bool selected;
   final VoidCallback? onTap;
 
@@ -484,7 +484,7 @@ class SvSlotOption extends StatelessWidget {
         onTap: onTap,
         color: selected ? c.white : c.surface,
         border: selected ? BorderSide(color: c.primary, width: 2) : null,
-        semanticLabel: '$time. $meta',
+        semanticLabel: meta == null ? time : '$time. $meta',
         child: Row(
           children: <Widget>[
             _Indicator(on: selected, onColor: c.brandFill),

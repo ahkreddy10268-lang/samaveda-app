@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../../core/sound/sound_port.dart';
 import '../../admin/data/academy_repository.dart' show AcademyFailure;
 import '../../admin/presentation/admin_common.dart'
@@ -228,7 +230,7 @@ class _MarkAttendanceState extends State<MarkAttendance> {
       _saving = true;
       _error = null;
     });
-    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final void Function(String) toast = svToaster(context);
     final NavigatorState nav = Navigator.of(context);
     try {
       await _repo.markAttendance(
@@ -236,9 +238,7 @@ class _MarkAttendanceState extends State<MarkAttendance> {
         Map<String, Mark>.of(_marks),
       );
       nav.pop();
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Attendance saved.')),
-      );
+      toast('Attendance saved.');
     } on AcademyFailure catch (f) {
       if (mounted) setState(() => _error = failureMessage(f));
     } finally {
@@ -493,8 +493,7 @@ Future<bool> showAddObservation(
     builder: (_) => _ObservationSheet(student: student, repo: repo),
   );
   if (saved == true && context.mounted) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Observation saved.')));
+    showSvToast(context, 'Observation saved.');
   }
   return saved == true;
 }
@@ -678,7 +677,7 @@ class _SetPracticeState extends State<SetPractice> {
       _error = null;
     });
     final NavigatorState nav = Navigator.of(context);
-    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final void Function(String) toast = svToaster(context);
     final ClassRepository repo = TeacherScope.of(context).classes!;
     final DateTime? due = _due;
     final String who = _who;
@@ -693,7 +692,7 @@ class _SetPracticeState extends State<SetPractice> {
         askRecording: _recording,
       );
       nav.pop();
-      messenger.showSnackBar(SnackBar(content: Text('Practice sent to $who.')));
+      toast('Practice sent to $who.');
     } on AcademyFailure catch (f) {
       if (mounted) setState(() => _error = failureMessage(f));
     } finally {

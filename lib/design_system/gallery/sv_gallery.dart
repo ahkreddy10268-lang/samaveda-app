@@ -56,6 +56,8 @@ class _GalleryHomeState extends State<GalleryHome> {
   int _tab = 0;
   int _segment = 0;
   int _slot = 0;
+  String? _branch;
+  DateTime? _date;
   bool _reminders = true;
   bool _task = false;
 
@@ -253,6 +255,8 @@ class _GalleryHomeState extends State<GalleryHome> {
               meta: '6:15 pm',
               fromMe: true,
             ),
+            _gap,
+            const SvOfflineBanner(),
             _section('Fields'),
             const SvField(
               label: 'Child’s name',
@@ -263,6 +267,26 @@ class _GalleryHomeState extends State<GalleryHome> {
               error: 'Enter a 10-digit number',
             ),
             const SvField(label: 'Branch', enabled: false),
+            const SvField(label: 'Search', hint: 'Search your students'),
+            SvSelectField<String>(
+              label: 'Branch',
+              hint: 'Choose a branch',
+              value: _branch,
+              options: const <(String, String)>[
+                ('gachibowli', 'Gachibowli'),
+                ('kondapur', 'Kondapur'),
+                ('miyapur', 'Miyapur'),
+              ],
+              onChanged: (String v) => setState(() => _branch = v),
+            ),
+            SvDateField(
+              label: 'Date',
+              hint: 'Choose a date',
+              value: _date,
+              firstDate: DateTime(2026),
+              lastDate: DateTime(2027, 12, 31),
+              onChanged: (DateTime d) => setState(() => _date = d),
+            ),
             _section('Overlays'),
             SvPill(
               label: 'Open dialog',

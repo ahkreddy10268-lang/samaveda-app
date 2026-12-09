@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../design_system/design_system.dart';
+
 import '../admin/presentation/admin_common.dart' show branchName;
 import '../family/family_repository.dart';
 import '../student/blueprint/bp_kit.dart';
@@ -232,11 +234,7 @@ class TeacherInbox extends StatelessWidget {
     };
     if (!context.mounted) return;
     if (batches.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('You have no classes in the next two weeks.'),
-        ),
-      );
+      showSvToast(context, 'You have no classes in the next two weeks.');
       return;
     }
     _open(

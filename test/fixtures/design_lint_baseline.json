@@ -53,8 +53,7 @@
   "gap-number": 2
  },
  "lib/core/widgets/offline_banner.dart": {
-  "insets-number": 1,
-  "gap-number": 1
+  "insets-number": 1
  },
  "lib/core/widgets/pending_feature_card.dart": {
   "insets-number": 1,

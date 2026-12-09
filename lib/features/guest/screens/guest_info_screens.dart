@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../../core/content/media_ref.dart';
 
 import '../../../core/theme/app_tokens.dart';
@@ -239,13 +241,10 @@ class ContactAcademyScreen extends StatelessWidget {
           title: 'Phone Support',
           subtitle: 'Number awaiting academy confirmation',
           locked: true,
-          onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'The academy phone number is being confirmed. '
-                'Visit or message your branch for now.',
-              ),
-            ),
+          onTap: () => showSvToast(
+            context,
+            'The academy phone number is being confirmed. '
+            'Visit or message your branch for now.',
           ),
         ),
         NavRow(
@@ -253,10 +252,9 @@ class ContactAcademyScreen extends StatelessWidget {
           title: 'Email Address',
           subtitle: 'Email awaiting academy confirmation',
           locked: true,
-          onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('The academy email address is being confirmed.'),
-            ),
+          onTap: () => showSvToast(
+            context,
+            'The academy email address is being confirmed.',
           ),
         ),
         const SizedBox(height: AppSpace.m),

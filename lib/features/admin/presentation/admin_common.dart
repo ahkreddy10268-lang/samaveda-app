@@ -41,8 +41,8 @@ Future<bool> runPrivileged(
   Future<void> Function() action, {
   required String success,
 }) async {
-  final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-  void show(String m) => messenger.showSnackBar(SnackBar(content: Text(m)));
+  final void Function(String) toast = svToaster(context);
+  void show(String m) => toast(m);
   try {
     await action();
     show(success);

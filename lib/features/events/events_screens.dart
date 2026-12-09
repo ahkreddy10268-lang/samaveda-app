@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../design_system/design_system.dart';
+
 import '../admin/data/academy_repository.dart' show AcademyFailure;
 import '../admin/presentation/admin_common.dart'
     show branchName, failureMessage;
@@ -27,15 +29,13 @@ Future<bool> _run(
   String done, {
   Map<String, String> reasons = const <String, String>{},
 }) async {
-  final ScaffoldMessengerState m = ScaffoldMessenger.of(context);
+  final void Function(String) toast = svToaster(context);
   try {
     await action();
-    m.showSnackBar(SnackBar(content: Text(done)));
+    toast(done);
     return true;
   } on AcademyFailure catch (f) {
-    m.showSnackBar(
-      SnackBar(content: Text(reasons[f.message] ?? failureMessage(f))),
-    );
+    toast(reasons[f.message] ?? failureMessage(f));
     return false;
   }
 }
@@ -451,9 +451,7 @@ class _TeacherLeaveState extends State<TeacherLeave> {
 
   Future<void> _send() async {
     if (_date == null || _reason == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Choose a day and a reason.')),
-      );
+      showSvToast(context, 'Choose a day and a reason.');
       return;
     }
     setState(() => _busy = true);
@@ -686,9 +684,7 @@ class _ProposeSheetState extends State<_ProposeSheet> {
 
   Future<void> _send() async {
     if (_student == null || _piece.text.trim().length < 2) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Choose a student and write the piece.')),
-      );
+      showSvToast(context, 'Choose a student and write the piece.');
       return;
     }
     final NavigatorState nav = Navigator.of(context);
@@ -903,14 +899,12 @@ class _EventFormState extends State<EventForm> {
 
   Future<void> _save() async {
     if (_name.text.trim().length < 3 || _branches.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Give the event a name and a branch.')),
-      );
+      showSvToast(context, 'Give the event a name and a branch.');
       return;
     }
     setState(() => _busy = true);
     final NavigatorState nav = Navigator.of(context);
-    final ScaffoldMessengerState m = ScaffoldMessenger.of(context);
+    final void Function(String) toast = svToaster(context);
     try {
       final int n = await widget.repository.createEvent(
         name: _name.text.trim(),
@@ -923,15 +917,9 @@ class _EventFormState extends State<EventForm> {
         venue: _venue.text.trim().isEmpty ? null : _venue.text.trim(),
       );
       nav.pop();
-      m.showSnackBar(
-        SnackBar(
-          content: Text(
-            'Event created. $n ${n == 1 ? 'family' : 'families'} invited.',
-          ),
-        ),
-      );
+      toast('Event created. $n ${n == 1 ? 'family' : 'families'} invited.');
     } on AcademyFailure catch (f) {
-      m.showSnackBar(SnackBar(content: Text(failureMessage(f))));
+      toast(failureMessage(f));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -1196,8 +1184,7 @@ class DeskLeave extends StatelessWidget {
       teachers = await repository.branchTeachers(l.branchId);
     } on AcademyFailure catch (f) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(failureMessage(f))));
+        showSvToast(context, failureMessage(f));
       }
       return;
     }

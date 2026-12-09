@@ -1,6 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import 'bp_kit.dart';
 import 'bp_membership.dart';
 import 'bp_payment.dart';
@@ -307,14 +309,10 @@ class _FeeStatusState extends State<FeeStatus> {
                     child: BpButton(
                       'Check Status',
                       outlined: true,
-                      onPressed: () => ScaffoldMessenger.of(context)
-                          .showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Preview: still awaiting confirmation.',
-                              ),
-                            ),
-                          ),
+                      onPressed: () => showSvToast(
+                        context,
+                        'Preview: still awaiting confirmation.',
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -519,10 +517,9 @@ class _PaymentHistoryState extends State<PaymentHistory> {
               style: Bp.sans(12, color: Bp.muted),
             ),
             TextButton(
-              onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Preview: all sample transactions are shown.'),
-                ),
+              onPressed: () => showSvToast(
+                context,
+                'Preview: all sample transactions are shown.',
               ),
               child: Text(
                 'Load More',

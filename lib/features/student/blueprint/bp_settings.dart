@@ -1,6 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../identity/presentation/privacy_terms_screen.dart';
 import 'bp_kit.dart';
 import 'bp_modules.dart';
@@ -15,8 +17,7 @@ import '../../sound/sound_screens.dart';
 /// account; every other account action is simulated in preview and
 /// reported as not available in real builds (D65).
 
-void _toast(BuildContext c, String m) =>
-    ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(m)));
+void _toast(BuildContext c, String m) => showSvToast(c, m);
 
 Widget _group(String title, List<Widget> rows) => Column(
   crossAxisAlignment: CrossAxisAlignment.stretch,

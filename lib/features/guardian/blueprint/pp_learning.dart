@@ -1,6 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../student/blueprint/bp_kit.dart';
 import '../../teacher/blueprint/tp_kit.dart';
 import 'parent_data.dart';
@@ -501,12 +503,9 @@ class PracticeOverview extends StatelessWidget {
                 context,
                 action: 'Logging practice',
                 reason: reason,
-                simulate: () => ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      "Practice Logged — today's session has been recorded.",
-                    ),
-                  ),
+                simulate: () => showSvToast(
+                  context,
+                  "Practice Logged — today's session has been recorded.",
                 ),
               ),
             ),

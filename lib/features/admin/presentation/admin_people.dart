@@ -320,11 +320,7 @@ Future<void> _linkGuardian(
       .where((GuardianRecord g) => !s.guardianIds.contains(g.id))
       .toList();
   if (options.isEmpty) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('No other guardians yet. Add a guardian first.'),
-      ),
-    );
+    showSvToast(context, 'No other guardians yet. Add a guardian first.');
     return;
   }
   String guardianId = options.first.id;

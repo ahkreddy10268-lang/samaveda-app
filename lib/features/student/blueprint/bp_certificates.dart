@@ -1,6 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../discover/discover_routes.dart';
 import 'bp_kit.dart';
 import 'bp_modules.dart';
@@ -290,11 +292,8 @@ Future<void> _certificateActions(BuildContext context) => showBpSheet<void>(
           (
             LucideIcons.copy,
             'Copy Credential ID',
-            () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Preview: credential ID copied (sample).'),
-              ),
-            ),
+            () =>
+                showSvToast(context, 'Preview: credential ID copied (sample).'),
           ),
         ])
       BpSheetAction(
@@ -987,9 +986,7 @@ Future<void> _achievementActions(BuildContext context) => showBpSheet<void>(
           (
             LucideIcons.copy,
             'Copy Achievement Link',
-            () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Preview: link copied (sample).')),
-            ),
+            () => showSvToast(context, 'Preview: link copied (sample).'),
           ),
         ])
       BpSheetAction(
@@ -1247,9 +1244,7 @@ class BadgePreview extends StatelessWidget {
         onPressed: () => bpAct(
           context,
           action: 'Downloading a badge',
-          simulate: () => ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Preview: nothing was saved.')),
-          ),
+          simulate: () => showSvToast(context, 'Preview: nothing was saved.'),
         ),
       ),
       BpButton(

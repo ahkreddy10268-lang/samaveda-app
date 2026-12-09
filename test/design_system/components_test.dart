@@ -147,6 +147,24 @@ Widget catalogue({required ThemeData theme, double textScale = 1}) {
               label: 'Phone number',
               error: 'Enter a 10-digit number',
             ),
+            const SvField(label: 'Search', hint: 'Search your students'),
+            SvSelectField<int>(
+              label: 'Branch',
+              hint: 'Choose a branch',
+              value: 1,
+              options: const <(int, String)>[(1, 'Kondapur'), (2, 'Miyapur')],
+              onChanged: (_) {},
+            ),
+            SvDateField(
+              label: 'Date',
+              hint: 'Choose a date',
+              value: null,
+              firstDate: DateTime(2026),
+              lastDate: DateTime(2027),
+              onChanged: (_) {},
+              error: 'Choose a date',
+            ),
+            const SvOfflineBanner(),
             const Row(
               children: <Widget>[
                 Expanded(
@@ -478,6 +496,135 @@ void main() {
       await t.tap(find.text('Sign out'));
       await t.pumpAndSettle();
       expect(result, isTrue);
+    });
+  });
+
+  group('batch 2 components', () {
+    Widget host(Widget child) => MaterialApp(
+      theme: SvTheme.light(),
+      home: Scaffold(
+        body: Padding(padding: const EdgeInsets.all(16), child: child),
+      ),
+    );
+
+    testWidgets('search: hint shows while empty, typing replaces it', (
+      WidgetTester t,
+    ) async {
+      await t.pumpWidget(
+        host(const SvField(label: 'Search', hint: 'Search your students')),
+      );
+      expect(find.text('Search your students'), findsOneWidget);
+      await t.enterText(find.byType(TextField), 'Test');
+      await t.pump();
+      expect(find.text('Test'), findsOneWidget);
+    });
+
+    testWidgets('select: reads as a button, sheet picks a value', (
+      WidgetTester t,
+    ) async {
+      final SemanticsHandle h = t.ensureSemantics();
+      String? value;
+      await t.pumpWidget(
+        host(
+          StatefulBuilder(
+            builder: (BuildContext ctx, StateSetter set) =>
+                SvSelectField<String>(
+                  label: 'Branch',
+                  hint: 'Choose a branch',
+                  value: value,
+                  options: const <(String, String)>[
+                    ('k', 'Kondapur'),
+                    ('m', 'Miyapur'),
+                  ],
+                  onChanged: (String v) => set(() => value = v),
+                ),
+          ),
+        ),
+      );
+      expect(find.bySemanticsLabel('Branch, Choose a branch'), findsOneWidget);
+      await t.tap(find.text('Choose a branch'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Miyapur'));
+      await t.pumpAndSettle();
+      expect(value, 'm');
+      expect(find.bySemanticsLabel('Branch, Miyapur'), findsOneWidget);
+      h.dispose();
+    });
+
+    testWidgets('select without onChanged is disabled', (WidgetTester t) async {
+      await t.pumpWidget(
+        host(
+          const SvSelectField<String>(
+            label: 'Branch',
+            value: null,
+            options: <(String, String)>[('k', 'Kondapur')],
+            onChanged: null,
+          ),
+        ),
+      );
+      await t.tap(find.byType(InkWell));
+      await t.pumpAndSettle();
+      expect(find.text('Kondapur'), findsNothing);
+    });
+
+    testWidgets('date: shows the chosen day and opens the picker', (
+      WidgetTester t,
+    ) async {
+      DateTime? picked;
+      await t.pumpWidget(
+        host(
+          SvDateField(
+            label: 'Date',
+            value: DateTime(2026, 11, 28),
+            firstDate: DateTime(2026, 11),
+            lastDate: DateTime(2026, 12, 31),
+            onChanged: (DateTime d) => picked = d,
+          ),
+        ),
+      );
+      expect(find.text('Sat, 28 Nov 2026'), findsOneWidget);
+      await t.tap(find.text('Sat, 28 Nov 2026'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('30'));
+      await t.tap(find.text('OK'));
+      await t.pumpAndSettle();
+      expect(picked, DateTime(2026, 11, 30));
+    });
+
+    testWidgets('toast: a new one replaces the one on screen', (
+      WidgetTester t,
+    ) async {
+      late BuildContext ctx;
+      await t.pumpWidget(
+        host(
+          Builder(
+            builder: (BuildContext c) {
+              ctx = c;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      final void Function(String) toast = svToaster(ctx);
+      toast('Attendance saved.');
+      await t.pump();
+      showSvToast(ctx, 'Observation saved.');
+      await t.pump();
+      expect(find.text('Attendance saved.'), findsNothing);
+      expect(find.text('Observation saved.'), findsOneWidget);
+      await t.pump(const Duration(seconds: 4));
+      expect(find.text('Observation saved.'), findsNothing);
+    });
+
+    testWidgets('offline banner: M06 text, announced', (WidgetTester t) async {
+      final SemanticsHandle h = t.ensureSemantics();
+      await t.pumpWidget(host(const SvOfflineBanner()));
+      expect(find.text(SvOfflineBanner.text), findsOneWidget);
+      expect(
+        t.getSemantics(find.byType(SvOfflineBanner)),
+        isSemantics(isLiveRegion: true, label: SvOfflineBanner.text),
+      );
+      h.dispose();
     });
   });
 }

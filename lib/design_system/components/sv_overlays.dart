@@ -319,15 +319,33 @@ Future<T?> showSvSheet<T>(
 
 /// bp/Toast — text-primary fill, white-role text, radius 12. Fades in and
 /// rises 8 px over 200 ms, stays 3 s, then fades out. Announced politely.
-void showSvToast(BuildContext context, String message) {
+void showSvToast(BuildContext context, String message) =>
+    svToaster(context)(message);
+
+/// Takes the overlay now and returns a function that shows a toast later,
+/// for messages shown after an `await` (when [context] may be gone).
+/// A new toast replaces one still on screen.
+void Function(String) svToaster(BuildContext context) {
   final OverlayState overlay = Overlay.of(context, rootOverlay: true);
-  late final OverlayEntry entry;
-  entry = OverlayEntry(
-    builder: (BuildContext ctx) =>
-        _ToastHost(message: message, onDone: () => entry.remove()),
-  );
-  overlay.insert(entry);
+  return (String message) {
+    if (!overlay.mounted) return;
+    if (_toast?.mounted ?? false) _toast!.remove();
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (BuildContext ctx) => _ToastHost(
+        message: message,
+        onDone: () {
+          if (_toast == entry) _toast = null;
+          entry.remove();
+        },
+      ),
+    );
+    _toast = entry;
+    overlay.insert(entry);
+  };
 }
+
+OverlayEntry? _toast;
 
 class _ToastHost extends StatefulWidget {
   const _ToastHost({required this.message, required this.onDone});

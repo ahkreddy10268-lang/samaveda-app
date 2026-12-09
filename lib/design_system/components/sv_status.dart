@@ -230,3 +230,45 @@ class SvMessageBubble extends StatelessWidget {
     );
   }
 }
+
+/// M06 "Offline — still signed in": surface card, radius 12, 20 px accent
+/// offline icon, 13/18 text-primary. Announced when it appears.
+/// Figma's line ends "changes will wait", but academy changes go through
+/// server functions that don't queue offline, so the app doesn't promise it.
+class SvOfflineBanner extends StatelessWidget {
+  const SvOfflineBanner({super.key});
+
+  static const String text = 'You’re offline. Showing what you saw last.';
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(
+          horizontal: SvSpace.s12,
+          vertical: 10,
+        ),
+        decoration: BoxDecoration(
+          color: c.surface,
+          borderRadius: BorderRadius.circular(SvRadius.lg),
+        ),
+        child: Row(
+          children: <Widget>[
+            SvIconView(SvIcon.offline, size: 20, color: c.accent),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                text,
+                style: SvType.infoLabel.copyWith(color: c.textPrimary),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

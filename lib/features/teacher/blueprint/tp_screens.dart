@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../discover/discover_routes.dart';
 import '../../identity/presentation/notifications_screen.dart';
 import '../../identity/presentation/privacy_terms_screen.dart';
@@ -47,8 +49,7 @@ String _today() {
   return '${_weekdays[d.weekday - 1]}, ${d.day} ${_months[d.month - 1]}';
 }
 
-void _snack(BuildContext context, String m) =>
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(m)));
+void _snack(BuildContext context, String m) => showSvToast(context, m);
 
 /// For flows whose Figma frames exist but are not built because they need
 /// the academy's teaching structure in every build (D79).

@@ -1,6 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import '../../discover/discover_routes.dart';
 import 'bp_kit.dart';
 import 'bp_shell.dart';
@@ -21,8 +23,7 @@ bool _sample(BuildContext c) => StudentScope.of(c).data.synthetic;
 /// Tickets and feedback exist only for a student with history (D70).
 bool _history(BuildContext c) => StudentScope.of(c).data.history;
 
-void _toast(BuildContext c, String m) =>
-    ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(m)));
+void _toast(BuildContext c, String m) => showSvToast(c, m);
 
 const List<String> _categories = <String>[
   'Course Related',

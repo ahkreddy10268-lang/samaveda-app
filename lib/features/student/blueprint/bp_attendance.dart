@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import 'bp_kit.dart';
 import 'bp_shell.dart';
 import 'student_data.dart';
@@ -508,9 +510,7 @@ Future<void> showSelectMonthSheet(BuildContext context, AttendanceData a) =>
                   if (m == 'June') {
                     _monthSummary(context);
                   } else if ('$m 2024' != a.month) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('No records for $m 2024.')),
-                    );
+                    showSvToast(context, 'No records for $m 2024.');
                   }
                 },
               ),
@@ -998,10 +998,9 @@ class _AttendanceHistoryState extends State<AttendanceHistory> {
             Text(a.logFooter, style: Bp.sans(12, color: Bp.muted)),
             const SizedBox(height: 8),
             OutlinedButton(
-              onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Preview: all sample records are shown.'),
-                ),
+              onPressed: () => showSvToast(
+                context,
+                'Preview: all sample records are shown.',
               ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: Bp.maroon,

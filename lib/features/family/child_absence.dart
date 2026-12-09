@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../design_system/design_system.dart';
+
 import '../admin/data/academy_repository.dart' show AcademyFailure;
 import '../admin/presentation/admin_common.dart' show failureMessage;
 import '../student/blueprint/bp_kit.dart';
@@ -188,7 +190,7 @@ class ComingUp extends StatelessWidget {
   }
 
   Future<void> _late(BuildContext context, Upcoming u) async {
-    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final void Function(String) toast = svToaster(context);
     final int? minutes = await showModalBottomSheet<int>(
       context: context,
       showDragHandle: true,
@@ -197,13 +199,9 @@ class ComingUp extends StatelessWidget {
     if (minutes == null) return;
     try {
       await repository.reportLate(studentId, sessionIdOf(u), minutes);
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text('The teacher knows $firstName is $minutes min late.'),
-        ),
-      );
+      toast('The teacher knows $firstName is $minutes min late.');
     } on AcademyFailure catch (f) {
-      messenger.showSnackBar(SnackBar(content: Text(failureMessage(f))));
+      toast(failureMessage(f));
     }
   }
 }
@@ -383,7 +381,7 @@ class _MakeupPageState extends State<MakeupPage> {
       _sending = slot.sessionId;
       _error = null;
     });
-    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final void Function(String) toast = svToaster(context);
     final NavigatorState nav = Navigator.of(context);
     try {
       await widget.repository.requestMakeup(
@@ -392,11 +390,7 @@ class _MakeupPageState extends State<MakeupPage> {
         slot.sessionId,
       );
       nav.pop();
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Make-up requested. The branch will confirm it.'),
-        ),
-      );
+      toast('Make-up requested. The branch will confirm it.');
     } on AcademyFailure catch (f) {
       if (mounted) setState(() => _error = failureMessage(f));
     } finally {

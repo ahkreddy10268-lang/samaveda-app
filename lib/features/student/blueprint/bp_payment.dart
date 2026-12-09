@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../design_system/design_system.dart';
+
 import 'bp_kit.dart';
 import 'bp_shell.dart';
 
@@ -243,11 +245,8 @@ Future<void> showShareSheet(
           bpAct(
             context,
             action: l,
-            simulate: () => ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Preview: $l — nothing is sent or saved.'),
-              ),
-            ),
+            simulate: () =>
+                showSvToast(context, 'Preview: $l — nothing is sent or saved.'),
           );
         },
       ),
