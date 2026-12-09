@@ -156,11 +156,12 @@ void main() {
       for (final String t in <String>[
         'Mark Attendance',
         'Review Practice',
-        'Assign HW',
         "Today's Batches",
       ]) {
         expect(find.text(t), findsOneWidget, reason: t);
       }
+      // Hidden until the owner sends its Figma frame (D97).
+      expect(find.text('Assign HW'), findsNothing);
       expect(find.textContaining('No batches assigned yet'), findsOneWidget);
       for (final Pattern p in <Pattern>[
         'Testparent One',
@@ -185,7 +186,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Families').last);
       await tester.pumpAndSettle();
-      expect(find.text('Review Assignments'), findsOneWidget);
+      expect(find.text('Review Assignments'), findsNothing); // D97
     });
 
     testWidgets('real account: Review Practice shows nothing to review; '
@@ -206,7 +207,7 @@ void main() {
       // T12: the archived Profile opens from More.
       await tester.tap(find.byType(BpMenuItem).first);
       await tester.pumpAndSettle();
-      expect(find.byType(GuruWorkspace), findsOneWidget);
+      expect(find.byType(TeacherWorkspace), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       final Finder signOut = find.text('Sign out');

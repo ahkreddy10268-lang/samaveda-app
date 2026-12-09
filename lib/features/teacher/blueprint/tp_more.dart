@@ -48,7 +48,7 @@ class TeacherMore extends StatelessWidget {
           icon: LucideIcons.user,
           label: d.name,
           description: d.role,
-          onTap: () => tpOpen(context, const GuruWorkspace()),
+          onTap: () => tpOpen(context, const TeacherWorkspace()),
         ),
         const SizedBox(height: 16),
         BpMenuItem(

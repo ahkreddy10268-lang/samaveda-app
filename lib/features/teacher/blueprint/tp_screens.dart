@@ -103,14 +103,7 @@ class TeacherDashboard extends StatelessWidget {
                 onTap: () => tpOpen(context, const PracticeReviews()),
               ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _QuickTile(
-                icon: LucideIcons.plus,
-                label: 'Assign HW',
-                onTap: () => tpOpen(context, const Assignments()),
-              ),
-            ),
+            // 'Assign HW' hidden until the owner sends its Figma frame (D97).
           ],
         ),
         TpSection(
@@ -1580,12 +1573,6 @@ class _AllConversationsState extends State<AllConversations> {
           ),
           const SizedBox(height: 32),
           BpMenuItem(
-            icon: LucideIcons.clipboardList,
-            label: 'Review Assignments',
-            description: 'Check pending homework submissions',
-            onTap: () => tpOpen(context, const Assignments()),
-          ),
-          BpMenuItem(
             icon: LucideIcons.bookOpen,
             label: 'Plan Lessons',
             description: 'Prepare for upcoming classes',
@@ -2250,8 +2237,8 @@ class _AssignmentsState extends State<Assignments> {
 
 /// `screen-profile-dashboard` (`12408:69937`), plus Notifications,
 /// Privacy, Discover and Log Out rows (needed in every role, D79).
-class GuruWorkspace extends StatelessWidget {
-  const GuruWorkspace({super.key});
+class TeacherWorkspace extends StatelessWidget {
+  const TeacherWorkspace({super.key});
 
   @override
   Widget build(BuildContext context) {

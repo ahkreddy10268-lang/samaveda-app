@@ -589,11 +589,6 @@ class StorageManagement extends StatelessWidget {
           if (ok && context.mounted) _toast(context, 'Cache cleared.');
         },
       ),
-      BpMenuItem(
-        icon: LucideIcons.download,
-        label: 'Manage Downloads',
-        onTap: () => openModule(context, BpModule.downloads),
-      ),
       const _LocalToggle(
         label: 'Auto-delete Old Recordings',
         description: 'Remove recordings older than 30 days',
@@ -668,11 +663,6 @@ class AboutSaamaveda extends StatelessWidget {
         ),
       ]),
       _group('Connect', <Widget>[
-        BpMenuItem(
-          icon: LucideIcons.headset,
-          label: 'Contact Academy',
-          onTap: () => openModule(context, BpModule.support),
-        ),
         BpMenuItem(
           icon: LucideIcons.star,
           label: 'Rate SaMaVeDa Music Academy',

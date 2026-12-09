@@ -42,15 +42,12 @@ void main() {
     // @preview.test.
     final RegExp phone = RegExp(r'(\+91[ -]?)?\b[6-9]\d{4}[ -]?\d{5}\b');
     final RegExp email = RegExp(r'[\w.+-]+@[\w-]+(\.[\w-]+)+');
-    expect(
-      <String>[
-        for (final String h in hits(phone))
-          if (!RegExp(r'98000[ -]?0\d{4}').hasMatch(h)) h,
-        for (final String h in hits(email))
-          if (!RegExp(r'@(samaveda|preview)\.test\b').hasMatch(h)) h,
-      ],
-      isEmpty,
-    );
+    expect(<String>[
+      for (final String h in hits(phone))
+        if (!RegExp(r'98000[ -]?0\d{4}').hasMatch(h)) h,
+      for (final String h in hits(email))
+        if (!RegExp(r'@(samaveda|preview)\.test\b').hasMatch(h)) h,
+    ], isEmpty);
   });
 }
 

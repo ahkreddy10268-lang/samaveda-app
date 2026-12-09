@@ -144,10 +144,9 @@ void main() {
     expect(find.text('View Fee Details'), findsNothing);
   });
 
-  testWidgets('Me › Membership and fees opens the pending state', (
-    tester,
-  ) async {
-    setViewport(tester, logical: const Size(412, 1600));
+  testWidgets('D97: Fees, Membership, Downloads, Certificates and Support '
+      'have no menu entry on Home or Me', (tester) async {
+    setViewport(tester, logical: const Size(412, 2400));
     await tester.pumpWidget(
       app(
         StudentHome(
@@ -158,15 +157,24 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    const List<String> hidden = <String>[
+      'Fee Status',
+      'Membership',
+      'Membership and fees',
+      'Downloads',
+      // Bare 'Certificates' stays: the Home stats count is not a link.
+      'Certificates and achievements',
+      'Support',
+      'Support Center',
+    ];
+    for (final String t in hidden) {
+      expect(find.text(t), findsNothing, reason: 'Home: $t');
+    }
+    expect(find.text('Attendance'), findsWidgets);
     await tester.tap(find.text('Me').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Membership and fees'));
-    await tester.pumpAndSettle();
-    expect(
-      find.text(
-        'Your plan and fee status appear here once the academy sets up fees.',
-      ),
-      findsOneWidget,
-    );
+    for (final String t in hidden) {
+      expect(find.text(t), findsNothing, reason: 'Me: $t');
+    }
   });
 }

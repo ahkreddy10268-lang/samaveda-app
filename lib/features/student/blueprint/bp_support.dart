@@ -1539,19 +1539,9 @@ class HelpFeedback extends StatelessWidget {
           Text('Nothing submitted yet.', style: Bp.sans(12, color: Bp.muted)),
         const BpSectionTitle('Quick Links'),
         BpMenuItem(
-          icon: LucideIcons.headset,
-          label: 'Contact Academy',
-          onTap: () => bpOpen(context, const ContactSupport()),
-        ),
-        BpMenuItem(
           icon: LucideIcons.history,
           label: 'Feedback History',
           onTap: () => bpOpen(context, const FeedbackHistory()),
-        ),
-        BpMenuItem(
-          icon: LucideIcons.lifeBuoy,
-          label: 'Support Center',
-          onTap: () => bpOpen(context, const SupportCenter()),
         ),
         BpMenuItem(
           icon: LucideIcons.circleHelp,

@@ -305,24 +305,6 @@ class MeTab extends StatelessWidget {
           onTap: () => bpOpen(context, const PersonalInfo()),
         ),
         BpMenuItem(
-          icon: LucideIcons.idCard,
-          label: 'Membership and fees',
-          description: 'Your plan and fee status',
-          onTap: () => bpFeesPending(context),
-        ),
-        BpMenuItem(
-          icon: LucideIcons.award,
-          label: 'Certificates and achievements',
-          description: 'Awarded by the academy',
-          onTap: () => openModule(context, BpModule.certificates),
-        ),
-        BpMenuItem(
-          icon: LucideIcons.download,
-          label: 'Downloads',
-          description: 'Saved for offline use',
-          onTap: () => openModule(context, BpModule.downloads),
-        ),
-        BpMenuItem(
           icon: LucideIcons.settings,
           label: 'Settings',
           description: 'Display, notifications and privacy',

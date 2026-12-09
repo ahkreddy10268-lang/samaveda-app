@@ -213,22 +213,10 @@ class DashboardHome extends StatelessWidget {
       (BuildContext c) => _module(c, BpModule.profile),
     ),
     (
-      LucideIcons.idCard,
-      'Membership',
-      'Enrollment plan & benefits',
-      bpFeesPending,
-    ),
-    (
       LucideIcons.sparkles,
       'Achievements',
       'Practice stats & milestone history',
       (BuildContext c) => _module(c, BpModule.achievements),
-    ),
-    (
-      LucideIcons.download,
-      'Downloads',
-      'Invoices, syllabus, study guide PDFs',
-      (BuildContext c) => _module(c, BpModule.downloads),
     ),
     (
       LucideIcons.settings,
@@ -311,45 +299,42 @@ class _QuickServices extends StatelessWidget {
 
   final List<(String, String)> services;
 
-  static final List<(IconData, void Function(BuildContext))> _targets =
-      <(IconData, void Function(BuildContext))>[
-        (
+  /// Tiles by label. Fee Status, Certificates and Support are hidden from
+  /// navigation until approved (D97): a label without a target is not shown.
+  static final Map<String, (IconData, void Function(BuildContext))> _targets =
+      <String, (IconData, void Function(BuildContext))>{
+        'Attendance': (
           LucideIcons.calendar,
           (BuildContext c) => bpOpen(c, const AttendanceOverview()),
         ),
-        (LucideIcons.creditCard, bpFeesPending),
-        (
-          LucideIcons.award,
-          (BuildContext c) => openModule(c, BpModule.certificates),
-        ),
-        (
-          LucideIcons.headset,
-          (BuildContext c) => openModule(c, BpModule.support),
-        ),
-      ];
+      };
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (BuildContext context, BoxConstraints c) {
       final double w = (c.maxWidth - 8) / 2;
+      final List<(String, String)> shown = <(String, String)>[
+        for (final (String, String) s in services)
+          if (_targets.containsKey(s.$1)) s,
+      ];
       return Wrap(
         spacing: 8,
         runSpacing: 8,
         children: <Widget>[
-          for (int i = 0; i < services.length && i < 4; i++)
+          for (final (String, String) s in shown.take(4))
             SizedBox(
               width: w,
               child: BpCard(
                 sand: true,
                 radius: 12,
                 padding: 12,
-                onTap: () => _targets[i].$2(context),
+                onTap: () => _targets[s.$1]!.$2(context),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 68),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Icon(_targets[i].$1, size: 18, color: Bp.maroon),
+                      Icon(_targets[s.$1]!.$1, size: 18, color: Bp.maroon),
                       const SizedBox(height: 8),
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 4),
@@ -357,7 +342,7 @@ class _QuickServices extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
                             Text(
-                              services[i].$1,
+                              s.$1,
                               style: Bp.sans(
                                 12,
                                 weight: Bp.bold,
@@ -365,10 +350,7 @@ class _QuickServices extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 4),
-                            Text(
-                              services[i].$2,
-                              style: Bp.sans(10, color: Bp.muted),
-                            ),
+                            Text(s.$2, style: Bp.sans(10, color: Bp.muted)),
                           ],
                         ),
                       ),

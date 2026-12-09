@@ -212,14 +212,7 @@ class ChildProfile extends StatelessWidget {
                 onPressed: () => ppOpen(context, const MessageDetail()),
               ),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: BpButton(
-                'View Profile',
-                outlined: true,
-                onPressed: () => ppOpen(context, const TeacherDetail()),
-              ),
-            ),
+            // 'View Profile' (TeacherDetail) hidden from navigation (D97).
           ],
         ),
       ],

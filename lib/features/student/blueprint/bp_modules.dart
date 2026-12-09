@@ -8,9 +8,10 @@ import 'bp_settings.dart';
 import 'bp_support.dart';
 import 'bp_shell.dart';
 
-/// Blueprint modules reachable from Home and Me. Membership, fees and
-/// payment screens are deliberately absent: no student route reaches them
-/// until fees are set up (D87).
+/// Blueprint modules. Membership, fees and payment screens are absent: no
+/// student route reaches them until fees are set up (D87). Downloads,
+/// Certificates and Support stay registered but no menu links to them until
+/// the owner approves them (D97).
 enum BpModule {
   profile('Personal Info'),
   achievements('Achievements'),
