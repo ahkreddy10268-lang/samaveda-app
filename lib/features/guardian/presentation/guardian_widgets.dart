@@ -26,7 +26,7 @@ class InitialsDisc extends StatelessWidget {
         child: Text(
           initial,
           style: SvType.cardTitle.copyWith(
-            color: SvColors.of(context).accent,
+            color: SvColors.of(context).accentOnBrand,
             fontSize: size * 0.45,
             height: 1,
           ),
