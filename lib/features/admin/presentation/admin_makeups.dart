@@ -75,14 +75,17 @@ class MakeupRequestsScreen extends StatelessWidget {
                       Wrap(
                         spacing: SvSpace.s8,
                         children: <Widget>[
-                          FilledButton(
+                          SvPill(
+                            label: 'Confirm',
                             onPressed: () => _decide(context, r, confirm: true),
-                            child: const Text('Confirm'),
+                            expand: false,
                           ),
-                          OutlinedButton(
+                          SvPill(
+                            label: 'Decline',
                             onPressed: () =>
                                 _decide(context, r, confirm: false),
-                            child: const Text('Decline'),
+                            style: SvPillStyle.outlined,
+                            expand: false,
                           ),
                         ],
                       ),

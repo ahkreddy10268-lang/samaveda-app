@@ -67,8 +67,7 @@
  },
  "lib/features/admin/presentation/admin_admissions.dart": {
   "font-weight": 1,
-  "font-size": 1,
-  "material-button": 4
+  "font-size": 1
  },
  "lib/features/admin/presentation/admin_common.dart": {
   "material-button": 4,
@@ -76,12 +75,9 @@
   "font-weight": 2
  },
  "lib/features/admin/presentation/admin_fees.dart": {
-  "material-button": 4,
+  "material-button": 2,
   "font-weight": 2,
   "text-style": 1
- },
- "lib/features/admin/presentation/admin_makeups.dart": {
-  "material-button": 2
  },
  "lib/features/admin/presentation/admin_people.dart": {
   "gap-number": 1,

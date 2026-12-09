@@ -86,3 +86,16 @@ Compared against T01 Today 12705:2423, T02 Calendar 12705:2528, T05 Students 127
 | Families | "No Messages Yet / Enjoy your free time!" with rows that went nowhere | Major | Fixed to T10: "Families / Family Engagement Hub", "No conversations yet", "Announcements to a class" pending card. The live inbox (D90) is unchanged. The pending text "Needs classes and a messaging backend." is Figma copy and is flagged for batch 5. |
 | More | The profile card has an icon and chevron (it opens the profile) | Minor | Kept: it is a working link. |
 | Today | SvPendingCard uses an info icon; Figma uses a feature icon | Minor | Kept; component-level. |
+
+## Admin (batch 3)
+
+The canonical frames are A01 12706:2861, A02 12706:2961 and A04 12706:3102. **D81 (owner decision)** builds Admin from the refinement frames instead: Home 12714:1643, Admissions and People 12722:1543/1617. The code matches the D81 frames, so their layout stays.
+
+| Tab | Gap | Severity | Outcome |
+|---|---|---|---|
+| Home | A01 shows four counts plus Academy setup and Activity log; code shows the D81 Academy Overview (hero, Live overview, pipeline, recent enquiries, branches, quick actions) | Major | **Kept by D81.** The owner needs to decide between A01 and the D81 frame. |
+| Admissions | A02 has filter chips and enquiry rows; code has a D81 summary strip, enquiry card with Start admission / Details, and status chips | Major | **Kept by D81**; owner decision as above. Buttons moved to SvPill (Start admission filled, Details outlined). |
+| People | Selected segment was the M3 tonal gold; the FAB had a dark outline and elevation; names in sans | Minor | Fixed: SvTheme gains SegmentedButton (brand-filled selected) and FAB (brand pill, flat) themes; RecordTile names on the serif card title. A04 uses filter chips and a full-width pill, while D81 uses a segment and a FAB; kept per D81. |
+| Fees | "Add a fee" and "Record payment" were the gold demo CTA (BrandButton) | Minor | Fixed: brand SvPill. Gold stays reserved for "Book a Free Demo Class" (D94). |
+| Fees, Make-ups | Material Filled/Outlined buttons for Record payment / Undo / Confirm / Decline | Minor | Fixed: SvPill filled or outlined. Dialog actions stay Material dialog buttons. |
+| More | Matches the AM01 sections (D84) | — | No change. |

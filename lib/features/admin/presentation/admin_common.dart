@@ -274,7 +274,12 @@ class RecordTile extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(title, style: text.titleMedium),
+                        Text(
+                          title,
+                          style: SvType.cardTitle.copyWith(
+                            color: SvColors.of(context).primary,
+                          ),
+                        ),
                         Text(
                           subtitle,
                           style: text.bodySmall?.copyWith(

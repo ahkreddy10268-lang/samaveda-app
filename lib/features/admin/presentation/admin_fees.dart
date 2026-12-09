@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../design_system/design_system.dart';
 
-import '../../../core/widgets/brand_button.dart';
 import '../../../core/widgets/brand_page.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/section_header.dart';
@@ -35,7 +34,7 @@ class FeesTab extends StatelessWidget {
           : ctx.session.branches.map(branchName).join(', '),
       children: <Widget>[
         const SizedBox(height: SvSpace.s16),
-        BrandButton(
+        SvPill(
           label: 'Add a fee',
           onPressed: () => openPage(context, FeeForm(ctx: ctx)),
         ),
@@ -66,9 +65,10 @@ class FeesTab extends StatelessWidget {
                   _FeeCard(
                     fee: f,
                     overdue: f.dueDate.compareTo(now) < 0,
-                    action: FilledButton(
+                    action: SvPill(
+                      label: 'Record payment',
                       onPressed: () => _record(context, f),
-                      child: const Text('Record payment'),
+                      expand: false,
                     ),
                   ),
                 if (paid.isNotEmpty) ...<Widget>[
@@ -79,9 +79,11 @@ class FeesTab extends StatelessWidget {
                     _FeeCard(
                       fee: f,
                       action: f.paidOn == now && f.paymentId != null
-                          ? OutlinedButton(
+                          ? SvPill(
+                              label: 'Undo payment',
                               onPressed: () => _undo(context, f),
-                              child: const Text('Undo payment'),
+                              style: SvPillStyle.outlined,
+                              expand: false,
                             )
                           : null,
                     ),
@@ -266,7 +268,7 @@ class _PaymentSheetState extends State<_PaymentSheet> {
               ),
             ),
           const SizedBox(height: SvSpace.s12),
-          BrandButton(
+          SvPill(
             label: 'Record payment',
             onPressed: () => Navigator.of(context).pop((
               method: _method,

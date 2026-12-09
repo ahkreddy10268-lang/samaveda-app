@@ -45,6 +45,28 @@ abstract final class SvTheme {
         labelLarge: SvType.button.copyWith(color: c.textPrimary),
         labelSmall: SvType.overline.copyWith(color: c.textSecondaryAa),
       ),
+      // People/Staff segments and Add FABs (Figma `12722:1617`): the selected
+      // segment and the action are brand-filled, not the M3 tonal defaults.
+      segmentedButtonTheme: SegmentedButtonThemeData(
+        style: SegmentedButton.styleFrom(
+          selectedBackgroundColor: c.brandFill,
+          selectedForegroundColor: c.onBrand,
+          backgroundColor: c.surface,
+          foregroundColor: c.primary,
+          side: BorderSide(color: c.divider),
+          textStyle: SvType.button,
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: c.brandFill,
+        foregroundColor: c.onBrand,
+        elevation: 0,
+        focusElevation: 0,
+        hoverElevation: 0,
+        highlightElevation: 0,
+        shape: const StadiumBorder(),
+        extendedTextStyle: SvType.button,
+      ),
       splashFactory: InkRipple.splashFactory,
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: <TargetPlatform, PageTransitionsBuilder>{

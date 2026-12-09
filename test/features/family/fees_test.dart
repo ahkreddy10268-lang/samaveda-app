@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:hemanthreddy/design_system/design_system.dart';
 import 'package:hemanthreddy/features/admin/data/academy_records.dart';
 import 'package:hemanthreddy/features/admin/presentation/admin_fees.dart';
 import 'package:hemanthreddy/features/admin/presentation/admin_shell.dart';
@@ -116,7 +117,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Card'));
     await t.enterText(find.byType(TextField).first, 'Grandfather');
-    await t.tap(find.widgetWithText(FilledButton, 'Record payment').last);
+    await t.tap(find.widgetWithText(SvPill, 'Record payment').last);
     await t.pumpAndSettle();
     expect(r.calls, <String>[
       'pay stu-testchild2_2026-12 card Grandfather null',

@@ -182,9 +182,6 @@ class _EnquiryCard extends StatelessWidget {
     final TextTheme text = Theme.of(context).textTheme;
     final EnquiryRecord e = enquiry;
     final String who = e.learnerFirstName ?? e.contactName;
-    final RoundedRectangleBorder shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(SvRadius.lg),
-    );
     return Padding(
       padding: const EdgeInsets.only(bottom: SvSpace.s8),
       child: Container(
@@ -260,29 +257,18 @@ class _EnquiryCard extends StatelessWidget {
                   child: Semantics(
                     label: 'Start admission for $who',
                     excludeSemantics: true,
-                    child: FilledButton(
-                      onPressed: onStart,
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(48),
-                        shape: shape,
-                      ),
-                      child: const Text('Start admission'),
-                    ),
+                    child: SvPill(label: 'Start admission', onPressed: onStart),
                   ),
                 ),
                 const SizedBox(width: SvSpace.s8),
                 Semantics(
                   label: 'Details for $who',
                   excludeSemantics: true,
-                  child: FilledButton(
+                  child: SvPill(
+                    label: 'Details',
                     onPressed: onDetails,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: scheme.surface,
-                      foregroundColor: scheme.primary,
-                      minimumSize: const Size(96, 48),
-                      shape: shape,
-                    ),
-                    child: const Text('Details'),
+                    style: SvPillStyle.outlined,
+                    expand: false,
                   ),
                 ),
               ],
