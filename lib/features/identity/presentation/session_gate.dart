@@ -209,10 +209,20 @@ class _SessionGateState extends State<SessionGate> with WidgetsBindingObserver {
             },
             // M06: the screens that read academy records show the offline
             // strip while those records come from the phone's saved copy.
-            ActiveSession(role: AppRole.admin || AppRole.staff) => OfflineFrame(
+            ActiveSession(role: AppRole.admin) => OfflineFrame(
               saved: _repo.showingSavedData,
               child: _withMessages(
                 AdminShell(
+                  session: session,
+                  repository: _repo,
+                  service: widget.service,
+                ),
+              ),
+            ),
+            ActiveSession(role: AppRole.staff) => OfflineFrame(
+              saved: _repo.showingSavedData,
+              child: _withMessages(
+                BranchStaffShell(
                   session: session,
                   repository: _repo,
                   service: widget.service,
