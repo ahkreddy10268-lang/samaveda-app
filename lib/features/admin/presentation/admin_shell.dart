@@ -38,7 +38,7 @@ class AdminShell extends StatefulWidget {
     required this.session,
     required this.repository,
     required this.service,
-  });
+  }) : assert(session.role == AppRole.admin);
 
   final ActiveSession session;
   final AcademyRepository repository;
