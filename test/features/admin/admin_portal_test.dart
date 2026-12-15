@@ -476,11 +476,11 @@ void main() {
       expect(find.text('Not available yet'), findsOneWidget);
     });
 
-    testWidgets('branch staff: Fees tab, no Staff row in More', (t) async {
+    testWidgets('branch staff: four tabs, no Fees, Staff, Activity log or setup', (t) async {
       final _Repo repo = _Repo();
       await _open(
         t,
-        AdminShell(session: staff, repository: repo, service: FakeIdentity()),
+        BranchStaffShell(session: staff, repository: repo, service: FakeIdentity()),
       );
       expect(find.text('Fees'), findsNothing);
       expect(find.text('Staff'), findsNothing);
