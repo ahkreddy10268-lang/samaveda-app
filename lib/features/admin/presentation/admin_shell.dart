@@ -76,8 +76,8 @@ class _AdminShellState extends State<AdminShell> {
         PeopleTab(ctx: ctx),
       ),
       (
-        const AppNavDestination(label: 'Fees', icon: Icons.payments_outlined),
-        FeesTab(ctx: ctx),
+        const AppNavDestination(label: 'Staff', icon: Icons.badge_outlined),
+        StaffScreen(ctx: ctx),
       ),
       (
         const AppNavDestination(label: 'More', icon: Icons.more_horiz),
@@ -98,6 +98,89 @@ class _AdminShellState extends State<AdminShell> {
         bottomNavigationBar: AppBottomNav(
           destinations: <AppNavDestination>[
             for (final (AppNavDestination d, _) in tabs) d,
+          ],
+          selectedIndex: index,
+          onSelected: (int i) => setState(() => _index = i),
+        ),
+      ),
+    );
+  }
+}
+
+/// Restricted four-tab operations shell for branch staff.
+/// It reuses the established operations screens while keeping Admin-only
+/// destinations out of the Branch Staff navigation surface.
+class BranchStaffShell extends StatefulWidget {
+  const BranchStaffShell({
+    super.key,
+    required this.session,
+    required this.repository,
+    required this.service,
+  }) : assert(session.role == AppRole.staff);
+
+  final ActiveSession session;
+  final AcademyRepository repository;
+  final IdentityService service;
+
+  @override
+  State<BranchStaffShell> createState() => _BranchStaffShellState();
+}
+
+class _BranchStaffShellState extends State<BranchStaffShell> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final AdminContext ctx = AdminContext(
+      session: widget.session,
+      repository: widget.repository,
+      identity: widget.service,
+    );
+    final List<(AppNavDestination, Widget)> tabs =
+        <(AppNavDestination, Widget)>[
+          (
+            const AppNavDestination(
+              label: 'Home',
+              icon: Icons.dashboard_outlined,
+            ),
+            _HomeTab(ctx: ctx, onOpenTab: (int i) => setState(() => _index = i)),
+          ),
+          (
+            const AppNavDestination(
+              label: 'Admissions',
+              icon: Icons.how_to_reg_outlined,
+            ),
+            AdmissionsTab(ctx: ctx),
+          ),
+          (
+            const AppNavDestination(
+              label: 'People',
+              icon: Icons.groups_outlined,
+            ),
+            PeopleTab(ctx: ctx),
+          ),
+          (
+            const AppNavDestination(
+              label: 'More',
+              icon: Icons.more_horiz,
+            ),
+            _MoreTab(ctx: ctx),
+          ),
+        ];
+    final int index = _index.clamp(0, tabs.length - 1);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SvTheme.systemBars(Brightness.light),
+      child: Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: IndexedStack(
+            index: index,
+            children: <Widget>[for (final (_, Widget tab) in tabs) tab],
+          ),
+        ),
+        bottomNavigationBar: AppBottomNav(
+          destinations: <AppNavDestination>[
+            for (final (AppNavDestination destination, _) in tabs) destination,
           ],
           selectedIndex: index,
           onSelected: (int i) => setState(() => _index = i),
@@ -391,17 +474,18 @@ class _HomeTab extends StatelessWidget {
             ],
           ],
         ),
-        HomeSection(
-          title: 'Administrative & Compliance',
-          children: <Widget>[
-            NavRow(
-              icon: Icons.rule_outlined,
-              title: 'Academy setup',
-              subtitle: 'Five decisions open before real records are stored',
-              onTap: () => openPage(context, const AcademySetupScreen()),
-            ),
-          ],
-        ),
+        if (ctx.isAdmin)
+          HomeSection(
+            title: 'Administrative & Compliance',
+            children: <Widget>[
+              NavRow(
+                icon: Icons.rule_outlined,
+                title: 'Academy setup',
+                subtitle: 'Five decisions open before real records are stored',
+                onTap: () => openPage(context, const AcademySetupScreen()),
+              ),
+            ],
+          ),
       ],
     );
   }
@@ -678,10 +762,10 @@ class _MoreTab extends StatelessWidget {
         const SectionHeader(title: 'People and classes'),
         if (ctx.isAdmin)
           NavRow(
-            icon: Icons.badge_outlined,
-            title: 'Staff',
-            subtitle: 'Teachers and front-desk accounts',
-            onTap: () => openPage(context, StaffScreen(ctx: ctx)),
+            icon: Icons.payments_outlined,
+            title: 'Fees',
+            subtitle: 'Fee records and payment status',
+            onTap: () => openPage(context, FeesTab(ctx: ctx)),
           ),
         NavRow(
           icon: Icons.class_outlined,
@@ -742,12 +826,13 @@ class _MoreTab extends StatelessWidget {
             subtitle: 'Who changed what, and when',
             onTap: () => openPage(context, ActivityLogScreen(ctx: ctx)),
           ),
-        NavRow(
-          icon: Icons.rule_outlined,
-          title: 'Academy setup',
-          subtitle: 'Decisions still to make',
-          onTap: () => openPage(context, const AcademySetupScreen()),
-        ),
+        if (ctx.isAdmin)
+          NavRow(
+            icon: Icons.rule_outlined,
+            title: 'Academy setup',
+            subtitle: 'Decisions still to make',
+            onTap: () => openPage(context, const AcademySetupScreen()),
+          ),
         // Not in AM01; kept from D81 so G10 stays reachable.
         NavRow(
           icon: Icons.notifications_none_outlined,
