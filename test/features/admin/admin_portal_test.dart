@@ -203,7 +203,7 @@ void main() {
       final _Repo repo = _Repo();
       await _open(
         t,
-        AdminShell(session: staff, repository: repo, service: FakeIdentity()),
+        BranchStaffShell(session: staff, repository: repo, service: FakeIdentity()),
       );
       expect(repo.staffReads, 0);
       expect(find.text('New enquiries'), findsOneWidget);
@@ -217,7 +217,7 @@ void main() {
     testWidgets('preview data stays inside the branch staff scope', (t) async {
       await _open(
         t,
-        AdminShell(
+        BranchStaffShell(
           session: staff, // Gachibowli only
           repository: const PreviewAcademyRepository(),
           service: FakeIdentity(),
@@ -421,7 +421,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    for (final String tab in <String>['Admissions', 'People', 'Fees', 'More']) {
+    for (final String tab in <String>['Admissions', 'People', 'Staff', 'More']) {
       await t.tap(find.text(tab).last);
       await t.pumpAndSettle();
       expect(t.takeException(), isNull, reason: tab);
@@ -438,8 +438,9 @@ void main() {
           service: FakeIdentity(),
         ),
       );
-      await t.tap(find.text('Fees'));
+      await t.tap(find.text('More'));
       await t.pumpAndSettle();
+      await _tap(t, find.text('Fees'));
       expect(find.text('No fees added yet.'), findsOneWidget);
       expect(find.text('Add a fee'), findsOneWidget);
       expect(find.textContaining('₹'), findsNothing);
@@ -456,11 +457,14 @@ void main() {
           service: FakeIdentity(),
         ),
       );
+      await t.tap(find.text('Staff'));
+      await t.pumpAndSettle();
+      expect(find.text('Invite staff'), findsOneWidget);
       await t.tap(find.text('More'));
       await t.pumpAndSettle();
       expect(find.text('People and classes'), findsOneWidget);
-      await _tap(t, find.text('Staff'));
-      expect(find.text('Invite staff'), findsOneWidget);
+      await _tap(t, find.text('Fees'));
+      expect(find.text('No fees added yet.'), findsOneWidget);
       await t.pageBack();
       await t.pumpAndSettle();
       await _tap(t, find.text('Classes and teachers'));
@@ -478,12 +482,17 @@ void main() {
         t,
         AdminShell(session: staff, repository: repo, service: FakeIdentity()),
       );
-      await t.tap(find.text('Fees'));
-      await t.pumpAndSettle();
-      expect(find.text('Gachibowli'), findsOneWidget);
+      expect(find.text('Fees'), findsNothing);
+      expect(find.text('Staff'), findsNothing);
+      for (final String tab in <String>['Home', 'Admissions', 'People', 'More']) {
+        expect(find.text(tab), findsOneWidget);
+      }
       await t.tap(find.text('More'));
       await t.pumpAndSettle();
       expect(find.text('Staff'), findsNothing);
+      expect(find.text('Activity log'), findsNothing);
+      expect(find.text('Academy setup'), findsNothing);
+      expect(find.text('Notifications'), findsOneWidget);
       expect(repo.staffReads, 0);
     });
   });
