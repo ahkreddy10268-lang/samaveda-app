@@ -242,16 +242,28 @@ void main() {
       expect(find.text('GUEST APP'), findsOneWidget);
     });
 
-    testWidgets('admin and branch staff get the admin area; only admins '
-        'see Staff', (tester) async {
+    testWidgets('admin and branch staff get separate operations shells', (
+      tester,
+    ) async {
       await show(tester, admin);
       expect(find.byType(AdminShell), findsOneWidget);
-      expect(find.text('Staff'), findsOneWidget); // Home staff count
+      expect(find.byType(BranchStaffShell), findsNothing);
+      expect(find.text('Staff'), findsWidgets); // Admin staff tab and home count.
       identity.controller.add(staff);
       await tester.pumpAndSettle();
-      expect(find.byType(AdminShell), findsOneWidget);
-      expect(find.text('Staff'), findsNothing);
+      expect(find.byType(AdminShell), findsNothing);
+      expect(find.byType(BranchStaffShell), findsOneWidget);
       expect(find.textContaining('Branch staff · Gachibowli'), findsOneWidget);
+      for (final String tab in <String>[
+        'Home',
+        'Admissions',
+        'People',
+        'More',
+      ]) {
+        expect(find.text(tab), findsOneWidget);
+      }
+      expect(find.text('Fees'), findsNothing);
+      expect(find.text('Staff'), findsNothing);
     });
 
     testWidgets('guardian sees only their linked children', (tester) async {
