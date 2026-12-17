@@ -335,7 +335,7 @@ void main() {
     ) async {
       await show(tester, const ActiveSession(uid: 't', role: AppRole.teacher));
       expect(find.byType(TeacherHome), findsOneWidget);
-      expect(find.text('Namaste'), findsOne);
+      expect(find.textContaining('Pranam, '), findsOne);
       await show(tester, const ActiveSession(uid: 's', role: AppRole.student));
       expect(find.byType(StudentHome), findsOneWidget);
       expect(find.text('Quick Actions'), findsWidgets);

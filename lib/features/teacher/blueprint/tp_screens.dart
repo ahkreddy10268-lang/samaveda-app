@@ -197,104 +197,451 @@ class _TeacherHomePage extends StatelessWidget {
   }
 }
 
-/// T01 (`12705:2423`) in the Teacher Home layout (D99): a real teacher's
-/// Today. Before classes exist the hero says so and the jobs show when
-/// they open.
+/// T01 in the Stitch teacher-home layout: a real teacher's Today. Before
+/// classes exist the hero says so and the priorities show their empty
+/// states.
 class _RealToday extends StatelessWidget {
   const _RealToday();
+
+  static const List<String> _days = <String>[
+    'Mon',
+    'Tue',
+    'Wed',
+    'Thu',
+    'Fri',
+    'Sat',
+    'Sun',
+  ];
 
   @override
   Widget build(BuildContext context) {
     final TeacherScope scope = TeacherScope.of(context);
+    final SvColors c = SvColors.of(context);
     final List<String> branches = <String>[
       for (final String id in scope.branches)
         BranchCatalog.byId(id)?.name ?? id,
     ];
     final String name = scope.data.name;
-    return _TeacherHomePage(
-      children: <Widget>[
-        SvGreeting(
-          name: name == 'Teacher' ? null : name,
-          subtitle: branches.isEmpty
-              ? 'Teacher'
-              : 'Teacher · ${branches.join(', ')}',
-        ),
-        const SizedBox(height: SvSpace.s24),
-        if (scope.classes != null)
-          const _TodayClasses()
-        else
-          const _NoClassesHero(),
-        const SizedBox(height: SvSpace.s24),
-        const SvSectionHeader(title: 'Workspace Utilities'),
-        const SizedBox(height: SvSpace.s8),
-        SvShortcutGrid(
-          items: <SvShortcut>[
-            (
-              icon: LucideIcons.calendar,
-              label: 'Class Calendar',
-              onTap: () => scope.selectTab(TeacherShell.calendar),
+    final String who = name.trim().isEmpty ? 'Teacher' : name.trim();
+    final DateTime now = DateTime.now();
+    void tab(int i) => scope.selectTab(i);
+    final List<Widget> children = <Widget>[
+      // Header: branch line, greeting, account disc.
+      Row(
+        children: <Widget>[
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  [...branches, 'Faculty'].join(' · ').toUpperCase(),
+                  style: SvType.overline.copyWith(
+                    color: c.accent,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                const SizedBox(height: SvSpace.s4),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    'Pranam, $who',
+                    style: SvType.h1.copyWith(color: c.textPrimary),
+                  ),
+                ),
+              ],
             ),
-            (
-              icon: LucideIcons.users,
-              label: 'My Students',
-              onTap: () => scope.selectTab(TeacherShell.students),
+          ),
+          Semantics(
+            button: true,
+            label: 'Account',
+            excludeSemantics: true,
+            child: InkResponse(
+              onTap: () => tab(TeacherShell.more),
+              child: SvInitialsDisc(name),
             ),
-            (
-              icon: LucideIcons.messagesSquare,
-              label: 'Family Messages',
-              onTap: () => scope.selectTab(TeacherShell.families),
-            ),
-            (
-              icon: LucideIcons.bell,
-              label: 'Notifications',
-              onTap: () => tpOpen(context, const NotificationsScreen()),
+          ),
+        ],
+      ),
+      const SizedBox(height: SvSpace.s16),
+      // Week strip: today and the next five days; opens the calendar.
+      Row(
+        children: <Widget>[
+          for (int i = 0; i < 6; i++) ...<Widget>[
+            if (i > 0) const SizedBox(width: SvSpace.s8),
+            Expanded(
+              child: _WeekDay(
+                day: now.add(Duration(days: i)),
+                label: _days[now.add(Duration(days: i)).weekday - 1],
+                selected: i == 0,
+                onTap: () => tab(TeacherShell.calendar),
+              ),
             ),
           ],
+        ],
+      ),
+      const SizedBox(height: SvSpace.s20),
+      if (scope.classes != null)
+        const _TodayClasses()
+      else
+        const _NoClassesHero(),
+      const SizedBox(height: SvSpace.s24),
+      SvSectionHeader(
+        title: 'Today’s Priorities',
+        actionLabel: 'Workbench',
+        onAction: () => tab(TeacherShell.students),
+      ),
+      const SizedBox(height: SvSpace.s8),
+      _PriorityGrid(
+        items: <(IconData, String, String, VoidCallback)>[
+          (
+            LucideIcons.users,
+            'My Students',
+            'Awaiting class allocation.',
+            () => tab(TeacherShell.students),
+          ),
+          (
+            LucideIcons.clipboardCheck,
+            'Attendance',
+            'No class to mark.',
+            () => tab(TeacherShell.calendar),
+          ),
+          (
+            LucideIcons.audioLines,
+            'Practice Reviews',
+            'No recordings to review.',
+            () => tpOpen(context, const PracticeReviews()),
+          ),
+          (
+            LucideIcons.clipboardList,
+            'Assignments',
+            'No assignments published.',
+            () => tpUnavailable(context, 'Assignments'),
+          ),
+        ],
+      ),
+      const SizedBox(height: SvSpace.s12),
+      const SvSectionHeader(title: 'Academy Notices'),
+      const SizedBox(height: SvSpace.s8),
+      SvUpdateRow(
+        icon: LucideIcons.megaphone,
+        title: 'Faculty Announcements',
+        subtitle: 'Latest notices from the academy.',
+        onTap: () => DiscoverRoutes.community(context),
+      ),
+      const SizedBox(height: SvSpace.s24),
+      Text(
+        'TEACHING TOOLS',
+        style: SvType.overline.copyWith(
+          color: c.textSecondaryAa,
+          letterSpacing: 1.2,
         ),
-        const SizedBox(height: SvSpace.s12),
-        const SvSectionHeader(title: 'Circulars & Guidelines'),
-        const SizedBox(height: SvSpace.s8),
-        SvUpdateRow(
-          icon: LucideIcons.megaphone,
-          title: 'Academy notices',
-          subtitle: 'Latest from Discover',
-          onTap: () => DiscoverRoutes.community(context),
+      ),
+      const SizedBox(height: SvSpace.s12),
+      Row(
+        children: <Widget>[
+          for (final (IconData, String, int) t in <(IconData, String, int)>[
+            (LucideIcons.calendar, 'Calendar', TeacherShell.calendar),
+            (LucideIcons.graduationCap, 'Students', TeacherShell.students),
+            (LucideIcons.usersRound, 'Families', TeacherShell.families),
+            (LucideIcons.user, 'Profile', TeacherShell.more),
+          ]) ...<Widget>[
+            if (t.$3 != TeacherShell.calendar)
+              const SizedBox(width: SvSpace.s8),
+            Expanded(
+              child: SvBlushCard(
+                onTap: () => tab(t.$3),
+                semanticLabel: t.$2,
+                padding: const EdgeInsets.symmetric(
+                  vertical: SvSpace.s12,
+                  horizontal: SvSpace.s4,
+                ),
+                child: Column(
+                  children: <Widget>[
+                    Icon(t.$1, size: 18, color: c.accent),
+                    const SizedBox(height: SvSpace.s4),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        t.$2,
+                        style: SvType.bodyBold.copyWith(color: c.textPrimary),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    ];
+    return Scaffold(
+      backgroundColor: Bp.canvas,
+      body: SafeArea(
+        bottom: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            SvSpace.screen,
+            SvSpace.s16,
+            SvSpace.screen,
+            SvSpace.s48,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              for (int i = 0; i < children.length; i++)
+                SvEntrance(index: i, child: children[i]),
+            ],
+          ),
         ),
+      ),
+    );
+  }
+}
+
+/// One day of the Stitch week strip.
+class _WeekDay extends StatelessWidget {
+  const _WeekDay({
+    required this.day,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final DateTime day;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    final Color ink = selected ? c.onBrand : c.textPrimary;
+    final BorderRadius r = BorderRadius.circular(SvRadius.lg);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '$label ${day.day}${selected ? ', today' : ''}',
+      excludeSemantics: true,
+      child: Material(
+        color: selected ? c.brandFill : c.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: r,
+          side: selected ? BorderSide.none : BorderSide(color: c.divider),
+        ),
+        child: InkWell(
+          borderRadius: r,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: SvSpace.s8),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                children: <Widget>[
+                  Text(
+                    label.toUpperCase(),
+                    style: SvType.overline.copyWith(color: ink),
+                  ),
+                  Text(
+                    '${day.day}'.padLeft(2, '0'),
+                    style: SvType.title.copyWith(color: ink),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Stitch "Today's Priorities": two-column cards with an arrow.
+class _PriorityGrid extends StatelessWidget {
+  const _PriorityGrid({required this.items});
+
+  final List<(IconData, String, String, VoidCallback)> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    Widget card((IconData, String, String, VoidCallback) it) => SvBlushCard(
+      onTap: it.$4,
+      semanticLabel: '${it.$2}, ${it.$3}',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              SvIconTile(it.$1),
+              const Spacer(),
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: c.surface,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: c.divider),
+                ),
+                child: Icon(
+                  LucideIcons.arrowRight,
+                  size: 16,
+                  color: c.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: SvSpace.s20),
+          Text(it.$2, style: SvType.title.copyWith(color: c.textPrimary)),
+          const SizedBox(height: SvSpace.s4),
+          Text(it.$3, style: SvType.body.copyWith(color: c.textSecondaryAa)),
+        ],
+      ),
+    );
+    return Column(
+      children: <Widget>[
+        for (int i = 0; i < items.length; i += 2)
+          Padding(
+            padding: const EdgeInsets.only(bottom: SvSpace.s12),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Expanded(child: card(items[i])),
+                  const SizedBox(width: SvSpace.s12),
+                  Expanded(
+                    child: i + 1 < items.length
+                        ? card(items[i + 1])
+                        : const SizedBox.shrink(),
+                  ),
+                ],
+              ),
+            ),
+          ),
       ],
     );
   }
 }
 
+/// Stitch "Today's Schedule" hero: instruments photo under a maroon fade.
 class _NoClassesHero extends StatelessWidget {
   const _NoClassesHero();
 
   @override
-  Widget build(BuildContext context) => const Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[
-      SvHeroCard(
-        eyebrow: 'Today',
-        title: 'No classes assigned yet',
-        body:
-            'Your classes, attendance and practice reviews appear here once '
-            'the academy assigns you to classes.',
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: c.brandFill,
+        borderRadius: BorderRadius.circular(SvRadius.xl),
+        boxShadow: SvShadow.elevated,
       ),
-      SizedBox(height: SvSpace.s24),
-      SvSectionHeader(title: 'Today’s work'),
-      SizedBox(height: SvSpace.s12),
-      SvPendingCard(
-        feature: 'Attendance to mark',
-        purpose: 'Classes that need attendance today.',
-        opensWhen: 'Opens with class schedules.',
+      child: Stack(
+        children: <Widget>[
+          // Photo band fades to solid maroon before the text starts, so
+          // the text stays above 4.5:1 at any text size.
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 120,
+            child: Image.asset(
+              'assets/stitch/teacher_hero.jpg',
+              fit: BoxFit.cover,
+              excludeFromSemantics: true,
+            ),
+          ),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: 121,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: <Color>[
+                    c.brandFill.withValues(alpha: 0.15),
+                    c.brandFill,
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              SvSpace.s20,
+              112,
+              SvSpace.s20,
+              SvSpace.s20,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Wrap(
+                  spacing: SvSpace.s8,
+                  runSpacing: SvSpace.s8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: <Widget>[
+                    Text(
+                      'TODAY’S SCHEDULE',
+                      style: SvType.overline.copyWith(
+                        color: c.onBrand,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: ShapeDecoration(
+                        shape: StadiumBorder(
+                          side: BorderSide(color: c.accentOnBrand),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: c.accentOnBrand,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: SvSpace.s4),
+                          Flexible(
+                            child: Text(
+                              'Awaiting Allocation',
+                              style: SvType.caption.copyWith(color: c.onBrand),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: SvSpace.s8),
+                Text(
+                  'No classes assigned yet.',
+                  style: SvType.h1.copyWith(color: c.onBrand),
+                ),
+                const SizedBox(height: SvSpace.s8),
+                Text(
+                  'Your timetable appears when the academy assigns your '
+                  'teaching groups.',
+                  style: SvType.body.copyWith(color: c.onBrand),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
-      SizedBox(height: SvSpace.s12),
-      SvPendingCard(
-        feature: 'Practice to review',
-        purpose: 'Recordings and notes students have sent.',
-        opensWhen: 'Opens when students are assigned to you.',
-      ),
-    ],
-  );
+    );
+  }
 }
 
 /// Today's real classes on the Today tab (D90).

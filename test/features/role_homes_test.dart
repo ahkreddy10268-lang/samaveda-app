@@ -151,14 +151,14 @@ void main() {
       tester,
     ) async {
       await showTeacher(tester);
-      // T01 (`12705:2423`).
-      expect(find.text('Namaste'), findsOneWidget);
+      // T01, Stitch teacher-home.
+      expect(find.textContaining('Pranam, '), findsOneWidget);
       for (final String t in <String>[
-        'No classes assigned yet',
-        'Attendance to mark',
-        'Practice to review',
-        'Workspace Utilities',
-        'Academy notices',
+        'No classes assigned yet.',
+        'Today’s Priorities',
+        'Practice Reviews',
+        'Faculty Announcements',
+        'TEACHING TOOLS',
       ]) {
         await tester.scrollUntilVisible(
           find.text(t),

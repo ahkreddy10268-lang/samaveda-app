@@ -107,7 +107,7 @@ Future<void> openCalendar(WidgetTester t, FakeClasses repo) async {
     app(TeacherHome(session: teacher, onSignOut: () {}, classes: repo)),
   );
   await t.pumpAndSettle();
-  await t.tap(find.text('Calendar'));
+  await t.tap(find.text('Calendar').last);
   await t.pumpAndSettle();
 }
 
@@ -259,7 +259,7 @@ void loadingStates() {
       app(TeacherHome(session: teacher, onSignOut: () {}, classes: _Pending())),
     );
     await t.pump();
-    await t.tap(find.text('Calendar'));
+    await t.tap(find.text('Calendar').last);
     await t.pump();
     await t.pump(const Duration(milliseconds: 400));
     expect(find.byType(SvSkeleton), findsOneWidget);
