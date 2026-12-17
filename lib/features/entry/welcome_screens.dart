@@ -267,7 +267,7 @@ class ChooseRoleScreen extends StatelessWidget {
           subtitle: signIn
               ? "Stay connected with your child's learning."
               : 'Use the mobile number given at admission',
-          icon: SvIcon.family,
+          iconData: Icons.family_restroom_outlined,
           onTap: () => _push<void>(
             context,
             signIn ? const PhoneSignInScreen() : const ActivateParentScreen(),
@@ -279,7 +279,7 @@ class ChooseRoleScreen extends StatelessWidget {
           subtitle: signIn
               ? 'Access your teaching workspace.'
               : 'Accept your email invitation',
-          icon: SvIcon.book,
+          iconData: Icons.cast_for_education_outlined,
           onTap: () => _push<void>(
             context,
             signIn ? const StaffSignInScreen() : const AcceptInvitationScreen(),
@@ -291,7 +291,7 @@ class ChooseRoleScreen extends StatelessWidget {
           subtitle: signIn
               ? 'Access academy operations.'
               : 'Created by the academy owner only',
-          icon: SvIcon.sliders,
+          iconData: Icons.admin_panel_settings_outlined,
           onTap: () =>
               _push<void>(context, const StaffSignInScreen(admin: true)),
         ),

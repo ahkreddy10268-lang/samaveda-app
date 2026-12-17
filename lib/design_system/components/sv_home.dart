@@ -103,7 +103,7 @@ class SvIconTile extends StatelessWidget {
       width: 44,
       height: 44,
       decoration: BoxDecoration(
-        color: gold ? c.gold300 : c.surface,
+        color: gold ? c.gold300 : c.iconTile,
         borderRadius: BorderRadius.circular(SvRadius.md),
       ),
       child: Icon(icon, size: 20, color: gold ? c.textPrimary : c.accent),

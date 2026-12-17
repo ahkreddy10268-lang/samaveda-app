@@ -166,7 +166,7 @@ class SvNavRow extends StatelessWidget {
               height: 44,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: c.surface,
+                color: c.iconTile,
                 borderRadius: BorderRadius.circular(SvRadius.md),
               ),
               child: iconData == null

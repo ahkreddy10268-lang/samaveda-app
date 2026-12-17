@@ -134,10 +134,11 @@ class FamilyTab extends StatelessWidget {
                       ? openProfile()
                       : scope.selectChild(i),
                 ),
-              SvTextAction(
-                label: 'Add Another Child · Linked by SaMaVeDa Academy',
-                style: SvType.label.copyWith(color: c.textPrimary),
-                onPressed: () => showSvDialog(
+              SvNavRow(
+                title: 'Add Another Child',
+                subtitle: 'Linked by SaMaVeDa Academy',
+                iconData: Icons.person_add_alt_outlined,
+                onTap: () => showSvDialog(
                   context,
                   title: 'Academy-Controlled Linking',
                   message:
@@ -395,29 +396,31 @@ class _InfoBlock extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Semantics(
+          // Wrap, not Row: the tag drops below a long title at large text.
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: SvSpace.s8,
+              children: <Widget>[
+                Semantics(
                   header: true,
                   child: Text(
                     title,
                     style: SvType.h2.copyWith(color: c.textPrimary),
                   ),
                 ),
-              ),
-              if (t != null)
-                Flexible(
-                  child: Text(
+                if (t != null)
+                  Text(
                     t,
-                    textAlign: TextAlign.end,
                     style: SvType.overline.copyWith(
                       color: c.accent,
                       letterSpacing: 1.2,
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: SvSpace.s4),
           Text(body, style: SvType.body.copyWith(color: c.textSecondaryAa)),

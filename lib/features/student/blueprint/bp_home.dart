@@ -524,7 +524,7 @@ class _QuickAction extends StatelessWidget {
           Container(
             width: 36,
             height: 36,
-            decoration: BoxDecoration(color: c.surface, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: c.iconTile, shape: BoxShape.circle),
             child: Icon(icon, size: 18, color: c.accent),
           ),
           const SizedBox(height: SvSpace.s8),
@@ -601,7 +601,7 @@ class _GrowthRow extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: c.surface,
+                color: c.iconTile,
                 borderRadius: BorderRadius.circular(SvRadius.md),
               ),
               child: Column(

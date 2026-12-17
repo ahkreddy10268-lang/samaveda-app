@@ -36,6 +36,7 @@ class SvColors extends ThemeExtension<SvColors> {
     required this.scrim,
     required this.accentOnBrand,
     required this.heroFill,
+    required this.iconTile,
   });
 
   static const SvColors light = SvColors(
@@ -62,6 +63,7 @@ class SvColors extends ThemeExtension<SvColors> {
     scrim: Color(0xFF292522),
     accentOnBrand: Color(0xFFD9A43A),
     heroFill: Color(0xFF64152C),
+    iconTile: Color(0xFFFFEED8),
   );
 
   static const SvColors dark = SvColors(
@@ -88,6 +90,7 @@ class SvColors extends ThemeExtension<SvColors> {
     scrim: Color(0xFF000000),
     accentOnBrand: Color(0xFFD9A93A),
     heroFill: Color(0xFF6E2B29),
+    iconTile: Color(0xFF422D00),
   );
 
   /// Scrim layer opacity behind sheets and dialogs.
@@ -124,6 +127,9 @@ class SvColors extends ThemeExtension<SvColors> {
   /// than [brandFill] so the maroon pills inside it still read.
   final Color heroFill;
 
+  /// Stitch secondary-container: the warm cream behind row and action icons.
+  final Color iconTile;
+
   static SvColors of(BuildContext context) =>
       Theme.of(context).extension<SvColors>() ?? light;
 
@@ -151,6 +157,7 @@ class SvColors extends ThemeExtension<SvColors> {
     scrim,
     accentOnBrand,
     heroFill,
+    iconTile,
   ];
 
   static SvColors _fromList(List<Color> c) => SvColors(
@@ -177,6 +184,7 @@ class SvColors extends ThemeExtension<SvColors> {
     scrim: c[20],
     accentOnBrand: c[21],
     heroFill: c[22],
+    iconTile: c[23],
   );
 
   @override
