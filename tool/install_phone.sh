@@ -7,11 +7,15 @@
 #   tool/install_phone.sh --reverse  only re-apply the port forwards (after a
 #                                    cable replug or adb restart; no rebuild)
 # Pick a phone with ANDROID_SERIAL=<serial> when more than one is attached.
+# FLAVOR=music builds "Music Learning" (installs beside the academy app);
+# the default FLAVOR=academy is the original app.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 ADB="${ADB:-$HOME/Library/Android/sdk/platform-tools/adb}"
+FLAVOR="${FLAVOR:-academy}"
 PKG=com.example.hemanthreddy
+[[ "$FLAVOR" == music ]] && PKG=com.example.hemanthreddy.music
 # Auth, Firestore, Functions, Storage (Storage is not configured in
 # firebase.json yet; forwarding its default port is harmless).
 PORTS=(9099 8080 5001 9199)
@@ -30,13 +34,13 @@ fi
 
 if [[ "${1:-}" == "--reverse" ]]; then reverse; exit 0; fi
 
-flutter build apk --debug \
+flutter build apk --debug --flavor "$FLAVOR" \
   --dart-define=BACKEND=emulator \
   --dart-define=EMULATOR_HOST=127.0.0.1 \
   --dart-define=TEST_MODE=true \
   --dart-define=CONTENT_REVIEW=true
 reverse
-"$ADB" install -r build/app/outputs/flutter-apk/app-debug.apk
+"$ADB" install -r "build/app/outputs/flutter-apk/app-$FLAVOR-debug.apk"
 "$ADB" logcat -c
 "$ADB" shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
 sleep 6

@@ -29,6 +29,22 @@ android {
         versionName = flutter.versionName
     }
 
+    // Two installable apps from one codebase. "academy" is the original
+    // (default, see pubspec `default-flavor`); "music" installs beside it as
+    // "Music Learning" with its own icon (src/music/res).
+    flavorDimensions += "app"
+    productFlavors {
+        create("academy") {
+            dimension = "app"
+            manifestPlaceholders["appLabel"] = "SaMaVeDa Music Academy"
+        }
+        create("music") {
+            dimension = "app"
+            applicationIdSuffix = ".music"
+            manifestPlaceholders["appLabel"] = "Music Learning"
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
