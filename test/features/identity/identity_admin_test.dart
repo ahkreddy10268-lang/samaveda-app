@@ -246,12 +246,13 @@ void main() {
         'see Staff', (tester) async {
       await show(tester, admin);
       expect(find.byType(AdminShell), findsOneWidget);
-      expect(find.text('Staff'), findsOneWidget); // Home staff count
+      expect(find.text('Staff team'), findsOneWidget); // Home staff row
       identity.controller.add(staff);
       await tester.pumpAndSettle();
       expect(find.byType(AdminShell), findsOneWidget);
-      expect(find.text('Staff'), findsNothing);
-      expect(find.textContaining('Branch staff · Gachibowli'), findsOneWidget);
+      expect(find.text('Staff team'), findsNothing);
+      expect(find.text('Branch Desk'), findsOneWidget);
+      expect(find.text('GACHIBOWLI · OPERATIONS'), findsOneWidget);
     });
 
     testWidgets('guardian sees only their linked children', (tester) async {

@@ -77,8 +77,8 @@
   "font-size": 1
  },
  "lib/features/admin/presentation/admin_shell.dart": {
-  "font-size": 3,
-  "font-weight": 3
+  "font-size": 2,
+  "font-weight": 2
  },
  "lib/features/admin/presentation/admin_staff.dart": {
   "gap-number": 1,

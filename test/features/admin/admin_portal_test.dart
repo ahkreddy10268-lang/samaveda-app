@@ -110,7 +110,7 @@ void main() {
         t,
         AdminShell(session: admin, repository: repo, service: FakeIdentity()),
       );
-      await _tap(t, find.text('Activity log').first);
+      await _tap(t, find.text('Activity Log').first);
       expect(find.text('Latest 50 changes'), findsOneWidget);
       expect(find.text('Guardian linked'), findsOneWidget);
       expect(find.textContaining('Admin · '), findsOneWidget);
@@ -185,7 +185,7 @@ void main() {
         t,
         AdminShell(session: admin, repository: repo, service: FakeIdentity()),
       );
-      expect(find.text('Staff'), findsWidgets); // Home count tile
+      expect(find.text('Staff team'), findsOneWidget); // Home staff row
       await t.tap(find.text('More'));
       await t.pumpAndSettle();
       await _tap(t, find.text('Notifications'));
@@ -206,8 +206,9 @@ void main() {
         AdminShell(session: staff, repository: repo, service: FakeIdentity()),
       );
       expect(repo.staffReads, 0);
-      expect(find.text('New enquiries'), findsOneWidget);
-      expect(find.text('Staff'), findsNothing);
+      expect(find.text('New Enquiries'), findsOneWidget);
+      expect(find.text('Staff team'), findsNothing);
+      expect(find.text('Activity Log'), findsNothing);
       await t.tap(find.text('More'));
       await t.pumpAndSettle();
       expect(find.text('Activity log'), findsNothing);

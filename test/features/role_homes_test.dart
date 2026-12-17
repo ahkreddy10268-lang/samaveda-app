@@ -332,8 +332,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       // The preview repository holds one new synthetic enquiry.
-      expect(find.text('New enquiries waiting'), findsOneWidget);
-      expect(find.textContaining('1 demo request is waiting'), findsOneWidget);
+      expect(find.text('Academy Admin'), findsOneWidget);
+      expect(find.text('New Enquiries'), findsOneWidget);
+      expect(find.text('Pending review →'), findsOneWidget);
+      expect(find.textContaining('1 new · '), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Admissions Pipeline'), 300);
       for (final String stage in <String>[
         'Enquiry',
@@ -346,7 +348,7 @@ void main() {
       }
       await tester.scrollUntilVisible(find.text('Madinaguda'), 300);
       expect(find.text('0 students'), findsWidgets);
-      await tester.tap(find.text('Review enquiries'), warnIfMissed: false);
+      await tester.scrollUntilVisible(find.text('Your academy, at a glance.'), 300);
     });
 
     testWidgets('Academy setup (A13) lists five decisions; teaching '
@@ -362,10 +364,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.text('Academy setup'), 300);
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, -150));
+      await tester.scrollUntilVisible(find.text('Academy Setup'), 300);
+      await tester.ensureVisible(find.text('Academy Setup'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Academy setup'));
+      await tester.tap(find.text('Academy Setup'));
       await tester.pumpAndSettle();
       expect(find.byType(AcademySetupScreen), findsOneWidget);
       expect(find.text('Decision needed from the academy'), findsNWidgets(5));
