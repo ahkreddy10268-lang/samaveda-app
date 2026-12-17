@@ -80,8 +80,8 @@ void main() {
     final Harness h = Harness();
     await t.pumpWidget(h.app(home: const StaffSignInScreen(neutral: true)));
     await t.pumpAndSettle();
-    expect(find.text('Sign in with email'), findsOneWidget);
-    expect(find.text('Staff sign-in'), findsNothing);
-    expect(find.text('Email'), findsOneWidget);
+    expect(find.text('Student Sign-in'), findsOneWidget);
+    expect(find.text('Teacher Sign-in'), findsNothing);
+    expect(find.text('Registered Email Address'), findsOneWidget);
   });
 }

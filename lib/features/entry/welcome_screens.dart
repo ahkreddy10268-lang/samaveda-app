@@ -117,7 +117,10 @@ class WelcomeScreen extends StatelessWidget {
                             ),
                           ),
                           ExcludeSemantics(
-                            child: Text('•', style: link.copyWith(color: c.divider)),
+                            child: Text(
+                              '•',
+                              style: link.copyWith(color: c.divider),
+                            ),
                           ),
                           SvTextAction(
                             label: 'Book a Free Demo',
@@ -217,19 +220,30 @@ class ChooseRoleScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final SvColors c = SvColors.of(context);
-    final EntryScope scope = EntryScope.of(context);
     final bool signIn = mode == RoleMode.signIn;
     return EntryScaffold(
-      title: signIn ? 'Sign in' : 'Activate your account',
+      title: signIn ? 'Welcome Back to SaMaVeDa' : 'Activate your account',
       subtitle: signIn
-          ? 'Choose who you are. Accounts are set up by SaMaVeDa Music Academy.'
+          ? 'Choose your account type to continue to your academy space.'
           : 'Accounts are created by SaMaVeDa Music Academy. Choose who you are to see how to start.',
+      footer: EntryFooter(
+        links: <(String, VoidCallback)>[
+          if (signIn)
+            (
+              'Activate My Account',
+              () => _push<void>(
+                context,
+                const ChooseRoleScreen(mode: RoleMode.activate),
+              ),
+            ),
+          entryHelpLink(context),
+        ],
+      ),
       children: <Widget>[
         SvNavRow(
           title: 'Student',
           subtitle: signIn
-              ? 'Learning, practice and Musical Growth'
+              ? 'Continue your learning journey.'
               : 'Set up by the academy with your family',
           icon: SvIcon.music,
           // Test mode only: seeded students sign in by email. Release keeps
@@ -244,9 +258,9 @@ class ChooseRoleScreen extends StatelessWidget {
         ),
         entryGap,
         SvNavRow(
-          title: 'Parent or guardian',
+          title: 'Parent / Guardian',
           subtitle: signIn
-              ? 'Sign in with your mobile number'
+              ? "Stay connected with your child's learning."
               : 'Use the mobile number given at admission',
           icon: SvIcon.family,
           onTap: () => _push<void>(
@@ -256,9 +270,9 @@ class ChooseRoleScreen extends StatelessWidget {
         ),
         entryGap,
         SvNavRow(
-          title: 'Teacher',
+          title: 'Teacher / Guru',
           subtitle: signIn
-              ? 'Sign in with your academy email'
+              ? 'Access your teaching workspace.'
               : 'Accept your email invitation',
           icon: SvIcon.book,
           onTap: () => _push<void>(
@@ -268,30 +282,13 @@ class ChooseRoleScreen extends StatelessWidget {
         ),
         entryGap,
         SvNavRow(
-          title: 'Admin or owner',
+          title: 'Academy Admin',
           subtitle: signIn
-              ? 'Academy administration'
+              ? 'Access academy operations.'
               : 'Created by the academy owner only',
           icon: SvIcon.sliders,
           onTap: () => _push<void>(context, const StaffSignInScreen()),
         ),
-        if (signIn) ...<Widget>[
-          const SizedBox(height: SvSpace.s20),
-          Semantics(
-            header: true,
-            child: Text(
-              'Just looking?',
-              style: SvType.rowTitle.copyWith(color: c.primary),
-            ),
-          ),
-          entryGap,
-          SvNavRow(
-            title: 'Guest',
-            subtitle: 'Explore the academy without an account',
-            icon: SvIcon.compass,
-            onTap: () => scope.actions.onExploreGuest(context),
-          ),
-        ],
       ],
     );
   }

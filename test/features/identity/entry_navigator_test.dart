@@ -78,11 +78,11 @@ void main() {
     await open(t, AppRole.guardian);
     expect(find.byType(WelcomeScreen), findsOneWidget);
     await tapText(t, "I'm Already a Member");
-    await tapText(t, 'Parent or guardian');
+    await tapText(t, 'Parent / Guardian');
     await t.enterText(find.byType(TextField), '9800000101');
-    await tapText(t, 'Send code');
+    await tapText(t, 'Continue');
     await t.enterText(find.byType(TextField), '123456');
-    await tapText(t, 'Verify and sign in');
+    await tapText(t, 'Verify & Continue');
     expect(find.byType(GuardianHome), findsOneWidget);
     expect(find.byType(EntryNavigator), findsNothing);
   });
@@ -90,10 +90,10 @@ void main() {
   testWidgets('tapped row does not decide the role', (t) async {
     await open(t, AppRole.teacher);
     await tapText(t, "I'm Already a Member");
-    await tapText(t, 'Admin or owner');
+    await tapText(t, 'Academy Admin');
     await t.enterText(find.byType(TextField).at(0), 'name@academy.example');
     await t.enterText(find.byType(TextField).at(1), 'secret');
-    await tapText(t, 'Sign in');
+    await tapText(t, 'Sign In');
     expect(find.byType(TeacherHome), findsOneWidget);
   });
 

@@ -137,7 +137,7 @@ InputDecoration _decoration(
       ? c.primary
       : c.textSecondaryAa;
   OutlineInputBorder outline(Color col, double w) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(SvRadius.xl),
+    borderRadius: BorderRadius.circular(SvRadius.lg),
     borderSide: BorderSide(color: col, width: w),
   );
   // Flutter draws the floating label at 75 %; 16 × 0.75 = 12 px as in Figma.
@@ -268,7 +268,7 @@ class _PickerFieldState extends State<_PickerField> {
         child: InkWell(
           onTap: widget.onTap,
           onFocusChange: (bool f) => setState(() => _focused = f),
-          borderRadius: BorderRadius.circular(SvRadius.xl),
+          borderRadius: BorderRadius.circular(SvRadius.lg),
           focusColor: const Color(0x00000000),
           child: InputDecorator(
             isEmpty: value == null,

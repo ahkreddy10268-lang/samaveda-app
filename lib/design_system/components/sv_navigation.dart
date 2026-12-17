@@ -114,14 +114,14 @@ class SvScreenTitle extends StatelessWidget {
           header: true,
           child: Text(
             title,
-            style: SvType.screenTitle.copyWith(color: c.primary),
+            style: SvType.h1.copyWith(color: c.textPrimary),
           ),
         ),
         if (subtitle != null) ...<Widget>[
-          const SizedBox(height: SvSpace.s4),
+          const SizedBox(height: SvSpace.s8),
           Text(
             subtitle!,
-            style: SvType.meta.copyWith(color: c.textSecondaryAa),
+            style: SvType.body.copyWith(color: c.textSecondaryAa),
           ),
         ],
       ],

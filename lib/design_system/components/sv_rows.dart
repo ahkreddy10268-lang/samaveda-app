@@ -29,12 +29,13 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final SvColors c = SvColors.of(context);
+    // Stitch card: ivory fill, sand border, charcoal/5 shadow.
     final ShapeBorder shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radius),
-      side: border ?? BorderSide.none,
+      side: border ?? BorderSide(color: c.divider),
     );
     Widget tile = Material(
-      color: color ?? c.surface,
+      color: color ?? c.white,
       shape: shape,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -47,6 +48,13 @@ class _Tile extends StatelessWidget {
           ),
         ),
       ),
+    );
+    tile = DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        boxShadow: SvShadow.card,
+      ),
+      child: tile,
     );
     if (onTap != null) tile = SvPressScale(enabled: true, child: tile);
     return Semantics(
@@ -154,29 +162,42 @@ class SvNavRow extends StatelessWidget {
         child: Row(
           children: <Widget>[
             Container(
-              width: 40,
-              height: 40,
+              width: 44,
+              height: 44,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: c.brandFill,
-                shape: BoxShape.circle,
+                color: c.surface,
+                borderRadius: BorderRadius.circular(SvRadius.md),
               ),
               child: iconData == null
-                  ? SvIconView(icon, size: 20, color: c.accentOnBrand)
-                  : Icon(iconData, size: 20, color: c.accentOnBrand),
+                  ? SvIconView(icon, size: 20, color: c.accent)
+                  : Icon(iconData, size: 20, color: c.accent),
             ),
             const SizedBox(width: 14),
             Expanded(
               child: _TwoLines(
                 title: title,
-                titleStyle: SvType.rowTitle.copyWith(color: c.primary),
+                titleStyle: SvType.title.copyWith(color: c.textPrimary),
                 subtitle: subtitle,
                 subtitleStyle: SvType.meta.copyWith(color: c.textSecondaryAa),
               ),
             ),
             const SizedBox(width: 14),
             trailing ??
-                SvIconView(SvIcon.chevron, size: 20, color: c.iconInactive),
+                Container(
+                  width: 32,
+                  height: 32,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: c.divider),
+                  ),
+                  child: Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 16,
+                    color: c.textSecondaryAa,
+                  ),
+                ),
           ],
         ),
       ),

@@ -105,7 +105,7 @@ void main() {
     final Harness h = Harness();
     await t.pumpWidget(h.app(home: const PhoneSignInScreen()));
     await t.enterText(find.byType(TextField), '12345');
-    await tapText(t, 'Send code');
+    await tapText(t, 'Continue');
     expect(find.text('Enter a valid 10-digit mobile number.'), findsOneWidget);
     expect(h.auth.calls, isEmpty);
   });
@@ -117,12 +117,12 @@ void main() {
         ..auth.verifyResult = const AuthFailure(AuthFailureKind.wrongCode);
       await t.pumpWidget(h.app());
       await tapText(t, "I'm Already a Member");
-      await tapText(t, 'Parent or guardian');
+      await tapText(t, 'Parent / Guardian');
       await t.enterText(find.byType(TextField), '9800000101');
-      await tapText(t, 'Send code');
-      expect(find.text('Sent to +91 98000 00101.'), findsOneWidget);
+      await tapText(t, 'Continue');
+      expect(find.text('We’ve sent a one-time verification code to +91 98000 00101.'), findsOneWidget);
       await t.enterText(find.byType(TextField), '020713');
-      await tapText(t, 'Verify and sign in');
+      await tapText(t, 'Verify & Continue');
       expect(
         find.text('That code didn’t match. Check the SMS and try again.'),
         findsOneWidget,
@@ -130,7 +130,7 @@ void main() {
       expect(h.signedIn, isNull);
 
       h.auth.verifyResult = const AuthSignedIn(SvRole.parent);
-      await tapText(t, 'Verify and sign in');
+      await tapText(t, 'Verify & Continue');
       expect(h.signedIn, SvRole.parent);
       await t.pump(const Duration(seconds: 4));
     },
@@ -145,7 +145,7 @@ void main() {
     );
     expect(find.text('Resend code in 0:03'), findsOneWidget);
     await t.pump(const Duration(seconds: 3));
-    await tapText(t, 'Resend code');
+    await tapText(t, 'Resend OTP');
     expect(h.auth.calls, <String>['send:9800000101']);
     expect(find.text('Resend code in 0:03'), findsOneWidget);
     await t.pump(const Duration(seconds: 4));
@@ -158,9 +158,9 @@ void main() {
       ..auth.sendResult = const AuthFailure(AuthFailureKind.notLinked);
     await t.pumpWidget(h.app());
     await tapText(t, "I'm Already a Member");
-    await tapText(t, 'Parent or guardian');
+    await tapText(t, 'Parent / Guardian');
     await t.enterText(find.byType(TextField), '9811111111');
-    await tapText(t, 'Send code');
+    await tapText(t, 'Continue');
     expect(find.text('This account isn’t linked yet'), findsOneWidget);
     expect(
       find.textContaining('+91 98111 11111 is not registered'),
@@ -177,7 +177,7 @@ void main() {
     await t.pumpWidget(h.app(home: const StaffSignInScreen()));
     await t.enterText(find.byType(TextField).at(0), 'name@academy.example');
     await t.enterText(find.byType(TextField).at(1), 'secret');
-    await tapText(t, 'Sign in');
+    await tapText(t, 'Sign In');
     expect(find.text('Account disabled'), findsOneWidget);
   });
 
@@ -189,7 +189,7 @@ void main() {
     await t.pumpWidget(h.app(home: const StaffSignInScreen()));
     await t.enterText(find.byType(TextField).at(0), 'name@academy.example');
     await t.enterText(find.byType(TextField).at(1), 'secret');
-    await tapText(t, 'Sign in');
+    await tapText(t, 'Sign In');
     expect(find.text('You are offline'), findsOneWidget);
     expect(h.auth.calls, <String>['email:name@academy.example']);
     h.auth.emailResult = const AuthSignedIn(SvRole.teacher);
@@ -206,11 +206,11 @@ void main() {
       ..auth.sendResult = const AuthFailure(AuthFailureKind.offline);
     await t.pumpWidget(h.app(home: const PhoneSignInScreen()));
     await t.enterText(find.byType(TextField), '9800000101');
-    await tapText(t, 'Send code');
+    await tapText(t, 'Continue');
     expect(find.text('You are offline'), findsOneWidget);
     await t.binding.handlePopRoute(); // G08 allows Back
     await t.pumpAndSettle();
-    expect(find.text('Parent sign-in'), findsOneWidget);
+    expect(find.text('Continue with Your Mobile Number'), findsOneWidget);
   });
 
   testWidgets('staff: role comes from the backend, not the tapped row', (
@@ -220,10 +220,10 @@ void main() {
       ..auth.emailResult = const AuthSignedIn(SvRole.admin);
     await t.pumpWidget(h.app());
     await tapText(t, "I'm Already a Member");
-    await tapText(t, 'Teacher');
+    await tapText(t, 'Teacher / Guru');
     await t.enterText(find.byType(TextField).at(0), 'name@academy.example');
     await t.enterText(find.byType(TextField).at(1), 'secret');
-    await tapText(t, 'Sign in');
+    await tapText(t, 'Sign In');
     expect(h.signedIn, SvRole.admin);
   });
 
@@ -236,9 +236,9 @@ void main() {
     await t.pumpWidget(h.app(home: const StaffSignInScreen()));
     await t.enterText(find.byType(TextField).at(0), 'name@academy.example');
     await t.enterText(find.byType(TextField).at(1), 'wrong');
-    await tapText(t, 'Sign in');
+    await tapText(t, 'Sign In');
     expect(find.text('That email and password don’t match.'), findsOneWidget);
-    await tapText(t, 'Reset password');
+    await tapText(t, 'Forgot password?');
     expect(
       find.text('If this email is registered, a reset link is on its way.'),
       findsOneWidget,

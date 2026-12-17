@@ -43,6 +43,9 @@ abstract final class SvType {
   static final TextStyle caption = _mr(FontWeight.w400, 12, 17);
   static final TextStyle overline = _mr(FontWeight.w600, 10, 13, 0.6);
 
+  /// Stitch title-md: card and row titles.
+  static final TextStyle title = _mr(FontWeight.w600, 15, 21);
+
   // Component-internal sizes from the Figma components.
   /// NavRow, PendingCard and GrowthRow titles.
   static final TextStyle rowTitle = _cg(17, 22);

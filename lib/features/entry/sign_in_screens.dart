@@ -137,12 +137,30 @@ class _PhoneSignInScreenState extends State<PhoneSignInScreen> {
   @override
   Widget build(BuildContext context) {
     return EntryScaffold(
-      title: 'Parent sign-in',
-      subtitle: 'We’ll send a one-time code to your mobile number.',
-      bottom: SvPill(label: 'Send code', busy: _busy, onPressed: _send),
+      title: 'Continue with Your Mobile Number',
+      subtitle:
+          'Enter your registered mobile number to securely access your '
+          'parent space.',
+      tag: 'Parent',
+      bottom: SvPill(
+        label: 'Continue',
+        height: 48,
+        trailingIcon: Icons.arrow_forward_rounded,
+        busy: _busy,
+        onPressed: _send,
+      ),
+      footer: EntryFooter(
+        links: <(String, VoidCallback)>[
+          entryHelpLink(context),
+          (
+            'Explore as Guest',
+            () => EntryScope.of(context).actions.onExploreGuest(context),
+          ),
+        ],
+      ),
       children: <Widget>[
         SvField(
-          label: 'Mobile number',
+          label: 'Registered Mobile Number',
           controller: _number,
           prefixText: '+91',
           keyboardType: TextInputType.phone,
@@ -156,7 +174,7 @@ class _PhoneSignInScreenState extends State<PhoneSignInScreen> {
           onChanged: (_) {
             if (_error != null) setState(() => _error = null);
           },
-          helper: 'Use the number the academy has for you.',
+          helper: 'We will send a one-time verification code to this number.',
           error: _error,
         ),
       ],
@@ -259,16 +277,30 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
     final String mm = (_secondsLeft ~/ 60).toString();
     final String ss = (_secondsLeft % 60).toString().padLeft(2, '0');
     return EntryScaffold(
-      title: 'Enter the code',
-      subtitle: 'Sent to ${formatMobile(widget.mobileNumber)}.',
+      title: 'Verify Your Mobile Number',
+      subtitle:
+          'We’ve sent a one-time verification code to '
+          '${formatMobile(widget.mobileNumber)}.',
+      tag: 'Parent',
+      footer: EntryFooter(
+        links: <(String, VoidCallback)>[
+          entryHelpLink(context),
+          (
+            'Explore as Guest',
+            () => EntryScope.of(context).actions.onExploreGuest(context),
+          ),
+        ],
+      ),
       bottom: SvPill(
-        label: 'Verify and sign in',
+        label: 'Verify & Continue',
+        height: 48,
+        trailingIcon: Icons.arrow_forward_rounded,
         busy: _busy,
         onPressed: _verify,
       ),
       children: <Widget>[
         SvField(
-          label: '6-digit code',
+          label: 'Enter the 6-digit code',
           controller: _code,
           autofocus: true,
           keyboardType: TextInputType.number,
@@ -301,7 +333,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
                   ),
                 )
               : SvTextAction(
-                  label: _resending ? 'Sending…' : 'Resend code',
+                  label: _resending ? 'Sending…' : 'Resend OTP',
                   onPressed: _resending ? null : _resend,
                 ),
         ),
@@ -402,14 +434,25 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
   Widget build(BuildContext context) {
     return AutofillGroup(
       child: EntryScaffold(
-        title: widget.neutral ? 'Sign in with email' : 'Staff sign-in',
+        title: widget.neutral ? 'Student Sign-in' : 'Teacher Sign-in',
         subtitle: widget.neutral
             ? 'Use the email the academy gave you.'
-            : 'Use the email the academy invited.',
-        bottom: SvPill(label: 'Sign in', busy: _busy, onPressed: _signIn),
+            : 'Welcome back. Sign in to continue your teaching journey '
+                  'with SaMaVeDa.',
+        tag: widget.neutral ? 'Student' : 'Faculty',
+        bottom: SvPill(
+          label: 'Sign In',
+          height: 48,
+          trailingIcon: Icons.arrow_forward_rounded,
+          busy: _busy,
+          onPressed: _signIn,
+        ),
+        footer: EntryFooter(
+          links: <(String, VoidCallback)>[entryHelpLink(context)],
+        ),
         children: <Widget>[
           SvField(
-            label: widget.neutral ? 'Email' : 'Work email',
+            label: 'Registered Email Address',
             controller: _email,
             keyboardType: TextInputType.emailAddress,
             autofillHints: const <String>[
@@ -433,14 +476,13 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
             onChanged: (_) {
               if (_formError != null) setState(() => _formError = null);
             },
-            helper: 'Forgot it? Reset by email below.',
             error: _formError,
           ),
           const SizedBox(height: SvSpace.s4),
           Align(
             alignment: Alignment.centerLeft,
             child: SvTextAction(
-              label: _resetting ? 'Sending…' : 'Reset password',
+              label: _resetting ? 'Sending…' : 'Forgot password?',
               onPressed: _resetting ? null : _reset,
             ),
           ),

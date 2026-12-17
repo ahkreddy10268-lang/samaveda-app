@@ -217,7 +217,9 @@ class SvTextAction extends StatelessWidget {
                 label,
                 // Disabled reads as secondary text, not as an action.
                 style: (style ?? SvType.button).copyWith(
-                  color: onPressed == null ? c.textSecondaryAa : c.gold700,
+                  color: onPressed == null
+                      ? c.textSecondaryAa
+                      : style?.color ?? c.gold700,
                 ),
               ),
             ),
