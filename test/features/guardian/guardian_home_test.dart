@@ -7,6 +7,7 @@ import 'package:hemanthreddy/features/admin/data/academy_records.dart';
 import 'package:hemanthreddy/features/guardian/blueprint/parent_data.dart';
 import 'package:hemanthreddy/features/guardian/presentation/child_profile_screen.dart';
 import 'package:hemanthreddy/features/guardian/presentation/guardian_home.dart';
+import 'package:hemanthreddy/features/guardian/presentation/parent_tabs.dart' show ParentChildProfile;
 import 'package:hemanthreddy/features/identity/domain/session.dart';
 
 import '../../helpers/test_app.dart';
@@ -133,8 +134,14 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
 
-  Future<void> openChild(WidgetTester tester, String name) =>
-      tapText(tester, name);
+  // Stitch: the first tap selects a child, tapping the selected one opens
+  // the profile.
+  Future<void> openChild(WidgetTester tester, String name) async {
+    await tapText(tester, name);
+    if (find.byType(ParentChildProfile).evaluate().isEmpty) {
+      await tapText(tester, name);
+    }
+  }
 
   testWidgets('canonical navigation: Family, Hub, Discover, Account', (
     tester,
@@ -148,10 +155,12 @@ void main() {
   testWidgets('no linked children: P02; linking is done by the academy, '
       'never from the app', (tester) async {
     await show(tester);
-    expect(find.text('No children linked yet'), findsOneWidget);
-    expect(find.textContaining('links your children'), findsOneWidget);
-    expect(find.byType(ButtonStyleButton), findsNothing);
-    expect(find.byType(SvPill), findsNothing);
+    // Stitch "Active Parent Account": the only action contacts the academy.
+    expect(find.text('Welcome to your SaMaVeDa family.'), findsOneWidget);
+    expect(find.textContaining('links their student profile'), findsOneWidget);
+    expect(find.byType(SvPill), findsOneWidget);
+    expect(find.text('Contact the Academy'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
   });
 
   testWidgets('real account: only linked children, no sample data, empty '
@@ -161,9 +170,9 @@ void main() {
       GuardianLink(studentId: 's1', guardianId: 'g1', relationship: 'mother'),
     ];
     await show(tester);
-    await reveal(tester, 'Gachibowli Branch');
+    await reveal(tester, 'Testchild One');
     expect(find.text('Testchild One'), findsOneWidget);
-    expect(find.text('Gachibowli Branch'), findsOneWidget);
+    expect(find.textContaining('Gachibowli'), findsWidgets);
     expect(find.textContaining('Other Family'), findsNothing);
     expect(find.textContaining('Testparent Three'), findsNothing);
 

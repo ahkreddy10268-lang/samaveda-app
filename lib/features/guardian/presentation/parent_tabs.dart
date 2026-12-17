@@ -1,4 +1,3 @@
-import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../design_system/design_system.dart';
@@ -26,255 +25,494 @@ import '../blueprint/pp_shell.dart';
 import 'child_profile_screen.dart';
 import 'guardian_widgets.dart';
 
-/// Family home (Figma "Parent / Guardian Home" `12868:24391`, D99): brand
-/// bar, greeting, hero, Your Children, Family Engagement Hub, updates and
-/// Quick Shortcuts — filled only from the children the academy linked.
+/// Family home — Google Stitch `parent-home`: greeting, Your Family with
+/// child switching, the selected child's journey, Quick Actions, updates.
+/// Filled only from the children the academy linked.
 class FamilyTab extends StatelessWidget {
   const FamilyTab({super.key});
 
   @override
   Widget build(BuildContext context) {
     final ParentScope scope = ParentScope.of(context);
+    final SvColors c = SvColors.of(context);
     final List<ParentChild> kids = scope.data.children;
     final String? name = scope.data.parentName?.split(' ').first;
-    final String count = switch (kids.length) {
-      0 => 'No children linked yet',
-      1 => '1 linked child',
-      final int n => '$n linked children',
-    };
-    void open(int i) {
-      // The pages read the selected child from the shell scope, so open the
-      // profile once the shell has rebuilt.
-      scope.selectChild(i);
-      SchedulerBinding.instance.addPostFrameCallback(
-        (_) => ppOpen(context, const ParentChildProfile()),
-      );
-    }
+    final ParentChild? cur = scope.current;
+    void openProfile() => ppOpen(context, const ParentChildProfile());
 
-    return SvHomePage(
-      bar: SvHomeBar(
-        roleLabel: 'Parent or guardian',
-        initial: name ?? 'P',
-        onAvatar: () => scope.selectTab(ParentShell.account),
-      ),
-      children: <Widget>[
-        if (scope.data.synthetic) ...<Widget>[
-          const TestRecordNotice(),
-          const SizedBox(height: SvSpace.s16),
-        ],
-        SvGreeting(name: name, subtitle: 'Guardian · $count'),
-        const SizedBox(height: SvSpace.s20),
-        SvHeroCard(
-          eyebrow: 'Family academy connection',
-          title: kids.isEmpty ? 'Your family at SaMaVeDa' : count,
-          body: kids.isEmpty
-              ? 'The academy links your children to your account at '
-                    'admission. Messages from the academy arrive in the Hub.'
-              : 'Classes, practice and growth for '
-                    '${kids.map((ParentChild k) => k.firstName).join(' and ')}.',
-          actionLabel: 'Open Family Hub',
-          onAction: () => scope.selectTab(ParentShell.hub),
+    return SafeArea(
+      bottom: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(
+          SvSpace.s20,
+          SvSpace.s12,
+          SvSpace.s20,
+          SvSpace.s48,
         ),
-        const SizedBox(height: SvSpace.s24),
-        SvSectionHeader(title: 'Your Children'),
-        const SizedBox(height: SvSpace.s8),
-        if (kids.isEmpty)
-          const SvPendingCard(
-            feature: 'No children linked yet',
-            purpose:
-                'Each child linked to you shows here with their course, '
-                'branch and teacher.',
-            opensWhen: 'The academy links them at admission.',
-          )
-        else
-          for (int i = 0; i < kids.length; i++)
-            _ChildCard(child: kids[i], onTap: () => open(i)),
-        const SizedBox(height: SvSpace.s12),
-        SvBlushCard(
-          onTap: () => scope.selectTab(ParentShell.hub),
-          semanticLabel:
-              'Family Engagement Hub. Messages and circulars from the '
-              'academy. Visit Hub',
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            SvEntrance(
+              index: 0,
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
+                          'PARENT SPACE',
+                          style: SvType.overline.copyWith(
+                            color: c.accent,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            name == null ? 'Namaste' : 'Namaste, $name',
+                            style: SvType.h1.copyWith(color: c.textPrimary),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  _RoundButton(
+                    icon: Icons.search,
+                    label: 'Search',
+                    onTap: () => scope.selectTab(ParentShell.discover),
+                  ),
+                  const SizedBox(width: SvSpace.s8),
+                  _RoundButton(
+                    icon: Icons.notifications_none_outlined,
+                    label: 'Notifications',
+                    onTap: () => ppOpen(context, const ParentNotifications()),
+                  ),
+                ],
+              ),
+            ),
+            if (scope.data.synthetic) ...<Widget>[
+              const SizedBox(height: SvSpace.s16),
+              const TestRecordNotice(),
+            ],
+            const SizedBox(height: SvSpace.s20),
+            if (cur == null)
+              _NoChildYet(
+                onContact: () => ppOpen(context, const ParentSupport()),
+              )
+            else ...<Widget>[
               Row(
                 children: <Widget>[
                   Expanded(
-                    child: Text(
-                      'Family Engagement Hub',
-                      style: SvType.personName.copyWith(
-                        color: SvColors.of(context).primary,
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        const SvSectionHeader(title: 'Your Family'),
+                        Text(
+                          "Your family's SaMaVeDa journey.",
+                          style: SvType.meta.copyWith(color: c.textSecondaryAa),
+                        ),
+                      ],
                     ),
                   ),
-                  const SvIconTile(Icons.forum_outlined, gold: true),
                 ],
               ),
-              const SizedBox(height: SvSpace.s8),
-              Text(
-                'Messages from teachers and circulars from the academy, '
-                'in one place.',
-                style: SvType.support.copyWith(
-                  color: SvColors.of(context).textSecondaryAa,
+              const SizedBox(height: SvSpace.s12),
+              for (int i = 0; i < kids.length; i++)
+                _ChildCard(
+                  child: kids[i],
+                  selected: i == scope.childIndex,
+                  onTap: () => i == scope.childIndex
+                      ? openProfile()
+                      : scope.selectChild(i),
                 ),
+              SvTextAction(
+                label: 'Add Another Child · Linked by SaMaVeDa Academy',
+                style: SvType.label.copyWith(color: c.textPrimary),
+                onPressed: () => showSvDialog(
+                  context,
+                  title: 'Academy-Controlled Linking',
+                  message:
+                      "Your child's student profile is linked by the "
+                      'SaMaVeDa Academy team after verifying the parent or '
+                      'guardian relationship.',
+                  actionLabel: 'Close',
+                ),
+              ),
+              const SizedBox(height: SvSpace.s16),
+              SvSectionHeader(title: "${cur.firstName}'s Learning Journey"),
+              Text(
+                'Currently viewing · ${cur.course} · ${cur.branch}',
+                style: SvType.meta.copyWith(color: c.textSecondaryAa),
               ),
               const SizedBox(height: SvSpace.s12),
-              Text(
-                'Visit Hub ›',
-                style: SvType.action.copyWith(
-                  color: SvColors.of(context).primary,
+              SvBlushCard(
+                onTap: () => openChildSchedule(context),
+                semanticLabel:
+                    'Next Class. No class scheduled yet. Full Schedule',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Row(
+                      children: <Widget>[
+                        Icon(
+                          Icons.calendar_today_outlined,
+                          size: 16,
+                          color: c.accent,
+                        ),
+                        const SizedBox(width: SvSpace.s8),
+                        Expanded(
+                          child: Text(
+                            'Next Class',
+                            style: SvType.h3.copyWith(color: c.textPrimary),
+                          ),
+                        ),
+                        Text(
+                          'SCHEDULE',
+                          style: SvType.overline.copyWith(
+                            color: c.accent,
+                            letterSpacing: 1.2,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: SvSpace.s12),
+                    Text(
+                      'No class scheduled yet',
+                      style: SvType.title.copyWith(color: c.textPrimary),
+                    ),
+                    const SizedBox(height: SvSpace.s4),
+                    Text(
+                      "Your child's class schedule will appear here once the "
+                      'academy confirms it.',
+                      style: SvType.meta.copyWith(color: c.textSecondaryAa),
+                    ),
+                    Divider(height: SvSpace.s24, color: c.divider),
+                    Text(
+                      'Full Schedule →',
+                      style: SvType.label.copyWith(color: c.primary),
+                    ),
+                  ],
                 ),
               ),
+              const SizedBox(height: SvSpace.s24),
+              const SvSectionHeader(title: 'Quick Actions'),
+              const SizedBox(height: SvSpace.s8),
+              SvShortcutGrid(
+                items: <SvShortcut>[
+                  (
+                    icon: Icons.badge_outlined,
+                    label: 'Child Profile',
+                    onTap: openProfile,
+                  ),
+                  (
+                    icon: Icons.event_available_outlined,
+                    label: 'Attendance',
+                    onTap: () => openChildSchedule(context),
+                  ),
+                  (
+                    icon: Icons.auto_graph_outlined,
+                    label: 'Learning Progress',
+                    onTap: () => openChildGrowth(context),
+                  ),
+                  (
+                    icon: Icons.music_note_outlined,
+                    label: 'Riyaz & Practice',
+                    onTap: () => openChildPractice(context),
+                  ),
+                ],
+              ),
+              const SizedBox(height: SvSpace.s12),
+              _InfoBlock(
+                title: 'Musical Journey',
+                body:
+                    'Teacher-shared milestones, learning updates and musical '
+                    'achievements will appear here as they become available.',
+              ),
+              _InfoBlock(
+                title: 'Academy Announcements',
+                tag: 'FAMILY-WIDE',
+                body: 'No academy-wide announcements at the moment.',
+                onTap: () => scope.selectTab(ParentShell.hub),
+              ),
+              _InfoBlock(
+                title: 'Child Updates',
+                tag: cur.name.toUpperCase(),
+                body: 'No teacher-shared updates for ${cur.name} yet.',
+              ),
             ],
-          ),
-        ),
-        const SizedBox(height: SvSpace.s24),
-        SvSectionHeader(title: 'Academy & Family Updates'),
-        const SizedBox(height: SvSpace.s8),
-        SvUpdateRow(
-          icon: Icons.event_outlined,
-          title: 'Academy events',
-          subtitle: 'Recitals and workshops at the five branches',
-          onTap: () => scope.selectTab(ParentShell.discover),
-        ),
-        SvUpdateRow(
-          icon: Icons.notifications_none_outlined,
-          title: 'Notifications',
-          subtitle: 'Reminders, fee alerts and the weekly digest',
-          gold: true,
-          onTap: () => ppOpen(context, const ParentNotifications()),
-        ),
-        const SizedBox(height: SvSpace.s12),
-        SvSectionHeader(title: 'Quick Shortcuts'),
-        const SizedBox(height: SvSpace.s8),
-        SvShortcutGrid(
-          items: <SvShortcut>[
-            (
-              icon: Icons.manage_accounts_outlined,
-              label: 'Guardian Account',
-              onTap: () => scope.selectTab(ParentShell.account),
-            ),
-            (
-              icon: Icons.location_on_outlined,
-              label: 'Branches & Timings',
-              onTap: () => DiscoverRoutes.branches(context),
-            ),
-            (
-              icon: Icons.music_note_outlined,
-              label: 'Courses',
-              onTap: () => DiscoverRoutes.courses(context),
-            ),
-            (
-              icon: Icons.support_agent_outlined,
-              label: 'Academy Desk',
-              onTap: () => ppOpen(context, const ParentSupport()),
-            ),
           ],
         ),
-      ],
+      ),
     );
   }
 }
 
-/// One linked child (Figma "Your Children" card).
-class _ChildCard extends StatelessWidget {
-  const _ChildCard({required this.child, required this.onTap});
+/// Ivory circle icon button (search, bell).
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
-  final ParentChild child;
+  final IconData icon;
+  final String label;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final SvColors c = SvColors.of(context);
-    final String line = '${child.branch} Branch · ${child.course}';
-    return Padding(
-      padding: const EdgeInsets.only(bottom: SvSpace.s12),
-      child: SvBlushCard(
-        onTap: onTap,
-        semanticLabel: '${child.name}, $line. View child journey',
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Row(
-              children: <Widget>[
-                InitialsDisc(name: child.firstName, size: 52),
-                const SizedBox(width: SvSpace.s16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Text(
-                        child.name,
-                        style: SvType.personName.copyWith(color: c.primary),
-                      ),
-                      const SizedBox(height: SvSpace.s4),
-                      Text(
-                        child.level ?? child.course,
-                        style: SvType.meta.copyWith(color: c.textSecondaryAa),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: SvSpace.s12),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(SvSpace.s12),
-              decoration: BoxDecoration(
-                color: c.background,
-                borderRadius: BorderRadius.circular(SvRadius.md),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  _Fact(Icons.location_on_outlined, '${child.branch} Branch'),
-                  _Fact(Icons.music_note_outlined, child.course),
-                  _Fact(
-                    Icons.person_outline,
-                    child.teacher ?? 'Teacher not assigned yet',
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: SvSpace.s12),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Text(
-                'View Child Journey ›',
-                style: SvType.action.copyWith(color: c.primary),
-              ),
-            ),
-          ],
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: IconButton(
+        onPressed: onTap,
+        style: IconButton.styleFrom(
+          backgroundColor: c.white,
+          side: BorderSide(color: c.divider),
         ),
+        icon: Icon(icon, size: 18, color: c.textPrimary),
       ),
     );
   }
 }
 
-class _Fact extends StatelessWidget {
-  const _Fact(this.icon, this.text);
+/// Stitch "Active Parent Account": what happens before a child is linked.
+class _NoChildYet extends StatelessWidget {
+  const _NoChildYet({required this.onContact});
 
-  final IconData icon;
-  final String text;
+  final VoidCallback onContact;
 
   @override
   Widget build(BuildContext context) {
     final SvColors c = SvColors.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: SvSpace.s4),
-      child: Row(
+    const List<String> steps = <String>[
+      'Contact the SaMaVeDa Academy team.',
+      'The academy verifies your parent or guardian relationship.',
+      "Your child's student profile is linked to your account.",
+    ];
+    return SvBlushCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Icon(icon, size: 16, color: c.accent),
-          const SizedBox(width: SvSpace.s8),
-          Expanded(
-            child: Text(
-              text,
-              style: SvType.meta.copyWith(color: c.textPrimary),
+          Text(
+            'ACTIVE PARENT ACCOUNT',
+            style: SvType.overline.copyWith(
+              color: c.accent,
+              letterSpacing: 1.2,
             ),
           ),
+          const SizedBox(height: SvSpace.s8),
+          Text(
+            'Welcome to your SaMaVeDa family.',
+            style: SvType.h2.copyWith(color: c.textPrimary),
+          ),
+          const SizedBox(height: SvSpace.s8),
+          Text(
+            "Your parent account is ready. Your child's learning journey will "
+            'appear here once the academy links their student profile to your '
+            'account.',
+            style: SvType.body.copyWith(color: c.textSecondaryAa),
+          ),
+          const SizedBox(height: SvSpace.s16),
+          Text(
+            'What happens next?',
+            style: SvType.title.copyWith(color: c.textPrimary),
+          ),
+          const SizedBox(height: SvSpace.s8),
+          for (int i = 0; i < steps.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(bottom: SvSpace.s8),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Container(
+                    width: 24,
+                    height: 24,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: c.brandFill,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Text(
+                      '${i + 1}',
+                      style: SvType.label.copyWith(color: c.onBrand),
+                    ),
+                  ),
+                  const SizedBox(width: SvSpace.s12),
+                  Expanded(
+                    child: Text(
+                      steps[i],
+                      style: SvType.body.copyWith(color: c.textPrimary),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: SvSpace.s8),
+          SvPill(
+            label: 'Contact the Academy',
+            height: 48,
+            icon: Icons.support_agent_outlined,
+            onPressed: onContact,
+          ),
         ],
+      ),
+    );
+  }
+}
+
+/// Heading with an optional gold tag, then one quiet line.
+class _InfoBlock extends StatelessWidget {
+  const _InfoBlock({
+    required this.title,
+    required this.body,
+    this.tag,
+    this.onTap,
+  });
+
+  final String title;
+  final String body;
+  final String? tag;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    final String? t = tag;
+    final Widget content = Padding(
+      padding: const EdgeInsets.symmetric(vertical: SvSpace.s12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    style: SvType.h2.copyWith(color: c.textPrimary),
+                  ),
+                ),
+              ),
+              if (t != null)
+                Flexible(
+                  child: Text(
+                    t,
+                    textAlign: TextAlign.end,
+                    style: SvType.overline.copyWith(
+                      color: c.accent,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: SvSpace.s4),
+          Text(body, style: SvType.body.copyWith(color: c.textSecondaryAa)),
+        ],
+      ),
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: c.divider)),
+      ),
+      child: onTap == null ? content : InkWell(onTap: onTap, child: content),
+    );
+  }
+}
+
+/// One linked child; the selected one carries a maroon border and chip.
+class _ChildCard extends StatelessWidget {
+  const _ChildCard({
+    required this.child,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final ParentChild child;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    final String line = '${child.course} · ${child.branch}';
+    final BorderRadius r = BorderRadius.circular(SvRadius.xl);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: SvSpace.s12),
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: selected
+            ? '${child.name}, $line. Selected. Open child profile'
+            : '${child.name}, $line. Switch to this child',
+        excludeSemantics: true,
+        onTap: onTap,
+        child: DecoratedBox(
+          decoration: BoxDecoration(borderRadius: r, boxShadow: SvShadow.card),
+          child: Material(
+            color: c.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: r,
+              side: BorderSide(
+                color: selected ? c.primary : c.divider,
+                width: selected ? 1.5 : 1,
+              ),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.all(SvSpace.s12),
+                child: Row(
+                  children: <Widget>[
+                    InitialsDisc(name: child.firstName, size: 48),
+                    const SizedBox(width: SvSpace.s12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Text(
+                            child.name,
+                            style: SvType.title.copyWith(color: c.textPrimary),
+                          ),
+                          const SizedBox(height: SvSpace.s4),
+                          Text(
+                            line,
+                            style: SvType.meta.copyWith(
+                              color: c.textSecondaryAa,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (selected)
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: SvSpace.s8,
+                            vertical: SvSpace.s4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: c.brandFill,
+                            borderRadius: BorderRadius.circular(SvRadius.full),
+                          ),
+                          child: Text(
+                            '✓ Selected',
+                            style: SvType.overline.copyWith(color: c.onBrand),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -292,6 +530,51 @@ Widget? _real(
   if (family == null || id == null || scope.data.synthetic) return null;
   return page(id, family);
 }
+
+String _first(BuildContext context) =>
+    ParentScope.of(context).current?.firstName ?? '';
+
+/// Schedule and attendance for the selected child.
+void openChildSchedule(BuildContext context) => ppOpen(
+  context,
+  _real(
+        context,
+        (String id, FamilyRepository f) => ChildSchedule(
+          studentId: id,
+          firstName: _first(context),
+          repository: f,
+        ),
+      ) ??
+      const AttendanceScreen(),
+);
+
+/// Musical growth for the selected child.
+void openChildGrowth(BuildContext context) => ppOpen(
+  context,
+  _real(
+        context,
+        (String id, FamilyRepository f) => ChildGrowth(
+          studentId: id,
+          firstName: _first(context),
+          repository: f,
+        ),
+      ) ??
+      const LearningProgress(),
+);
+
+/// Practice from the teacher for the selected child.
+void openChildPractice(BuildContext context) => ppOpen(
+  context,
+  _real(
+        context,
+        (String id, FamilyRepository f) => ChildPractice(
+          studentId: id,
+          firstName: _first(context),
+          repository: f,
+        ),
+      ) ??
+      const PracticeOverview(),
+);
 
 /// Figma P03/P04 "Child profile" (`12704:1927`, `12704:1988`). The archived
 /// Schedule and Progress tabs now open from here (D85).
@@ -323,18 +606,7 @@ class ParentChildProfile extends StatelessWidget {
           icon: Icons.calendar_month_outlined,
           title: 'Schedule and attendance',
           subtitle: 'Class times and attendance',
-          onTap: () => ppOpen(
-            context,
-            _real(
-                  context,
-                  (String id, FamilyRepository f) => ChildSchedule(
-                    studentId: id,
-                    firstName: c.firstName,
-                    repository: f,
-                  ),
-                ) ??
-                const AttendanceScreen(),
-          ),
+          onTap: () => openChildSchedule(context),
         ),
         const SizedBox(height: SvSpace.s24),
         const SectionHeader(title: 'Musical Growth'),
@@ -343,18 +615,7 @@ class ParentChildProfile extends StatelessWidget {
           icon: Icons.auto_graph_outlined,
           title: "${c.firstName}'s progress",
           subtitle: "The teacher's observations on each part of growth",
-          onTap: () => ppOpen(
-            context,
-            _real(
-                  context,
-                  (String id, FamilyRepository f) => ChildGrowth(
-                    studentId: id,
-                    firstName: c.firstName,
-                    repository: f,
-                  ),
-                ) ??
-                const LearningProgress(),
-          ),
+          onTap: () => openChildGrowth(context),
         ),
         const SizedBox(height: SvSpace.s24),
         const SectionHeader(title: 'Practice'),
@@ -363,18 +624,7 @@ class ParentChildProfile extends StatelessWidget {
           icon: Icons.library_music_outlined,
           title: 'Practice from the teacher',
           subtitle: 'What ${c.firstName} should practise between classes',
-          onTap: () => ppOpen(
-            context,
-            _real(
-                  context,
-                  (String id, FamilyRepository f) => ChildPractice(
-                    studentId: id,
-                    firstName: c.firstName,
-                    repository: f,
-                  ),
-                ) ??
-                const PracticeOverview(),
-          ),
+          onTap: () => openChildPractice(context),
         ),
         const SizedBox(height: SvSpace.s24),
         const SectionHeader(title: 'Your consent'),
