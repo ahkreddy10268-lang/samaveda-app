@@ -12,7 +12,8 @@ import '../sound/sound_screens.dart';
 Future<T?> _push<T>(BuildContext context, Widget screen) =>
     Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: (_) => screen));
 
-/// Entry / Welcome (Figma 12738:1542). First screen for anyone signed out.
+/// Entry / Welcome — Google Stitch G05 "Welcome / Choose Your Path".
+/// First screen for anyone signed out: guest first, then members.
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
@@ -20,157 +21,183 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final SvColors c = SvColors.of(context);
     final EntryScope scope = EntryScope.of(context);
+    final TextStyle link = SvType.label;
     return Scaffold(
       backgroundColor: c.background,
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            SvSpace.screen,
-            SvSpace.s16,
-            SvSpace.screen,
-            SvSpace.s24,
+      body: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: <Color>[c.background, c.surface],
           ),
-          children: <Widget>[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: scope.logo ?? const SizedBox.shrink(),
-                  ),
+        ),
+        child: SafeArea(
+          child: CustomScrollView(
+            slivers: <Widget>[
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: SvSpace.s20),
+                sliver: SliverList.list(
+                  children: <Widget>[
+                    const SizedBox(height: SvSpace.s12),
+                    Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: SizedBox(
+                              height: 32,
+                              child: scope.logo ?? const SizedBox.shrink(),
+                            ),
+                          ),
+                        ),
+                        const SoundToggleButton(),
+                      ],
+                    ),
+                    const SizedBox(height: SvSpace.s12),
+                    _Hero(colors: c),
+                    const SizedBox(height: SvSpace.s24),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        'Your Musical Journey Starts Here',
+                        style: SvType.display.copyWith(color: c.textPrimary),
+                      ),
+                    ),
+                    const SizedBox(height: SvSpace.s8),
+                    Text(
+                      'Discover the art of Indian classical music, explore our '
+                      'learning experiences and find the right beginning for '
+                      'your musical journey.',
+                      style: SvType.body.copyWith(color: c.textSecondaryAa),
+                    ),
+                    const SizedBox(height: SvSpace.s24),
+                  ],
                 ),
-                const SoundToggleButton(),
-              ],
-            ),
-            const SizedBox(height: SvSpace.s24),
-            Semantics(
-              header: true,
-              child: Text(
-                'Welcome to SaMaVeDa Music Academy',
-                style: SvType.display.copyWith(color: c.primary),
               ),
-            ),
-            const SizedBox(height: SvSpace.s8),
-            Text(
-              'Vocal, Violin and Keyboard at five branches across Hyderabad.',
-              style: SvType.support.copyWith(color: c.textSecondaryAa),
-            ),
-            const SizedBox(height: SvSpace.s24),
-            _WelcomeCard(
-              onBrand: true,
-              icon: SvIcon.shield,
-              title: 'Already with SaMaVeDa Music Academy?',
-              body: 'For students, parents and guardians, teachers and academy staff.',
-              actions: <Widget>[
-                EntryOnBrandPill(
-                  label: 'Sign in',
-                  onPressed: () => _push<void>(
-                    context,
-                    const ChooseRoleScreen(mode: RoleMode.signIn),
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    SvSpace.s20,
+                    0,
+                    SvSpace.s20,
+                    SvSpace.s24,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: <Widget>[
+                      SvPill(
+                        label: 'Explore as Guest',
+                        height: 48,
+                        onPressed: () => scope.actions.onExploreGuest(context),
+                      ),
+                      const SizedBox(height: SvSpace.s8),
+                      SvPill(
+                        label: "I'm Already a Member",
+                        height: 48,
+                        style: SvPillStyle.outlined,
+                        onPressed: () => _push<void>(
+                          context,
+                          const ChooseRoleScreen(mode: RoleMode.signIn),
+                        ),
+                      ),
+                      const SizedBox(height: SvSpace.s8),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: SvSpace.s8,
+                        children: <Widget>[
+                          SvTextAction(
+                            label: 'Activate My Account',
+                            style: link.copyWith(color: c.accent),
+                            onPressed: () => _push<void>(
+                              context,
+                              const ChooseRoleScreen(mode: RoleMode.activate),
+                            ),
+                          ),
+                          ExcludeSemantics(
+                            child: Text('•', style: link.copyWith(color: c.divider)),
+                          ),
+                          SvTextAction(
+                            label: 'Book a Free Demo',
+                            style: link.copyWith(color: c.primary),
+                            onPressed: () => scope.actions.onBookDemo(context),
+                          ),
+                        ],
+                      ),
+                      if (TestMode.enabled)
+                        SvTextAction(
+                          label: '${TestSignInScreen.title} (test mode)',
+                          onPressed: () =>
+                              _push<void>(context, const TestSignInScreen()),
+                        ),
+                    ],
                   ),
                 ),
-                entryGap,
-                EntryOnBrandPill(
-                  label: 'Activate my account',
-                  outlined: true,
-                  onPressed: () => _push<void>(
-                    context,
-                    const ChooseRoleScreen(mode: RoleMode.activate),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: SvSpace.s16),
-            _WelcomeCard(
-              onBrand: false,
-              icon: SvIcon.compass,
-              title: 'New to SaMaVeDa Music Academy?',
-              body: 'Look around without an account: courses, branches, events and our teachers.',
-              actions: <Widget>[
-                SvPill(
-                  label: 'Explore as a guest',
-                  onPressed: () => scope.actions.onExploreGuest(context),
-                ),
-                const SizedBox(height: SvSpace.s8),
-                SvPill(
-                  label: 'Book a Free Demo Class',
-                  style: SvPillStyle.gold,
-                  onPressed: () => scope.actions.onBookDemo(context),
-                ),
-              ],
-            ),
-            if (TestMode.enabled) ...<Widget>[
-              const SizedBox(height: SvSpace.s16),
-              SvPill(
-                label: '${TestSignInScreen.title} (test mode)',
-                style: SvPillStyle.outlined,
-                onPressed: () => _push<void>(context, const TestSignInScreen()),
               ),
             ],
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _WelcomeCard extends StatelessWidget {
-  const _WelcomeCard({
-    required this.onBrand,
-    required this.icon,
-    required this.title,
-    required this.body,
-    required this.actions,
-  });
+/// Stitch editorial hero: studio photo, maroon fade, gold eyebrow.
+class _Hero extends StatelessWidget {
+  const _Hero({required this.colors});
 
-  final bool onBrand;
-  final SvIcon icon;
-  final String title;
-  final String body;
-  final List<Widget> actions;
+  final SvColors colors;
 
   @override
   Widget build(BuildContext context) {
-    final SvColors c = SvColors.of(context);
-    final Color titleColor = onBrand ? c.onBrand : c.primary;
-    final Color bodyColor = onBrand ? c.onBrand : c.textSecondaryAa;
+    final SvColors c = colors;
     return Container(
-      padding: const EdgeInsets.all(SvSpace.s20),
+      height: 256,
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: onBrand ? c.brandFill : c.surface,
-        borderRadius: BorderRadius.circular(SvRadius.x2l),
+        color: c.brandFill,
+        borderRadius: BorderRadius.circular(SvRadius.xl),
+        border: Border.all(color: c.divider),
+        boxShadow: SvShadow.elevated,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
+        fit: StackFit.expand,
         children: <Widget>[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Padding(
-                padding: const EdgeInsets.only(top: 5),
-                child: SvIconView(
-                  icon,
-                  size: 18,
-                  color: onBrand ? c.accentOnBrand : c.gold700,
-                ),
-              ),
-              const SizedBox(width: SvSpace.s8),
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    title,
-                    style: SvType.sectionTitle.copyWith(color: titleColor),
-                  ),
-                ),
-              ),
-            ],
+          Image.asset(
+            'assets/stitch/welcome_hero.jpg',
+            fit: BoxFit.cover,
+            semanticLabel:
+                'Sunlit music studio with instruments on a woven rug',
           ),
-          const SizedBox(height: SvSpace.s8),
-          Text(body, style: SvType.support.copyWith(color: bodyColor)),
-          const SizedBox(height: SvSpace.s20),
-          ...actions,
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.bottomCenter,
+                end: Alignment.topCenter,
+                // Solid under the eyebrow so gold stays above 4.5:1.
+                stops: const <double>[0, 0.22, 0.6, 1],
+                colors: <Color>[
+                  c.brandFill,
+                  c.brandFill,
+                  c.brandFill.withValues(alpha: 0.2),
+                  c.brandFill.withValues(alpha: 0),
+                ],
+              ),
+            ),
+          ),
+          Positioned(
+            left: SvSpace.s16,
+            bottom: SvSpace.s16,
+            child: Text(
+              'OPEN TO ALL LEARNERS',
+              style: SvType.overline.copyWith(
+                color: c.accentOnBrand,
+                letterSpacing: 2,
+              ),
+            ),
+          ),
         ],
       ),
     );

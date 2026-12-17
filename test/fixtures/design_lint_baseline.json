@@ -151,9 +151,6 @@
  "lib/features/entry/test_sign_in_screen.dart": {
   "duration-number": 1
  },
- "lib/features/entry/welcome_screens.dart": {
-  "insets-number": 1
- },
  "lib/features/events/events_screens.dart": {
   "insets-number": 2,
   "gap-number": 4,

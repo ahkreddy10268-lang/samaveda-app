@@ -56,7 +56,7 @@ void main() {
     await t.pumpWidget(h.app());
     await t.pumpAndSettle();
     expect(find.textContaining(TestSignInScreen.title), findsNothing);
-    await tapText(t, 'Sign in');
+    await tapText(t, "I'm Already a Member");
     await tapText(t, 'Student');
     expect(find.byType(StudentAccessScreen), findsOneWidget);
     expect(find.byType(StaffSignInScreen), findsNothing);

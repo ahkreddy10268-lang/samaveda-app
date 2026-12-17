@@ -78,6 +78,7 @@ flutter:
     - assets/reference/figma/
     - assets/student/
     - assets/teacher/
+    - assets/stitch/
 
   fonts:
     - family: CormorantGaramond

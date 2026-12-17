@@ -94,8 +94,8 @@ void main() {
   ) async {
     final Harness h = Harness();
     await t.pumpWidget(h.app());
-    await tapText(t, 'Explore as a guest');
-    await tapText(t, 'Book a Free Demo Class');
+    await tapText(t, 'Explore as Guest');
+    await tapText(t, 'Book a Free Demo');
     expect(h.handoffs, <String>['guest', 'demo']);
   });
 
@@ -116,7 +116,7 @@ void main() {
       final Harness h = Harness()
         ..auth.verifyResult = const AuthFailure(AuthFailureKind.wrongCode);
       await t.pumpWidget(h.app());
-      await tapText(t, 'Sign in');
+      await tapText(t, "I'm Already a Member");
       await tapText(t, 'Parent or guardian');
       await t.enterText(find.byType(TextField), '9800000101');
       await tapText(t, 'Send code');
@@ -157,7 +157,7 @@ void main() {
     final Harness h = Harness()
       ..auth.sendResult = const AuthFailure(AuthFailureKind.notLinked);
     await t.pumpWidget(h.app());
-    await tapText(t, 'Sign in');
+    await tapText(t, "I'm Already a Member");
     await tapText(t, 'Parent or guardian');
     await t.enterText(find.byType(TextField), '9811111111');
     await tapText(t, 'Send code');
@@ -168,7 +168,7 @@ void main() {
     );
     await tapText(t, 'Sign out');
     expect(h.auth.calls.last, 'signOut');
-    expect(find.text('Already with SaMaVeDa Music Academy?'), findsOneWidget);
+    expect(find.text('Your Musical Journey Starts Here'), findsOneWidget);
   });
 
   testWidgets('staff: disabled account opens G06', (WidgetTester t) async {
@@ -219,7 +219,7 @@ void main() {
     final Harness h = Harness()
       ..auth.emailResult = const AuthSignedIn(SvRole.admin);
     await t.pumpWidget(h.app());
-    await tapText(t, 'Sign in');
+    await tapText(t, "I'm Already a Member");
     await tapText(t, 'Teacher');
     await t.enterText(find.byType(TextField).at(0), 'name@academy.example');
     await t.enterText(find.byType(TextField).at(1), 'secret');

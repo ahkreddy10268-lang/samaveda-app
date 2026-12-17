@@ -114,10 +114,11 @@ class SvPill extends StatelessWidget {
       _ when destructive => (c.errorAa, c.white, BorderSide.none),
       SvPillStyle.filled => (c.brandFill, c.onBrand, BorderSide.none),
       SvPillStyle.gold => (c.gold700, c.white, BorderSide.none),
+      // Stitch secondary: ivory fill, sand border, maroon label.
       SvPillStyle.outlined => (
-        Colors.transparent,
+        c.white,
         c.primary,
-        BorderSide(color: c.primary, width: 1.5),
+        BorderSide(color: c.divider),
       ),
     };
     final Widget button = Material(

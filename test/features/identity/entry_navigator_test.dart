@@ -77,7 +77,7 @@ void main() {
   testWidgets('phone sign-in reaches the backend role home', (t) async {
     await open(t, AppRole.guardian);
     expect(find.byType(WelcomeScreen), findsOneWidget);
-    await tapText(t, 'Sign in');
+    await tapText(t, "I'm Already a Member");
     await tapText(t, 'Parent or guardian');
     await t.enterText(find.byType(TextField), '9800000101');
     await tapText(t, 'Send code');
@@ -89,7 +89,7 @@ void main() {
 
   testWidgets('tapped row does not decide the role', (t) async {
     await open(t, AppRole.teacher);
-    await tapText(t, 'Sign in');
+    await tapText(t, "I'm Already a Member");
     await tapText(t, 'Admin or owner');
     await t.enterText(find.byType(TextField).at(0), 'name@academy.example');
     await t.enterText(find.byType(TextField).at(1), 'secret');
@@ -99,13 +99,13 @@ void main() {
 
   testWidgets('explore as a guest opens Guest Home', (t) async {
     await open(t, AppRole.guardian);
-    await tapText(t, 'Explore as a guest');
+    await tapText(t, 'Explore as Guest');
     expect(find.text('GUEST APP'), findsOneWidget);
   });
 
   testWidgets('system back walks the entry stack', (t) async {
     await open(t, AppRole.guardian);
-    await tapText(t, 'Sign in');
+    await tapText(t, "I'm Already a Member");
     expect(find.byType(WelcomeScreen), findsNothing);
     await t.binding.handlePopRoute();
     await t.pumpAndSettle();
@@ -125,7 +125,7 @@ void main() {
     t,
   ) async {
     await open(t, AppRole.guardian);
-    await tapText(t, 'Book a Free Demo Class');
+    await tapText(t, 'Book a Free Demo');
     expect(find.byType(DemoRequestScreen), findsOneWidget);
     await t.binding.handlePopRoute();
     await t.pumpAndSettle();
@@ -136,7 +136,7 @@ void main() {
     t,
   ) async {
     await open(t, AppRole.guardian);
-    await tapText(t, 'Sign in');
+    await tapText(t, "I'm Already a Member");
     await tapText(t, 'Student');
     await tapText(t, 'Ask at your branch');
     expect(find.byType(BranchesScreen), findsOneWidget);
