@@ -246,7 +246,117 @@ class SvNavItem extends StatelessWidget {
   }
 }
 
-/// Bottom tab bar: background, 1 px divider on top, padding 6/8 + safe area.
+/// One floating-nav tab: label plus an icon drawn in the given colour.
+typedef SvNavTab = ({String label, Widget Function(Color color) icon});
+
+/// Stitch floating bottom nav: ivory pill with sand border and soft shadow;
+/// the active tab sits in a maroon pill. Every role shell uses this.
+class SvFloatingNav extends StatelessWidget {
+  const SvFloatingNav({
+    super.key,
+    required this.tabs,
+    required this.currentIndex,
+    required this.onSelect,
+  });
+
+  final List<SvNavTab> tabs;
+  final int currentIndex;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    final SvMotion m = SvMotion.of(context);
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.only(bottom: SvSpace.s12),
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: SvSpace.s16),
+        padding: const EdgeInsets.all(SvSpace.s4),
+        decoration: BoxDecoration(
+          color: c.white,
+          borderRadius: BorderRadius.circular(SvRadius.full),
+          border: Border.all(color: c.divider),
+          boxShadow: SvShadow.elevated,
+        ),
+        child: Row(
+          children: <Widget>[
+            for (int i = 0; i < tabs.length; i++)
+              Expanded(
+                // InkWell gives the node tap and focus; the visuals are
+                // excluded so the tab reads as one label.
+                child: Semantics(
+                  container: true,
+                  button: true,
+                  selected: i == currentIndex,
+                  label: '${tabs[i].label}, tab ${i + 1} of ${tabs.length}',
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(SvRadius.full),
+                    onTap: () => _tap(i),
+                    child: ExcludeSemantics(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 56),
+                        child: Center(
+                          heightFactor: 1,
+                          child: AnimatedContainer(
+                            duration: m.normal,
+                            curve: SvMotion.emphasized,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: SvSpace.s8,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: i == currentIndex
+                                  ? c.brandFill
+                                  : c.brandFill.withValues(alpha: 0),
+                              borderRadius: BorderRadius.circular(
+                                SvRadius.full,
+                              ),
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                tabs[i].icon(
+                                  i == currentIndex
+                                      ? c.onBrand
+                                      : c.iconInactive,
+                                ),
+                                const SizedBox(height: 2),
+                                // Long labels shrink, never clip.
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    tabs[i].label,
+                                    maxLines: 1,
+                                    style: SvType.navLabel.copyWith(
+                                      color: i == currentIndex
+                                          ? c.onBrand
+                                          : c.textSecondaryAa,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _tap(int i) {
+    if (i != currentIndex) SvHaptics.select();
+    onSelect(i);
+  }
+}
+
+/// Bottom tab bar for [SvNavDestination]s (Stitch floating nav).
 class SvBottomNav extends StatelessWidget {
   const SvBottomNav({
     super.key,
@@ -260,46 +370,17 @@ class SvBottomNav extends StatelessWidget {
   final ValueChanged<int> onSelect;
 
   @override
-  Widget build(BuildContext context) {
-    final SvColors c = SvColors.of(context);
-    // Stitch floating nav: ivory pill, sand border, soft shadow.
-    return SafeArea(
-      top: false,
-      minimum: const EdgeInsets.only(bottom: SvSpace.s12),
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: SvSpace.s16),
-        decoration: BoxDecoration(
-          color: c.white,
-          borderRadius: BorderRadius.circular(SvRadius.full),
-          border: Border.all(color: c.divider),
-          boxShadow: SvShadow.elevated,
+  Widget build(BuildContext context) => SvFloatingNav(
+    tabs: <SvNavTab>[
+      for (final SvNavDestination d in destinations)
+        (
+          label: d.label,
+          icon: (Color col) => SvIconView(d.icon, size: 20, color: col),
         ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: SvSpace.s4,
-            vertical: SvSpace.s4,
-          ),
-          child: Row(
-            children: <Widget>[
-              for (int i = 0; i < destinations.length; i++)
-                Expanded(
-                  child: SvNavItem(
-                    destination: destinations[i],
-                    selected: i == currentIndex,
-                    onTap: () {
-                      if (i != currentIndex) SvHaptics.select();
-                      onSelect(i);
-                    },
-                    index: i,
-                    count: destinations.length,
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+    ],
+    currentIndex: currentIndex,
+    onSelect: onSelect,
+  );
 }
 
 /// bp/Segmented — 44 high surface track, selected segment brand-fill.

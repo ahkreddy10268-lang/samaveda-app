@@ -21,9 +21,6 @@
   "font-weight": 10,
   "font-size": 10
  },
- "lib/core/widgets/app_bottom_nav.dart": {
-  "font-weight": 2
- },
  "lib/core/widgets/async_content.dart": {
   "radius-number": 1
  },
@@ -296,7 +293,7 @@
   "text-style": 2,
   "font-weight": 5,
   "font-size": 2,
-  "insets-number": 2,
+  "insets-number": 1,
   "colors": 2
  },
  "lib/features/student/blueprint/bp_membership.dart": {
