@@ -173,7 +173,7 @@ class _ParentShellState extends State<ParentShell> {
         },
         child: Scaffold(
           backgroundColor: Bp.canvas,
-          body: IndexedStack(
+          body: SvTabStack(
             index: _index,
             children: <Widget>[
               const FamilyTab(),

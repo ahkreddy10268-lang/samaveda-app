@@ -8,6 +8,7 @@ import 'bp_home.dart';
 import 'bp_kit.dart';
 import 'bp_tabs.dart';
 import 'student_data.dart';
+import '../../../design_system/design_system.dart';
 
 /// Data and actions for every Student blueprint screen.
 class StudentScope extends InheritedWidget {
@@ -137,7 +138,7 @@ class _StudentShellState extends State<StudentShell> {
       },
       child: Scaffold(
         backgroundColor: Bp.canvas,
-        body: IndexedStack(
+        body: SvTabStack(
           index: _index,
           children: const <Widget>[
             DashboardHome(),

@@ -40,7 +40,7 @@ class _RoleShellState extends State<RoleShell> {
       child: Scaffold(
         body: SafeArea(
           bottom: false,
-          child: IndexedStack(
+          child: SvTabStack(
             index: _index,
             children: widget.tabs(context, _select),
           ),

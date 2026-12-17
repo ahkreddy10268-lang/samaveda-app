@@ -90,7 +90,7 @@ class _AdminShellState extends State<AdminShell> {
       child: Scaffold(
         body: SafeArea(
           bottom: false,
-          child: IndexedStack(
+          child: SvTabStack(
             index: index,
             children: <Widget>[for (final (_, Widget t) in tabs) t],
           ),

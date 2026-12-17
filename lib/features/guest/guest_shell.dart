@@ -26,6 +26,7 @@ import '../identity/presentation/sign_in_screens.dart';
 import 'screens/locked_feature_screen.dart';
 import 'screens/guest_info_screens.dart';
 import 'screens/my_journey_screen.dart';
+import '../../design_system/design_system.dart';
 
 /// Guest tab state: owns the selected tab and routes Guest Home actions.
 class GuestTabs extends StatefulWidget {
@@ -263,7 +264,7 @@ class _GuestTabsState extends State<GuestTabs> {
         child: GuestShell(
           selectedIndex: _selectedIndex,
           onTabSelected: _select,
-          body: IndexedStack(
+          body: SvTabStack(
             index: _selectedIndex,
             children: <Widget>[
               _tab(

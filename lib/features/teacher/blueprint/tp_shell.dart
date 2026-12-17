@@ -9,6 +9,7 @@ import '../data/class_repository.dart';
 import 'teacher_data.dart';
 import 'tp_more.dart';
 import 'tp_screens.dart';
+import '../../../design_system/design_system.dart';
 
 /// Data and actions for every Teacher Experience screen.
 class TeacherScope extends InheritedWidget {
@@ -176,7 +177,7 @@ class _TeacherShellState extends State<TeacherShell> {
       },
       child: Scaffold(
         backgroundColor: Bp.canvas,
-        body: IndexedStack(
+        body: SvTabStack(
           index: _index,
           children: const <Widget>[
             TeacherDashboard(),

@@ -57,6 +57,34 @@ class SvMotion {
   /// The one curve for pushes and sheets: cubic-bezier(0.2, 0, 0, 1).
   static const Curve emphasized = Cubic(0.2, 0, 0, 1);
 
+  /// Things arriving on screen (motion guide §3).
+  static const Curve emphasizedDecelerate = Cubic(0.05, 0.7, 0.1, 1);
+
+  /// Things leaving the screen (motion guide §3).
+  static const Curve emphasizedAccelerate = Cubic(0.3, 0, 0.8, 0.15);
+
+  /// Celebrations only: the mark lands with one soft overshoot.
+  static const SpringDescription settleSpring = SpringDescription(
+    mass: 1,
+    stiffness: 380,
+    damping: 31.2, // damping ratio 0.8 = 0.8 × 2 × √(380 × 1)
+  );
+
+  /// Wow-moment length (motion guide §7).
+  Duration get celebration =>
+      reduced ? Duration.zero : const Duration(milliseconds: 1200);
+
+  /// One breath of ambient loops (drone, streak glow).
+  Duration get ambientPeriod =>
+      reduced ? Duration.zero : const Duration(milliseconds: 4000);
+
+  /// Count-up for numbers on first view.
+  Duration get countUp => verySlow;
+
+  /// Loading shimmer sweep.
+  Duration get shimmer =>
+      reduced ? Duration.zero : const Duration(milliseconds: 1200);
+
   final bool reduced;
   final Duration ultraFast;
   final Duration fast;
