@@ -16,8 +16,8 @@ import '../branches/domain/branch.dart';
 import '../branches/presentation/branch_detail_screen.dart';
 import '../branches/presentation/branches_screen.dart';
 import '../guest_home/presentation/guest_home_screen.dart';
-import '../guest_home/presentation/riyaz_page.dart';
 import 'screens/music_finder_screen.dart';
+import 'screens/riyaaz_screen.dart';
 import '../community/presentation/community_screen.dart';
 import '../events/domain/academy_event.dart';
 import '../events/presentation/event_detail_screen.dart';
@@ -172,6 +172,19 @@ class _GuestTabsState extends State<GuestTabs> {
     ),
   );
 
+  /// Stitch G19–G21: full screen, like the finder.
+  void _openRiyaaz() => Navigator.of(context).push(
+    guestRoute<void>(
+      builder: (BuildContext routeContext) => RiyaazScreen(
+        onExploreCourses: () {
+          Navigator.of(routeContext).pop();
+          _select(_coursesTab);
+        },
+        onGuestHome: () => Navigator.of(routeContext).pop(),
+      ),
+    ),
+  );
+
   /// An info page above Home, keeping the bottom navigation.
   void _homePage(Widget Function() builder) =>
       _push(_InfoPage(builder), tab: _homeTab, from: _homeTab);
@@ -310,8 +323,7 @@ class _GuestTabsState extends State<GuestTabs> {
                   onBranchSelected: (b) => _openBranch(b, from: _homeTab),
                   onOpenEvents: () => _select(_eventsTab),
                   onFinder: _openFinder,
-                  onRiyaaz: () =>
-                      _homePage(() => GuestRiyaazPage(onBack: _pop)),
+                  onRiyaaz: _openRiyaaz,
                   onGallery: () =>
                       _homePage(() => const AcademyMomentsScreen()),
                   onFindBranch: () => _push(
