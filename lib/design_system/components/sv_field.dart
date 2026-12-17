@@ -8,6 +8,7 @@ import '../tokens/sv_colors.dart';
 import '../tokens/sv_layout.dart';
 import '../tokens/sv_motion.dart';
 import '../tokens/sv_type.dart';
+import 'sv_motion_widgets.dart';
 
 /// bp/Field — outlined field, radius 16, label floating on the border.
 /// States follow Figma: default (divider), focus (primary border and
@@ -179,31 +180,37 @@ class _FieldShell extends StatelessWidget {
     final SvColors c = SvColors.of(context);
     final SvMotion m = SvMotion.of(context);
     final bool hasError = error != null;
+    final Widget message = (error ?? helper) == null
+        ? const SizedBox(width: double.infinity)
+        : Padding(
+            padding: const EdgeInsets.only(top: SvSpace.s8, left: 4),
+            child: Semantics(
+              liveRegion: hasError,
+              child: Text(
+                error ?? helper!,
+                style: SvType.meta.copyWith(
+                  height: 16 / 12,
+                  color: hasError ? c.errorAa : c.textSecondaryAa,
+                ),
+              ),
+            ),
+          );
     return Padding(
       padding: const EdgeInsets.only(top: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          child,
-          AnimatedSize(
-            duration: m.normal,
-            alignment: Alignment.topLeft,
-            child: (error ?? helper) == null
-                ? const SizedBox(width: double.infinity)
-                : Padding(
-                    padding: const EdgeInsets.only(top: SvSpace.s8, left: 4),
-                    child: Semantics(
-                      liveRegion: hasError,
-                      child: Text(
-                        error ?? helper!,
-                        style: SvType.meta.copyWith(
-                          height: 16 / 12,
-                          color: hasError ? c.errorAa : c.textSecondaryAa,
-                        ),
-                      ),
-                    ),
-                  ),
-          ),
+          SvShake(trigger: error, child: child),
+          // AnimatedSize with a zero duration (Reduce Motion) asserts, so the
+          // message just appears there.
+          if (m.reduced)
+            message
+          else
+            AnimatedSize(
+              duration: m.normal,
+              alignment: Alignment.topLeft,
+              child: message,
+            ),
         ],
       ),
     );

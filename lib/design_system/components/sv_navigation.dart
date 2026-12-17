@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../icons/sv_icons.dart';
 import '../tokens/sv_colors.dart';
+import '../tokens/sv_haptics.dart';
 import '../tokens/sv_layout.dart';
 import '../tokens/sv_motion.dart';
 import '../tokens/sv_type.dart';
@@ -263,7 +264,10 @@ class SvBottomNav extends StatelessWidget {
                   child: SvNavItem(
                     destination: destinations[i],
                     selected: i == currentIndex,
-                    onTap: () => onSelect(i),
+                    onTap: () {
+                      if (i != currentIndex) SvHaptics.select();
+                      onSelect(i);
+                    },
                     index: i,
                     count: destinations.length,
                   ),
@@ -289,6 +293,11 @@ class SvSegmented extends StatelessWidget {
   final List<String> options;
   final int selected;
   final ValueChanged<int> onChanged;
+
+  void _pick(int i) {
+    if (i != selected) SvHaptics.select();
+    onChanged(i);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -330,10 +339,10 @@ class SvSegmented extends StatelessWidget {
                     inMutuallyExclusiveGroup: true,
                     label: options[i],
                     excludeSemantics: true,
-                    onTap: () => onChanged(i),
+                    onTap: () => _pick(i),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(SvRadius.full),
-                      onTap: () => onChanged(i),
+                      onTap: () => _pick(i),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
                           vertical: SvSpace.s12,

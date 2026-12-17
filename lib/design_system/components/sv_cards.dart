@@ -1,3 +1,4 @@
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../icons/sv_icons.dart';
@@ -6,6 +7,7 @@ import '../tokens/sv_layout.dart';
 import '../tokens/sv_motion.dart';
 import '../tokens/sv_type.dart';
 import 'sv_buttons.dart';
+import 'sv_motion_widgets.dart';
 
 /// bp/HeroCard — the one next step. D99 (Five Role Home): hero maroon,
 /// radius 12, padding 20, gold eyebrow, serif title, body, gold action pill.
@@ -291,7 +293,10 @@ class SvStatTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Text(value, style: SvType.statLarge.copyWith(color: c.primary)),
+            SvCountUp(
+              value,
+              style: SvType.statLarge.copyWith(color: c.primary),
+            ),
             const SizedBox(height: 2),
             Text(
               label,
@@ -308,69 +313,45 @@ class SvStatTile extends StatelessWidget {
 }
 
 /// bp/Skeleton — placeholder blocks in the shape of the content (surface,
-/// radius 24). A slow opacity pulse says "loading"; static under Reduce
-/// Motion. Announced once as "Loading".
-class SvSkeleton extends StatefulWidget {
+/// radius 24). A soft light sweeps across them every 1.2 s to say
+/// "loading" (motion guide §5); static under Reduce Motion. Announced once
+/// as "Loading".
+class SvSkeleton extends StatelessWidget {
   const SvSkeleton({super.key, this.blocks = 3, this.blockHeight = 84});
 
   final int blocks;
   final double blockHeight;
 
   @override
-  State<SvSkeleton> createState() => _SvSkeletonState();
-}
-
-class _SvSkeletonState extends State<SvSkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (SvMotion.of(context).reduced) {
-      _pulse.stop();
-      _pulse.value = 0;
-    } else if (!_pulse.isAnimating) {
-      _pulse.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _pulse.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final SvColors c = SvColors.of(context);
+    final SvMotion m = SvMotion.of(context);
+    final Widget blocksColumn = Column(
+      children: <Widget>[
+        for (int i = 0; i < blocks; i++) ...<Widget>[
+          if (i > 0) const SizedBox(height: SvSpace.s12),
+          Container(
+            height: blockHeight,
+            decoration: BoxDecoration(
+              color: c.surface,
+              borderRadius: BorderRadius.circular(SvRadius.x2l),
+            ),
+          ),
+        ],
+      ],
+    );
     return Semantics(
       label: 'Loading',
       liveRegion: true,
       child: ExcludeSemantics(
-        child: FadeTransition(
-          opacity: Tween<double>(
-            begin: 1,
-            end: 0.55,
-          ).animate(CurvedAnimation(parent: _pulse, curve: Curves.easeInOut)),
-          child: Column(
-            children: <Widget>[
-              for (int i = 0; i < widget.blocks; i++) ...<Widget>[
-                if (i > 0) const SizedBox(height: SvSpace.s12),
-                Container(
-                  height: widget.blockHeight,
-                  decoration: BoxDecoration(
-                    color: c.surface,
-                    borderRadius: BorderRadius.circular(SvRadius.x2l),
+        child: m.reduced
+            ? blocksColumn
+            : blocksColumn
+                  .animate(onPlay: (AnimationController a) => a.repeat())
+                  .shimmer(
+                    duration: m.shimmer,
+                    color: c.white.withValues(alpha: 0.7),
                   ),
-                ),
-              ],
-            ],
-          ),
-        ),
       ),
     );
   }

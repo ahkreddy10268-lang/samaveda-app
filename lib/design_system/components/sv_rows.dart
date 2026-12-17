@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../icons/sv_icons.dart';
 import '../tokens/sv_colors.dart';
+import '../tokens/sv_haptics.dart';
 import '../tokens/sv_layout.dart';
 import '../tokens/sv_motion.dart';
 import '../tokens/sv_type.dart';
@@ -407,6 +408,11 @@ class SvToggleRow extends StatelessWidget {
   final bool value;
   final ValueChanged<bool>? onChanged;
 
+  void _toggle() {
+    SvHaptics.select();
+    onChanged!(!value);
+  }
+
   @override
   Widget build(BuildContext context) {
     final SvColors c = SvColors.of(context);
@@ -415,10 +421,10 @@ class SvToggleRow extends StatelessWidget {
       enabled: onChanged != null,
       label: helper == null ? title : '$title. $helper',
       excludeSemantics: true,
-      onTap: onChanged == null ? null : () => onChanged!(!value),
+      onTap: onChanged == null ? null : _toggle,
       child: _Tile(
         radius: SvRadius.lg,
-        onTap: onChanged == null ? null : () => onChanged!(!value),
+        onTap: onChanged == null ? null : _toggle,
         child: Row(
           children: <Widget>[
             Expanded(
@@ -495,7 +501,12 @@ class SvSlotOption extends StatelessWidget {
       checked: selected,
       child: _Tile(
         radius: SvRadius.lg,
-        onTap: onTap,
+        onTap: onTap == null
+            ? null
+            : () {
+                if (!selected) SvHaptics.select();
+                onTap!();
+              },
         color: selected ? c.white : c.surface,
         border: selected ? BorderSide(color: c.primary, width: 2) : null,
         semanticLabel: meta == null ? time : '$time. $meta',

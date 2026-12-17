@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../tokens/sv_colors.dart';
 import '../tokens/sv_layout.dart';
 import '../tokens/sv_type.dart';
+import 'sv_motion_widgets.dart';
 
 /// Five Role Home kit (Figma page `12713:1542`, D99): the pieces every role
 /// home shares — greeting, blush card, icon tile, update row, shortcut grid.
@@ -312,9 +313,10 @@ class SvHomePage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          bar,
+          SvEntrance(index: 0, child: bar),
           const SizedBox(height: SvSpace.s20),
-          ...children,
+          for (int i = 0; i < children.length; i++)
+            SvEntrance(index: i + 1, child: children[i]),
         ],
       ),
     ),

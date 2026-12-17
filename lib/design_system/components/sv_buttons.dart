@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens/sv_colors.dart';
+import '../tokens/sv_haptics.dart';
 import '../tokens/sv_layout.dart';
 import '../tokens/sv_motion.dart';
 import '../tokens/sv_type.dart';
@@ -96,6 +97,14 @@ class SvPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final SvColors c = SvColors.of(context);
     final bool enabled = onPressed != null && !busy;
+    // Submit and confirm (filled, gold) answer with a light haptic; quiet
+    // secondary (outlined) actions do not (motion guide §8).
+    final VoidCallback? tap = enabled
+        ? () {
+            if (style != SvPillStyle.outlined) SvHaptics.light();
+            onPressed!();
+          }
+        : null;
     final (Color bg, Color fg, BorderSide side) = switch (style) {
       SvPillStyle.outlined when destructive => (
         Colors.transparent,
@@ -120,7 +129,7 @@ class SvPill extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: enabled ? onPressed : null,
+        onTap: tap,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minHeight: height,
@@ -149,7 +158,7 @@ class SvPill extends StatelessWidget {
       enabled: enabled,
       excludeSemantics: true,
       label: busy ? '$label, in progress' : label,
-      onTap: enabled ? onPressed : null,
+      onTap: tap,
       child: SvPressScale(enabled: enabled, child: button),
     );
   }
