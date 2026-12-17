@@ -16,6 +16,7 @@ import '../branches/domain/branch.dart';
 import '../branches/presentation/branch_detail_screen.dart';
 import '../branches/presentation/branches_screen.dart';
 import '../guest_home/presentation/guest_home_screen.dart';
+import '../guest_home/presentation/riyaz_page.dart';
 import '../community/presentation/community_screen.dart';
 import '../events/domain/academy_event.dart';
 import '../events/presentation/event_detail_screen.dart';
@@ -154,6 +155,10 @@ class _GuestTabsState extends State<GuestTabs> {
     ),
   );
 
+  /// An info page above Home, keeping the bottom navigation.
+  void _homePage(Widget Function() builder) =>
+      _push(_InfoPage(builder), tab: _homeTab, from: _homeTab);
+
   void _pop() => setState(() {
     final List<_TabPage> stack = _stacks[_selectedIndex]!;
     stack.removeLast();
@@ -287,6 +292,23 @@ class _GuestTabsState extends State<GuestTabs> {
                   ),
                   onBranchSelected: (b) => _openBranch(b, from: _homeTab),
                   onOpenEvents: () => _select(_eventsTab),
+                  onRiyaaz: () =>
+                      _homePage(() => GuestRiyaazPage(onBack: _pop)),
+                  onGallery: () =>
+                      _homePage(() => const AcademyMomentsScreen()),
+                  onFindBranch: () => _push(
+                    const _BranchesPage(),
+                    tab: _coursesTab,
+                    from: _homeTab,
+                  ),
+                  onCommunity: () => _select(_communityTab),
+                  onFaq: () => _homePage(() => const CourseFaqScreen()),
+                  onContact: () => _homePage(
+                    () => ContactAcademyScreen(
+                      onBranchSelected: (b) => _openBranch(b, from: _homeTab),
+                    ),
+                  ),
+                  onJourney: () => _select(_journeyTab),
                 ),
               ),
               _tab(

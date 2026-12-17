@@ -230,9 +230,12 @@ void main() {
     ) async {
       setViewport(tester, logical: const Size(412, 915));
       await launchApp(tester, returningUser: true);
-      // Core Disciplines card's Explore button.
+      // G14 "Explore Your Musical Interests" Violin card.
       await tester.scrollUntilVisible(
-        find.text('Explore Violin'),
+        find.descendant(
+          of: find.byType(GuestHomeScreen),
+          matching: find.text('Violin'),
+        ),
         300,
         scrollable: find
             .descendant(
@@ -242,7 +245,12 @@ void main() {
             .first,
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Explore Violin'));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(GuestHomeScreen),
+          matching: find.text('Violin'),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(tester.widget<CourseDetailScreen>(detail).course.id, 'violin');
 

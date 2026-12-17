@@ -1,8 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/core/content/media_ref.dart';
-import 'package:hemanthreddy/features/branches/data/branch_catalog.dart';
-import 'package:hemanthreddy/features/branches/domain/branch.dart';
 import 'package:hemanthreddy/features/guest_home/data/guest_home_content_source.dart';
 import 'package:hemanthreddy/features/guest_home/presentation/guest_home_screen.dart';
 
@@ -36,115 +34,62 @@ void main() {
     return taps;
   }
 
-  group('content', () {
-    testWidgets('official name, hero title and the demo CTA (hero and '
-        'closing card)', (tester) async {
+  group('content (Stitch G14)', () {
+    testWidgets('hero, tagline and the free-demo call to action', (
+      tester,
+    ) async {
       await pump(tester);
-      expect(officialNameLabel, findsOneWidget);
       expect(find.text(GuestHomeScreen.heroTitle), findsOneWidget);
-      expect(find.text('Book a Free Demo Class'), findsNWidgets(2));
-      expect(find.text('Begin Your Musical Journey'), findsOneWidget);
+      expect(
+        find.text('Rooted in tradition. Growing through practice.'),
+        findsOneWidget,
+      );
+      expect(find.text('Take Your First Step with SaMaVeDa'), findsOneWidget);
+      expect(find.text('Request a Free Demo →'), findsOneWidget);
     });
 
-    testWidgets('Core Disciplines: exactly Vocal, Violin, Keyboard', (
-      tester,
-    ) async {
-      await pump(tester, policy: ContentPolicy.review);
-      for (final String c in <String>['Vocal', 'Violin', 'Keyboard']) {
-        expect(find.text('Explore $c'), findsOneWidget);
-      }
-      for (final String bad in <String>['Veena', 'Harmonium', 'Hindustani']) {
-        expect(find.textContaining(bad), findsNothing, reason: bad);
-      }
-    });
-
-    testWidgets('Our Five Branches: the five Hyderabad branches only', (
-      tester,
-    ) async {
-      await pump(tester, policy: ContentPolicy.review);
-      expect(find.text('HYDERABAD BRANCHES'), findsOneWidget);
-      for (final Branch b in BranchCatalog.branches) {
-        expect(find.text(b.title), findsOneWidget, reason: b.name);
-      }
-      for (final String bad in <String>[
-        'Bengaluru',
-        'Jayanagar',
-        'Malleshwaram',
-        'Indiranagar',
-        'Whitefield',
-        'HSR',
-      ]) {
-        expect(find.textContaining(bad), findsNothing, reason: bad);
-      }
-    });
-
-    const List<String> claims = <String>[
-      'GURU-SHISHYA PARAMPARA',
-      'SaMaVeDa Music Academy ethos',
-      'Authentic Guru-Shishya Lineage',
-      'Monthly Classical Baithak Series',
-      'Zero Obligation',
-    ];
-
-    testWidgets('client builds show no unconfirmed claims; verified '
-        'highlights stand in', (tester) async {
+    testWidgets('Explore Your Musical Interests: exactly Vocal, Violin, '
+        'Keyboard', (tester) async {
       await pump(tester);
-      for (final String c in claims) {
-        expect(find.text(c), findsNothing, reason: c);
+      for (final String c in <String>['Vocal', 'Violin', 'Keyboard']) {
+        expect(find.text(c), findsOneWidget, reason: c);
       }
-      expect(find.text('Three courses'), findsOneWidget);
-      expect(find.text('3 COURSES'), findsOneWidget);
+      for (final String bad in <String>['Veena', 'Annamayya', 'Guitar']) {
+        expect(find.textContaining(bad), findsNothing, reason: bad);
+      }
     });
 
-    testWidgets('review builds show the frame copy', (tester) async {
-      await pump(tester, policy: ContentPolicy.review);
-      for (final String c in claims) {
-        expect(
-          find.textContaining(c, findRichText: true),
-          findsOneWidget,
-          reason: c,
-        );
+    testWidgets('every Stitch section is present', (tester) async {
+      await pump(tester);
+      for (final String t in <String>[
+        'Not Sure Where to Begin?',
+        'Make a Little Time for Riyaaz',
+        'Learn from Gurus',
+        'Moments in Music',
+        'Find a SaMaVeDa Location',
+        'Music, Learning & Events',
+        'A Community Connected Through Music',
+        'Planning Your First Visit?',
+        'Frequently Asked Questions',
+        'Contact the Academy',
+        'View My Journey',
+      ]) {
+        expect(find.text(t), findsOneWidget, reason: t);
       }
     });
   });
 
   group('actions', () {
-    testWidgets('hero CTA books, Curriculum opens courses, Explore opens '
-        'its course', (tester) async {
+    testWidgets('demo CTA books, Explore Courses and Explore All Courses '
+        'open courses, a course card opens its course', (tester) async {
       final Taps taps = await pump(tester);
-      await tester.tap(find.text('Book a Free Demo Class').first);
-      await tester.tap(find.text('Curriculum'));
-      await tester.tap(find.text('Explore Violin'));
-      await tester.pump();
+      await tester.tap(find.text('Request a Free Demo →'));
+      await tester.tap(find.text('Explore Courses'));
+      await tester.tap(find.text('Explore All Courses →'));
+      await tester.tap(find.text('Violin'));
       expect(taps.bookDemo, 1);
-      expect(taps.viewAll, 1);
+      expect(taps.viewAll, greaterThanOrEqualTo(2));
       expect(taps.courses, <String>['violin']);
-    });
-
-    testWidgets('Riyaz tool: pitch shows its kattai; beats are selectable', (
-      tester,
-    ) async {
-      final SemanticsHandle semantics = tester.ensureSemantics();
-      await pump(tester);
-      expect(find.text('C# (Kattai 1.5)'), findsOneWidget);
-      await tester.tap(find.widgetWithText(ChoiceChip, 'G'));
-      await tester.pump();
-      expect(find.text('G (Kattai 5)'), findsOneWidget);
-      await tester.tap(find.bySemanticsLabel('Beat 3'));
-      await tester.pump();
-      expect(
-        tester.getSemantics(find.bySemanticsLabel('Beat 3')),
-        matchesSemantics(
-          label: 'Beat 3',
-          isButton: true,
-          isSelected: true,
-          hasSelectedState: true,
-          hasTapAction: true,
-          isFocusable: true,
-          hasFocusAction: true,
-        ),
-      );
-      semantics.dispose();
     });
   });
 
@@ -171,9 +116,9 @@ void main() {
       await pump(tester);
       for (final String heading in <String>[
         GuestHomeScreen.heroTitle,
-        'Core Disciplines',
-        'Why Study at SaMaVeDa',
-        'Our Five Branches',
+        'Explore Your Musical Interests',
+        'Planning Your First Visit?',
+        'Take Your First Step with SaMaVeDa',
       ]) {
         expect(
           tester.getSemantics(find.text(heading)),

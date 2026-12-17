@@ -238,12 +238,7 @@
   "material-button": 4
  },
  "lib/features/guest_home/presentation/guest_home_screen.dart": {
-  "material-button": 14,
-  "colors": 9,
-  "font-size": 6,
-  "font-weight": 2,
-  "insets-number": 4,
-  "radius-number": 3
+  "material-button": 4
  },
  "lib/features/identity/presentation/sign_in_screens.dart": {
   "colors": 1
