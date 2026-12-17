@@ -22,6 +22,11 @@ class SvMotion {
     required this.offsetSheet,
   });
 
+  /// Splash (Stitch G01): the orchestrated entrance, and how long the
+  /// splash holds before onboarding.
+  static const Duration splashIntro = Duration(milliseconds: 2200);
+  static const Duration splashHold = Duration(milliseconds: 4000);
+
   static const SvMotion standard = SvMotion._(
     reduced: false,
     ultraFast: Duration(milliseconds: 50),

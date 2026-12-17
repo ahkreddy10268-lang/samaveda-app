@@ -251,9 +251,6 @@
  "lib/features/messages/role_messages.dart": {
   "insets-number": 1
  },
- "lib/features/onboarding/presentation/splash_screen.dart": {
-  "duration-number": 1
- },
  "lib/features/sound/sound_screens.dart": {
   "duration-number": 2,
   "insets-number": 1,
