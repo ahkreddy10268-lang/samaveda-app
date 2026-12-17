@@ -5,12 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hemanthreddy/design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Code tokens must equal the checked-in Figma export
-/// (test/fixtures/figma_tokens.json). Re-export the fixture when Figma
+/// Code tokens must equal the checked-in Google Stitch tokens
+/// (test/fixtures/stitch_tokens.json). Update the fixture when Stitch
 /// changes; a failure then names every token that drifted.
 void main() {
   final Map<String, dynamic> figma = jsonDecode(
-    File('test/fixtures/figma_tokens.json').readAsStringSync(),
+    File('test/fixtures/stitch_tokens.json').readAsStringSync(),
   ) as Map<String, dynamic>;
   Map<String, dynamic> group(String k) => figma[k] as Map<String, dynamic>;
 
