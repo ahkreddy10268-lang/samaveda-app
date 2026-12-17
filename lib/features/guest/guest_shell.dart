@@ -17,6 +17,7 @@ import '../branches/presentation/branch_detail_screen.dart';
 import '../branches/presentation/branches_screen.dart';
 import '../guest_home/presentation/guest_home_screen.dart';
 import '../guest_home/presentation/riyaz_page.dart';
+import 'screens/music_finder_screen.dart';
 import '../community/presentation/community_screen.dart';
 import '../events/domain/academy_event.dart';
 import '../events/presentation/event_detail_screen.dart';
@@ -150,6 +151,22 @@ class _GuestTabsState extends State<GuestTabs> {
         onExploreCourses: () {
           Navigator.of(routeContext).pop();
           _select(_coursesTab);
+        },
+      ),
+    ),
+  );
+
+  /// Music Finder (Stitch G15–G18), full screen above the tabs.
+  void _openFinder() => Navigator.of(context).push(
+    guestRoute<void>(
+      builder: (BuildContext routeContext) => MusicFinderScreen(
+        onExploreCourses: () {
+          Navigator.of(routeContext).pop();
+          _select(_coursesTab);
+        },
+        onBookDemo: () {
+          Navigator.of(routeContext).pop();
+          _bookDemo();
         },
       ),
     ),
@@ -292,6 +309,7 @@ class _GuestTabsState extends State<GuestTabs> {
                   ),
                   onBranchSelected: (b) => _openBranch(b, from: _homeTab),
                   onOpenEvents: () => _select(_eventsTab),
+                  onFinder: _openFinder,
                   onRiyaaz: () =>
                       _homePage(() => GuestRiyaazPage(onBack: _pop)),
                   onGallery: () =>
