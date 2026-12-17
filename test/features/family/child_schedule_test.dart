@@ -203,7 +203,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    await tapText(t, 'This week');
+    await tapText(t, 'Attendance');
     expect(find.byType(ChildSchedule), findsOneWidget);
     expect(family.asked, <String>['stu-testchild1']);
   });

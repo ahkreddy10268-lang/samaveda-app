@@ -126,7 +126,7 @@ Future<void> runAudit(WidgetTester tester, StudentData data) async {
       await reset(tester);
       await tester.tap(find.text('Home').last);
       await tester.pumpAndSettle();
-      openModule(tester.element(find.text('Quick Services')), m);
+      openModule(tester.element(find.text('Quick Actions')), m);
     });
   }
   // ignore: avoid_print
@@ -169,19 +169,20 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    // Stitch student-home structure.
     for (final String t in <String>[
-      'Fresh Student',
-      'NEW STUDENT',
-      'Current Enrollment',
-      'Quick Services',
-      'Awaiting assignment',
+      'Namaste, Fresh',
+      "Today's Class",
+      'Quick Actions',
+      'My Learning',
+      'Musical Growth',
     ]) {
       expect(find.text(t), findsOneWidget, reason: t);
     }
     expect(find.textContaining('Welcome to SaMaVeDa!'), findsOneWidget);
     expect(find.textContaining('Testchild Five'), findsNothing);
     expect(find.text('92%'), findsNothing);
-    await tester.tap(find.text('This week'));
+    await tester.tap(find.text('Attendance'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Month'));
     await tester.pumpAndSettle();
@@ -237,7 +238,7 @@ void main() {
       await tester.tap(find.text('Home').last);
       await tester.pumpAndSettle();
       for (final BpModule m in BpModule.values) {
-        openModule(tester.element(find.text('Quick Services')), m);
+        openModule(tester.element(find.text('Quick Actions')), m);
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: '${m.name} at $where');
         await reset(tester);

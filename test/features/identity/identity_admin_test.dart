@@ -338,7 +338,7 @@ void main() {
       expect(find.text('Namaste'), findsOne);
       await show(tester, const ActiveSession(uid: 's', role: AppRole.student));
       expect(find.byType(StudentHome), findsOneWidget);
-      expect(find.text('Quick Services'), findsWidgets);
+      expect(find.text('Quick Actions'), findsWidgets);
     });
   });
 

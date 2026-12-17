@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../design_system/design_system.dart';
 
-import '../../discover/discover_routes.dart';
 import '../../family/child_schedule.dart';
 import '../../family/family_repository.dart';
 import 'bp_attendance.dart';
@@ -12,11 +11,10 @@ import 'bp_kit.dart';
 import 'bp_modules.dart';
 import 'bp_shell.dart';
 import 'bp_states.dart';
-import 'bp_tabs.dart';
 import 'student_data.dart';
 
-/// Figma `Dashboard / Home` (`12475:15282`): HeaderCard, QuickStats,
-/// EnrollmentCard, Quick Services, MenuList, FooterContent.
+/// Student Home — Google Stitch `student-home`: greeting, Today's Class,
+/// Quick Actions, My Learning, Musical Growth, floating nav.
 class DashboardHome extends StatelessWidget {
   const DashboardHome({super.key});
 
@@ -26,380 +24,613 @@ class DashboardHome extends StatelessWidget {
   Widget build(BuildContext context) {
     final StudentScope scope = StudentScope.of(context);
     final StudentData d = scope.data;
-    final String? id = d.studentId;
-    final String? status = d.status;
-    final String? first = d.name == 'Student' ? null : d.name.split(' ').first;
+    final SvColors c = SvColors.of(context);
+    final String first = d.name == 'Student'
+        ? 'Student'
+        : d.name.split(' ').first;
+    final String? course = d.enrollment.isEmpty ? null : d.enrollment.first.$2;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: Bp.bars,
       child: Material(
         color: Bp.canvas,
-        child: SvHomePage(
-          bar: SvHomeBar(
-            roleLabel: 'Student',
-            initial: d.name,
-            onAvatar: () => scope.selectTab(StudentShell.me),
-          ),
-          children: <Widget>[
-            // HeaderCard: sand, radius 20, avatar 64 with gold ring.
-            Container(
-              padding: const EdgeInsets.all(SvSpace.s16),
-              decoration: Bp.sandCard(20),
-              child: Row(
-                children: <Widget>[
-                  BpAvatar(size: 64, asset: d.avatarHome, name: d.name),
-                  const SizedBox(width: SvSpace.s16),
-                  Expanded(
-                    child: Column(
+        child: SafeArea(
+          bottom: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              SvSpace.s20,
+              SvSpace.s12,
+              SvSpace.s20,
+              SvSpace.s48,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                SvEntrance(
+                  index: 0,
+                  child: _Header(
+                    first: first,
+                    name: d.name,
+                    onAvatar: () => scope.selectTab(StudentShell.me),
+                    onBell: () => openModule(context, BpModule.notifications),
+                  ),
+                ),
+                if (d.welcome case final String w) ...<Widget>[
+                  const SizedBox(height: SvSpace.s16),
+                  Container(
+                    padding: const EdgeInsets.all(SvSpace.s12),
+                    decoration: BoxDecoration(
+                      color: c.white,
+                      borderRadius: BorderRadius.circular(SvRadius.lg),
+                      border: Border.all(color: c.gold300),
+                    ),
+                    child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(d.name, style: Bp.serif(22)),
-                        if (id != null) ...<Widget>[
-                          const SizedBox(height: SvSpace.s4),
-                          Text('ID: $id', style: Bp.sans(12, color: Bp.muted)),
-                        ],
-                        if (status != null) ...<Widget>[
-                          const SizedBox(height: SvSpace.s4),
-                          BpBadge(status),
-                        ],
+                        Icon(LucideIcons.info, size: 16, color: c.accent),
+                        const SizedBox(width: SvSpace.s12),
+                        Expanded(child: Text(w, style: Bp.sans(12))),
                       ],
                     ),
                   ),
                 ],
-              ),
-            ),
-            if (d.welcome case final String w) ...<Widget>[
-              const SizedBox(height: SvSpace.s20),
-              // Same notice pattern as Membership `RenewalNotice` (D70).
-              Container(
-                padding: const EdgeInsets.all(SvSpace.s12),
-                decoration: BoxDecoration(
-                  color: Bp.white,
-                  borderRadius: BorderRadius.circular(SvRadius.lg),
-                  border: Border.all(color: Bp.gold),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    const Icon(LucideIcons.info, size: 16, color: Bp.goldInk),
-                    const SizedBox(width: SvSpace.s12),
-                    Expanded(child: Text(w, style: Bp.sans(12))),
-                  ],
-                ),
-              ),
-            ],
-            const SizedBox(height: SvSpace.s20),
-            SvHeroCard(
-              eyebrow: 'Nāda Upāsanā',
-              title: first == null ? 'Namaste' : 'Namaste, $first',
-              body: 'Your riyāz, classes and musical growth in one place.',
-              actionLabel: 'Start Riyāz',
-              onAction: () => scope.selectTab(StudentShell.practice),
-            ),
-            const SizedBox(height: SvSpace.s24),
-            const SvSectionHeader(title: 'Daily Riyāz Sādhana'),
-            const SizedBox(height: SvSpace.s8),
-            _QuickStats(stats: d.stats),
-            const SizedBox(height: SvSpace.s24),
-            const SvSectionHeader(title: 'Class Schedule'),
-            const SizedBox(height: SvSpace.s8),
-            BpTitledCard(
-              title: 'Current Enrollment',
-              trailing: d.enrollment.isEmpty
-                  ? null
-                  : Text(
-                      'ACTIVE',
-                      style: Bp.sans(12, weight: Bp.semi, color: Bp.goldInk),
-                    ),
-              gap: 12,
-              children: d.enrollment.isEmpty
-                  ? <Widget>[
-                      Text(
-                        'Your course, batch, teacher and branch appear '
-                        'here once the academy links your admission.',
-                        style: Bp.sans(12, color: Bp.muted),
-                      ),
-                    ]
-                  : <Widget>[
-                      Column(
-                        children: <Widget>[
-                          for (int i = 0; i < d.enrollment.length; i++)
-                            Padding(
-                              padding: EdgeInsets.only(
-                                top: i == SvSpace.s0 ? SvSpace.s0 : SvSpace.s8,
-                              ),
-                              child: BpKeyValue(
-                                d.enrollment[i].$1,
-                                d.enrollment[i].$2,
-                              ),
-                            ),
-                        ],
-                      ),
-                    ],
-            ),
-            const SizedBox(height: SvSpace.s12),
-            BpMenuItem(
-              icon: LucideIcons.calendarDays,
-              label: 'This week',
-              description: 'Your classes and attendance',
-              onTap: () {
-                final StudentScope scope = StudentScope.of(context);
-                final FamilyRepository? family = FamilyScope.of(context);
-                final String? id = scope.studentId;
-                bpOpen(
-                  context,
-                  family != null && id != null && !scope.data.synthetic
-                      ? ChildSchedule(
-                          studentId: id,
-                          firstName: '',
-                          repository: family,
-                          forStudent: true,
-                        )
-                      : const AttendanceWeekView(),
-                );
-              },
-            ),
-            const SizedBox(height: SvSpace.s8),
-            BpMenuItem(
-              icon: LucideIcons.messageCircleQuestion,
-              label: 'Ask your teacher',
-              description: 'Your parent can read these questions',
-              onTap: () => bpPending(
-                context,
-                'Ask your teacher',
-                'Questions to your teacher open when teachers are '
-                    'assigned to classes.',
-              ),
-            ),
-            const SizedBox(height: SvSpace.s24),
-            const SvSectionHeader(title: 'Musical Growth'),
-            const SizedBox(height: SvSpace.s8),
-            SvUpdateRow(
-              icon: LucideIcons.sprout,
-              title: 'Six areas of growth',
-              subtitle: "Your teacher's observations, no scores",
-              onTap: () => scope.selectTab(StudentShell.growth),
-            ),
-            const SvSectionHeader(title: 'Discover & Bulletins'),
-            const SizedBox(height: SvSpace.s8),
-            SvUpdateRow(
-              icon: LucideIcons.megaphone,
-              title: 'Academy notices',
-              subtitle: 'Recitals, workshops and news',
-              gold: true,
-              onTap: () => DiscoverRoutes.community(context),
-            ),
-            const SizedBox(height: SvSpace.s12),
-            const BpSectionTitle('Quick Services'),
-            const SizedBox(height: SvSpace.s8),
-            _QuickServices(services: d.services),
-            const SizedBox(height: SvSpace.s20),
-            for (final (IconData, String, String, void Function(BuildContext)) m
-                in _menu) ...<Widget>[
-              BpMenuItem(
-                icon: m.$1,
-                label: m.$2,
-                description: m.$3,
-                onTap: () => m.$4(context),
-              ),
-              const SizedBox(height: SvSpace.s8),
-            ],
-            // FooterContent: 12/24 padding, 12 gap.
-            const SizedBox(height: SvSpace.s4),
-            Center(
-              child: TextButton(
-                onPressed: () => bpSignOut(context),
-                style: TextButton.styleFrom(minimumSize: const Size(96, 48)),
-                child: Text('Sign out', style: Bp.sans(14, weight: Bp.semi)),
-              ),
-            ),
-            if (d.synthetic)
-              Center(
-                child: TextButton(
-                  onPressed: () => bpOpen(context, const SharedStatesGallery()),
-                  child: Text(
-                    'Preview: shared states',
-                    style: Bp.sans(12, weight: Bp.semi, color: Bp.goldInk),
+                const SizedBox(height: SvSpace.s16),
+                SvEntrance(
+                  index: 1,
+                  child: _TodayCard(
+                    course: course,
+                    onSchedule: () => _openWeek(context),
+                    onTanpura: () => scope.selectTab(StudentShell.practice),
                   ),
                 ),
-              ),
-            Text(
-              version,
-              textAlign: TextAlign.center,
-              style: Bp.sans(10, color: Bp.muted),
+                const SizedBox(height: SvSpace.s24),
+                const SvSectionHeader(title: 'Quick Actions'),
+                const SizedBox(height: SvSpace.s8),
+                Row(
+                  children: <Widget>[
+                    for (final (IconData, String, VoidCallback) q
+                        in <(IconData, String, VoidCallback)>[
+                          (
+                            LucideIcons.music,
+                            'Practice',
+                            () => scope.selectTab(StudentShell.practice),
+                          ),
+                          (
+                            LucideIcons.calendarCheck,
+                            'Attendance',
+                            () => _openWeek(context),
+                          ),
+                          (
+                            LucideIcons.bookOpen,
+                            'Resources',
+                            () => scope.selectTab(StudentShell.learning),
+                          ),
+                          (
+                            LucideIcons.headset,
+                            'Support',
+                            () => openModule(context, BpModule.helpFeedback),
+                          ),
+                        ]) ...<Widget>[
+                      if (q.$2 != 'Practice') const SizedBox(width: SvSpace.s8),
+                      Expanded(
+                        child: _QuickAction(
+                          icon: q.$1,
+                          label: q.$2,
+                          onTap: q.$3,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                const SizedBox(height: SvSpace.s24),
+                SvSectionHeader(
+                  title: 'My Learning',
+                  actionLabel: 'Overview',
+                  onAction: () => scope.selectTab(StudentShell.learning),
+                ),
+                const SizedBox(height: SvSpace.s8),
+                SvUpdateRow(
+                  icon: LucideIcons.audioLines,
+                  title: 'Practice',
+                  subtitle: 'No practice sessions logged yet.',
+                  onTap: () => scope.selectTab(StudentShell.practice),
+                ),
+                SvUpdateRow(
+                  icon: LucideIcons.clipboardList,
+                  title: 'Assignments',
+                  subtitle: 'No assignments shared by your guru yet.',
+                  onTap: () => scope.selectTab(StudentShell.learning),
+                ),
+                SvUpdateRow(
+                  icon: LucideIcons.chartSpline,
+                  title: 'Progress',
+                  subtitle: 'Learning records appear once classes begin.',
+                  onTap: () => scope.selectTab(StudentShell.growth),
+                ),
+                const SizedBox(height: SvSpace.s12),
+                Row(
+                  children: <Widget>[
+                    const Expanded(
+                      child: SvSectionHeader(title: 'Musical Growth'),
+                    ),
+                    Flexible(child: _Chip('Awaiting Updates', filled: true)),
+                  ],
+                ),
+                const SizedBox(height: SvSpace.s8),
+                for (final (int, IconData, String, String) g
+                    in <(int, IconData, String, String)>[
+                      (
+                        1,
+                        LucideIcons.slidersHorizontal,
+                        'Shruti',
+                        'Pitch & intonation',
+                      ),
+                      (2, LucideIcons.timer, 'Laya', 'Rhythm & tala'),
+                      (3, LucideIcons.piano, 'Technique', 'Posture & craft'),
+                      (
+                        4,
+                        LucideIcons.sparkles,
+                        'Expression',
+                        'Bhava & phrasing',
+                      ),
+                    ])
+                  _GrowthRow(
+                    number: g.$1,
+                    icon: g.$2,
+                    title: g.$3,
+                    subtitle: g.$4,
+                    onTap: () => scope.selectTab(StudentShell.growth),
+                  ),
+                const SizedBox(height: SvSpace.s16),
+                Center(
+                  child: TextButton(
+                    onPressed: () => bpSignOut(context),
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(96, 48),
+                    ),
+                    child: Text(
+                      'Sign out',
+                      style: Bp.sans(14, weight: Bp.semi),
+                    ),
+                  ),
+                ),
+                if (d.synthetic)
+                  Center(
+                    child: TextButton(
+                      onPressed: () =>
+                          bpOpen(context, const SharedStatesGallery()),
+                      child: Text(
+                        'Preview: shared states',
+                        style: Bp.sans(12, weight: Bp.semi, color: Bp.goldInk),
+                      ),
+                    ),
+                  ),
+                Text(
+                  version,
+                  textAlign: TextAlign.center,
+                  style: Bp.sans(10, color: Bp.muted),
+                ),
+                const SizedBox(height: SvSpace.s24),
+              ],
             ),
-            const SizedBox(height: SvSpace.s24),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  static void _module(BuildContext c, BpModule m) => openModule(c, m);
-
-  static final List<(IconData, String, String, void Function(BuildContext))>
-  _menu = <(IconData, String, String, void Function(BuildContext))>[
-    (
-      LucideIcons.user,
-      'Personal Information',
-      'Contact, address, parent details',
-      (BuildContext c) => _module(c, BpModule.profile),
-    ),
-    (
-      LucideIcons.sparkles,
-      'Achievements',
-      'Practice stats & milestone history',
-      (BuildContext c) => _module(c, BpModule.achievements),
-    ),
-    (
-      LucideIcons.settings,
-      'Settings',
-      'Notification & security controls',
-      (BuildContext c) => _module(c, BpModule.settings),
-    ),
-    (
-      LucideIcons.circleHelp,
-      'Help & Feedback',
-      'Contact center & FAQs',
-      (BuildContext c) => _module(c, BpModule.helpFeedback),
-    ),
-  ];
+  static void _openWeek(BuildContext context) {
+    final StudentScope scope = StudentScope.of(context);
+    final FamilyRepository? family = FamilyScope.of(context);
+    final String? id = scope.studentId;
+    bpOpen(
+      context,
+      family != null && id != null && !scope.data.synthetic
+          ? ChildSchedule(
+              studentId: id,
+              firstName: '',
+              repository: family,
+              forStudent: true,
+            )
+          : const AttendanceWeekView(),
+    );
+  }
 }
 
-/// `QuickStats`: four white tiles, 8 gap, Cormorant 22 value.
-class _QuickStats extends StatelessWidget {
-  const _QuickStats({required this.stats});
+/// Avatar, "YOUR MUSIC JOURNEY", "Namaste, {first}", bell.
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.first,
+    required this.name,
+    required this.onAvatar,
+    required this.onBell,
+  });
 
-  final List<Stat> stats;
-
-  static const List<String> _labels = <String>[
-    'Attendance',
-    'Streak',
-    'Lessons',
-    'Certificates',
-  ];
+  final String first;
+  final String name;
+  final VoidCallback onAvatar;
+  final VoidCallback onBell;
 
   @override
   Widget build(BuildContext context) {
-    final List<Stat> shown = stats.isNotEmpty
-        ? stats
-        : <Stat>[for (final String l in _labels) Stat('—', l, 'No data yet')];
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final SvColors c = SvColors.of(context);
+    return Row(
+      children: <Widget>[
+        Semantics(
+          button: true,
+          label: 'Account',
+          excludeSemantics: true,
+          child: InkResponse(onTap: onAvatar, child: SvInitialsDisc(name)),
+        ),
+        const SizedBox(width: SvSpace.s12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: <Widget>[
+              Text(
+                'YOUR MUSIC JOURNEY',
+                style: SvType.overline.copyWith(
+                  color: c.accent,
+                  letterSpacing: 1.2,
+                ),
+              ),
+              Semantics(
+                header: true,
+                child: Text(
+                  'Namaste, $first',
+                  style: SvType.h1.copyWith(color: c.textPrimary),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Semantics(
+          button: true,
+          label: 'Notifications',
+          excludeSemantics: true,
+          child: IconButton(
+            onPressed: onBell,
+            style: IconButton.styleFrom(
+              backgroundColor: c.white,
+              side: BorderSide(color: c.divider),
+            ),
+            icon: Icon(LucideIcons.bell, size: 18, color: c.textPrimary),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Stitch "Today's Class": studio photo under a maroon fade.
+class _TodayCard extends StatelessWidget {
+  const _TodayCard({
+    required this.course,
+    required this.onSchedule,
+    required this.onTanpura,
+  });
+
+  final String? course;
+  final VoidCallback onSchedule;
+  final VoidCallback onTanpura;
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    final String? k = course;
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: c.brandFill,
+        borderRadius: BorderRadius.circular(SvRadius.xl),
+        boxShadow: SvShadow.elevated,
+      ),
+      child: Stack(
         children: <Widget>[
-          for (int i = 0; i < shown.length; i++) ...<Widget>[
-            if (i > 0) const SizedBox(width: SvSpace.s8),
-            Expanded(
-              child: Container(
-                padding: const EdgeInsets.all(SvSpace.s12),
-                decoration: Bp.whiteCard(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(shown[i].value, style: Bp.serif(22)),
-                    ),
-                    const SizedBox(height: SvSpace.s4),
-                    // Narrow phones: shrink, never break the word.
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        shown[i].label,
-                        maxLines: 1,
-                        style: Bp.sans(12, weight: Bp.semi),
-                      ),
-                    ),
-                    Text(shown[i].sub, style: Bp.sans(10, color: Bp.muted)),
+          Positioned.fill(
+            child: Image.asset(
+              'assets/stitch/student_hero.jpg',
+              fit: BoxFit.cover,
+              alignment: Alignment.centerRight,
+              excludeFromSemantics: true,
+            ),
+          ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  // Solid behind the text so gold stays above 4.5:1.
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                  stops: const <double>[0, 0.6, 1],
+                  colors: <Color>[
+                    c.brandFill,
+                    c.brandFill,
+                    c.brandFill.withValues(alpha: 0.35),
                   ],
                 ),
               ),
             ),
-          ],
+          ),
+          Padding(
+            padding: const EdgeInsets.all(SvSpace.s20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: Text(
+                        'SAMAVEDA STUDIO',
+                        style: SvType.overline.copyWith(
+                          color: c.accentOnBrand,
+                          letterSpacing: 1.5,
+                        ),
+                      ),
+                    ),
+                    if (k != null)
+                      Flexible(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: SvSpace.s8,
+                            vertical: SvSpace.s4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: c.white,
+                            borderRadius: BorderRadius.circular(SvRadius.full),
+                          ),
+                          child: Text(
+                            k,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: SvType.overline.copyWith(color: c.primary),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: SvSpace.s20),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    "Today's Class",
+                    style: SvType.h1.copyWith(color: c.onBrand),
+                  ),
+                ),
+                const SizedBox(height: SvSpace.s4),
+                Text(
+                  'No class published yet',
+                  style: SvType.body.copyWith(color: c.onBrand),
+                ),
+                const SizedBox(height: SvSpace.s16),
+                Wrap(
+                  spacing: SvSpace.s8,
+                  runSpacing: SvSpace.s8,
+                  children: <Widget>[
+                    _OnBrandButton(
+                      label: 'View Schedule',
+                      icon: LucideIcons.calendar,
+                      gold: true,
+                      onTap: onSchedule,
+                    ),
+                    _OnBrandButton(
+                      label: 'Tanpura Sa',
+                      icon: LucideIcons.audioLines,
+                      gold: false,
+                      onTap: onTanpura,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-/// `QuickServices`: 2×2 sand action cards (Attendance, Fee Status,
-/// Certificates, Support).
-class _QuickServices extends StatelessWidget {
-  const _QuickServices({required this.services});
+class _OnBrandButton extends StatelessWidget {
+  const _OnBrandButton({
+    required this.label,
+    required this.icon,
+    required this.gold,
+    required this.onTap,
+  });
 
-  final List<(String, String)> services;
-
-  /// Tiles by label. Fee Status, Certificates and Support are hidden from
-  /// navigation until approved (D97): a label without a target is not shown.
-  static final Map<String, (IconData, void Function(BuildContext))> _targets =
-      <String, (IconData, void Function(BuildContext))>{
-        'Attendance': (
-          LucideIcons.calendar,
-          (BuildContext c) => bpOpen(c, const AttendanceOverview()),
-        ),
-      };
+  final String label;
+  final IconData icon;
+  final bool gold;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (BuildContext context, BoxConstraints c) {
-      final double w = (c.maxWidth - 8) / 2;
-      final List<(String, String)> shown = <(String, String)>[
-        for (final (String, String) s in services)
-          if (_targets.containsKey(s.$1)) s,
-      ];
-      return Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: <Widget>[
-          for (final (String, String) s in shown.take(4))
-            SizedBox(
-              width: w,
-              child: BpCard(
-                sand: true,
-                radius: 12,
-                padding: 12,
-                onTap: () => _targets[s.$1]!.$2(context),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 68),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Icon(_targets[s.$1]!.$1, size: 18, color: Bp.maroon),
-                      const SizedBox(height: SvSpace.s8),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          vertical: SvSpace.s4,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              s.$1,
-                              style: Bp.sans(
-                                12,
-                                weight: Bp.bold,
-                                color: Bp.maroon,
-                              ),
-                            ),
-                            const SizedBox(height: SvSpace.s4),
-                            Text(s.$2, style: Bp.sans(10, color: Bp.muted)),
-                          ],
-                        ),
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    final Color fg = gold ? c.brandFill : c.onBrand;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      onTap: onTap,
+      child: SvPressScale(
+        enabled: true,
+        child: Material(
+          color: gold ? c.gold300 : c.brandFill.withValues(alpha: 0),
+          shape: StadiumBorder(
+            side: gold
+                ? BorderSide.none
+                : BorderSide(color: c.onBrand.withValues(alpha: 0.5)),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: SvTarget.min),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: SvSpace.s16),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Icon(icon, size: 16, color: fg),
+                    const SizedBox(width: SvSpace.s8),
+                    Flexible(
+                      child: Text(
+                        label,
+                        style: SvType.buttonSmall.copyWith(color: fg),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),
-        ],
-      );
-    },
-  );
+          ),
+        ),
+      ),
+    );
+  }
 }
 
-/// Figma `Dashboard / Loading State` (`12558:77066`): the same layout as
+/// Quick Action tile: gold icon circle over a label.
+class _QuickAction extends StatelessWidget {
+  const _QuickAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    return SvBlushCard(
+      onTap: onTap,
+      semanticLabel: label,
+      padding: const EdgeInsets.symmetric(
+        horizontal: SvSpace.s4,
+        vertical: SvSpace.s12,
+      ),
+      child: Column(
+        children: <Widget>[
+          Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(color: c.surface, shape: BoxShape.circle),
+            child: Icon(icon, size: 18, color: c.accent),
+          ),
+          const SizedBox(height: SvSpace.s8),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: SvType.label.copyWith(color: c.textPrimary),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Small status chip ("Awaiting Updates", "Pending").
+class _Chip extends StatelessWidget {
+  const _Chip(this.label, {this.filled = false});
+
+  final String label;
+  final bool filled;
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: SvSpace.s8,
+        vertical: SvSpace.s4,
+      ),
+      decoration: BoxDecoration(
+        color: filled ? c.surface : c.white,
+        borderRadius: BorderRadius.circular(SvRadius.full),
+        border: Border.all(color: c.divider),
+      ),
+      child: Text(
+        label,
+        style: SvType.overline.copyWith(color: c.textSecondaryAa),
+      ),
+    );
+  }
+}
+
+/// Musical Growth row: numbered icon tile, title, meta, Pending chip.
+class _GrowthRow extends StatelessWidget {
+  const _GrowthRow({
+    required this.number,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final int number;
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: SvSpace.s8),
+      child: SvBlushCard(
+        onTap: onTap,
+        semanticLabel: '$title. $subtitle. Pending',
+        padding: const EdgeInsets.all(SvSpace.s12),
+        child: Row(
+          children: <Widget>[
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: c.surface,
+                borderRadius: BorderRadius.circular(SvRadius.md),
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  Text(
+                    number.toString().padLeft(2, '0'),
+                    style: SvType.overline.copyWith(color: c.accent),
+                  ),
+                  Icon(icon, size: 14, color: c.accent),
+                ],
+              ),
+            ),
+            const SizedBox(width: SvSpace.s12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    title,
+                    style: SvType.title.copyWith(color: c.textPrimary),
+                  ),
+                  Text(
+                    subtitle,
+                    style: SvType.meta.copyWith(color: c.textSecondaryAa),
+                  ),
+                ],
+              ),
+            ),
+            const _Chip('Pending'),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// skeleton blocks.
 class DashboardLoading extends StatelessWidget {
   const DashboardLoading({super.key});

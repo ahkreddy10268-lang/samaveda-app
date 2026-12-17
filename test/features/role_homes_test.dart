@@ -39,7 +39,7 @@ void main() {
         app(StudentHome(session: student, onSignOut: () {})),
       );
       await tester.pumpAndSettle();
-      for (final String t in <String>['Current Enrollment', 'Quick Services']) {
+      for (final String t in <String>["Today's Class", 'Quick Actions']) {
         expect(find.text(t), findsOneWidget);
       }
       for (final String tab in <String>[
@@ -126,8 +126,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Testchild Five'), findsOneWidget);
-      expect(find.text('ID: SAM-2024-0142'), findsOneWidget);
+      expect(find.text('Namaste, Testchild'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Sign out'), 300);
       await tester.ensureVisible(find.text('Sign out'));
       await tester.pumpAndSettle();
