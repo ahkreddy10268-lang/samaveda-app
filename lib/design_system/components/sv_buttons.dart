@@ -57,6 +57,7 @@ class SvPill extends StatelessWidget {
     this.destructive = false,
     this.busy = false,
     this.icon,
+    this.trailingIcon,
   });
 
   final String label;
@@ -72,6 +73,9 @@ class SvPill extends StatelessWidget {
   /// Optional 18 px leading icon, in the label colour.
   final IconData? icon;
 
+  /// Optional 18 px trailing icon (Stitch "Next →").
+  final IconData? trailingIcon;
+
   /// Shows a progress indicator and ignores taps while a request runs.
   final bool busy;
 
@@ -82,13 +86,20 @@ class SvPill extends StatelessWidget {
       style: SvType.button.copyWith(color: color),
     );
     final IconData? i = icon;
-    if (i == null) return text;
+    final IconData? t = trailingIcon;
+    if (i == null && t == null) return text;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Icon(i, size: 18, color: color),
-        const SizedBox(width: SvSpace.s8),
+        if (i != null) ...<Widget>[
+          Icon(i, size: 18, color: color),
+          const SizedBox(width: SvSpace.s8),
+        ],
         Flexible(child: text),
+        if (t != null) ...<Widget>[
+          const SizedBox(width: SvSpace.s8),
+          Icon(t, size: 18, color: color),
+        ],
       ],
     );
   }

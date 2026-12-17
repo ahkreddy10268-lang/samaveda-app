@@ -259,18 +259,8 @@
  "lib/features/messages/role_messages.dart": {
   "insets-number": 1
  },
- "lib/features/onboarding/presentation/onboarding_screen.dart": {
-  "font-size": 1,
-  "material-button": 4,
-  "font-weight": 2,
-  "radius-number": 1
- },
  "lib/features/onboarding/presentation/splash_screen.dart": {
-  "duration-number": 2,
-  "radius-number": 2,
-  "box-shadow": 1,
-  "font-size": 1,
-  "insets-number": 1
+  "duration-number": 1
  },
  "lib/features/sound/sound_screens.dart": {
   "duration-number": 2,

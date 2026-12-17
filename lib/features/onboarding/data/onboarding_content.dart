@@ -16,60 +16,60 @@ class OnboardingPage {
   final String eyebrow;
   final String title;
 
-  /// Figma body copy. It makes claims the owner has not verified yet, so it
-  /// renders only where [ContentPolicy.showPendingCopy] allows (debug/review),
-  /// never in profile/release builds.
   final String body;
   final MediaRef image;
 }
 
-/// Onboarding copy, verbatim from Figma (Guest › 01 — Splash & Onboarding).
-///
-/// Owner decision (2026-11-25): eyebrows and titles ship; body sentences are
-/// review-only until verified. Artwork is Figma reference imagery, not yet
-/// cleared for release.
+/// Onboarding copy and photos, verbatim from Google Stitch G02–G04.
+/// Stitch content ships as-is in the Stitch app (owner, 2026-12-15).
 abstract final class OnboardingContent {
   static const List<OnboardingPage> pages = <OnboardingPage>[
     OnboardingPage(
-      eyebrow: 'Discovery',
+      eyebrow: 'Indian Classical Heritage',
       title: 'Discover the Beauty of Indian Classical Music',
       body:
-          'Experience the timeless tradition of Carnatic music through guided '
-          'learning from esteemed musical masters.',
+          'Explore a timeless musical tradition through voice, rhythm and '
+          'instruments, guided by a learning experience designed for every '
+          'beginning.',
       image: MediaRef(
-        assetPath: 'assets/reference/onboarding_1.png',
-        semanticLabel: '',
+        assetPath: 'assets/stitch/onboarding_1.jpg',
+        semanticLabel:
+            'Indian classical vocalist performing in warm heritage lighting',
+        approvedForRelease: true,
       ),
     ),
     OnboardingPage(
-      eyebrow: 'Lineage & Teachers',
-      title: 'Learn from Experienced Teachers',
+      eyebrow: 'Guru–Shishya Parampara',
+      title: 'Learn from the Wisdom of Our Gurus',
       body:
-          'Our esteemed faculty brings decades of rigorous stage performance '
-          'and heritage teaching excellence directly to you.',
+          'Build your musical foundation through guided learning, thoughtful '
+          'practice and the inspiration of experienced teachers.',
       image: MediaRef(
-        assetPath: 'assets/reference/onboarding_2.png',
-        semanticLabel: '',
+        assetPath: 'assets/stitch/onboarding_2.jpg',
+        semanticLabel:
+            'A guru guiding a young student in a sunlit heritage studio',
+        approvedForRelease: true,
       ),
     ),
     OnboardingPage(
-      eyebrow: 'Join us',
-      title: 'Begin Your Musical Journey',
+      eyebrow: 'Begin Your Sadhana',
+      title: 'Your Musical Journey Begins Here',
       body:
-          'Learn Vocal, Violin or Keyboard at five branches across Hyderabad.',
+          'Whether you are discovering music for the first time or continuing '
+          'a lifelong passion, find your place at SaMaVeDa.',
       image: MediaRef(
-        assetPath: 'assets/reference/onboarding_3.png',
-        semanticLabel: '',
+        assetPath: 'assets/stitch/onboarding_3.jpg',
+        semanticLabel: 'A violinist practising in morning light',
+        approvedForRelease: true,
       ),
     ),
   ];
 
-  /// Final-page actions. Figma reads "Book FREE Demo Class"; the approved
-  /// wording (see GuestHomeContentSource) is used instead.
-  static const String bookDemo = 'Book a Free Demo Class';
-  static const String explore = 'Explore Academy';
+  static const String bookDemo = 'Book a Free Demo';
+  static const String explore = 'Explore SaMaVeDa';
   static const String next = 'Next';
   static const String skip = 'Skip';
+  static const String ready = 'Ready';
 
   /// Splash mandala tile (Figma `mandala-watermark`).
   static const MediaRef splashMandala = MediaRef(

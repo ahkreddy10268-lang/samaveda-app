@@ -88,7 +88,7 @@ void main() {
         await tester.tap(find.text('Next'));
         await tester.pumpAndSettle();
       }
-      await tester.tap(find.text('Book a Free Demo Class'));
+      await tester.tap(find.text('Book a Free Demo'));
       await tester.pumpAndSettle();
       expect(find.byType(DemoRequestScreen), findsOneWidget);
       await tester.binding.handlePopRoute();
