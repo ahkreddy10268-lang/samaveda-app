@@ -353,7 +353,14 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
 
 /// G04 Staff sign-in — teachers, admins and the owner.
 class StaffSignInScreen extends StatefulWidget {
-  const StaffSignInScreen({super.key, this.neutral = false});
+  const StaffSignInScreen({
+    super.key,
+    this.neutral = false,
+    this.admin = false,
+  });
+
+  /// Reached from "Academy Admin": Stitch G11 wording.
+  final bool admin;
 
   /// Test mode, reached from the Student role: "Sign in with email" instead
   /// of the staff wording (D92).
@@ -434,12 +441,23 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
   Widget build(BuildContext context) {
     return AutofillGroup(
       child: EntryScaffold(
-        title: widget.neutral ? 'Student Sign-in' : 'Teacher Sign-in',
+        title: widget.neutral
+            ? 'Student Sign-in'
+            : widget.admin
+            ? 'Admin Sign-in'
+            : 'Teacher Sign-in',
         subtitle: widget.neutral
             ? 'Use the email the academy gave you.'
+            : widget.admin
+            ? 'Authorised academy administrators can sign in to manage '
+                  'academy operations.'
             : 'Welcome back. Sign in to continue your teaching journey '
                   'with SaMaVeDa.',
-        tag: widget.neutral ? 'Student' : 'Faculty',
+        tag: widget.neutral
+            ? 'Student'
+            : widget.admin
+            ? 'Operations'
+            : 'Faculty',
         bottom: SvPill(
           label: 'Sign In',
           height: 48,

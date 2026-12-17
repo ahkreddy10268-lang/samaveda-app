@@ -287,7 +287,8 @@ class ChooseRoleScreen extends StatelessWidget {
               ? 'Access academy operations.'
               : 'Created by the academy owner only',
           icon: SvIcon.sliders,
-          onTap: () => _push<void>(context, const StaffSignInScreen()),
+          onTap: () =>
+              _push<void>(context, const StaffSignInScreen(admin: true)),
         ),
       ],
     );
@@ -301,8 +302,11 @@ class ActivateParentScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return EntryScaffold(
-      title: 'Activate a parent account',
-      subtitle: 'Accounts are created by SaMaVeDa Music Academy.',
+      title: 'Activate Your SaMaVeDa Account',
+      subtitle:
+          'Account activation is available to people who have been invited '
+          'by SaMaVeDa. Parents use the mobile number given at admission.',
+      tag: 'Invitation',
       bottom: SvPill(
         label: 'Continue with mobile number',
         onPressed: () => _push<void>(context, const PhoneSignInScreen()),
@@ -329,8 +333,11 @@ class AcceptInvitationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return EntryScaffold(
-      title: 'Accept your invitation',
-      subtitle: 'Accounts are created by SaMaVeDa Music Academy.',
+      title: 'Activate Your SaMaVeDa Account',
+      subtitle:
+          'Have you received an invitation from the academy? Use your '
+          'invitation to begin setting up your account.',
+      tag: 'Invitation',
       bottom: SvPill(
         label: 'Go to teacher sign-in',
         onPressed: () => _push<void>(context, const StaffSignInScreen()),
@@ -357,21 +364,20 @@ class StudentAccessScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final SvColors c = SvColors.of(context);
     final EntryScope scope = EntryScope.of(context);
     final void Function(BuildContext)? preview = kDebugMode
         ? scope.actions.onStudentPreview
         : null;
     return EntryScaffold(
-      title: 'Student access',
-      subtitle: 'Your learning, practice and Musical Growth in one place.',
+      title: 'Your Learning Space Is Waiting',
+      subtitle:
+          'Your academy account may need to be activated or linked before you '
+          'can access your student learning space.',
+      tag: 'Student Access',
       children: <Widget>[
-        SvPendingCard(
-          feature: 'Student accounts aren’t open yet',
-          purpose:
-              'The academy sets up each student account itself, together with your family. '
-              'Until then, your parent or guardian can follow your classes from their account.',
-          opensWhen: 'Opens when the academy approves student sign-in.',
+        const EntryNote(
+          'Need help accessing your account? Your parent or guardian, or the '
+          'academy team, can help confirm that your student account is ready.',
         ),
         if (preview != null) ...<Widget>[
           const SizedBox(height: SvSpace.s16),
@@ -386,20 +392,19 @@ class StudentAccessScreen extends StatelessWidget {
             onPressed: () => preview(context),
           ),
         ],
-        const SizedBox(height: SvSpace.s24),
-        Semantics(
-          header: true,
-          child: Text(
-            'Meanwhile',
-            style: SvType.rowTitle.copyWith(color: c.primary),
-          ),
-        ),
-        entryGap,
+        const SizedBox(height: SvSpace.s20),
         SvNavRow(
-          title: 'Sign in as a parent',
+          title: 'Continue as Parent / Guardian',
           subtitle: 'Follow your child from a guardian account',
           icon: SvIcon.family,
           onTap: () => _push<void>(context, const PhoneSignInScreen()),
+        ),
+        entryGap,
+        SvNavRow(
+          title: 'Contact the Academy — 9866513521',
+          subtitle: 'Call the academy team',
+          icon: SvIcon.phone,
+          onTap: entryHelpLink(context).$2,
         ),
         entryGap,
         SvNavRow(
@@ -410,7 +415,7 @@ class StudentAccessScreen extends StatelessWidget {
         ),
         entryGap,
         SvNavRow(
-          title: 'Explore as a guest',
+          title: 'Explore SaMaVeDa as Guest',
           subtitle: 'Courses, branches and events',
           icon: SvIcon.compass,
           onTap: () => scope.actions.onExploreGuest(context),
