@@ -10,6 +10,7 @@ import 'package:hemanthreddy/features/identity/data/preview_identity_service.dar
 import 'package:hemanthreddy/features/identity/domain/session.dart';
 import 'package:hemanthreddy/features/identity/presentation/entry_navigator.dart';
 import 'package:hemanthreddy/features/identity/presentation/session_gate.dart';
+import 'package:hemanthreddy/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:hemanthreddy/features/teacher/presentation/teacher_home.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -48,6 +49,35 @@ Future<void> tapText(WidgetTester t, String text) async {
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
+
+  testWidgets('Stitch flow: signed-out open shows Onboarding, then Welcome', (
+    t,
+  ) async {
+    setViewport(t, logical: const Size(412, 915));
+    final SharedSessionService shared = SharedSessionService(
+      PreviewIdentityService(),
+    );
+    await t.pumpWidget(
+      app(
+        SessionGate(
+          service: shared,
+          repository: const PreviewAcademyRepository(),
+          guest: const Text('GUEST APP'),
+          welcome: (VoidCallback onGuest) => EntryNavigator(
+            service: shared,
+            onGuest: onGuest,
+            onboarding: true,
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.byType(OnboardingScreen), findsOneWidget);
+    expect(find.byType(WelcomeScreen), findsNothing);
+    await tapText(t, 'Skip');
+    expect(find.byType(OnboardingScreen), findsNothing);
+    expect(find.byType(WelcomeScreen), findsOneWidget);
+  });
 
   testWidgets('D99: a signed-in account still lands on Login when the app '
       'opens', (t) async {

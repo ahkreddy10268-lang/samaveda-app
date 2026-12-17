@@ -53,15 +53,17 @@ class SaMaVeDaApp extends StatelessWidget {
       brandName: GuestHomeContentSource.approved.brandName,
       logo: GuestHomeContentSource.approved.logo,
       minDuration: splashDuration,
-      // Onboarding now shows on every signed-out open, so the stored
-      // first-run flag is only recorded, never used to skip it.
+      // Stitch user flow: Splash → Onboarding → Welcome on every
+      // signed-out open; only "Returning Visitor" skips onboarding. The
+      // stored first-run flag is recorded, never used to skip it.
       load: () async {
         await store.markCompleted();
-        return true;
+        return false;
       },
-      onReady: (BuildContext context, _) =>
-          Navigator.of(context)
-              .pushReplacement(fadeRoute(appRoot(entry: true))),
+      onReady: (BuildContext context, bool returning) => Navigator.of(context)
+          .pushReplacement(
+            fadeRoute(appRoot(entry: true, onboarding: !returning)),
+          ),
     ),
   );
 }
@@ -75,7 +77,7 @@ class SaMaVeDaApp extends StatelessWidget {
 /// Firebase calls; real authentication is untouched.
 ///
 /// [entry]: signed-out people go through Onboarding and Login first.
-Widget appRoot({bool entry = false}) {
+Widget appRoot({bool entry = false, bool onboarding = false}) {
   Widget gate(IdentityService service, {AcademyRepository? repository}) {
     // One session subscription for the gate and the sign-in adapter.
     final SharedSessionService shared = SharedSessionService(service);
@@ -89,8 +91,11 @@ Widget appRoot({bool entry = false}) {
           entry && const String.fromEnvironment('PREVIEW_ROLE').isEmpty,
       // Signed out: Figma section 01 Welcome (D83).
       welcome: entry
-          ? (VoidCallback onGuest) =>
-                EntryNavigator(service: shared, onGuest: onGuest)
+          ? (VoidCallback onGuest) => EntryNavigator(
+              service: shared,
+              onGuest: onGuest,
+              onboarding: onboarding,
+            )
           : null,
     );
   }
