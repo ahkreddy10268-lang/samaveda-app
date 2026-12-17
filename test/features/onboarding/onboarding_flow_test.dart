@@ -45,7 +45,7 @@ void main() {
               w is Image &&
               w.image is AssetImage &&
               (w.image as AssetImage).assetName ==
-                  'assets/brand/saamaveda_logo.png',
+                  'assets/stitch/logo.png',
         ),
         findsOneWidget,
       );

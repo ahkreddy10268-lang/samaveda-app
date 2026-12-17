@@ -254,26 +254,12 @@ class SvHomeBar extends StatelessWidget {
         : initial.trim().characters.first.toUpperCase();
     return Row(
       children: <Widget>[
-        ExcludeSemantics(
-          child: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: c.brandFill,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(Icons.music_note, size: 20, color: c.accentOnBrand),
-          ),
-        ),
-        const SizedBox(width: SvSpace.s12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Text(
-                'SaMaVeDa',
-                style: SvType.h3.copyWith(color: c.primary, letterSpacing: 1),
-              ),
+              const SvLogo(height: SvLogo.compact),
+              const SizedBox(height: SvSpace.s4),
               Text(
                 roleLabel.toUpperCase(),
                 style: SvType.overline.copyWith(
@@ -345,5 +331,32 @@ class SvHomePage extends StatelessWidget {
         ],
       ),
     ),
+  );
+}
+
+/// The academy logo (Stitch `brand-logo`), read as the academy's name.
+class SvLogo extends StatelessWidget {
+  const SvLogo({super.key, this.height = header});
+
+  /// Stitch `brand-logo-header` (h-8).
+  static const double header = 32;
+
+  /// Stitch `brand-logo-compact` on role homes (h-6).
+  static const double compact = 24;
+
+  /// Stitch splash `brand-logo` (h-20).
+  static const double splash = 80;
+
+  static const String asset = 'assets/stitch/logo.png';
+
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    label: 'SaMaVeDa Music Academy',
+    image: true,
+    excludeSemantics: true,
+    child: Image.asset(asset, height: height, fit: BoxFit.contain),
   );
 }

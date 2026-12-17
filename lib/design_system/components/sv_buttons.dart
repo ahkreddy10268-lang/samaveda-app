@@ -42,7 +42,8 @@ class _SvPressScaleState extends State<SvPressScale> {
   }
 }
 
-enum SvPillStyle { filled, outlined, gold }
+/// [ghost]: Stitch secondary on maroon — clear fill, ivory outline.
+enum SvPillStyle { filled, outlined, gold, ghost }
 
 /// bp/Pill — the app's button. 52 high, full radius, 24 side padding.
 /// [expand] stretches to the parent width (320 in the Figma frames).
@@ -124,7 +125,13 @@ class SvPill extends StatelessWidget {
       ),
       _ when destructive => (c.errorAa, c.white, BorderSide.none),
       SvPillStyle.filled => (c.brandFill, c.onBrand, BorderSide.none),
-      SvPillStyle.gold => (c.gold700, c.white, BorderSide.none),
+      // Stitch gold CTA: antique gold, maroon label.
+      SvPillStyle.gold => (c.accentOnBrand, c.heroFill, BorderSide.none),
+      SvPillStyle.ghost => (
+        Colors.transparent,
+        c.onBrand,
+        BorderSide(color: c.onBrand.withValues(alpha: 0.6)),
+      ),
       // Stitch secondary: ivory fill, sand border, maroon label.
       SvPillStyle.outlined => (
         c.white,

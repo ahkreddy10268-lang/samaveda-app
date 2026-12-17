@@ -130,14 +130,8 @@ class EntryHeader extends StatelessWidget {
               const SizedBox(width: SvSpace.s8),
             ] else
               const SizedBox(width: SvSpace.s8),
-            Expanded(
-              child: ExcludeSemantics(
-                child: Text(
-                  'SaMaVeDa',
-                  style: SvType.h3.copyWith(color: c.primary, letterSpacing: 1),
-                ),
-              ),
-            ),
+            const SvLogo(),
+            const Spacer(),
             if (t != null)
               Container(
                 margin: const EdgeInsets.only(right: SvSpace.s8),

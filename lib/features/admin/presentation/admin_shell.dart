@@ -153,13 +153,21 @@ class _HomeTab extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
-                  '${ctx.isAdmin ? 'All Branches' : s.branches.map(branchName).join(', ')} · Operations'
-                      .toUpperCase(),
-                  style: SvType.overline.copyWith(
-                    color: c.accent,
-                    letterSpacing: 1.2,
-                  ),
+                Wrap(
+                  spacing: SvSpace.s8,
+                  runSpacing: SvSpace.s4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: <Widget>[
+                    const SvLogo(height: SvLogo.compact),
+                    Text(
+                      '${ctx.isAdmin ? 'All Branches' : s.branches.map(branchName).join(', ')} · Operations'
+                          .toUpperCase(),
+                      style: SvType.overline.copyWith(
+                        color: c.accent,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: SvSpace.s4),
                 Semantics(
@@ -487,7 +495,9 @@ class _Overview extends StatelessWidget {
                         children: <Widget>[
                           Text(
                             fresh == null ? '…' : '$fresh',
-                            style: SvType.statNumber.copyWith(color: c.accentOnBrand),
+                            style: SvType.statNumber.copyWith(
+                              color: c.accentOnBrand,
+                            ),
                           ),
                           const SizedBox(width: SvSpace.s12),
                           Expanded(

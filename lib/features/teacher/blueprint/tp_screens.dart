@@ -233,12 +233,20 @@ class _RealToday extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Text(
-                  [...branches, 'Faculty'].join(' · ').toUpperCase(),
-                  style: SvType.overline.copyWith(
-                    color: c.accent,
-                    letterSpacing: 1.2,
-                  ),
+                Wrap(
+                  spacing: SvSpace.s8,
+                  runSpacing: SvSpace.s4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: <Widget>[
+                    const SvLogo(height: SvLogo.compact),
+                    Text(
+                      [...branches, 'Faculty'].join(' · ').toUpperCase(),
+                      style: SvType.overline.copyWith(
+                        color: c.accent,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: SvSpace.s4),
                 Semantics(

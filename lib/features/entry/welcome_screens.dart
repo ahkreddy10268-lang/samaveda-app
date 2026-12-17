@@ -42,12 +42,16 @@ class WelcomeScreen extends StatelessWidget {
                     const SizedBox(height: SvSpace.s12),
                     Row(
                       children: <Widget>[
+                        const SvLogo(),
+                        const SizedBox(width: SvSpace.s12),
                         Expanded(
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: SizedBox(
-                              height: 32,
-                              child: scope.logo ?? const SizedBox.shrink(),
+                          child: ExcludeSemantics(
+                            child: Text(
+                              'MUSIC ACADEMY',
+                              style: SvType.overline.copyWith(
+                                color: c.gold700,
+                                letterSpacing: 1.5,
+                              ),
                             ),
                           ),
                         ),
@@ -90,6 +94,7 @@ class WelcomeScreen extends StatelessWidget {
                       SvPill(
                         label: 'Explore as Guest',
                         height: 48,
+                        trailingIcon: Icons.arrow_forward_rounded,
                         onPressed: () => scope.actions.onExploreGuest(context),
                       ),
                       const SizedBox(height: SvSpace.s8),

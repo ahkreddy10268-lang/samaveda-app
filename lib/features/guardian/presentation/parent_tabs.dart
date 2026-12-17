@@ -60,12 +60,20 @@ class FamilyTab extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Text(
-                          'PARENT SPACE',
-                          style: SvType.overline.copyWith(
-                            color: c.accent,
-                            letterSpacing: 1.2,
-                          ),
+                        Wrap(
+                          spacing: SvSpace.s8,
+                          runSpacing: SvSpace.s4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: <Widget>[
+                            const SvLogo(height: SvLogo.compact),
+                            Text(
+                              'PARENT SPACE',
+                              style: SvType.overline.copyWith(
+                                color: c.accent,
+                                letterSpacing: 1.2,
+                              ),
+                            ),
+                          ],
                         ),
                         Semantics(
                           header: true,

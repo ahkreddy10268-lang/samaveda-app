@@ -5,8 +5,6 @@ import '../../../design_system/design_system.dart';
 
 import '../../../core/content/media_ref.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/widgets/brand_lockup.dart';
-import '../../../core/widgets/replaceable_image.dart';
 
 /// Splash — Google Stitch G01 "Editorial Arch".
 ///
@@ -104,7 +102,6 @@ class _SplashScreenState extends State<SplashScreen>
     final SvColors c = SvColors.of(context);
     final Animation<double> arch = _seg(0.1, 0.55);
     const List<String> words = <String>['Learn', 'Practice', 'Grow', 'Perform'];
-    final MediaRef? logo = widget.logo;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: AppTheme.systemBars,
       child: Scaffold(
@@ -141,31 +138,10 @@ class _SplashScreenState extends State<SplashScreen>
                               _Rise(
                                 anim: _seg(0, 0.35),
                                 from: -0.3,
-                                child: logo == null
-                                    ? Semantics(
-                                        header: true,
-                                        child: Text(
-                                          widget.brandName,
-                                          textAlign: TextAlign.center,
-                                          style: SvType.h1.copyWith(
-                                            color: c.primary,
-                                          ),
-                                        ),
-                                      )
-                                    : Semantics(
-                                        header: true,
-                                        label: widget.brandName,
-                                        image: true,
-                                        excludeSemantics: true,
-                                        child: SizedBox(
-                                          width: 180,
-                                          height: 180 / BrandLockup.logoAspect,
-                                          child: ReplaceableImage(
-                                            media: logo,
-                                            fit: BoxFit.contain,
-                                          ),
-                                        ),
-                                      ),
+                                child: Semantics(
+                                  header: true,
+                                  child: const SvLogo(height: SvLogo.splash),
+                                ),
                               ),
                               const SizedBox(height: SvSpace.s24),
                               FadeTransition(

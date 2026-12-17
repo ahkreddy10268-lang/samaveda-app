@@ -535,16 +535,9 @@ class _Header extends StatelessWidget {
             icon: Icon(Icons.arrow_back_rounded, size: 18, color: c.primary),
           ),
           const SizedBox(width: SvSpace.s8),
+          const SvLogo(),
+          const SizedBox(width: SvSpace.s8),
           Expanded(
-            child: ExcludeSemantics(
-              child: Text(
-                'SaMaVeDa',
-                overflow: TextOverflow.ellipsis,
-                style: SvType.h3.copyWith(color: c.primary, letterSpacing: 1),
-              ),
-            ),
-          ),
-          Flexible(
             child: Align(
               alignment: Alignment.centerRight,
               child: SvTextAction(

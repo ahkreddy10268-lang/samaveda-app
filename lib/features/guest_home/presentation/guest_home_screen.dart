@@ -272,59 +272,34 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final SvColors c = SvColors.of(context);
-    return Row(
+    // Wraps under large text instead of squeezing the logo and chip.
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: SvSpace.s8,
+      runSpacing: SvSpace.s8,
       children: <Widget>[
-        Expanded(
-          child: Semantics(
-            label: 'SaMaVeDa Music Academy',
-            excludeSemantics: true,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Row(
-                children: <Widget>[
-                  Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: c.brandFill,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.music_note,
-                      size: 18,
-                      color: c.accentOnBrand,
-                    ),
-                  ),
-                  const SizedBox(width: SvSpace.s8),
-                  Text(
-                    'SaMaVeDa',
-                    style: SvType.h3.copyWith(
-                      color: c.primary,
-                      letterSpacing: 1,
-                    ),
-                  ),
-                  const SizedBox(width: SvSpace.s8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: SvSpace.s8,
-                      vertical: 2,
-                    ),
-                    decoration: ShapeDecoration(
-                      color: c.surface,
-                      shape: const StadiumBorder(),
-                    ),
-                    child: Text(
-                      'Guest',
-                      style: SvType.caption.copyWith(color: c.textPrimary),
-                    ),
-                  ),
-                ],
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            const SvLogo(),
+            const SizedBox(width: SvSpace.s8),
+            Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: SvSpace.s8,
+                vertical: SvSpace.s4,
+              ),
+              decoration: ShapeDecoration(
+                color: c.surface,
+                shape: const StadiumBorder(),
+              ),
+              child: Text(
+                'Guest',
+                style: SvType.caption.copyWith(color: c.textPrimary),
               ),
             ),
-          ),
+          ],
         ),
-        const SizedBox(width: SvSpace.s8),
         if (onSignIn != null)
           OutlinedButton(
             onPressed: onSignIn,
@@ -428,7 +403,7 @@ class _Hero extends StatelessWidget {
                 SvPill(
                   label: 'Explore Courses',
                   onPressed: onCourses,
-                  style: SvPillStyle.outlined,
+                  style: SvPillStyle.ghost,
                   expand: false,
                 ),
               ],

@@ -211,12 +211,8 @@ class _TopBar extends StatelessWidget {
             else
               const SizedBox(width: SvSpace.s8),
             const SizedBox(width: SvSpace.s8),
-            Expanded(
-              child: Text(
-                'SaMaVeDa',
-                style: SvType.h3.copyWith(color: c.primary, letterSpacing: 1),
-              ),
-            ),
+            const SvLogo(),
+            const Spacer(),
             if (isLast)
               Padding(
                 padding: const EdgeInsets.only(right: SvSpace.s8),
