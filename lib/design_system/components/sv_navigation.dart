@@ -112,10 +112,7 @@ class SvScreenTitle extends StatelessWidget {
       children: <Widget>[
         Semantics(
           header: true,
-          child: Text(
-            title,
-            style: SvType.h1.copyWith(color: c.textPrimary),
-          ),
+          child: Text(title, style: SvType.h1.copyWith(color: c.textPrimary)),
         ),
         if (subtitle != null) ...<Widget>[
           const SizedBox(height: SvSpace.s8),
@@ -189,7 +186,6 @@ class SvNavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final SvColors c = SvColors.of(context);
     final SvMotion m = SvMotion.of(context);
-    final Color fg = selected ? c.primary : c.textSecondaryAa;
     return Semantics(
       button: true,
       selected: selected,
@@ -201,29 +197,48 @@ class SvNavItem extends StatelessWidget {
         radius: 32,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 56),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              AnimatedScale(
-                scale: selected ? 1 : 0.92,
-                duration: m.normal,
-                curve: SvMotion.emphasized,
-                child: SvIconView(
-                  destination.icon,
-                  size: 22,
-                  color: selected ? c.primary : c.iconInactive,
-                ),
+          child: Center(
+            heightFactor: 1,
+            // Stitch: the active tab sits in a maroon pill.
+            child: AnimatedContainer(
+              duration: m.normal,
+              curve: SvMotion.emphasized,
+              padding: const EdgeInsets.symmetric(
+                horizontal: SvSpace.s12,
+                vertical: 6,
               ),
-              const SizedBox(height: SvSpace.s4),
-              Text(
-                destination.label,
-                maxLines: 1,
-                overflow: TextOverflow.fade,
-                softWrap: false,
-                style: SvType.navLabel.copyWith(color: fg),
+              decoration: BoxDecoration(
+                color: selected
+                    ? c.brandFill
+                    : c.brandFill.withValues(alpha: 0),
+                borderRadius: BorderRadius.circular(SvRadius.full),
               ),
-            ],
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  AnimatedScale(
+                    scale: selected ? 1 : 0.92,
+                    duration: m.normal,
+                    curve: SvMotion.emphasized,
+                    child: SvIconView(
+                      destination.icon,
+                      size: 20,
+                      color: selected ? c.onBrand : c.iconInactive,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    destination.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.fade,
+                    softWrap: false,
+                    style: SvType.navLabel.copyWith(
+                      color: selected ? c.onBrand : c.textSecondaryAa,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -247,16 +262,23 @@ class SvBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final SvColors c = SvColors.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.background,
-        border: Border(top: BorderSide(color: c.divider)),
-      ),
-      child: SafeArea(
-        top: false,
-        minimum: const EdgeInsets.only(bottom: SvSpace.s8),
+    // Stitch floating nav: ivory pill, sand border, soft shadow.
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.only(bottom: SvSpace.s12),
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: SvSpace.s16),
+        decoration: BoxDecoration(
+          color: c.white,
+          borderRadius: BorderRadius.circular(SvRadius.full),
+          border: Border.all(color: c.divider),
+          boxShadow: SvShadow.elevated,
+        ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(SvSpace.s8, 6, SvSpace.s8, 0),
+          padding: const EdgeInsets.symmetric(
+            horizontal: SvSpace.s4,
+            vertical: SvSpace.s4,
+          ),
           child: Row(
             children: <Widget>[
               for (int i = 0; i < destinations.length; i++)
@@ -398,7 +420,7 @@ class SvSectionHeader extends StatelessWidget {
               header: true,
               child: Text(
                 title,
-                style: SvType.sectionTitle.copyWith(color: c.primary),
+                style: SvType.h2.copyWith(color: c.textPrimary),
               ),
             ),
           ),

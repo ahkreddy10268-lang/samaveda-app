@@ -153,7 +153,7 @@ void main() {
     ) async {
       await showTeacher(tester);
       // T01 (`12705:2423`).
-      expect(find.text('Namaskaram'), findsOneWidget);
+      expect(find.text('Namaste'), findsOneWidget);
       for (final String t in <String>[
         'No classes assigned yet',
         'Attendance to mark',
@@ -230,7 +230,7 @@ void main() {
     testWidgets('preview: sample batches, Start Session → live class → '
         'End → Attendance Saved → Back to Schedule', (tester) async {
       await showTeacher(tester, data: TeacherData.preview);
-      expect(find.text('Namaskaram, Vocal teacher 1 (VT-01)'), findsOneWidget);
+      expect(find.text('Namaste, Vocal teacher 1 (VT-01)'), findsOneWidget);
       expect(find.text('VIOLIN ADVANCED'), findsOneWidget);
       expect(find.textContaining('Veena'), findsNothing);
       await tester.tap(find.text('Start Session'));

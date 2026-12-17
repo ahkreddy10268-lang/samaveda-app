@@ -90,7 +90,7 @@ class DashboardHome extends StatelessWidget {
             const SizedBox(height: SvSpace.s20),
             SvHeroCard(
               eyebrow: 'Nāda Upāsanā',
-              title: first == null ? 'Namaskaram' : 'Namaskaram, $first',
+              title: first == null ? 'Namaste' : 'Namaste, $first',
               body: 'Your riyāz, classes and musical growth in one place.',
               actionLabel: 'Start Riyāz',
               onAction: () => scope.selectTab(StudentShell.practice),

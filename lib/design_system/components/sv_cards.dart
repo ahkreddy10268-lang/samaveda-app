@@ -35,19 +35,24 @@ class SvHeroCard extends StatelessWidget {
       padding: const EdgeInsets.all(SvSpace.s20),
       decoration: BoxDecoration(
         color: c.heroFill,
-        borderRadius: BorderRadius.circular(SvRadius.lg),
+        borderRadius: BorderRadius.circular(SvRadius.xl),
+        boxShadow: SvShadow.elevated,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          Text(eyebrow, style: SvType.label.copyWith(color: c.accentOnBrand)),
+          Text(
+            eyebrow.toUpperCase(),
+            semanticsLabel: eyebrow,
+            style: SvType.overline.copyWith(
+              color: c.accentOnBrand,
+              letterSpacing: 1.5,
+            ),
+          ),
           const SizedBox(height: SvSpace.s8),
           Semantics(
             header: true,
-            child: Text(
-              title,
-              style: SvType.cardTitle.copyWith(color: c.onBrand),
-            ),
+            child: Text(title, style: SvType.h1.copyWith(color: c.onBrand)),
           ),
           const SizedBox(height: SvSpace.s8),
           Text(body, style: SvType.support.copyWith(color: c.onBrand)),
@@ -79,9 +84,7 @@ class _OnBrandPill extends StatelessWidget {
         enabled: onPressed != null,
         child: Material(
           color: c.gold300,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(SvRadius.md),
-          ),
+          shape: const StadiumBorder(),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: onPressed,
@@ -96,7 +99,7 @@ class _OnBrandPill extends StatelessWidget {
                   widthFactor: 1,
                   child: Text(
                     label,
-                    style: SvType.button.copyWith(color: c.textPrimary),
+                    style: SvType.button.copyWith(color: c.brandFill),
                   ),
                 ),
               ),

@@ -8,7 +8,7 @@ import 'sv_motion_widgets.dart';
 /// Five Role Home kit (Figma page `12713:1542`, D99): the pieces every role
 /// home shares — greeting, blush card, icon tile, update row, shortcut grid.
 
-/// "Namaskaram, {name}" in serif maroon with a one-line subtitle.
+/// "Namaste, {name}" in serif maroon with a one-line subtitle.
 class SvGreeting extends StatelessWidget {
   const SvGreeting({super.key, this.name, required this.subtitle});
 
@@ -26,8 +26,8 @@ class SvGreeting extends StatelessWidget {
         Semantics(
           header: true,
           child: Text(
-            n == null || n.isEmpty ? 'Namaskaram' : 'Namaskaram, $n',
-            style: SvType.h1.copyWith(color: c.primary),
+            n == null || n.isEmpty ? 'Namaste' : 'Namaste, $n',
+            style: SvType.h1.copyWith(color: c.textPrimary),
           ),
         ),
         const SizedBox(height: SvSpace.s4),
@@ -60,14 +60,21 @@ class SvBlushCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final SvColors c = SvColors.of(context);
-    final BorderRadius r = BorderRadius.circular(SvRadius.lg);
-    final Widget card = Material(
-      color: c.surface,
-      borderRadius: r,
-      child: InkWell(
-        borderRadius: r,
-        onTap: onTap,
-        child: Padding(padding: padding, child: child),
+    // Stitch card: ivory, sand border, charcoal/5 shadow, radius 20.
+    final BorderRadius r = BorderRadius.circular(SvRadius.xl);
+    final Widget card = DecoratedBox(
+      decoration: BoxDecoration(borderRadius: r, boxShadow: SvShadow.card),
+      child: Material(
+        color: c.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: r,
+          side: BorderSide(color: c.divider),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(padding: padding, child: child),
+        ),
       ),
     );
     if (onTap == null) return card;
@@ -93,13 +100,13 @@ class SvIconTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final SvColors c = SvColors.of(context);
     return Container(
-      width: 40,
-      height: 40,
+      width: 44,
+      height: 44,
       decoration: BoxDecoration(
-        color: gold ? c.gold300 : c.divider,
+        color: gold ? c.gold300 : c.surface,
         borderRadius: BorderRadius.circular(SvRadius.md),
       ),
-      child: Icon(icon, size: 20, color: gold ? c.textPrimary : c.primary),
+      child: Icon(icon, size: 20, color: gold ? c.textPrimary : c.accent),
     );
   }
 }
@@ -139,7 +146,7 @@ class SvUpdateRow extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     title,
-                    style: SvType.rowTitle.copyWith(color: c.primary),
+                    style: SvType.title.copyWith(color: c.textPrimary),
                   ),
                   const SizedBox(height: SvSpace.s4),
                   Text(
@@ -149,7 +156,19 @@ class SvUpdateRow extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, color: c.textSecondaryAa),
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: c.divider),
+              ),
+              child: Icon(
+                Icons.arrow_forward_rounded,
+                size: 16,
+                color: c.textSecondaryAa,
+              ),
+            ),
           ],
         ),
       ),
@@ -192,7 +211,7 @@ class SvShortcutGrid extends StatelessWidget {
                                 const SizedBox(height: SvSpace.s12),
                                 Text(
                                   items[j].label,
-                                  style: SvType.bodyBold.copyWith(
+                                  style: SvType.title.copyWith(
                                     color: c.textPrimary,
                                   ),
                                 ),
@@ -241,7 +260,7 @@ class SvHomeBar extends StatelessWidget {
             height: 40,
             decoration: BoxDecoration(
               color: c.brandFill,
-              borderRadius: BorderRadius.circular(SvRadius.md),
+              shape: BoxShape.circle,
             ),
             child: Icon(Icons.music_note, size: 20, color: c.accentOnBrand),
           ),
@@ -253,9 +272,15 @@ class SvHomeBar extends StatelessWidget {
             children: <Widget>[
               Text(
                 'SaMaVeDa',
-                style: SvType.rowTitle.copyWith(color: c.primary),
+                style: SvType.h3.copyWith(color: c.primary, letterSpacing: 1),
               ),
-              Text(roleLabel, style: SvType.label.copyWith(color: c.accent)),
+              Text(
+                roleLabel.toUpperCase(),
+                style: SvType.overline.copyWith(
+                  color: c.accent,
+                  letterSpacing: 1.2,
+                ),
+              ),
             ],
           ),
         ),
