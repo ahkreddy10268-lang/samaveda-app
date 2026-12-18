@@ -9,7 +9,7 @@ import 'core/sound/sound_port.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   PreviewMode.checkCompatible(
-    preview: PreviewMode.enabled,
+    preview: PreviewMode.previewAuth,
     backendEnabled: Backend.enabled,
   );
   await Backend.init();

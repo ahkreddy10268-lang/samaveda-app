@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../core/preview/preview_mode.dart';
+
 import '../identity/data/identity_service.dart';
 import '../identity/domain/session.dart' as id;
 import 'entry_contract.dart';
@@ -19,7 +21,7 @@ class AppAuthPort implements AuthPort {
 
   @override
   Future<AuthOutcome> sendPhoneCode(String nationalNumber) async {
-    if (!isValidMobile(nationalNumber)) {
+    if (!PreviewMode.openLogin && !isValidMobile(nationalNumber)) {
       return const AuthFailure(AuthFailureKind.invalidNumber);
     }
     _verificationId = null;

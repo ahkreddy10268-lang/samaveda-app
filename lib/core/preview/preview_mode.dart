@@ -14,8 +14,21 @@ import '../theme/app_tokens.dart';
 /// Because [enabled] is a compile-time constant, release builds drop all
 /// preview code. Preview never calls Firebase and never grants server access.
 abstract final class PreviewMode {
-  static const bool enabled =
+  /// `--dart-define=PREVIEW_AUTH=true`: preview with no backend at all.
+  static const bool previewAuth =
       kDebugMode && String.fromEnvironment('PREVIEW_AUTH') == 'true';
+
+  /// `--dart-define=OPEN_LOGIN=true` (owner decision 2026-12-18, debug only):
+  /// every sign-in accepts anything, even blank, and opens the role chosen
+  /// on role selection with synthetic data, while guest features keep the
+  /// configured backend. Remove before any release.
+  static const bool openLogin =
+      kDebugMode && String.fromEnvironment('OPEN_LOGIN') == 'true';
+
+  static const bool enabled = previewAuth || openLogin;
+
+  /// Open login: the role row tapped on role selection (G06), by role name.
+  static String? openRole;
 
   /// Preview is a no-backend mode: combining it with a configured backend
   /// is ambiguous, so startup refuses it instead of silently picking one.

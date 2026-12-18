@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/preview/preview_mode.dart';
 import '../../core/test_mode/test_mode.dart';
 import '../../design_system/design_system.dart';
 import 'entry_contract.dart';
@@ -254,12 +255,15 @@ class ChooseRoleScreen extends StatelessWidget {
           // Test mode only: seeded students sign in by email. Release keeps
           // the pending screen until the student-login policy is decided
           // (open decision D92, tied to the age cutoff).
-          onTap: () => _push<void>(
-            context,
-            TestMode.enabled && signIn
-                ? const StaffSignInScreen(neutral: true)
-                : const StudentAccessScreen(),
-          ),
+          onTap: () {
+            PreviewMode.openRole = 'student';
+            _push<void>(
+              context,
+              (TestMode.enabled || PreviewMode.openLogin) && signIn
+                  ? const StaffSignInScreen(neutral: true)
+                  : const StudentAccessScreen(),
+            );
+          },
         ),
         entryGap,
         SvNavRow(
@@ -268,10 +272,13 @@ class ChooseRoleScreen extends StatelessWidget {
               ? "Stay connected with your child's learning."
               : 'Use the mobile number given at admission',
           iconData: Icons.family_restroom_outlined,
-          onTap: () => _push<void>(
-            context,
-            signIn ? const PhoneSignInScreen() : const ActivateParentScreen(),
-          ),
+          onTap: () {
+            PreviewMode.openRole = 'guardian';
+            _push<void>(
+              context,
+              signIn ? const PhoneSignInScreen() : const ActivateParentScreen(),
+            );
+          },
         ),
         entryGap,
         SvNavRow(
@@ -280,10 +287,15 @@ class ChooseRoleScreen extends StatelessWidget {
               ? 'Access your teaching workspace.'
               : 'Accept your email invitation',
           iconData: Icons.cast_for_education_outlined,
-          onTap: () => _push<void>(
-            context,
-            signIn ? const StaffSignInScreen() : const AcceptInvitationScreen(),
-          ),
+          onTap: () {
+            PreviewMode.openRole = 'teacher';
+            _push<void>(
+              context,
+              signIn
+                  ? const StaffSignInScreen()
+                  : const AcceptInvitationScreen(),
+            );
+          },
         ),
         entryGap,
         SvNavRow(
@@ -292,8 +304,10 @@ class ChooseRoleScreen extends StatelessWidget {
               ? 'Access academy operations.'
               : 'Created by the academy owner only',
           iconData: Icons.admin_panel_settings_outlined,
-          onTap: () =>
-              _push<void>(context, const StaffSignInScreen(admin: true)),
+          onTap: () {
+            PreviewMode.openRole = 'admin';
+            _push<void>(context, const StaffSignInScreen(admin: true));
+          },
         ),
       ],
     );

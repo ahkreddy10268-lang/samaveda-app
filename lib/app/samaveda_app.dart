@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/guest_theme.dart';
+import '../features/events/events_data.dart';
 import '../features/guest/screens/guest_info_screens.dart';
 
 import '../core/preview/preview_mode.dart';
@@ -101,6 +102,11 @@ Widget appRoot({bool entry = false, bool onboarding = false}) {
   }
 
   if (PreviewMode.enabled) {
+    // Open login keeps guest features on the backend (events here; booking
+    // and request lookup pick it up themselves).
+    if (PreviewMode.openLogin && Backend.enabled) {
+      EventsScope.active ??= FirestoreEventsRepository();
+    }
     return gate(
       _previewIdentity(),
       repository: const PreviewAcademyRepository(),

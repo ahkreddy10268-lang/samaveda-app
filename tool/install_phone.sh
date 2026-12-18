@@ -34,11 +34,15 @@ fi
 
 if [[ "${1:-}" == "--reverse" ]]; then reverse; exit 0; fi
 
+# Owner 2026-12-18: Music Learning opens any sign-in (debug only).
+OPEN_LOGIN=false
+[[ "$FLAVOR" == music ]] && OPEN_LOGIN=true
 flutter build apk --debug --flavor "$FLAVOR" \
   --dart-define=BACKEND=emulator \
   --dart-define=EMULATOR_HOST=127.0.0.1 \
   --dart-define=TEST_MODE=true \
-  --dart-define=CONTENT_REVIEW=true
+  --dart-define=CONTENT_REVIEW=true \
+  --dart-define=OPEN_LOGIN=$OPEN_LOGIN
 reverse
 "$ADB" install -r "build/app/outputs/flutter-apk/app-$FLAVOR-debug.apk"
 "$ADB" logcat -c

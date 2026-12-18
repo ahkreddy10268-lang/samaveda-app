@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/preview/preview_mode.dart';
 import '../../core/test_mode/test_mode.dart';
 
 import '../../design_system/design_system.dart';
@@ -105,7 +106,7 @@ class _PhoneSignInScreenState extends State<PhoneSignInScreen> {
 
   Future<void> _send() async {
     final String digits = _number.text;
-    if (!isValidMobile(digits)) {
+    if (!PreviewMode.openLogin && !isValidMobile(digits)) {
       setState(() => _error = failureMessage(AuthFailureKind.invalidNumber));
       return;
     }
@@ -225,7 +226,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
   }
 
   Future<void> _verify() async {
-    if (_code.text.length != 6) {
+    if (!PreviewMode.openLogin && _code.text.length != 6) {
       setState(() => _error = 'Enter the 6 digits from the SMS.');
       return;
     }
@@ -386,18 +387,19 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
   }
 
   Future<void> _signIn() async {
-    final bool emailOk = isValidEmail(_email.text);
+    final bool open = PreviewMode.openLogin;
+    final bool emailOk = open || isValidEmail(_email.text);
     setState(() {
       _emailError = emailOk
           ? null
           : widget.neutral
           ? 'Enter your email.'
           : 'Enter your work email.';
-      _formError = emailOk && _password.text.isEmpty
+      _formError = !open && emailOk && _password.text.isEmpty
           ? 'Enter your password.'
           : null;
     });
-    if (!emailOk || _password.text.isEmpty) return;
+    if (!open && (!emailOk || _password.text.isEmpty)) return;
     setState(() => _busy = true);
     final AuthOutcome outcome = await EntryScope.of(context).auth
         .signInWithEmail(_email.text.trim(), _password.text);
