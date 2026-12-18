@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/core/platform/external_links.dart';
 import 'package:hemanthreddy/features/branches/data/branch_catalog.dart';
 import 'package:hemanthreddy/features/branches/data/branch_stitch.dart';
-import 'package:hemanthreddy/features/about/presentation/about_screen.dart';
 import 'package:hemanthreddy/features/branches/presentation/branch_detail_screen.dart';
 import 'package:hemanthreddy/features/branches/presentation/branches_screen.dart';
 import 'package:hemanthreddy/features/guest/screens/my_journey_screen.dart';
@@ -107,7 +106,7 @@ void main() {
       await launchApp(tester, returningUser: true);
       await tester.tap(find.text('Journey'));
       await tester.pumpAndSettle();
-      expect(find.text('Accounts are set up by the academy.'), findsOneWidget);
+      expect(find.text(MyJourneyScreen.noRequestTitle), findsOneWidget);
       for (final String gone in <String>[
         'Our Teachers',
         'Common Questions',
@@ -126,40 +125,14 @@ void main() {
       await launchApp(tester, returningUser: true);
     }
 
-    testWidgets('My Journey → About SaMaVeDa → Back returns to My Journey', (
+    testWidgets('My Journey → Our Branches → Back returns to My Journey', (
       tester,
     ) async {
       await phone(tester);
       await tester.tap(find.text('Journey'));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('About SaMaVeDa Music Academy'),
-        400,
-        scrollable: find
-            .descendant(
-              of: find.byType(MyJourneyScreen),
-              matching: find.byType(Scrollable),
-            )
-            .first,
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('About SaMaVeDa Music Academy'));
-      await tester.pumpAndSettle();
-      expect(find.byType(AboutScreen), findsOneWidget);
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(find.byType(AboutScreen), findsNothing);
-      expect(find.byType(MyJourneyScreen), findsOneWidget);
-    });
-
-    testWidgets('My Journey → Find a branch → Back returns to My Journey', (
-      tester,
-    ) async {
-      await phone(tester);
-      await tester.tap(find.text('Journey'));
-      await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('Find a branch'),
+        find.text('Our Branches'),
         300,
         scrollable: find
             .descendant(
@@ -168,9 +141,9 @@ void main() {
             )
             .first,
       );
-      expect(find.text('Sent a demo request?'), findsOneWidget);
+      expect(find.text(MyJourneyScreen.noRequestTitle), findsOneWidget);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Find a branch'));
+      await tester.tap(find.text('Our Branches'));
       await tester.pumpAndSettle();
       expect(find.byType(BranchesScreen), findsOneWidget);
       await tester.binding.handlePopRoute();

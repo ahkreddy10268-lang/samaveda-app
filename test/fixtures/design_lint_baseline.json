@@ -192,10 +192,6 @@
   "font-size": 1,
   "material-button": 2
  },
- "lib/features/guest/screens/my_journey_screen.dart": {
-  "font-size": 2,
-  "material-button": 4
- },
  "lib/features/guest_home/presentation/guest_home_screen.dart": {
   "material-button": 4
  },

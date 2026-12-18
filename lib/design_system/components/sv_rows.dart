@@ -262,6 +262,28 @@ class SvInfoRow extends StatelessWidget {
     // Long values, or large text, stack so they wrap instead of overflowing.
     final double scale = MediaQuery.textScalerOf(context).scale(1);
     if (value.length * scale > 20) return SvNote(label: label, value: value);
+    final TextStyle valueStyle = SvType.bodyBold.copyWith(
+      height: 19 / 14,
+      color: c.textPrimary,
+    );
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints box) {
+        final double width = (TextPainter(
+          text: TextSpan(text: value, style: valueStyle),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: 1,
+        )..layout()).width;
+        // Narrow screens: stack rather than overflow or crush the label.
+        if (width + SvSpace.s12 + 80 > box.maxWidth) {
+          return SvNote(label: label, value: value);
+        }
+        return _row(c, valueStyle);
+      },
+    );
+  }
+
+  Widget _row(SvColors c, TextStyle valueStyle) {
     return MergeSemantics(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: SvSpace.s12),
@@ -275,13 +297,7 @@ class SvInfoRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: SvSpace.s12),
-            Text(
-              value,
-              style: SvType.bodyBold.copyWith(
-                height: 19 / 14,
-                color: c.textPrimary,
-              ),
-            ),
+            Text(value, style: valueStyle),
           ],
         ),
       ),

@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hemanthreddy/features/guest/screens/my_journey_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/core/content/media_ref.dart';
 import 'package:hemanthreddy/core/theme/app_theme.dart';
 import 'package:hemanthreddy/core/widgets/app_bottom_nav.dart';
 import 'package:hemanthreddy/features/about/presentation/about_screen.dart';
-import 'package:hemanthreddy/features/branches/presentation/branch_detail_screen.dart';
 import 'package:hemanthreddy/features/guest/screens/locked_feature_screen.dart';
 import 'package:hemanthreddy/features/guest_home/presentation/widgets/course_card.dart';
 
@@ -110,47 +110,21 @@ void main() {
   });
 
   group('My Journey navigation', () {
-    testWidgets('About opens in the Journey tab; branch → Back → About → '
-        'Back → Journey', (tester) async {
-      setViewport(tester, logical: const Size(412, 2600));
-      await launchApp(tester, returningUser: true);
-      await tester.tap(find.text('Journey'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel(RegExp('^About SaMaVeDa')));
-      await tester.pumpAndSettle();
-      expect(find.byType(AboutScreen), findsOneWidget);
-      expect(find.byType(AppBottomNav), findsOneWidget);
-
-      await tester.tap(find.bySemanticsLabel('Miyapur Branch'));
-      await tester.pumpAndSettle();
-      expect(find.byType(BranchDetailScreen), findsOneWidget);
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(find.byType(AboutScreen), findsOneWidget);
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(find.byType(AboutScreen), findsNothing);
-      expect(find.text('My Journey'), findsOneWidget);
-    });
-
-    testWidgets('Learning is locked for guests and routes to Courses', (
+    testWidgets('Meet Our Gurus opens in the Journey tab; Back → Journey', (
       tester,
     ) async {
       setViewport(tester, logical: const Size(412, 2600));
       await launchApp(tester, returningUser: true);
       await tester.tap(find.text('Journey'));
       await tester.pumpAndSettle();
-      expect(
-        find.bySemanticsLabel(RegExp('Learning.*members only')),
-        findsOneWidget,
-      );
-      await tester.tap(find.bySemanticsLabel(RegExp('^Learning')));
+      expect(find.text(MyJourneyScreen.noRequestTitle), findsOneWidget);
+      await tester.tap(find.text('Meet Our Gurus'));
       await tester.pumpAndSettle();
-      expect(find.text(LockedFeature.learning.title), findsOneWidget);
-      await tester.tap(find.text('Explore our courses'));
+      expect(find.byType(MyJourneyScreen), findsNothing);
+      expect(find.byType(AppBottomNav), findsOneWidget);
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.byType(LockedFeatureScreen), findsNothing);
-      expect(find.text('Explore Our Courses'), findsOneWidget);
+      expect(find.byType(MyJourneyScreen), findsOneWidget);
     });
   });
 

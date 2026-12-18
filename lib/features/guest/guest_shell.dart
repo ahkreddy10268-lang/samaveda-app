@@ -28,9 +28,9 @@ import '../events/presentation/events_screen.dart';
 import '../about/presentation/about_screen.dart';
 import '../identity/presentation/session_gate.dart';
 import '../identity/presentation/sign_in_screens.dart';
-import 'screens/locked_feature_screen.dart';
 import 'screens/guest_info_screens.dart';
 import 'screens/my_journey_screen.dart';
+import '../journey/presentation/journey_screens.dart';
 import '../../design_system/design_system.dart';
 
 /// Guest tab state: owns the selected tab and routes Guest Home actions.
@@ -163,20 +163,6 @@ class _GuestTabsState extends State<GuestTabs> {
       guestRoute<void>(builder: (BuildContext c2) => _branchDetail(c2, o)),
     ),
     onAllBranches: () => Navigator.of(ctx).maybePop(),
-  );
-
-  /// Guests cannot open Learning or Scheduling: explain and redirect.
-  void _openLocked(LockedFeature feature) => Navigator.of(context).push(
-    guestRoute<void>(
-      builder: (BuildContext routeContext) => LockedFeatureScreen(
-        feature: feature,
-        onBookDemo: () => _bookDemo(),
-        onExploreCourses: () {
-          Navigator.of(routeContext).pop();
-          _select(_coursesTab);
-        },
-      ),
-    ),
   );
 
   /// Music Finder (Stitch G15–G18), full screen above the tabs.
@@ -429,18 +415,32 @@ class _GuestTabsState extends State<GuestTabs> {
                 MyJourneyScreen(
                   onBookDemo: () => _bookDemo(),
                   onViewIntroduction: () => replayOnboarding(context),
-                  onAbout: () => _push(
-                    const _AboutPage(),
-                    tab: _journeyTab,
-                    from: _journeyTab,
+                  links: JourneyLinks(
+                    bookDemo: () => _bookDemo(),
+                    home: () => _select(_homeTab),
+                    courses: () => _select(_coursesTab),
+                    events: () => _select(_eventsTab),
+                    branches: () => _push(
+                      const _BranchesPage(),
+                      tab: _coursesTab,
+                      from: _journeyTab,
+                    ),
+                    gurus: () => _push(
+                      const _FacultyPage(),
+                      tab: _journeyTab,
+                      from: _journeyTab,
+                    ),
+                    moments: () => _push(
+                      _InfoPage(_gallery),
+                      tab: _journeyTab,
+                      from: _journeyTab,
+                    ),
+                    faq: () => _push(
+                      _InfoPage(_faq),
+                      tab: _journeyTab,
+                      from: _journeyTab,
+                    ),
                   ),
-                  onBranches: () => _push(
-                    const _BranchesPage(),
-                    tab: _coursesTab,
-                    from: _journeyTab,
-                  ),
-                  onLearning: () => _openLocked(LockedFeature.learning),
-                  onSchedule: () => _openLocked(LockedFeature.schedule),
                 ),
               ),
             ],
