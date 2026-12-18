@@ -19,6 +19,8 @@ import '../guest_home/presentation/guest_home_screen.dart';
 import 'screens/music_finder_screen.dart';
 import 'screens/riyaaz_screen.dart';
 import 'screens/contact_screen.dart';
+import 'screens/faq_screen.dart';
+import 'screens/first_visit_screen.dart';
 import 'screens/watch_practise_screen.dart';
 import '../gallery/presentation/gallery_screen.dart';
 import '../community/presentation/community_screen.dart';
@@ -136,7 +138,7 @@ class _GuestTabsState extends State<GuestTabs> {
     ),
     onQuestions: () {
       Navigator.of(ctx).popUntil((Route<dynamic> r) => r.isFirst);
-      _homePage(() => const CourseFaqScreen());
+      _homePage(_faq);
     },
     onAllCourses: () {
       Navigator.of(ctx).popUntil((Route<dynamic> r) => r.isFirst);
@@ -219,6 +221,25 @@ class _GuestTabsState extends State<GuestTabs> {
     onBranchSelected: _openBranch,
     onBookDemo: () => _bookDemo(),
     onWatchPractise: () => _homePage(_watch),
+  );
+
+  /// Stitch G33 FAQ, with the owner's channel answers.
+  Widget _faq() => FaqScreen(
+    onBack: _pop,
+    onBookDemo: () => _bookDemo(),
+    onContact: () => _homePage(_contact),
+    onBranches: () =>
+        _push(const _BranchesPage(), tab: _coursesTab, from: _selectedIndex),
+    onWatchPractise: () => _homePage(_watch),
+  );
+
+  /// Stitch G34 Prepare for Your First Visit.
+  Widget _firstVisit() => FirstVisitScreen(
+    onBack: _pop,
+    onCourses: () => _select(_coursesTab),
+    onBranches: () =>
+        _push(const _BranchesPage(), tab: _coursesTab, from: _selectedIndex),
+    onBookDemo: () => _bookDemo(),
   );
 
   /// Watch & Practise: YouTube channel, practice sheets, social channels.
@@ -344,7 +365,8 @@ class _GuestTabsState extends State<GuestTabs> {
                     from: _homeTab,
                   ),
                   onCommunity: () => _select(_communityTab),
-                  onFaq: () => _homePage(() => const CourseFaqScreen()),
+                  onFaq: () => _homePage(_faq),
+                  onPrepareVisit: () => _homePage(_firstVisit),
                   onContact: () => _homePage(_contact),
                   onJourney: () => _select(_journeyTab),
                   onWatchPractise: () => _homePage(_watch),

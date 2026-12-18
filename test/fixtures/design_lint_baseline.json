@@ -195,10 +195,8 @@
   "insets-number": 1
  },
  "lib/features/guest/screens/guest_info_screens.dart": {
-  "font-size": 1,
-  "material-button": 6,
-  "colors": 1,
-  "radius-number": 1
+  "radius-number": 1,
+  "material-button": 4
  },
  "lib/features/guest/screens/locked_feature_screen.dart": {
   "font-size": 1,
