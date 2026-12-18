@@ -18,6 +18,7 @@ import '../branches/presentation/branches_screen.dart';
 import '../guest_home/presentation/guest_home_screen.dart';
 import 'screens/music_finder_screen.dart';
 import 'screens/riyaaz_screen.dart';
+import '../gallery/presentation/gallery_screen.dart';
 import '../community/presentation/community_screen.dart';
 import '../events/domain/academy_event.dart';
 import '../events/presentation/event_detail_screen.dart';
@@ -210,6 +211,16 @@ class _GuestTabsState extends State<GuestTabs> {
     ),
   );
 
+  /// Stitch G28 Moments in Music; stories open full screen (G29).
+  Widget _gallery() => GalleryScreen(
+    onBack: _pop,
+    onCourseSelected: _openCourse,
+    onAllCourses: () => _select(_coursesTab),
+    onBranches: () =>
+        _push(const _BranchesPage(), tab: _coursesTab, from: _selectedIndex),
+    onBookDemo: () => _bookDemo(),
+  );
+
   /// An info page above Home, keeping the bottom navigation.
   void _homePage(Widget Function() builder) =>
       _push(_InfoPage(builder), tab: _homeTab, from: _homeTab);
@@ -335,8 +346,7 @@ class _GuestTabsState extends State<GuestTabs> {
                   onOpenEvents: () => _select(_eventsTab),
                   onFinder: _openFinder,
                   onRiyaaz: _openRiyaaz,
-                  onGallery: () =>
-                      _homePage(() => const AcademyMomentsScreen()),
+                  onGallery: () => _homePage(_gallery),
                   onFindBranch: () => _push(
                     const _BranchesPage(),
                     tab: _coursesTab,
@@ -391,7 +401,7 @@ class _GuestTabsState extends State<GuestTabs> {
                     from: _communityTab,
                   ),
                   onOpenMoments: () => _push(
-                    _InfoPage(() => const AcademyMomentsScreen()),
+                    _InfoPage(_gallery),
                     tab: _communityTab,
                     from: _communityTab,
                   ),

@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../design_system/design_system.dart';
 
-import '../../../core/content/media_ref.dart';
 
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/brand_lockup.dart';
@@ -351,61 +350,6 @@ class _LegalInformationScreenState extends State<LegalInformationScreen> {
               'Not published yet. The academy will supply this text before '
               'release. Until then, only test records are stored and no '
               'consent is collected.',
-        ),
-    ],
-  );
-}
-
-/// Figma `screen-gallery` (`12652:21501`) "Academy Moments": the category
-/// chips work; photos appear once the academy supplies them.
-class AcademyMomentsScreen extends StatefulWidget {
-  const AcademyMomentsScreen({super.key});
-
-  @override
-  State<AcademyMomentsScreen> createState() => _AcademyMomentsScreenState();
-}
-
-class _AcademyMomentsScreenState extends State<AcademyMomentsScreen> {
-  static const List<String> _f = <String>[
-    'All',
-    'Performances',
-    'Campus',
-    'Students',
-    'Events',
-  ];
-  int _sel = 0;
-
-  @override
-  Widget build(BuildContext context) => DetailPage(
-    title: 'Academy Moments',
-    subtitle: 'Glimpses of our musical heritage and students.',
-    children: <Widget>[
-      const SizedBox(height: AppSpace.l),
-      Wrap(
-        spacing: AppSpace.s,
-        runSpacing: AppSpace.s,
-        children: <Widget>[
-          for (int i = 0; i < _f.length; i++)
-            ChoiceChip(
-              label: Text(_f[i]),
-              selected: i == _sel,
-              onSelected: (_) => setState(() => _sel = i),
-            ),
-        ],
-      ),
-      if (FigmaDraftViews.on(context) &&
-          FigmaDrafts.gallery.any(
-            ((MediaRef, String) g) => _sel == 0 || g.$2 == _f[_sel],
-          )) ...<Widget>[
-        const SizedBox(height: AppSpace.l),
-        GalleryDraftGrid(category: _f[_sel]),
-      ] else
-        BrandEmptyState(
-          icon: Icons.photo_library_outlined,
-          title: 'No photos yet',
-          message:
-              '${_sel == 0 ? 'Academy' : _f[_sel]} photos will appear here once '
-              'the academy shares them.',
         ),
     ],
   );
