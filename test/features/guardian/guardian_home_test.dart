@@ -178,11 +178,11 @@ void main() {
     expect(find.textContaining('Testparent Three'), findsNothing);
 
     await openChild(tester, 'Testchild One');
-    await tapText(tester, 'Schedule and attendance');
+    await tapText(tester, 'Schedule & Attendance');
     expect(find.text('No Attendance Records'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    await tapText(tester, "Testchild One's progress");
+    await tapText(tester, 'Learning Progress');
     expect(find.text('No progress shared yet'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -239,9 +239,12 @@ void main() {
     await reveal(tester, 'Testchild One');
     expect(find.text('Testchild One'), findsOneWidget);
     await openChild(tester, 'Testchild Two');
+    expect(find.textContaining('Viewing Testchild Two'), findsOneWidget);
+    await tapText(tester, 'Kondapur Branch'); // scrolls it into view
     expect(find.text('Kondapur Branch'), findsOneWidget);
-    await tapText(tester, "Testchild Two's progress");
-    expect(find.text("Testchild Two's Progress"), findsOneWidget);
+    await tapText(tester, 'Learning Progress');
+    expect(find.textContaining('Viewing Testchild Two'), findsOneWidget);
+    expect(find.text('No progress shared yet'), findsOneWidget);
   });
 
   testWidgets('fees: honest empty state, no payment offered', (tester) async {
@@ -317,25 +320,24 @@ void main() {
       await expectUnavailable(tester);
     });
 
-    testWidgets('request leave validates, then shows the success state', (
+    testWidgets('leave requests stay a preview: nothing is sent', (
       tester,
     ) async {
       await show(tester, data: ParentData.preview);
       await openChild(tester, 'Testchild Five');
-      await tapText(tester, 'Schedule and attendance');
-      await tapText(tester, 'Request Leave');
-      expect(find.text('Submit Request'), findsOneWidget);
-      await tester.tap(find.text('Submit Request'));
-      await tester.pumpAndSettle();
-      expect(find.text('Choose a date and a reason.'), findsOneWidget);
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Medical'));
-      await tester.tap(find.text('Select date'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('OK'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Submit Request'));
-      await tester.pumpAndSettle();
-      expect(find.text('Leave Request Submitted'), findsOneWidget);
+      await tapText(tester, 'Schedule & Attendance');
+      expect(find.text('Next Confirmed Class'), findsOneWidget);
+      await tapText(tester, 'Attendance');
+      expect(find.text('94%'), findsOneWidget);
+      await tapText(tester, 'Last Month');
+      expect(find.text('100%'), findsOneWidget);
+      await tapText(tester, 'Leave Requests');
+      expect(find.text('Unavailable'), findsOneWidget);
+      expect(
+        find.text('Preview only — no leave request is sent.'),
+        findsOneWidget,
+      );
+      expect(find.text('Submit Request'), findsNothing);
     });
 
     testWidgets('message thread: sending adds to the preview thread', (
@@ -358,7 +360,7 @@ void main() {
         'sample', (tester) async {
       await show(tester, data: ParentData.preview);
       await openChild(tester, 'Testchild Six');
-      await tapText(tester, 'Schedule and attendance');
+      await tapText(tester, 'Schedule & Attendance');
       expect(find.text('No Attendance Records'), findsOneWidget);
     });
   });

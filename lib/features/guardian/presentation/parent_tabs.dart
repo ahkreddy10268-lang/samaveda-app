@@ -2,10 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../design_system/design_system.dart';
 
-import '../../../core/widgets/detail_page.dart';
 import '../../../core/widgets/nav_row.dart';
 import '../../../core/widgets/pending_feature_card.dart';
-import '../../../core/widgets/section_header.dart';
 import '../../discover/discover_routes.dart';
 import '../../events/events_data.dart';
 import '../../events/events_screens.dart';
@@ -17,10 +15,10 @@ import '../../family/family_repository.dart';
 import '../../identity/domain/session.dart';
 import '../../identity/presentation/account_tab.dart';
 import '../blueprint/parent_data.dart';
+import '../../student/blueprint/bp_kit.dart' show BpCard, BpPage;
+import '../blueprint/parent_stitch_child.dart';
 import '../blueprint/pp_child.dart';
 import '../blueprint/pp_comms.dart';
-import '../blueprint/pp_learning.dart';
-import '../blueprint/pp_schedule.dart';
 import '../blueprint/pp_shell.dart';
 import 'child_profile_screen.dart';
 import 'guardian_widgets.dart';
@@ -556,7 +554,7 @@ void openChildSchedule(BuildContext context) => ppOpen(
           repository: f,
         ),
       ) ??
-      const AttendanceScreen(),
+      const ParentScheduleScreen(),
 );
 
 /// Musical growth for the selected child.
@@ -570,7 +568,7 @@ void openChildGrowth(BuildContext context) => ppOpen(
           repository: f,
         ),
       ) ??
-      const LearningProgress(),
+      const ParentLearningProgress(),
 );
 
 /// Practice from the teacher for the selected child.
@@ -584,11 +582,11 @@ void openChildPractice(BuildContext context) => ppOpen(
           repository: f,
         ),
       ) ??
-      const PracticeOverview(),
+      const ParentRiyaz(),
 );
 
-/// Figma P03/P04 "Child profile" (`12704:1927`, `12704:1988`). The archived
-/// Schedule and Progress tabs now open from here (D85).
+/// Google Stitch parent-child-profile: enrolment, teacher, progress,
+/// branch, online context, consent and links to the child's pages.
 class ParentChildProfile extends StatelessWidget {
   const ParentChildProfile({super.key});
 
@@ -596,51 +594,123 @@ class ParentChildProfile extends StatelessWidget {
   Widget build(BuildContext context) {
     final ParentScope scope = ParentScope.of(context);
     final ParentChild c = scope.current!;
-    return DetailPage(
-      title: c.name,
-      subtitle: '${c.branch} Branch',
+    final bool sample = parentHasSample(context);
+    final String? address = parentBranchAddress(c.branch);
+    return BpPage(
+      title: 'Child Profile',
+      gap: 16,
       children: <Widget>[
-        if (scope.data.synthetic) ...<Widget>[
-          const SizedBox(height: SvSpace.s16),
-          const TestRecordNotice(),
-        ],
-        const SizedBox(height: SvSpace.s24),
-        const SectionHeader(title: 'Classes'),
-        const SizedBox(height: SvSpace.s12),
-        NavRow(
-          icon: Icons.music_note_outlined,
-          title: c.course,
-          subtitle: 'Course',
-          onTap: () => DiscoverRoutes.courses(context),
+        const ParentViewing(page: ParentChildProfile()),
+        BpCard(
+          sand: true,
+          child: Row(
+            children: <Widget>[
+              SvInitialsDisc(c.name.characters.first),
+              const SizedBox(width: SvSpace.s12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      c.name,
+                      style: SvType.h3.copyWith(
+                        color: SvColors.of(context).textPrimary,
+                      ),
+                    ),
+                    Text(
+                      '${c.course} · ${c.branch}',
+                      style: SvType.caption.copyWith(
+                        color: SvColors.of(context).textSecondaryAa,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
-        NavRow(
-          icon: Icons.calendar_month_outlined,
-          title: 'Schedule and attendance',
-          subtitle: 'Class times and attendance',
-          onTap: () => openChildSchedule(context),
+        const SvSectionHeader(title: 'Enrollment Details'),
+        BpCard(
+          child: Column(
+            children: <Widget>[
+              SvInfoRow(label: 'Course', value: c.course),
+              if (c.level != null) SvInfoRow(label: 'Level', value: c.level!),
+              if (c.batch != null) SvInfoRow(label: 'Batch', value: c.batch!),
+              if (c.slot != null)
+                SvInfoRow(label: 'Class slot', value: c.slot!),
+            ],
+          ),
         ),
-        const SizedBox(height: SvSpace.s24),
-        const SectionHeader(title: 'Musical Growth'),
-        const SizedBox(height: SvSpace.s12),
-        NavRow(
-          icon: Icons.auto_graph_outlined,
-          title: "${c.firstName}'s progress",
-          subtitle: "The teacher's observations on each part of growth",
+        const SvSectionHeader(title: 'Teacher Information (Preview)'),
+        SvNavRow(
+          iconData: Icons.person_outline,
+          title: sample ? 'Ananya Lakshmi (Sample)' : (c.teacher ?? 'Teacher'),
+          subtitle: sample || c.teacher != null
+              ? c.course
+              : 'Assigned by the academy · Pending',
+          onTap: null,
+        ),
+        const SvSectionHeader(title: 'Academic Progress'),
+        SvNavRow(
+          iconData: Icons.auto_graph_outlined,
+          title: sample ? '68% · 24 of 36 lessons' : 'Learning progress',
+          subtitle: sample
+              ? 'Sample progress'
+              : "The teacher's observations on each part of growth",
           onTap: () => openChildGrowth(context),
         ),
-        const SizedBox(height: SvSpace.s24),
-        const SectionHeader(title: 'Practice'),
-        const SizedBox(height: SvSpace.s12),
-        NavRow(
-          icon: Icons.library_music_outlined,
-          title: 'Practice from the teacher',
-          subtitle: 'What ${c.firstName} should practise between classes',
+        const SvSectionHeader(title: 'Branch Information'),
+        BpCard(
+          child: Column(
+            children: <Widget>[
+              SvInfoRow(label: 'Branch', value: '${c.branch} Branch'),
+              if (address != null) SvInfoRow(label: 'Address', value: address),
+            ],
+          ),
+        ),
+        const SvSectionHeader(title: 'Online Learning Context'),
+        const SvNavRow(
+          iconData: Icons.videocam_outlined,
+          title: 'Online class access',
+          subtitle: 'Awaiting access from the academy',
+          onTap: null,
+        ),
+        const SvSectionHeader(title: 'Consent & Guardian Status'),
+        _Consent(child: c),
+        const SvSectionHeader(title: 'Explore Learning'),
+        SvNavRow(
+          iconData: Icons.calendar_month_outlined,
+          title: 'Schedule & Attendance',
+          onTap: () => openChildSchedule(context),
+        ),
+        SvNavRow(
+          iconData: Icons.auto_graph_outlined,
+          title: 'Learning Progress',
+          onTap: () => openChildGrowth(context),
+        ),
+        SvNavRow(
+          iconData: Icons.music_note_outlined,
+          title: 'Riyaz & Practice',
           onTap: () => openChildPractice(context),
         ),
-        const SizedBox(height: SvSpace.s24),
-        const SectionHeader(title: 'Your consent'),
-        const SizedBox(height: SvSpace.s12),
-        _Consent(child: c),
+        if (sample) ...<Widget>[
+          SvNavRow(
+            iconData: Icons.history_outlined,
+            title: 'Class History',
+            onTap: () => ppOpen(context, const ParentClassHistory()),
+          ),
+          SvNavRow(
+            iconData: Icons.update_outlined,
+            title: 'Schedule Updates',
+            onTap: () => ppOpen(context, const ParentScheduleUpdates()),
+          ),
+        ],
+        SvNavRow(
+          iconData: Icons.library_music_outlined,
+          title: 'Course details',
+          subtitle: c.course,
+          onTap: () => DiscoverRoutes.courses(context),
+        ),
       ],
     );
   }

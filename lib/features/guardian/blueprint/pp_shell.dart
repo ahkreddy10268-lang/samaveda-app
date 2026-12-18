@@ -7,9 +7,8 @@ import '../../identity/domain/session.dart';
 import '../../student/blueprint/bp_kit.dart';
 import '../../teacher/blueprint/tp_kit.dart';
 import 'parent_data.dart';
+import 'parent_stitch_child.dart';
 import 'pp_comms.dart';
-import 'pp_learning.dart';
-import 'pp_schedule.dart';
 import '../presentation/parent_tabs.dart';
 
 /// Data and actions for every Parent Experience screen.
@@ -58,8 +57,8 @@ void ppGo(BuildContext context, int tab) {
   if (tab < 0) {
     if (scope.current == null) return;
     return ppOpen(context, switch (tab) {
-      ParentShell.progress => const LearningProgress(),
-      ParentShell.schedule => const AttendanceScreen(),
+      ParentShell.progress => const ParentLearningProgress(),
+      ParentShell.schedule => const ParentScheduleScreen(),
       _ => const ParentChildProfile(),
     });
   }
