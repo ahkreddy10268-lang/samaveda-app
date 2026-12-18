@@ -22,8 +22,6 @@ import 'screens/contact_screen.dart';
 import 'screens/watch_practise_screen.dart';
 import '../gallery/presentation/gallery_screen.dart';
 import '../community/presentation/community_screen.dart';
-import '../events/domain/academy_event.dart';
-import '../events/presentation/event_detail_screen.dart';
 import '../events/presentation/events_screen.dart';
 import '../about/presentation/about_screen.dart';
 import '../identity/presentation/session_gate.dart';
@@ -63,11 +61,6 @@ class _AboutPage extends _TabPage {
 
 class _FacultyPage extends _TabPage {
   const _FacultyPage();
-}
-
-class _EventPage extends _TabPage {
-  const _EventPage(this.event);
-  final AcademyEvent event;
 }
 
 class _GuestTabsState extends State<GuestTabs> {
@@ -166,9 +159,6 @@ class _GuestTabsState extends State<GuestTabs> {
     ),
     onAllBranches: () => Navigator.of(ctx).maybePop(),
   );
-
-  void _openEvent(AcademyEvent e, {required int from}) =>
-      _push(_EventPage(e), tab: _eventsTab, from: from);
 
   /// Guests cannot open Learning or Scheduling: explain and redirect.
   void _openLocked(LockedFeature feature) => Navigator.of(context).push(
@@ -292,13 +282,6 @@ class _GuestTabsState extends State<GuestTabs> {
       onCourseSelected: (c) => _openCourse(c.id),
       onBranchSelected: (b) => _openBranch(b),
     ),
-    _EventPage(:final AcademyEvent event) => EventDetailScreen(
-      event: event,
-      onBack: _pop,
-      onBookDemo: () => _bookDemo(branchId: event.branchId),
-      onCourseSelected: (c) => _openCourse(c.id),
-      onBranchSelected: (b) => _openBranch(b),
-    ),
   };
 
   /// A tab's root with its pushed pages; all stay mounted so scroll
@@ -397,15 +380,20 @@ class _GuestTabsState extends State<GuestTabs> {
                 _communityTab,
                 CommunityScreen(
                   onBookDemo: () => _bookDemo(),
-                  onEventSelected: (e) => _openEvent(e, from: _communityTab),
                   onViewEvents: () => _select(_eventsTab),
-                  onAbout: () => _push(
-                    const _AboutPage(),
+                  onOpenMoments: () => _push(
+                    _InfoPage(_gallery),
                     tab: _communityTab,
                     from: _communityTab,
                   ),
-                  onOpenMoments: () => _push(
-                    _InfoPage(_gallery),
+                  onGurus: () => _push(
+                    const _FacultyPage(),
+                    tab: _communityTab,
+                    from: _communityTab,
+                  ),
+                  onCourses: () => _select(_coursesTab),
+                  onWatchPractise: () => _push(
+                    _InfoPage(_watch),
                     tab: _communityTab,
                     from: _communityTab,
                   ),

@@ -189,7 +189,7 @@ void main() {
       await tester.tap(find.text('Community').last);
       await tester.pumpAndSettle();
       expect(find.byType(CommunityScreen), findsOneWidget);
-      expect(find.text(CommunityScreen.membersTitle), findsOneWidget);
+      expect(find.text(CommunityScreen.title), findsOneWidget);
     });
   });
 }

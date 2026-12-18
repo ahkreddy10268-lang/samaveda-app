@@ -139,8 +139,9 @@ abstract final class DiscoverRoutes {
     (BuildContext ctx) => _WithBack(
       child: CommunityScreen(
         onBookDemo: () => _book(ctx),
-        onEventSelected: (AcademyEvent e) => event(ctx, e),
         onViewEvents: () => events(ctx),
+        onGurus: () => faculty(ctx),
+        onCourses: () => courses(ctx),
       ),
     ),
   );

@@ -41,22 +41,6 @@ void main() {
   });
 
   group('Tab screens', () {
-    testWidgets('Events and Community show finished empty states with a '
-        'booking action', (tester) async {
-      setViewport(tester, logical: const Size(412, 915));
-      int booked = 0;
-      for (final Widget s in <Widget>[
-        CommunityScreen(onBookDemo: () => booked++),
-      ]) {
-        await tester.pumpWidget(app(Scaffold(body: s)));
-        await tester.pumpAndSettle();
-        expect(find.byType(AppBar), findsNothing);
-        await tester.tap(find.text('Book a Free Demo Class'));
-        await tester.pumpAndSettle();
-      }
-      expect(booked, 1);
-    });
-
     testWidgets('My Journey: sign-in explains it is not available yet', (
       tester,
     ) async {

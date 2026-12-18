@@ -113,12 +113,6 @@
   "material-button": 4,
   "colors": 1
  },
- "lib/features/community/presentation/community_screen.dart": {
-  "material-button": 2,
-  "radius-number": 1,
-  "font-size": 2,
-  "font-weight": 1
- },
  "lib/features/entry/sign_in_screens.dart": {
   "insets-number": 1
  },

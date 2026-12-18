@@ -11,7 +11,6 @@ import 'package:hemanthreddy/features/events/data/event_catalog.dart';
 import 'package:hemanthreddy/features/events/data/event_repository.dart';
 import 'package:hemanthreddy/features/events/domain/academy_event.dart';
 import 'package:hemanthreddy/features/events/presentation/event_detail_screen.dart';
-import 'package:hemanthreddy/features/events/presentation/widgets/event_card.dart';
 import 'package:hemanthreddy/features/guest_home/presentation/widgets/course_card.dart';
 
 import '../../helpers/test_app.dart';
@@ -136,65 +135,6 @@ void main() {
         expect(p.verified, isFalse, reason: p.id);
       }
     });
-
-    testWidgets('restricted items never render, even in review builds', (
-      tester,
-    ) async {
-      setViewport(tester, logical: const Size(412, 2400));
-      for (final ContentPolicy policy in <ContentPolicy>[
-        ContentPolicy.presentation,
-        ContentPolicy.review,
-      ]) {
-        await tester.pumpWidget(
-          host(
-            CommunityScreen(
-              repository: const BundledCommunityRepository(mixedPosts),
-              events: const BundledEventRepository(mixedEvents),
-              today: today,
-            ),
-            policy: policy,
-          ),
-        );
-        await tester.pumpAndSettle();
-        expect(find.text('Public Announcement'), findsOneWidget);
-        for (final String s in <String>[
-          'Student Group Message',
-          'Alumni Private Post',
-          'Students Only Rehearsal',
-          'Alumni Reunion',
-        ]) {
-          expect(find.textContaining(s), findsNothing, reason: s);
-        }
-        expect(find.text(CommunityScreen.membersTitle), findsOneWidget);
-      }
-    });
-  });
-
-  group('Client builds (no published content)', () {
-    testWidgets('Community: empty state, See events and About us, members '
-        'card', (tester) async {
-      setViewport(tester, logical: const Size(412, 1400));
-      int events = 0;
-      int about = 0;
-      await tester.pumpWidget(
-        host(
-          CommunityScreen(
-            onBookDemo: () {},
-            onViewEvents: () => events++,
-            onAbout: () => about++,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Community highlights coming soon'), findsOneWidget);
-      expect(find.textContaining('Testchild Twenty'), findsNothing);
-      expect(find.textContaining('Testchild Five'), findsNothing);
-      expect(find.text(CommunityScreen.membersTitle), findsOneWidget);
-      expect(draftLabel, findsNothing);
-      await tester.tap(find.text('See events'));
-      await tester.tap(find.text('About us'));
-      expect((events, about), (1, 1));
-    });
   });
 
   group('Events with published content', () {
@@ -228,30 +168,6 @@ void main() {
       expect(branch, 'kondapur');
       await tester.tap(find.widgetWithText(CourseCard, 'Violin'));
       expect(course, 'violin');
-    });
-  });
-
-  group('Review builds (Figma samples as Draft)', () {});
-
-  group('App navigation', () {
-    testWidgets('Community → event opens in Events; Back returns to '
-        'Community', (tester) async {
-      setViewport(tester, logical: const Size(412, 2400));
-      AcademyEvent? opened;
-      await tester.pumpWidget(
-        host(
-          CommunityScreen(
-            repository: const BundledCommunityRepository(<CommunityPost>[]),
-            events: const BundledEventRepository(mixedEvents),
-            today: today,
-            onEventSelected: (e) => opened = e,
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Upcoming Sabhas & Events'), findsOneWidget);
-      await tester.tap(find.byType(EventCard).first);
-      expect(opened?.id, 'pub-sabha');
     });
   });
 
