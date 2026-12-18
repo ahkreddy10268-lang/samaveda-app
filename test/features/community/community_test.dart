@@ -16,9 +16,8 @@ void main() {
       MaterialApp(
         theme: SvTheme.light(),
         builder: (BuildContext context, Widget? child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: TextScaler.linear(scale)),
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(scale)),
           child: child!,
         ),
         home: Scaffold(
@@ -36,9 +35,7 @@ void main() {
     await t.pumpAndSettle();
   }
 
-  testWidgets('Stitch themes, every link, socials and both actions', (
-    t,
-  ) async {
+  testWidgets('Stitch themes, every link, socials and both actions', (t) async {
     await pump(t);
     expect(find.text(CommunityScreen.title), findsOneWidget);
     for (final String theme in <String>[

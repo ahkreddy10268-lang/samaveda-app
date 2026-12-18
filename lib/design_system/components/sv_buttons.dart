@@ -203,6 +203,8 @@ class SvTextAction extends StatelessWidget {
   Widget build(BuildContext context) {
     final SvColors c = SvColors.of(context);
     return Semantics(
+      // Its own node, so it is never merged into a nearby heading.
+      container: true,
       button: true,
       enabled: onPressed != null,
       label: semanticLabel ?? label,
@@ -228,6 +230,69 @@ class SvTextAction extends StatelessWidget {
                       ? c.textSecondaryAa
                       : style?.color ?? c.gold700,
                 ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Small pill: a selectable choice (brand fill when [selected]) or a
+/// secondary control. 48 high; selection is announced, not colour only.
+class SvChoice extends StatelessWidget {
+  const SvChoice({
+    super.key,
+    required this.label,
+    this.selected,
+    this.icon,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool? selected;
+  final IconData? icon;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    final bool on = selected ?? false;
+    final Color fg = on
+        ? c.onBrand
+        : onTap == null
+        ? c.textSecondary
+        : c.primary;
+    return Semantics(
+      button: true,
+      selected: selected,
+      enabled: onTap != null,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: on ? c.brandFill : c.surface,
+        shape: StadiumBorder(
+          side: BorderSide(color: on ? c.brandFill : c.divider),
+        ),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: SvSpace.s48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: SvSpace.s16),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  if (icon != null) ...<Widget>[
+                    Icon(icon, size: 16, color: fg),
+                    const SizedBox(width: SvSpace.s4),
+                  ],
+                  Flexible(
+                    child: Text(label, style: SvType.label.copyWith(color: fg)),
+                  ),
+                ],
               ),
             ),
           ),

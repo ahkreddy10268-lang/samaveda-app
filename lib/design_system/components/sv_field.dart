@@ -33,9 +33,13 @@ class SvField extends StatefulWidget {
     this.autofocus = false,
     this.onSubmitted,
     this.hint,
+    this.maxLines = 1,
   });
 
   final String label;
+
+  /// Lines shown; more than one makes a message box.
+  final int maxLines;
 
   /// Placeholder shown while the field is empty, e.g. "Search your students".
   final String? hint;
@@ -92,6 +96,8 @@ class _SvFieldState extends State<SvField> {
         inputFormatters: widget.inputFormatters,
         autofocus: widget.autofocus,
         onSubmitted: widget.onSubmitted,
+        maxLines: widget.maxLines,
+        minLines: widget.maxLines == 1 ? null : 3,
         cursorColor: c.primary,
         style: SvType.fieldValue.copyWith(
           color: widget.enabled ? c.textPrimary : c.textSecondaryAa,

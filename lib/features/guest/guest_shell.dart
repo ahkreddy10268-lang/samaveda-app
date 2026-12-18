@@ -73,18 +73,21 @@ class _GuestTabsState extends State<GuestTabs> {
   static const int _journeyTab = 4;
   int _selectedIndex = _homeTab;
 
-  void _exploreCourses() => _select(_coursesTab);
+  void _goHome() => _select(_homeTab);
+  void _viewJourney() => _select(_journeyTab);
 
   @override
   void initState() {
     super.initState();
-    BookingResultScreen.exploreCourses = _exploreCourses;
+    BookingResultScreen.goHome = _goHome;
+    BookingResultScreen.viewJourney = _viewJourney;
   }
 
   @override
   void dispose() {
-    if (BookingResultScreen.exploreCourses == _exploreCourses) {
-      BookingResultScreen.exploreCourses = null;
+    if (BookingResultScreen.goHome == _goHome) {
+      BookingResultScreen.goHome = null;
+      BookingResultScreen.viewJourney = null;
     }
     super.dispose();
   }

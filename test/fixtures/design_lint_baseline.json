@@ -88,16 +88,6 @@
   "text-style": 1,
   "font-size": 1
  },
- "lib/features/booking/presentation/book_demo_screen.dart": {
-  "gap-number": 1
- },
- "lib/features/booking/presentation/booking_result_screen.dart": {
-  "material-button": 2,
-  "colors": 1
- },
- "lib/features/booking/presentation/booking_review_screen.dart": {
-  "material-button": 4
- },
  "lib/features/booking/presentation/whatsapp_sheet.dart": {
   "color-literal": 1,
   "colors": 2,

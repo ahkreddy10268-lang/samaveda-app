@@ -330,7 +330,7 @@ class _RiyaazScreenState extends State<RiyaazScreen> {
               runSpacing: SvSpace.s8,
               children: <Widget>[
                 for (int i = 0; i < _notes.length; i++)
-                  _Choice(
+                  SvChoice(
                     label: _notes[i],
                     selected: i == _note,
                     onTap: () => setState(() {
@@ -419,14 +419,14 @@ class _RiyaazScreenState extends State<RiyaazScreen> {
               spacing: SvSpace.s8,
               runSpacing: SvSpace.s8,
               children: <Widget>[
-                _Choice(
+                SvChoice(
                   label: 'Restart',
                   icon: Icons.replay,
                   onTap: off
                       ? null
                       : () => setState(() => _shruti = _Shruti.ready),
                 ),
-                _Choice(
+                SvChoice(
                   label: off ? 'Restore Preview' : 'Unavailable State',
                   icon: Icons.volume_off_outlined,
                   onTap: () => setState(
@@ -510,7 +510,7 @@ class _RiyaazScreenState extends State<RiyaazScreen> {
             ),
             const SizedBox(height: SvSpace.s12),
             Center(
-              child: _Choice(
+              child: SvChoice(
                 label: _cycle == null ? 'Play Cycle' : 'Pause Cycle',
                 icon: _cycle == null
                     ? Icons.play_arrow_rounded
@@ -717,67 +717,6 @@ class _Note extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Small pill: a note choice (selectable) or a secondary control.
-class _Choice extends StatelessWidget {
-  const _Choice({
-    required this.label,
-    this.selected,
-    this.icon,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool? selected;
-  final IconData? icon;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final SvColors c = SvColors.of(context);
-    final bool on = selected ?? false;
-    final Color fg = on
-        ? c.onBrand
-        : onTap == null
-        ? c.textSecondary
-        : c.primary;
-    return Semantics(
-      button: true,
-      selected: selected,
-      enabled: onTap != null,
-      label: label,
-      excludeSemantics: true,
-      child: Material(
-        color: on ? c.brandFill : c.surface,
-        shape: StadiumBorder(
-          side: BorderSide(color: on ? c.brandFill : c.divider),
-        ),
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: SvSpace.s48),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: SvSpace.s16),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  if (icon != null) ...<Widget>[
-                    Icon(icon, size: 16, color: fg),
-                    const SizedBox(width: SvSpace.s4),
-                  ],
-                  Flexible(
-                    child: Text(label, style: SvType.label.copyWith(color: fg)),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

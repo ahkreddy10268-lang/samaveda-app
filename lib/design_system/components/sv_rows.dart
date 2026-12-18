@@ -259,7 +259,9 @@ class SvInfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final SvColors c = SvColors.of(context);
-    if (value.length > 20) return SvNote(label: label, value: value);
+    // Long values, or large text, stack so they wrap instead of overflowing.
+    final double scale = MediaQuery.textScalerOf(context).scale(1);
+    if (value.length * scale > 20) return SvNote(label: label, value: value);
     return MergeSemantics(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: SvSpace.s12),

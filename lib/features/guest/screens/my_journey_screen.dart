@@ -308,7 +308,7 @@ class _LatestRequestState extends State<_LatestRequest> {
         title: 'Your demo request',
         subtitle:
             '${r.reference} · ${CourseCatalog.byId(r.courseId)?.name ?? ''} '
-            'at ${BranchCatalog.byId(r.branchId)?.name ?? ''} · received',
+            '${r.branchId == null ? 'online' : 'at ${BranchCatalog.byId(r.branchId!)?.name ?? ''}'} · received',
         onTap: () => Navigator.of(
           context,
         ).push(guestRoute<void>(builder: (_) => YourRequestScreen(request: r))),
