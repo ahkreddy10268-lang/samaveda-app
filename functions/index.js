@@ -492,6 +492,114 @@ function int(v, field, min, max) {
   return v;
 }
 
+// ------------------------------------------------- guest request journey
+// Stitch G41–G49. A guest proves the request is theirs by signing in with
+// the mobile number they gave (phone OTP); no role or account is created.
+
+const REFERENCE = /^SMV-[A-HJ-NP-Z2-9]{6}$/;
+
+/** The verified phone, in the form demo requests store it. */
+function guestMobile(req) {
+  const p = req.auth && req.auth.token && req.auth.token.phone_number;
+  if (!p) fail('unauthenticated', 'Verify your mobile number first.');
+  return p.startsWith('+91') ? p.slice(3) : p;
+}
+
+const iso = (t) => (t && typeof t.toDate === 'function' ? t.toDate().toISOString() : null);
+
+async function guestRequest(req, reference) {
+  const mobile = guestMobile(req);
+  const ref = text(reference, 'reference', { min: 10, max: 10, pattern: REFERENCE });
+  const found = await db.collection('demoRequests').where('reference', '==', ref).limit(1).get();
+  // Same answer for "no such request" and "not yours": nothing leaks.
+  if (found.empty || found.docs[0].data().mobile !== mobile) fail('not-found', 'Request not found.');
+  return found.docs[0];
+}
+
+/** The verified guest's demo requests, newest first, with journey status. */
+exports.myDemoRequests = onCall(opts, async (req) => {
+  const mobile = guestMobile(req);
+  const snap = await db.collection('demoRequests').where('mobile', '==', mobile).limit(20).get();
+  const out = [];
+  for (const doc of snap.docs) {
+    const r = doc.data();
+    const adm = await db.collection('admissions').where('demoRequestId', '==', doc.id).limit(1).get();
+    out.push({
+      reference: r.reference || null,
+      createdAt: iso(r.createdAt),
+      courseId: r.courseId, mode: r.mode || 'inPerson', branchId: r.branchId || null,
+      bookingFor: r.bookingFor, contactName: r.contactName, learnerFirstName: r.learnerFirstName || null,
+      learnerAge: r.learnerAge || null, email: r.email || null, message: r.message || null,
+      dialCode: r.mobile.startsWith('+') ? null : '+91', mobile: r.mobile,
+      preferredDays: r.preferredDays || [], preferredSlot: r.preferredSlot || null,
+      preferredTime: r.preferredTime || null,
+      visit: r.visit || null, changeRequest: r.changeRequest || null,
+      admissionStatus: adm.empty ? null : adm.docs[0].data().status,
+    });
+  }
+  out.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  return { requests: out };
+});
+
+/** Guest asks to move or cancel a confirmed visit; the academy decides. */
+exports.requestVisitChange = onCall(opts, async (req) => {
+  const d = req.data || {};
+  const doc = await guestRequest(req, d.reference);
+  const visit = doc.data().visit;
+  if (!visit || visit.status !== 'confirmed') fail('failed-precondition', 'No confirmed visit to change.');
+  const kind = oneOf(d.kind, ['reschedule', 'cancel'], 'kind');
+  const move = kind === 'reschedule';
+  const change = {
+    kind,
+    branchId: move ? oneOf(d.branchId, BRANCHES, 'branch') : null,
+    day: move ? oneOf(d.day, WEEKDAYS, 'day') : null,
+    time: move ? text(d.time, 'time', { max: 40 }) : null,
+    reason: d.reason == null || d.reason === '' ? null : text(d.reason, 'reason', { max: 300 }),
+    status: 'pending',
+    at: new Date().toISOString(),
+  };
+  await doc.ref.update({ changeRequest: change });
+  await audit(null, null, 'demoVisit.changeRequested', 'demoRequest', doc.id, { kind });
+  return { changeRequest: change };
+});
+
+/** Staff confirm a demo visit (date, time, branch) for a request. */
+exports.scheduleDemoVisit = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['admin', 'staff'], { fresh: true });
+  const d = req.data || {};
+  const branchId = oneOf(d.branchId, BRANCHES, 'branch');
+  requireBranch(caller, branchId);
+  const r = await db.collection('demoRequests').doc(text(d.demoRequestId, 'demoRequestId', { max: 64 })).get();
+  if (!r.exists) fail('not-found', 'Enquiry not found.');
+  const visit = {
+    date: preferredDate(d.date),
+    time: text(d.time, 'time', { max: 40 }),
+    branchId,
+    status: 'confirmed',
+    by: caller.uid,
+    at: new Date().toISOString(),
+  };
+  // A new confirmation settles any pending change request.
+  await r.ref.update({ visit, changeRequest: null });
+  await audit(null, caller, 'demoVisit.scheduled', 'demoRequest', r.id, { branchId });
+  return { visit };
+});
+
+/** Staff mark a confirmed visit completed or cancelled. */
+exports.setDemoVisitStatus = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['admin', 'staff'], { fresh: true });
+  const d = req.data || {};
+  const r = await db.collection('demoRequests').doc(text(d.demoRequestId, 'demoRequestId', { max: 64 })).get();
+  if (!r.exists) fail('not-found', 'Enquiry not found.');
+  const visit = r.data().visit;
+  if (!visit) fail('failed-precondition', 'No visit scheduled.');
+  requireBranch(caller, visit.branchId);
+  const status = oneOf(d.status, ['completed', 'cancelled'], 'status');
+  await r.ref.update({ 'visit.status': status, changeRequest: null });
+  await audit(null, caller, 'demoVisit.' + status, 'demoRequest', r.id, { branchId: visit.branchId });
+  return { status };
+});
+
 async function requireTeacherFor(branchId, uid) {
   if (uid == null) return null;
   const t = await db.collection('users').doc(text(uid, 'teacher', { max: 128 })).get();
