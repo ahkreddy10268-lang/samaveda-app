@@ -237,6 +237,7 @@ class _GuestTabsState extends State<GuestTabs> {
     ),
     _FacultyPage() => FacultyScreen(
       onBack: _pop,
+      onCourseSelected: _openCourse,
       onBookDemo: () => _bookDemo(),
       onExploreCourses: () => _select(_coursesTab),
       onFindBranch: () =>

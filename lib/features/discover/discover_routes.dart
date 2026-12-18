@@ -12,6 +12,7 @@ import '../branches/domain/branch.dart';
 import '../branches/presentation/branch_detail_screen.dart';
 import '../branches/presentation/branches_screen.dart';
 import '../community/presentation/community_screen.dart';
+import '../courses/data/course_catalog.dart';
 import '../courses/domain/course.dart';
 import '../courses/presentation/course_detail_screen.dart';
 import '../courses/presentation/courses_screen.dart';
@@ -90,6 +91,9 @@ abstract final class DiscoverRoutes {
     context,
     (BuildContext ctx) => FacultyScreen(
       onBack: _back(ctx),
+      onCourseSelected: (String id) {
+        if (CourseCatalog.byId(id) case final Course c) course(ctx, c);
+      },
       onBookDemo: () => _book(ctx),
       onExploreCourses: () => courses(ctx),
     ),

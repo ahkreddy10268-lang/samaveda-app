@@ -105,7 +105,7 @@ void main() {
     expect(find.text('Beat 3 — Mid-Cycle'), findsOneWidget);
   });
 
-    testWidgets('back returns to the introduction before leaving', (t) async {
+  testWidgets('back returns to the introduction before leaving', (t) async {
     await pump(t);
     await tap(t, find.text('Start with Shruti'));
     await tap(t, find.byTooltip('Back'));

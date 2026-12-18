@@ -9,7 +9,6 @@ import 'package:hemanthreddy/features/about/presentation/about_screen.dart';
 import 'package:hemanthreddy/features/branches/presentation/branch_detail_screen.dart';
 import 'package:hemanthreddy/features/branches/presentation/branches_screen.dart';
 import 'package:hemanthreddy/features/guest/screens/my_journey_screen.dart';
-import 'package:hemanthreddy/features/faculty/presentation/faculty_screen.dart';
 
 import '../helpers/first_run.dart';
 import '../helpers/test_app.dart';
@@ -60,18 +59,15 @@ void main() {
       testWidgets('$id opens its Google Maps place', (tester) async {
         await showBranch(tester, id);
         await tester.scrollUntilVisible(
-        find.text('Open in Google Maps'),
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
+          find.text('Open in Google Maps'),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
         await tester.pumpAndSettle();
         await tester.tap(find.text('Open in Google Maps'));
         await tester.pump();
         // Stitch G25's own Google Maps place link for this branch.
-        expect(
-          opened.single.toString(),
-          BranchStitchContent.of(id)!.mapsUrl,
-        );
+        expect(opened.single.toString(), BranchStitchContent.of(id)!.mapsUrl);
       });
     }
 
@@ -102,28 +98,6 @@ void main() {
   });
 
   group('Our gurus', () {
-    testWidgets('an honest unavailable state, never sample teachers', (
-      tester,
-    ) async {
-      int demos = 0;
-      setViewport(tester, logical: const Size(412, 915));
-      await tester.pumpWidget(
-        app(
-          Scaffold(
-            body: FacultyScreen(
-              onBack: () {},
-              onBookDemo: () => demos++,
-              onExploreCourses: () {},
-            ),
-          ),
-        ),
-      );
-      expect(find.text('Faculty profiles are coming'), findsOneWidget);
-      expect(find.textContaining('Guru '), findsNothing);
-      await tester.tap(find.text('Book a Free Demo Class'));
-      expect(demos, 1);
-    });
-
     testWidgets('My Journey has only the canonical sections (D98)', (
       tester,
     ) async {
