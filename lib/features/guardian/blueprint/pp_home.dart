@@ -6,7 +6,6 @@ import '../../../design_system/design_system.dart';
 import '../../student/blueprint/bp_kit.dart';
 import '../../teacher/blueprint/tp_kit.dart';
 import 'parent_data.dart';
-import 'pp_child.dart';
 import 'pp_comms.dart';
 import 'pp_learning.dart';
 import 'pp_schedule.dart';
@@ -85,7 +84,11 @@ List<(IconData, String, VoidCallback)> ppQuickActions(
     'Messages',
     () => ppGo(context, ParentShell.communication),
   ),
-  (LucideIcons.indianRupee, 'Fees', () => ppOpen(context, const ParentFeesScreen())),
+  (
+    LucideIcons.indianRupee,
+    'Fees',
+    () => ppOpen(context, const ParentFeesScreen()),
+  ),
   (
     LucideIcons.award,
     'Certificates',

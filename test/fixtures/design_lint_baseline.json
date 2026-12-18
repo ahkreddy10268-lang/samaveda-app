@@ -138,16 +138,13 @@
   "insets-number": 1
  },
  "lib/features/guardian/blueprint/pp_child.dart": {
-  "material-button": 3,
-  "gap-number": 8,
+  "material-button": 2,
+  "gap-number": 6,
   "color-literal": 1,
   "font-weight": 1
  },
  "lib/features/guardian/blueprint/pp_comms.dart": {
-  "gap-number": 7,
-  "color-literal": 2,
-  "insets-number": 1,
-  "material-button": 2
+  "insets-number": 1
  },
  "lib/features/guardian/blueprint/pp_home.dart": {
   "gap-number": 13,

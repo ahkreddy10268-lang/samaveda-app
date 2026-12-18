@@ -4,6 +4,7 @@ import '../../../design_system/design_system.dart';
 
 import '../../../core/widgets/nav_row.dart';
 import '../../../core/widgets/pending_feature_card.dart';
+import '../../branches/presentation/branches_screen.dart' show callAcademy;
 import '../../discover/discover_routes.dart';
 import '../../events/events_data.dart';
 import '../../events/events_screens.dart';
@@ -18,7 +19,6 @@ import '../blueprint/parent_data.dart';
 import '../../student/blueprint/bp_kit.dart' show BpCard, BpPage;
 import '../blueprint/parent_stitch_child.dart';
 import '../blueprint/parent_stitch_fees.dart';
-import '../blueprint/pp_child.dart';
 import '../blueprint/pp_comms.dart';
 import '../blueprint/pp_shell.dart';
 import 'child_profile_screen.dart';
@@ -770,15 +770,43 @@ class ParentAccountTab extends StatelessWidget {
     onSignOut: ParentScope.of(context).onSignOut,
     extra: <Widget>[
       NavRow(
+        icon: Icons.family_restroom_outlined,
+        title: 'Family & Linked Children',
+        subtitle: switch (ParentScope.of(context).data.children.length) {
+          0 => 'No linked children yet',
+          1 => '1 linked child · Open Family Overview',
+          final int n => '$n linked children · Open Family Overview',
+        },
+        onTap: () => ParentScope.of(context).selectTab(ParentShell.family),
+      ),
+      NavRow(
+        icon: Icons.badge_outlined,
+        title: 'Personal Details',
+        subtitle: 'Academy-managed profile information',
+        onTap: () async {
+          final bool call = await showSvDialog(
+            context,
+            title: 'Personal Details',
+            message:
+                'Your guardian name, registered mobile number, and '
+                'linked-child records are managed by SaMaVeDa Academy and '
+                'cannot be edited directly in the app.',
+            actionLabel: 'Contact Academy',
+            cancelLabel: 'Close',
+          );
+          if (call && context.mounted) await callAcademy(context);
+        },
+      ),
+      NavRow(
         icon: Icons.notifications_none_outlined,
         title: 'Notifications',
-        subtitle: 'Reminders, fee alerts, weekly digest',
+        subtitle: 'Alerts, messages and event notices',
         onTap: () => ppOpen(context, const ParentNotifications()),
       ),
       NavRow(
         icon: Icons.receipt_long_outlined,
-        title: 'Fees and receipts',
-        subtitle: 'What’s due and what you’ve paid',
+        title: 'Fees & Financials',
+        subtitle: 'Fee status and payment history',
         onTap: () {
           final ParentScope scope = ParentScope.of(context);
           final FamilyRepository? family = FamilyScope.of(context);
@@ -821,10 +849,22 @@ class ParentAccountTab extends StatelessWidget {
         ),
       ],
       NavRow(
+        icon: Icons.settings_outlined,
+        title: 'Settings',
+        subtitle: 'Preferences, notifications, and app info',
+        onTap: () => ppOpen(context, const ParentSettings()),
+      ),
+      NavRow(
         icon: Icons.support_agent_outlined,
-        title: 'Help and support',
-        subtitle: 'Questions about classes or the app',
+        title: 'Help & Support',
+        subtitle: 'Guidance and direct academy contact',
         onTap: () => ppOpen(context, const ParentSupport()),
+      ),
+      NavRow(
+        icon: Icons.privacy_tip_outlined,
+        title: 'Privacy & Terms',
+        subtitle: 'Data protection, family linking, and terms',
+        onTap: () => parentPrivacy(context),
       ),
     ],
   );

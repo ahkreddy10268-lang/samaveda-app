@@ -184,12 +184,18 @@ void main() {
     await tester.pumpAndSettle();
 
     await tab(tester, 'Hub');
-    expect(find.text('The Hub opens soon'), findsOneWidget);
-    expect(find.text('Message Teacher'), findsNothing);
+    expect(
+      find.text('Teacher messaging is not available just yet.'),
+      findsOneWidget,
+    );
+    expect(find.text('Guru Ananya Lakshmi'), findsNothing);
     // Public Discover content stays reachable from the Hub.
     await tester.tap(find.text('Open Discover'));
     await tester.pumpAndSettle();
-    expect(find.text('The Hub opens soon'), findsNothing);
+    expect(
+      find.text('Teacher messaging is not available just yet.'),
+      findsNothing,
+    );
   });
 
   testWidgets('client also drops a record not linked to this guardian', (
@@ -245,7 +251,7 @@ void main() {
     repo.studentList = <StudentRecord>[testchild1];
     await show(tester);
     await tab(tester, 'Account');
-    await tapText(tester, 'Fees and receipts');
+    await tapText(tester, 'Fees & Financials');
     expect(
       find.text('Fee details are not available in the app yet.'),
       findsOneWidget,
@@ -312,7 +318,7 @@ void main() {
     testWidgets('payment is never simulated', (tester) async {
       await show(tester, data: ParentData.preview);
       await tab(tester, 'Account');
-      await tapText(tester, 'Fees and receipts');
+      await tapText(tester, 'Fees & Financials');
       await tapText(tester, 'View Fee Details');
       await tapText(tester, 'Pay Now');
       expect(find.text('Placeholder Only — Not Operational'), findsOneWidget);
