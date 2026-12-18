@@ -29,6 +29,7 @@ class GuestHomeScreen extends StatelessWidget {
     this.onPrepareVisit,
     this.onContact,
     this.onJourney,
+    this.onWatchPractise,
   });
 
   final GuestHomeContent content;
@@ -52,6 +53,9 @@ class GuestHomeScreen extends StatelessWidget {
   final VoidCallback? onPrepareVisit;
   final VoidCallback? onContact;
   final VoidCallback? onJourney;
+
+  /// Watch & Practise: YouTube channel and practice sheets (owner brief).
+  final VoidCallback? onWatchPractise;
 
   static const String portalLabel = 'Member Sign-in';
   static const String heroTitle =
@@ -159,6 +163,18 @@ class GuestHomeScreen extends StatelessWidget {
         link: 'Explore Riyaaz →',
         onTap: onRiyaaz,
       ),
+      if (onWatchPractise != null) ...<Widget>[
+        const SizedBox(height: SvSpace.s16),
+        _LinkCard(
+          icon: Icons.smart_display_outlined,
+          title: 'Watch, Listen and Practise',
+          body:
+              'Performances and lessons on our YouTube channel, and '
+              'practice sheets to open any time.',
+          link: 'Watch & Practise →',
+          onTap: onWatchPractise,
+        ),
+      ],
       const SizedBox(height: SvSpace.s16),
       _GurusCard(onTap: onOpenFaculty),
       const SizedBox(height: SvSpace.s32),

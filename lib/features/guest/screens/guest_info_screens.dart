@@ -1,17 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../design_system/design_system.dart';
-
-
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/brand_lockup.dart';
 import '../../../core/widgets/brand_page.dart';
 import '../../../core/widgets/detail_page.dart';
-import '../../../core/widgets/nav_row.dart';
-import '../../../core/widgets/section_header.dart';
 import '../../booking/presentation/whatsapp_sheet.dart';
-import '../../branches/data/branch_catalog.dart';
-import '../../branches/domain/branch.dart';
 import '../../../core/widgets/draft_content.dart';
 import '../data/figma_drafts.dart';
 import 'figma_draft_views.dart';
@@ -199,86 +192,6 @@ class GuestWhatsAppCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Figma `screen-contact-academy` (`12652:21834`). Phone, email and office
-/// hours differ between Figma frames and are unconfirmed, so they are not
-/// shown; WhatsApp opens with the guest choosing the chat.
-class ContactAcademyScreen extends StatelessWidget {
-  const ContactAcademyScreen({super.key, required this.onBranchSelected});
-
-  final ValueChanged<Branch> onBranchSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme text = Theme.of(context).textTheme;
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    if (FigmaDraftViews.on(context)) {
-      return const DetailPage(
-        title: 'Contact Us',
-        subtitle: "We're here to help you begin your musical journey.",
-        children: <Widget>[
-          SizedBox(height: AppSpace.xl),
-          ContactDraft(),
-          SizedBox(height: AppSpace.l),
-          GuestWhatsAppCard(
-            title: 'Chat with us on WhatsApp',
-            body: 'WhatsApp opens with a message; you choose the chat.',
-          ),
-        ],
-      );
-    }
-    return DetailPage(
-      title: 'Contact Us',
-      subtitle: "We're here to help you begin your musical journey.",
-      children: <Widget>[
-        const SizedBox(height: AppSpace.xl),
-        NavRow(
-          icon: Icons.call_outlined,
-          title: 'Phone Support',
-          subtitle: 'Number awaiting academy confirmation',
-          locked: true,
-          onTap: () => showSvToast(
-            context,
-            'The academy phone number is being confirmed. '
-            'Visit or message your branch for now.',
-          ),
-        ),
-        NavRow(
-          icon: Icons.mail_outline,
-          title: 'Email Address',
-          subtitle: 'Email awaiting academy confirmation',
-          locked: true,
-          onTap: () => showSvToast(
-            context,
-            'The academy email address is being confirmed.',
-          ),
-        ),
-        const SizedBox(height: AppSpace.m),
-        const GuestWhatsAppCard(
-          title: 'Chat with us on WhatsApp',
-          body: 'WhatsApp opens with a message; you choose the chat.',
-        ),
-        const SizedBox(height: AppSpace.xxl),
-        const SectionHeader(title: 'Our branches'),
-        const SizedBox(height: AppSpace.m),
-        for (final Branch b in BranchCatalog.branches)
-          NavRow(
-            icon: Icons.location_on_outlined,
-            title: '${b.name} Branch',
-            subtitle: b.shortAddress?.value ?? 'Address to be confirmed',
-            onTap: () => onBranchSelected(b),
-          ),
-        const SizedBox(height: AppSpace.l),
-        Text('Academy Office Hours', style: text.titleLarge),
-        const SizedBox(height: AppSpace.xs),
-        Text(
-          'Hours are being confirmed by the academy.',
-          style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-        ),
-      ],
     );
   }
 }

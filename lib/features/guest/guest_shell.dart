@@ -18,6 +18,8 @@ import '../branches/presentation/branches_screen.dart';
 import '../guest_home/presentation/guest_home_screen.dart';
 import 'screens/music_finder_screen.dart';
 import 'screens/riyaaz_screen.dart';
+import 'screens/contact_screen.dart';
+import 'screens/watch_practise_screen.dart';
 import '../gallery/presentation/gallery_screen.dart';
 import '../community/presentation/community_screen.dart';
 import '../events/domain/academy_event.dart';
@@ -221,6 +223,17 @@ class _GuestTabsState extends State<GuestTabs> {
     onBookDemo: () => _bookDemo(),
   );
 
+  /// Stitch GU02 with the owner's confirmed channels.
+  Widget _contact() => ContactAcademyScreen(
+    onBack: _pop,
+    onBranchSelected: _openBranch,
+    onBookDemo: () => _bookDemo(),
+    onWatchPractise: () => _homePage(_watch),
+  );
+
+  /// Watch & Practise: YouTube channel, practice sheets, social channels.
+  Widget _watch() => WatchPractiseScreen(onBack: _pop);
+
   /// An info page above Home, keeping the bottom navigation.
   void _homePage(Widget Function() builder) =>
       _push(_InfoPage(builder), tab: _homeTab, from: _homeTab);
@@ -268,13 +281,8 @@ class _GuestTabsState extends State<GuestTabs> {
         tab: _selectedIndex,
         from: _selectedIndex,
       ),
-      onContact: () => _push(
-        _InfoPage(
-          () => ContactAcademyScreen(onBranchSelected: (b) => _openBranch(b)),
-        ),
-        tab: _selectedIndex,
-        from: _selectedIndex,
-      ),
+      onContact: () =>
+          _push(_InfoPage(_contact), tab: _selectedIndex, from: _selectedIndex),
       onLegal: () => _push(
         _InfoPage(() => const LegalInformationScreen()),
         tab: _selectedIndex,
@@ -354,12 +362,9 @@ class _GuestTabsState extends State<GuestTabs> {
                   ),
                   onCommunity: () => _select(_communityTab),
                   onFaq: () => _homePage(() => const CourseFaqScreen()),
-                  onContact: () => _homePage(
-                    () => ContactAcademyScreen(
-                      onBranchSelected: (b) => _openBranch(b),
-                    ),
-                  ),
+                  onContact: () => _homePage(_contact),
                   onJourney: () => _select(_journeyTab),
+                  onWatchPractise: () => _homePage(_watch),
                 ),
               ),
               _tab(

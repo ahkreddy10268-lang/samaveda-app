@@ -1,6 +1,8 @@
 import 'package:animations/animations.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/content/academy_channels.dart';
+import '../../../core/platform/external_links.dart';
 import '../../../design_system/design_system.dart';
 import '../../branches/presentation/branches_screen.dart';
 import '../../courses/presentation/courses_screen.dart';
@@ -172,6 +174,22 @@ class _GalleryScreenState extends State<GalleryScreen> {
               ),
             ),
             const SizedBox(height: SvSpace.s4),
+            SvNavRow(
+              title: 'More Moments on YouTube',
+              subtitle: 'Performances and lessons on our channel',
+              iconData: Icons.smart_display_outlined,
+              trailing: Icon(
+                Icons.open_in_new_rounded,
+                size: 18,
+                color: c.primary,
+              ),
+              onTap: () => ExternalLinks.open(
+                context,
+                AcademyChannels.youTube,
+                failure: 'Could not open YouTube on this device.',
+              ),
+            ),
+            const SizedBox(height: SvSpace.s16),
             _BranchesCard(onTap: widget.onBranches),
             const SizedBox(height: SvSpace.s16),
             BeginJourneyCard(

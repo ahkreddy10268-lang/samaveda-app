@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/core/content/media_ref.dart';
 import 'package:hemanthreddy/core/theme/app_theme.dart';
 import 'package:hemanthreddy/core/widgets/draft_content.dart';
-import 'package:hemanthreddy/features/guest/data/figma_drafts.dart';
 import 'package:hemanthreddy/features/guest/screens/figma_draft_views.dart';
 import 'package:hemanthreddy/features/guest/screens/guest_info_screens.dart';
 
@@ -23,10 +22,6 @@ Widget app(Widget home, ContentPolicy policy) => ContentPolicyScope(
 void main() {
   final Map<String, (Widget, String)> screens = <String, (Widget, String)>{
     'Testimonials': (const TestimonialsScreen(), 'Testchild Nineteen'),
-    'Contact': (
-      ContactAcademyScreen(onBranchSelected: (_) {}),
-      FigmaDrafts.officeHours.$1,
-    ),
     'Privacy': (const LegalInformationScreen(), 'Information We Collect'),
   };
 

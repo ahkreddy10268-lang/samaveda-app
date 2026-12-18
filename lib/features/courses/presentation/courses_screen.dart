@@ -326,11 +326,13 @@ class BeginJourneyCard extends StatelessWidget {
     required this.note,
     required this.onRequest,
     this.label = 'Request a Free Demo',
+    this.title = 'Begin Your Musical Journey',
   });
 
   final String body;
   final String note;
   final String label;
+  final String title;
   final VoidCallback onRequest;
 
   @override
@@ -348,10 +350,7 @@ class BeginJourneyCard extends StatelessWidget {
         children: <Widget>[
           Semantics(
             header: true,
-            child: Text(
-              'Begin Your Musical Journey',
-              style: SvType.h2.copyWith(color: c.onBrand),
-            ),
+            child: Text(title, style: SvType.h2.copyWith(color: c.onBrand)),
           ),
           const SizedBox(height: SvSpace.s8),
           Text(body, style: SvType.caption.copyWith(color: c.onBrand)),

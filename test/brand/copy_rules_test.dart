@@ -47,7 +47,11 @@ void main() {
         // 9866513521: the Stitch help line, used as-is (owner, 2026-12-15).
         if (!RegExp(r'98000[ -]?0\d{4}|9866513521').hasMatch(h)) h,
       for (final String h in hits(email))
-        if (!RegExp(r'@(samaveda|preview)\.test\b').hasMatch(h)) h,
+        // The academy email, confirmed by the owner on 2026-12-18.
+        if (!RegExp(
+          r'@(samaveda|preview)\.test\b|\bcontact@saamavedamusicacademy\.in\b',
+        ).hasMatch(h))
+          h,
     ], isEmpty);
   });
 }
