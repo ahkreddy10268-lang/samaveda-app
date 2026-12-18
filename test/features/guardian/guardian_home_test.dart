@@ -121,12 +121,6 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> expectUnavailable(WidgetTester tester) async {
-    expect(find.text('Not available yet'), findsOneWidget);
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
-  }
-
   // D99: the child cards sit below the hero, so scroll them into view.
   Future<void> reveal(WidgetTester tester, String text) =>
       tester.scrollUntilVisible(
@@ -252,7 +246,10 @@ void main() {
     await show(tester);
     await tab(tester, 'Account');
     await tapText(tester, 'Fees and receipts');
-    expect(find.text('Fee details not in the app yet'), findsOneWidget);
+    expect(
+      find.text('Fee details are not available in the app yet.'),
+      findsOneWidget,
+    );
     expect(find.text('Pay Now'), findsNothing);
   });
 
@@ -316,8 +313,15 @@ void main() {
       await show(tester, data: ParentData.preview);
       await tab(tester, 'Account');
       await tapText(tester, 'Fees and receipts');
+      await tapText(tester, 'View Fee Details');
       await tapText(tester, 'Pay Now');
-      await expectUnavailable(tester);
+      expect(find.text('Placeholder Only — Not Operational'), findsOneWidget);
+      await tapText(tester, 'Share Payment Details');
+      final Finder share = find.ancestor(
+        of: find.text('Share Payment Details'),
+        matching: find.byType(SvPill),
+      );
+      expect(tester.widget<SvPill>(share).onPressed, isNull);
     });
 
     testWidgets('leave requests stay a preview: nothing is sent', (

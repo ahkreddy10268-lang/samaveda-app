@@ -10,6 +10,7 @@ import 'pp_child.dart';
 import 'pp_comms.dart';
 import 'pp_learning.dart';
 import 'pp_schedule.dart';
+import 'parent_stitch_fees.dart';
 import 'pp_shell.dart';
 
 /// Sample for the child being viewed: the frames describe the first child
@@ -42,7 +43,7 @@ ppDestinations() => <(IconData, String, void Function(BuildContext))>[
     'Messages',
     (c) => ppGo(c, ParentShell.communication),
   ),
-  (LucideIcons.indianRupee, 'Fees', (c) => ppOpen(c, const ParentFees())),
+  (LucideIcons.indianRupee, 'Fees', (c) => ppOpen(c, const ParentFeesScreen())),
   (
     LucideIcons.award,
     'Certificates',
@@ -84,7 +85,7 @@ List<(IconData, String, VoidCallback)> ppQuickActions(
     'Messages',
     () => ppGo(context, ParentShell.communication),
   ),
-  (LucideIcons.indianRupee, 'Fees', () => ppOpen(context, const ParentFees())),
+  (LucideIcons.indianRupee, 'Fees', () => ppOpen(context, const ParentFeesScreen())),
   (
     LucideIcons.award,
     'Certificates',

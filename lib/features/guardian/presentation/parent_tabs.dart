@@ -17,6 +17,7 @@ import '../../identity/presentation/account_tab.dart';
 import '../blueprint/parent_data.dart';
 import '../../student/blueprint/bp_kit.dart' show BpCard, BpPage;
 import '../blueprint/parent_stitch_child.dart';
+import '../blueprint/parent_stitch_fees.dart';
 import '../blueprint/pp_child.dart';
 import '../blueprint/pp_comms.dart';
 import '../blueprint/pp_shell.dart';
@@ -785,7 +786,7 @@ class ParentAccountTab extends StatelessWidget {
           ppOpen(
             context,
             family == null || gid == null || scope.data.synthetic
-                ? const ParentFees()
+                ? const ParentFeesScreen()
                 : FamilyFees(guardianId: gid, repository: family),
           );
         },

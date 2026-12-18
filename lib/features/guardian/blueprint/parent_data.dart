@@ -769,19 +769,6 @@ class ParentSample {
     ('Status', 'Absent (Unexcused)'),
   ];
 
-  // ---------------------------------------------------------------- Fees
-  final List<(String, String)> feeTotals = const <(String, String)>[
-    ('₹50,000', 'Annual Fee'),
-    ('₹27,500', 'Paid'),
-    ('₹22,500', 'Remaining'),
-  ];
-  final List<(String, String)> receipts = const <(String, String)>[
-    ('Q1 Fee (Apr - Jun)', 'Apr 5, 2024 • ₹12,500'),
-    ('Registration Fee', 'Jan 10, 2024 • ₹2,500'),
-    ('Exam Fee — Level 1', 'Mar 1, 2024 • ₹1,500'),
-    ('Workshop: Raag Intensive', 'Feb 15, 2024 • ₹3,000'),
-  ];
-
   // -------------------------------------------------------- Certificates
   final List<(String, String, String)> certificates =
       const <(String, String, String)>[
