@@ -26,6 +26,7 @@ class GuestHomeScreen extends StatelessWidget {
     this.onFindBranch,
     this.onCommunity,
     this.onFaq,
+    this.onCourseQuestions,
     this.onPrepareVisit,
     this.onContact,
     this.onJourney,
@@ -50,6 +51,9 @@ class GuestHomeScreen extends StatelessWidget {
   final VoidCallback? onFindBranch;
   final VoidCallback? onCommunity;
   final VoidCallback? onFaq;
+
+  /// Stitch GU04; falls back to the FAQ.
+  final VoidCallback? onCourseQuestions;
   final VoidCallback? onPrepareVisit;
   final VoidCallback? onContact;
   final VoidCallback? onJourney;
@@ -250,7 +254,7 @@ class GuestHomeScreen extends StatelessWidget {
         items: <(String, VoidCallback?)>[
           ('Frequently Asked Questions', onFaq),
           ('Prepare for Your First Visit', onPrepareVisit ?? onFaq),
-          ('Course Questions', onFaq),
+          ('Course Questions', onCourseQuestions ?? onFaq),
           ('Contact the Academy', onContact),
         ],
       ),

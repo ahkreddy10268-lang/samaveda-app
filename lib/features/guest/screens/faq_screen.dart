@@ -125,7 +125,7 @@ class _FaqScreenState extends State<FaqScreen> {
               for (final FaqStitch f in visible)
                 Padding(
                   padding: const EdgeInsets.only(bottom: SvSpace.s8),
-                  child: _FaqTile(
+                  child: FaqTile(
                     faq: f,
                     open: _open == f.id,
                     onToggle: () {
@@ -208,13 +208,18 @@ class _FaqScreenState extends State<FaqScreen> {
 
 /// Accordion card: category tag and question; the answer (and its button)
 /// grows open below a hairline. The chevron turns as it opens.
-class _FaqTile extends StatelessWidget {
-  const _FaqTile({
+class FaqTile extends StatelessWidget {
+  const FaqTile({
+    super.key,
     required this.faq,
     required this.open,
     required this.onToggle,
     this.onAction,
+    this.badge,
   });
+
+  /// Shown above the answer, e.g. "Academy confirmation needed".
+  final String? badge;
 
   final FaqStitch faq;
   final bool open;
@@ -313,6 +318,10 @@ class _FaqTile extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
+                        if (badge case final String b) ...<Widget>[
+                          SvChip(label: b, tone: SvChipTone.warning),
+                          const SizedBox(height: SvSpace.s8),
+                        ],
                         Semantics(
                           liveRegion: true,
                           child: Text(

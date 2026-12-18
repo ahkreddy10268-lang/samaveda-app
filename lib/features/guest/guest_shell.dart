@@ -29,6 +29,7 @@ import '../about/presentation/about_screen.dart';
 import '../identity/presentation/session_gate.dart';
 import '../identity/presentation/sign_in_screens.dart';
 import 'screens/guest_info_screens.dart';
+import 'screens/course_questions_screen.dart';
 import 'screens/my_journey_screen.dart';
 import '../journey/presentation/journey_screens.dart';
 import '../../design_system/design_system.dart';
@@ -141,7 +142,7 @@ class _GuestTabsState extends State<GuestTabs> {
     ),
     onQuestions: () {
       Navigator.of(ctx).popUntil((Route<dynamic> r) => r.isFirst);
-      _homePage(_faq);
+      _homePage(() => _courseQuestions(course.id));
     },
     onAllCourses: () {
       Navigator.of(ctx).popUntil((Route<dynamic> r) => r.isFirst);
@@ -210,6 +211,14 @@ class _GuestTabsState extends State<GuestTabs> {
     onBranchSelected: _openBranch,
     onBookDemo: () => _bookDemo(),
     onWatchPractise: () => _homePage(_watch),
+  );
+
+  /// Stitch GU04, opened on [courseId]'s tab.
+  Widget _courseQuestions([String courseId = 'vocal']) => CourseQuestionsScreen(
+    courseId: courseId,
+    onBack: _pop,
+    onBookDemo: (String id) => _bookDemo(courseId: id),
+    onContact: () => _homePage(_contact),
   );
 
   /// Stitch G33 FAQ, with the owner's channel answers.
@@ -355,6 +364,7 @@ class _GuestTabsState extends State<GuestTabs> {
                   ),
                   onCommunity: () => _select(_communityTab),
                   onFaq: () => _homePage(_faq),
+                  onCourseQuestions: () => _homePage(_courseQuestions),
                   onPrepareVisit: () => _homePage(_firstVisit),
                   onContact: () => _homePage(_contact),
                   onJourney: () => _select(_journeyTab),
