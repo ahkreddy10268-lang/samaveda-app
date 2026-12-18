@@ -4,6 +4,7 @@ import 'package:hemanthreddy/features/events/presentation/events_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/core/platform/external_links.dart';
 import 'package:hemanthreddy/features/branches/data/branch_catalog.dart';
+import 'package:hemanthreddy/features/branches/data/branch_stitch.dart';
 import 'package:hemanthreddy/features/about/presentation/about_screen.dart';
 import 'package:hemanthreddy/features/branches/presentation/branch_detail_screen.dart';
 import 'package:hemanthreddy/features/branches/presentation/branches_screen.dart';
@@ -56,24 +57,36 @@ void main() {
       'miyapur',
       'madinaguda',
     ]) {
-      testWidgets('$id opens its confirmed locality in Maps', (tester) async {
+      testWidgets('$id opens its Google Maps place', (tester) async {
         await showBranch(tester, id);
-        final String name = BranchCatalog.byId(id)!.name;
+        await tester.scrollUntilVisible(
+        find.text('Open in Google Maps'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Open in Google Maps'));
         await tester.pump();
-        expect(opened.single.host, 'www.google.com');
-        expect(opened.single.queryParameters['query'], '$name, Hyderabad');
-        // No street address is verified, so there are no directions to it.
-        expect(find.text('Get directions'), findsNothing);
+        // Stitch G25's own Google Maps place link for this branch.
+        expect(
+          opened.single.toString(),
+          BranchStitchContent.of(id)!.mapsUrl,
+        );
       });
     }
 
     testWidgets('says so when no app can open Maps', (tester) async {
       openSucceeds = false;
       await showBranch(tester, 'miyapur');
+      await tester.scrollUntilVisible(
+        find.text('Open in Google Maps'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Open in Google Maps'));
       await tester.pumpAndSettle();
-      expect(find.text("Couldn't open Maps on this device."), findsOneWidget);
+      expect(find.text('Could not open Google Maps.'), findsOneWidget);
     });
 
     test('Maps links are well formed', () {

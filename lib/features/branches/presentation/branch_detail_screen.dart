@@ -1,25 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/content/pending.dart';
-import '../../../core/theme/app_tokens.dart';
-import '../../../core/widgets/home_widgets.dart';
-import '../../../core/widgets/brand_backdrop.dart';
-import '../../../core/widgets/detail_scaffold.dart';
-import '../../../core/widgets/draft_content.dart';
-import '../../../core/widgets/section_header.dart';
-import '../../courses/data/course_catalog.dart';
-import '../../courses/domain/course.dart';
-import '../data/branch_catalog.dart';
-import '../domain/branch.dart';
 import '../../../core/platform/external_links.dart';
+import '../../../design_system/design_system.dart';
+import '../../courses/domain/course.dart';
+import '../../courses/presentation/courses_screen.dart';
+import '../data/branch_catalog.dart';
+import '../data/branch_stitch.dart';
+import '../domain/branch.dart';
+import 'branches_screen.dart';
 
-/// Branch detail (Figma `screen-branch-detail`, node 12652:21451).
-///
-/// Always shown: hero, academy courses, the other branches and the sticky
-/// "Book a Free Demo Class". Address, phone, hours and the courses taught at
-/// this branch appear once their [Pending] flag is verified; until then only
-/// content-review builds show them, inside a Draft frame. Maps opens the
-/// confirmed locality until an exact address is verified.
+/// Branch Details — Google Stitch G25: studio photo (marked illustrative),
+/// address, weekly class schedule, call, Google Maps, the free-demo card
+/// and the other branches.
 class BranchDetailScreen extends StatelessWidget {
   const BranchDetailScreen({
     super.key,
@@ -28,295 +20,229 @@ class BranchDetailScreen extends StatelessWidget {
     required this.onBookDemo,
     required this.onCourseSelected,
     required this.onBranchSelected,
+    this.onAllBranches,
   });
 
-  static const String bookDemoLabel = 'Book a Free Demo Class';
+  static const String bookDemoLabel = 'Request a Free Demo';
 
   final Branch branch;
   final VoidCallback onBack;
   final VoidCallback onBookDemo;
+
+  /// Kept for callers; Stitch G25 names no courses.
   final ValueChanged<Course> onCourseSelected;
   final ValueChanged<Branch> onBranchSelected;
+  final VoidCallback? onAllBranches;
 
   @override
   Widget build(BuildContext context) {
-    final TextTheme text = Theme.of(context).textTheme;
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    final Pending<List<String>>? offered = branch.coursesOffered;
-    final bool branchCourses = offered != null && offered.verified;
-    final List<Course> courses = branchCourses
-        ? <Course>[
-            for (final String id in offered.value) ?CourseCatalog.byId(id),
-          ]
-        : CourseCatalog.courses;
-
-    Widget padded(Widget child) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpace.l),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: AppSize.contentMaxWidth),
-          // Full width so headings and rows start at the left margin.
-          child: SizedBox(width: double.infinity, child: child),
-        ),
-      ),
-    );
-
-    return DetailScaffold(
-      ctaLabel: bookDemoLabel,
-      onCta: onBookDemo,
-      demoCta: true,
-      slivers: <Widget>[
-        // Figma `branch-hero`: 220 pt. Brand backdrop until a real photo is
-        // approved.
-        SliverToBoxAdapter(
-          child: DetailHero(
-            media: branch.photo,
-            backdrop: branch.photo == null
-                ? BrandBackdrop(
-                    seed: BranchCatalog.indexOf(branch),
-                    alignment: const Alignment(0.9, -0.3),
-                    mandalaScale: 1.5,
-                  )
-                : null,
-            label: 'Branch',
-            title: branch.title,
-            height: 220,
-            backTooltip: 'Back',
-            onBack: onBack,
+    final SvColors c = SvColors.of(context);
+    final BranchStitch? s = BranchStitchContent.of(branch.id);
+    return Scaffold(
+      backgroundColor: c.background,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            SvSpace.screen,
+            SvSpace.s8,
+            SvSpace.screen,
+            SvSpace.s32,
           ),
-        ),
-        SliverList.list(
           children: <Widget>[
-            _VisitDetails(branch: branch, padded: padded),
-            const SizedBox(height: AppSpace.xxl),
-            padded(
-              SectionHeader(
-                title: branchCourses
-                    ? 'Courses Offered Here'
-                    : 'Explore our courses',
-              ),
-            ),
-            if (!branchCourses) ...<Widget>[
-              const SizedBox(height: AppSpace.xs),
-              padded(
-                Text(
-                  'Courses offered across SaMaVeDa Music Academy.',
-                  style: text.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ],
-            const SizedBox(height: AppSpace.m),
-            // Figma course chips; each opens its course.
-            padded(
-              Wrap(
-                spacing: AppSpace.s,
-                runSpacing: AppSpace.s,
-                children: <Widget>[
-                  for (final Course c in courses)
-                    ActionChip(
-                      label: Text(c.name),
-                      onPressed: () => onCourseSelected(c),
-                      shape: const StadiumBorder(),
-                      side: BorderSide.none,
-                      backgroundColor: scheme.surfaceContainer,
-                      labelStyle: text.labelMedium?.copyWith(
-                        color: scheme.primary,
-                      ),
+            BackLogoBar(onBack: onBack),
+            const SizedBox(height: SvSpace.s12),
+            if (s != null)
+              SvEntrance(
+                index: 0,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(SvRadius.x2l),
+                  child: AspectRatio(
+                    aspectRatio: 1.8,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: <Widget>[
+                        Image.asset(
+                          s.image,
+                          fit: BoxFit.cover,
+                          excludeFromSemantics: true,
+                        ),
+                        Positioned(
+                          right: SvSpace.s12,
+                          bottom: SvSpace.s12,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: SvSpace.s8,
+                              vertical: SvSpace.s4,
+                            ),
+                            decoration: ShapeDecoration(
+                              color: c.scrim.withValues(alpha: 0.75),
+                              shape: const StadiumBorder(),
+                            ),
+                            child: Text(
+                              'Illustrative studio preview',
+                              style: SvType.caption.copyWith(
+                                color: SvColors.light.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
+                  ),
+                ),
+              ),
+            const SizedBox(height: SvSpace.s20),
+            Semantics(
+              header: true,
+              child: Text(
+                s?.name ?? branch.name,
+                style: SvType.h1.copyWith(color: c.textPrimary),
+              ),
+            ),
+            if (s != null) ...<Widget>[
+              const SizedBox(height: SvSpace.s8),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Icon(Icons.location_on_outlined, size: 18, color: c.accent),
+                  const SizedBox(width: SvSpace.s4),
+                  Expanded(
+                    child: Text(
+                      s.address,
+                      style: SvType.body.copyWith(color: c.textPrimary),
+                    ),
+                  ),
                 ],
               ),
-            ),
-            if (offered != null && !offered.verified)
-              padded(
-                Padding(
-                  padding: const EdgeInsets.only(top: AppSpace.l),
-                  child: _OfferedDraft(ids: offered.value),
-                ),
-              ),
-            const SizedBox(height: AppSpace.xxl),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-/// Visit the branch: always a Maps action for the confirmed locality; the
-/// exact address, directions and a tappable phone appear only once the
-/// academy verifies them (in content-review builds the unverified values
-/// show inside a Draft frame, never as links).
-class _VisitDetails extends StatelessWidget {
-  const _VisitDetails({required this.branch, required this.padded});
-
-  final Branch branch;
-  final Widget Function(Widget) padded;
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme text = Theme.of(context).textTheme;
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    final List<Widget> rows = <Widget>[];
-    final List<Widget> hours = <Widget>[];
-    final Pending<String>? address = branch.fullAddress ?? branch.shortAddress;
-    final String? verifiedAddress = address != null && address.verified
-        ? address.value
-        : null;
-    final Pending<String>? phone = branch.phone;
-    // The locality is confirmed; the street address is not (yet).
-    final String area = '${branch.name}, Hyderabad';
-
-    void add(
-      List<Widget> into,
-      Pending<String>? field,
-      Widget Function(String) build,
-    ) {
-      if (field == null) return;
-      if (!DraftContent.visible(context, verified: field.verified)) return;
-      into.add(
-        Padding(
-          padding: const EdgeInsets.only(top: AppSpace.s),
-          child: DraftContent(
-            verified: field.verified,
-            child: build(field.value),
-          ),
-        ),
-      );
-    }
-
-    if (verifiedAddress != null) {
-      rows.add(
-        Padding(
-          padding: const EdgeInsets.only(top: AppSpace.s),
-          child: _IconLine(
-            icon: Icons.location_on_outlined,
-            text: verifiedAddress,
-          ),
-        ),
-      );
-    } else {
-      // The design's text, shown exactly but marked: Figma frames give
-      // different addresses, so Maps uses only the confirmed area (D52).
-      rows.add(
-        Padding(
-          padding: const EdgeInsets.only(top: AppSpace.s),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              if (address != null) ...<Widget>[
-                _IconLine(
-                  icon: Icons.location_on_outlined,
-                  text: address.value,
-                ),
-                if (!DraftContent.visible(context)) ...<Widget>[
-                  const SizedBox(height: AppSpace.xs),
-                  const HomeTag('Address awaiting academy confirmation'),
+              const SizedBox(height: SvSpace.s20),
+              _Card(
+                icon: Icons.calendar_month_outlined,
+                title: 'Weekly Class Schedule',
+                children: <Widget>[
+                  for (final (String day, List<(String, String)> items)
+                      in s.schedule) ...<Widget>[
+                    Text(day, style: SvType.overline.copyWith(color: c.accent)),
+                    const SizedBox(height: SvSpace.s4),
+                    for (final (String time, String detail) in items)
+                      Container(
+                        margin: const EdgeInsets.only(bottom: SvSpace.s4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: SvSpace.s8,
+                          vertical: SvSpace.s4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: c.surface,
+                          borderRadius: BorderRadius.circular(SvRadius.sm),
+                        ),
+                        child: Row(
+                          children: <Widget>[
+                            Text(
+                              time,
+                              style: SvType.label.copyWith(
+                                color: c.textPrimary,
+                              ),
+                            ),
+                            const SizedBox(width: SvSpace.s8),
+                            Expanded(
+                              child: Text(
+                                detail,
+                                textAlign: TextAlign.end,
+                                style: SvType.caption.copyWith(
+                                  color: c.textPrimary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    const SizedBox(height: SvSpace.s8),
+                  ],
+                  Divider(height: SvSpace.s8, color: c.divider),
+                  const SizedBox(height: SvSpace.s4),
+                  Text(
+                    'Class timings are displayed as shared by the academy. '
+                    'Please contact the academy to confirm current '
+                    'arrangements.',
+                    style: SvType.caption.copyWith(color: c.textSecondaryAa),
+                  ),
                 ],
-                const SizedBox(height: AppSpace.s),
-              ],
-              if (!DraftContent.visible(context))
-                Text(
-                  'Until the academy confirms the address, Maps opens the '
-                  '$area area.',
-                  style: text.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-            ],
-          ),
-        ),
-      );
-    }
-    if (phone != null && phone.verified) {
-      rows.add(
-        Padding(
-          padding: const EdgeInsets.only(top: AppSpace.s),
-          child: TextButton.icon(
-            onPressed: () => ExternalLinks.open(
-              context,
-              ExternalLinks.phone(phone.value),
-              failure: "Couldn't open the phone app.",
-            ),
-            icon: const Icon(Icons.phone_outlined, size: 18),
-            label: Text(phone.value),
-          ),
-        ),
-      );
-    } else {
-      add(
-        rows,
-        phone,
-        (String v) => _IconLine(icon: Icons.phone_outlined, text: v),
-      );
-    }
-    add(
-      hours,
-      branch.weekdayHours,
-      (String v) => _IconLine(icon: Icons.schedule_outlined, text: v),
-    );
-    add(
-      hours,
-      branch.sundayNote,
-      (String v) => Text(
-        v,
-        style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-      ),
-    );
-
-    return padded(
-      Padding(
-        padding: const EdgeInsets.only(top: AppSpace.xxl),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            const SectionHeader(title: 'Location & Details'),
-            ...rows,
-            const SizedBox(height: AppSpace.l),
-            _MapCard(
-              onOpen: () => ExternalLinks.open(
-                context,
-                ExternalLinks.mapsSearch(
-                  verifiedAddress == null
-                      ? area
-                      : 'SaMaVeDa Music Academy, $verifiedAddress',
-                ),
-                failure: "Couldn't open Maps on this device.",
               ),
-            ),
-            if (verifiedAddress != null) ...<Widget>[
-              const SizedBox(height: AppSpace.m),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: FilledButton.icon(
-                  onPressed: () => ExternalLinks.open(
-                    context,
-                    ExternalLinks.mapsDirections(verifiedAddress),
-                    failure: "Couldn't open Maps on this device.",
+              const SizedBox(height: SvSpace.s16),
+              _Card(
+                icon: Icons.call_outlined,
+                title: 'Contact the Academy',
+                children: <Widget>[
+                  Text(
+                    BranchStitchContent.phone,
+                    style: SvType.title.copyWith(color: c.textPrimary),
                   ),
-                  icon: const Icon(Icons.directions_outlined, size: 18),
-                  label: const Text('Get directions'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, 48),
-                    shape: const StadiumBorder(),
+                  const SizedBox(height: SvSpace.s12),
+                  _SoftPill(
+                    label: 'Call Academy',
+                    icon: Icons.call_outlined,
+                    onTap: () => callAcademy(context),
                   ),
-                ),
+                ],
+              ),
+              const SizedBox(height: SvSpace.s16),
+              _Card(
+                title: 'Find This Branch',
+                muted: true,
+                children: <Widget>[
+                  Text(
+                    s.address,
+                    style: SvType.caption.copyWith(color: c.textPrimary),
+                  ),
+                  const SizedBox(height: SvSpace.s12),
+                  SvPill(
+                    label: 'Open in Google Maps',
+                    style: SvPillStyle.outlined,
+                    icon: Icons.map_outlined,
+                    onPressed: () => ExternalLinks.open(
+                      context,
+                      Uri.parse(s.mapsUrl),
+                      failure: 'Could not open Google Maps.',
+                    ),
+                  ),
+                ],
               ),
             ],
-            const SizedBox(height: AppSpace.xxl),
-            const SectionHeader(title: 'Academy Hours'),
-            if (hours.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: AppSpace.s),
-                child: Text(
-                  'Hours are being confirmed by the academy.',
-                  style: text.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
+            const SizedBox(height: SvSpace.s16),
+            BeginJourneyCard(
+              label: bookDemoLabel,
+              body:
+                  'Interested in learning at this location? Request a free '
+                  'demo to start a conversation with the academy.',
+              note:
+                  'Submitting a request does not confirm a visit. The academy '
+                  'will review your request and respond.',
+              onRequest: onBookDemo,
+            ),
+            const SizedBox(height: SvSpace.s24),
+            Semantics(
+              header: true,
+              child: Text(
+                'Explore Other Branches',
+                style: SvType.h2.copyWith(color: c.textPrimary),
+              ),
+            ),
+            const SizedBox(height: SvSpace.s12),
+            for (final BranchStitch o in BranchStitchContent.all)
+              if (o.id != branch.id)
+                if (BranchCatalog.byId(o.id) case final Branch other)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: SvSpace.s12),
+                    child: SvNavRow(
+                      title: o.name,
+                      subtitle: o.address,
+                      iconData: Icons.location_on_outlined,
+                      onTap: () => onBranchSelected(other),
+                    ),
                   ),
-                ),
-              )
-            else
-              ...hours,
+            if (onAllBranches case final VoidCallback all) ...<Widget>[
+              const SizedBox(height: SvSpace.s4),
+              _SoftPill(label: 'All Branches', onTap: all, muted: true),
+            ],
           ],
         ),
       ),
@@ -324,156 +250,116 @@ class _VisitDetails extends StatelessWidget {
   }
 }
 
-class _IconLine extends StatelessWidget {
-  const _IconLine({required this.icon, required this.text});
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        Icon(icon, size: 18, color: Theme.of(context).colorScheme.secondary),
-        const SizedBox(width: AppSpace.s),
-        Expanded(
-          child: Text(text, style: Theme.of(context).textTheme.bodyMedium),
-        ),
-      ],
-    );
-  }
-}
-
-/// Review builds only: Figma's per-branch course list, awaiting
-/// verification.
-class _OfferedDraft extends StatelessWidget {
-  const _OfferedDraft({required this.ids});
-
-  final List<String> ids;
-
-  @override
-  Widget build(BuildContext context) {
-    final String names = <String>[
-      for (final String id in ids) ?CourseCatalog.byId(id)?.name,
-    ].join(', ');
-    return DraftContent(
-      child: Text(
-        'Courses taught at this branch: $names',
-        style: Theme.of(context).textTheme.bodySmall,
-      ),
-    );
-  }
-}
-
-/// Abstract map illustration for the branch locality: roads and a pin on a
-/// blush tile. It is decoration (no street names, no true position), so it
-/// shows nothing the academy has not confirmed; the Maps button opens the
-/// real map.
-class _MapCard extends StatelessWidget {
-  const _MapCard({required this.onOpen});
-
-  final VoidCallback onOpen;
-
-  static const String openLabel = 'Open in Google Maps';
-
-  @override
-  Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.lg + 4),
-      child: SizedBox(
-        height: 132,
-        child: Stack(
-          alignment: Alignment.center,
-          children: <Widget>[
-            Positioned.fill(
-              child: ExcludeSemantics(
-                child: CustomPaint(
-                  painter: _MapPainter(
-                    road: scheme.surface,
-                    ground: scheme.surfaceContainerHigh,
-                    block: scheme.surfaceContainer,
-                    pin: scheme.primary,
-                  ),
-                ),
-              ),
-            ),
-            FilledButton(
-              onPressed: onOpen,
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(0, 44),
-                shape: const StadiumBorder(),
-              ),
-              child: const Text(openLabel),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MapPainter extends CustomPainter {
-  const _MapPainter({
-    required this.road,
-    required this.ground,
-    required this.block,
-    required this.pin,
+class _Card extends StatelessWidget {
+  const _Card({
+    required this.title,
+    required this.children,
+    this.icon,
+    this.muted = false,
   });
 
-  final Color road;
-  final Color ground;
-  final Color block;
-  final Color pin;
+  final String title;
+  final IconData? icon;
+  final bool muted;
+  final List<Widget> children;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = ground);
-    final Paint blocks = Paint()..color = block;
-    for (double x = 8; x < size.width; x += 64) {
-      for (double y = 8; y < size.height; y += 44) {
-        canvas.drawRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromLTWH(x, y, 52, 32),
-            const Radius.circular(6),
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    final IconData? i = icon;
+    return Container(
+      padding: const EdgeInsets.all(SvSpace.s16),
+      decoration: BoxDecoration(
+        color: muted ? c.surface : c.white,
+        borderRadius: BorderRadius.circular(SvRadius.x2l),
+        border: Border.all(color: c.divider),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              if (i != null) ...<Widget>[
+                Icon(i, size: 18, color: c.accent),
+                const SizedBox(width: SvSpace.s8),
+              ],
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    style: SvType.h2.copyWith(color: c.primary),
+                  ),
+                ),
+              ),
+            ],
           ),
-          blocks,
-        );
-      }
-    }
-    final Paint roads = Paint()
-      ..color = road
-      ..strokeWidth = 7
-      ..strokeCap = StrokeCap.round
-      ..style = PaintingStyle.stroke;
-    canvas.drawPath(
-      Path()
-        ..moveTo(0, size.height * 0.62)
-        ..quadraticBezierTo(
-          size.width * 0.4,
-          size.height * 0.3,
-          size.width,
-          size.height * 0.5,
-        ),
-      roads,
+          const SizedBox(height: SvSpace.s12),
+          ...children,
+        ],
+      ),
     );
-    canvas.drawLine(
-      Offset(size.width * 0.62, 0),
-      Offset(size.width * 0.5, size.height),
-      roads,
-    );
-    final Offset c = Offset(size.width * 0.58, size.height * 0.42);
-    canvas.drawCircle(
-      c.translate(0, 14),
-      7,
-      Paint()..color = const Color(0x33000000),
-    );
-    canvas.drawCircle(c, 13, Paint()..color = pin);
-    canvas.drawCircle(c, 5, Paint()..color = Colors.white);
   }
+}
+
+/// Full-width soft pill: gold-cream (Call Academy) or sand (All Branches).
+class _SoftPill extends StatelessWidget {
+  const _SoftPill({
+    required this.label,
+    required this.onTap,
+    this.icon,
+    this.muted = false,
+  });
+
+  final String label;
+  final IconData? icon;
+  final bool muted;
+  final VoidCallback onTap;
 
   @override
-  bool shouldRepaint(_MapPainter old) =>
-      old.road != road || old.ground != ground || old.block != block;
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    final IconData? i = icon;
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: SvPressScale(
+        enabled: true,
+        child: Material(
+          color: muted ? c.surface : c.iconTile,
+          shape: StadiumBorder(
+            side: BorderSide(color: muted ? c.divider : c.iconTile),
+          ),
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: () {
+              SvHaptics.light();
+              onTap();
+            },
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: SvTarget.min),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: <Widget>[
+                  if (i != null) ...<Widget>[
+                    Icon(i, size: 18, color: c.primary),
+                    const SizedBox(width: SvSpace.s8),
+                  ],
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: SvType.label.copyWith(
+                        color: muted ? c.textPrimary : c.primary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

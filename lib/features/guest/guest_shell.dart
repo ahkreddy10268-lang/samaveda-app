@@ -54,11 +54,6 @@ class _BranchesPage extends _TabPage {
   const _BranchesPage();
 }
 
-class _BranchPage extends _TabPage {
-  const _BranchPage(this.branch);
-  final Branch branch;
-}
-
 class _AboutPage extends _TabPage {
   const _AboutPage();
 }
@@ -153,8 +148,21 @@ class _GuestTabsState extends State<GuestTabs> {
     },
   );
 
-  void _openBranch(Branch b, {required int from}) =>
-      _push(_BranchPage(b), tab: _coursesTab, from: from);
+  /// Stitch G25 is full screen (no bottom navigation).
+  void _openBranch(Branch b) => Navigator.of(context).push(
+    guestRoute<void>(builder: (BuildContext ctx) => _branchDetail(ctx, b)),
+  );
+
+  Widget _branchDetail(BuildContext ctx, Branch branch) => BranchDetailScreen(
+    branch: branch,
+    onBack: () => Navigator.of(ctx).maybePop(),
+    onBookDemo: () => _bookDemo(branchId: branch.id),
+    onCourseSelected: (Course c) => _openCourse(c.id),
+    onBranchSelected: (Branch o) => Navigator.of(ctx).pushReplacement(
+      guestRoute<void>(builder: (BuildContext c2) => _branchDetail(c2, o)),
+    ),
+    onAllBranches: () => Navigator.of(ctx).maybePop(),
+  );
 
   void _openEvent(AcademyEvent e, {required int from}) =>
       _push(_EventPage(e), tab: _eventsTab, from: from);
@@ -224,14 +232,8 @@ class _GuestTabsState extends State<GuestTabs> {
     _InfoPage(:final Widget Function() builder) => builder(),
     _BranchesPage() => BranchesScreen(
       onBack: _pop,
-      onBranchSelected: (b) => _openBranch(b, from: _coursesTab),
-    ),
-    _BranchPage(:final Branch branch) => BranchDetailScreen(
-      branch: branch,
-      onBack: _pop,
-      onBookDemo: () => _bookDemo(branchId: branch.id),
-      onCourseSelected: (c) => _openCourse(c.id),
-      onBranchSelected: (b) => _openBranch(b, from: _coursesTab),
+      onBranchSelected: _openBranch,
+      detailBuilder: _branchDetail,
     ),
     _FacultyPage() => FacultyScreen(
       onBack: _pop,
@@ -256,9 +258,7 @@ class _GuestTabsState extends State<GuestTabs> {
       ),
       onContact: () => _push(
         _InfoPage(
-          () => ContactAcademyScreen(
-            onBranchSelected: (b) => _openBranch(b, from: _selectedIndex),
-          ),
+          () => ContactAcademyScreen(onBranchSelected: (b) => _openBranch(b)),
         ),
         tab: _selectedIndex,
         from: _selectedIndex,
@@ -270,14 +270,14 @@ class _GuestTabsState extends State<GuestTabs> {
       ),
       onBookDemo: () => _bookDemo(),
       onCourseSelected: (c) => _openCourse(c.id),
-      onBranchSelected: (b) => _openBranch(b, from: _selectedIndex),
+      onBranchSelected: (b) => _openBranch(b),
     ),
     _EventPage(:final AcademyEvent event) => EventDetailScreen(
       event: event,
       onBack: _pop,
       onBookDemo: () => _bookDemo(branchId: event.branchId),
       onCourseSelected: (c) => _openCourse(c.id),
-      onBranchSelected: (b) => _openBranch(b, from: _eventsTab),
+      onBranchSelected: (b) => _openBranch(b),
     ),
   };
 
@@ -330,7 +330,7 @@ class _GuestTabsState extends State<GuestTabs> {
                           SignInScreen(service: IdentityScope.of(context)),
                     ),
                   ),
-                  onBranchSelected: (b) => _openBranch(b, from: _homeTab),
+                  onBranchSelected: (b) => _openBranch(b),
                   onOpenEvents: () => _select(_eventsTab),
                   onFinder: _openFinder,
                   onRiyaaz: _openRiyaaz,
@@ -345,7 +345,7 @@ class _GuestTabsState extends State<GuestTabs> {
                   onFaq: () => _homePage(() => const CourseFaqScreen()),
                   onContact: () => _homePage(
                     () => ContactAcademyScreen(
-                      onBranchSelected: (b) => _openBranch(b, from: _homeTab),
+                      onBranchSelected: (b) => _openBranch(b),
                     ),
                   ),
                   onJourney: () => _select(_journeyTab),

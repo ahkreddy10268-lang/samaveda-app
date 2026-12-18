@@ -113,16 +113,6 @@
   "material-button": 4,
   "colors": 1
  },
- "lib/features/branches/presentation/branch_detail_screen.dart": {
-  "material-button": 5,
-  "color-literal": 1,
-  "colors": 1
- },
- "lib/features/branches/presentation/branches_screen.dart": {
-  "radius-number": 1,
-  "font-size": 1,
-  "font-weight": 1
- },
  "lib/features/community/presentation/community_screen.dart": {
   "material-button": 2,
   "radius-number": 1,
