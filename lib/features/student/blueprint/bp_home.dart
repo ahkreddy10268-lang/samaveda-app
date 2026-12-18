@@ -8,6 +8,7 @@ import '../../family/child_schedule.dart';
 import '../../family/family_repository.dart';
 import 'bp_attendance.dart';
 import 'bp_kit.dart';
+import 'student_stitch_more.dart';
 import 'bp_modules.dart';
 import 'bp_shell.dart';
 import 'bp_states.dart';
@@ -51,9 +52,20 @@ class DashboardHome extends StatelessWidget {
                     first: first,
                     name: d.name,
                     onAvatar: () => scope.selectTab(StudentShell.me),
-                    onBell: () => openModule(context, BpModule.notifications),
+                    onBell: () =>
+                        bpOpen(context, const StudentNotificationsScreen()),
                   ),
                 ),
+                // Stitch st-courseswitch: the sample student has two courses.
+                if (d.history)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: SvTextAction(
+                      label: 'Violin ▾ · 2 courses',
+                      semanticLabel: 'Switch course, 2 courses',
+                      onPressed: () => showCourseSwitcher(context),
+                    ),
+                  ),
                 if (d.welcome case final String w) ...<Widget>[
                   const SizedBox(height: SvSpace.s16),
                   Container(

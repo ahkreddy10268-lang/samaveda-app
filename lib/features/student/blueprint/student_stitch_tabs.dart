@@ -10,12 +10,13 @@ import '../../family/family_repository.dart';
 import '../../identity/presentation/privacy_terms_screen.dart';
 import '../../messages/messages.dart';
 import '../../messages/role_messages.dart';
-import 'bp_attendance.dart';
 import 'bp_kit.dart';
 import 'bp_modules.dart';
 import 'bp_shell.dart';
-import 'bp_tabs.dart' show bpPending, realStudent;
+import 'bp_tabs.dart' show bpFeesPending, bpPending, realStudent;
 import 'student_data.dart';
+import 'student_stitch_fees.dart';
+import 'student_stitch_more.dart';
 
 /// Stitch student sample content (st-learningactive, st-growthnotes,
 /// st-adultprofile). Shown only for the established preview student on
@@ -382,7 +383,7 @@ class _LearningTabState extends State<LearningTab> {
         SvNavRow(
           iconData: Icons.calendar_today_outlined,
           title: 'Check Class Schedule',
-          onTap: () => bpOpen(context, const AttendanceOverview()),
+          onTap: () => bpOpen(context, const StudentAttendanceScreen()),
         ),
       ];
     }
@@ -491,11 +492,7 @@ class GrowthTab extends StatelessWidget {
             SvNavRow(
               iconData: icon,
               title: name,
-              subtitle: what,
-              trailing: const SvChip(
-                label: 'Pending',
-                tone: SvChipTone.warning,
-              ),
+              subtitle: '$what · Pending',
               onTap: () => bpPending(
                 context,
                 name,
@@ -594,11 +591,11 @@ class GrowthTab extends StatelessWidget {
         SvNavRow(
           iconData: Icons.star_outline_rounded,
           title: StudentStitchSample.milestone,
-          onTap: () => openModule(context, BpModule.certificates),
+          onTap: () => bpOpen(context, const StudentCertificatesScreen()),
         ),
         SvTextAction(
           label: 'Certificates & Achievements',
-          onPressed: () => openModule(context, BpModule.certificates),
+          onPressed: () => bpOpen(context, const StudentCertificatesScreen()),
         ),
       ],
     );
@@ -664,24 +661,50 @@ class MeTab extends StatelessWidget {
                 'linked.',
           ),
         ],
+        SvSectionHeader(title: 'Money'),
+        SvNavRow(
+          iconData: Icons.payments_outlined,
+          title: 'Fees & Payments',
+          subtitle: sample ? '₹ 3,000 due (Sample)' : null,
+          onTap: () => sample
+              ? bpOpen(context, const StudentFeesScreen())
+              : bpFeesPending(context),
+        ),
+        SvNavRow(
+          iconData: Icons.receipt_long_outlined,
+          title: 'Payment History & Receipts',
+          onTap: () => sample
+              ? bpOpen(context, const StudentReceiptsScreen())
+              : bpFeesPending(context),
+        ),
         SvSectionHeader(title: sample ? 'Academy' : 'Account & Support'),
+        SvNavRow(
+          iconData: Icons.chat_outlined,
+          title: 'Messages',
+          onTap: () => bpOpen(context, const StudentMessagesScreen()),
+        ),
+        SvNavRow(
+          iconData: Icons.workspace_premium_outlined,
+          title: 'Certificates & Achievements',
+          onTap: () => bpOpen(context, const StudentCertificatesScreen()),
+        ),
         SvNavRow(
           iconData: Icons.calendar_today_outlined,
           title: 'Class Schedule & Attendance',
           subtitle: sample ? null : 'View timetable & attendance status',
-          onTap: () => bpOpen(context, const AttendanceOverview()),
+          onTap: () => bpOpen(context, const StudentAttendanceScreen()),
         ),
         SvNavRow(
           iconData: Icons.notifications_outlined,
           title: 'Notifications',
           subtitle: sample ? null : 'Student alerts & class updates',
-          onTap: () => openModule(context, BpModule.notifications),
+          onTap: () => bpOpen(context, const StudentNotificationsScreen()),
         ),
         SvNavRow(
           iconData: Icons.support_agent_outlined,
           title: 'Help & Support',
           subtitle: sample ? null : 'Student access & academy help',
-          onTap: () => openModule(context, BpModule.helpFeedback),
+          onTap: () => bpOpen(context, const StudentHelpScreen()),
         ),
         SvNavRow(
           iconData: Icons.settings_outlined,
