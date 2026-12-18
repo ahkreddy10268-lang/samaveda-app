@@ -120,7 +120,12 @@ void main() {
       await tapText(t, 'Parent / Guardian');
       await t.enterText(find.byType(TextField), '9800000101');
       await tapText(t, 'Continue');
-      expect(find.text('We’ve sent a one-time verification code to +91 98000 00101.'), findsOneWidget);
+      expect(
+        find.text(
+          'We’ve sent a one-time verification code to +91 98000 00101.',
+        ),
+        findsOneWidget,
+      );
       await t.enterText(find.byType(TextField), '020713');
       await tapText(t, 'Verify & Continue');
       expect(

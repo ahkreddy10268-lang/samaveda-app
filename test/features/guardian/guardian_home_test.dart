@@ -7,7 +7,8 @@ import 'package:hemanthreddy/features/admin/data/academy_records.dart';
 import 'package:hemanthreddy/features/guardian/blueprint/parent_data.dart';
 import 'package:hemanthreddy/features/guardian/presentation/child_profile_screen.dart';
 import 'package:hemanthreddy/features/guardian/presentation/guardian_home.dart';
-import 'package:hemanthreddy/features/guardian/presentation/parent_tabs.dart' show ParentChildProfile;
+import 'package:hemanthreddy/features/guardian/presentation/parent_tabs.dart'
+    show ParentChildProfile;
 import 'package:hemanthreddy/features/identity/domain/session.dart';
 
 import '../../helpers/test_app.dart';

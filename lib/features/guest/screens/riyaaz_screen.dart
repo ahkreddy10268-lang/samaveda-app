@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../design_system/design_system.dart';
@@ -57,7 +60,34 @@ class _RiyaazScreenState extends State<RiyaazScreen> {
   _Shruti _shruti = _Shruti.ready;
   int _beat = 0;
 
-  void _go(int step) => setState(() => _step = step);
+  /// Runs the visual Tala cycle; null when stopped.
+  Timer? _cycle;
+
+  void _stopCycle() {
+    _cycle?.cancel();
+    _cycle = null;
+  }
+
+  void _toggleCycle() => setState(() {
+    if (_cycle != null) return _stopCycle();
+    _cycle = Timer.periodic(SvMotion.talaBeat, (_) {
+      final int next = (_beat + 1) % _beats.length;
+      // Sam (beat 1) gets the firmer tick.
+      next == 0 ? SvHaptics.medium() : SvHaptics.light();
+      setState(() => _beat = next);
+    });
+  });
+
+  @override
+  void dispose() {
+    _stopCycle();
+    super.dispose();
+  }
+
+  void _go(int step) => setState(() {
+    _stopCycle();
+    _step = step;
+  });
 
   void _back() => _step == 0 ? Navigator.of(context).maybePop() : _go(0);
 
@@ -312,51 +342,54 @@ class _RiyaazScreenState extends State<RiyaazScreen> {
             ),
             const SizedBox(height: SvSpace.s24),
             Center(
-              child: Container(
-                width: 160,
-                height: 160,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: c.iconTile.withValues(alpha: 0.5),
-                ),
+              child: _Breathing(
+                active: playing,
                 child: Container(
-                  width: 112,
-                  height: 112,
+                  width: 160,
+                  height: 160,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: c.iconTile,
+                    color: c.iconTile.withValues(alpha: 0.5),
                   ),
-                  child: Semantics(
-                    button: true,
-                    enabled: !off,
-                    label: playing ? 'Pause preview' : 'Play preview',
-                    excludeSemantics: true,
-                    child: Material(
-                      color: off ? c.neutral300 : c.brandFill,
-                      shape: const CircleBorder(),
-                      child: InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: off
-                            ? null
-                            : () {
-                                SvHaptics.select();
-                                setState(
-                                  () => _shruti = playing
-                                      ? _Shruti.paused
-                                      : _Shruti.playing,
-                                );
-                              },
-                        child: SizedBox(
-                          width: 80,
-                          height: 80,
-                          child: Icon(
-                            playing
-                                ? Icons.pause_rounded
-                                : Icons.play_arrow_outlined,
-                            size: 36,
-                            color: c.onBrand,
+                  child: Container(
+                    width: 112,
+                    height: 112,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: c.iconTile,
+                    ),
+                    child: Semantics(
+                      button: true,
+                      enabled: !off,
+                      label: playing ? 'Pause preview' : 'Play preview',
+                      excludeSemantics: true,
+                      child: Material(
+                        color: off ? c.neutral300 : c.brandFill,
+                        shape: const CircleBorder(),
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: off
+                              ? null
+                              : () {
+                                  SvHaptics.select();
+                                  setState(
+                                    () => _shruti = playing
+                                        ? _Shruti.paused
+                                        : _Shruti.playing,
+                                  );
+                                },
+                          child: SizedBox(
+                            width: 80,
+                            height: 80,
+                            child: Icon(
+                              playing
+                                  ? Icons.pause_rounded
+                                  : Icons.play_arrow_outlined,
+                              size: 36,
+                              color: c.onBrand,
+                            ),
                           ),
                         ),
                       ),
@@ -464,7 +497,10 @@ class _RiyaazScreenState extends State<RiyaazScreen> {
                         label: _beats[i].$1,
                         onTap: () {
                           SvHaptics.select();
-                          setState(() => _beat = i);
+                          setState(() {
+                            _stopCycle();
+                            _beat = i;
+                          });
                         },
                       ),
                     ),
@@ -472,7 +508,17 @@ class _RiyaazScreenState extends State<RiyaazScreen> {
                 ],
               ),
             ),
-            const SizedBox(height: SvSpace.s16),
+            const SizedBox(height: SvSpace.s12),
+            Center(
+              child: _Choice(
+                label: _cycle == null ? 'Play Cycle' : 'Pause Cycle',
+                icon: _cycle == null
+                    ? Icons.play_arrow_rounded
+                    : Icons.pause_rounded,
+                onTap: _toggleCycle,
+              ),
+            ),
+            const SizedBox(height: SvSpace.s12),
             Semantics(
               liveRegion: true,
               child: Container(
@@ -482,20 +528,26 @@ class _RiyaazScreenState extends State<RiyaazScreen> {
                   borderRadius: BorderRadius.circular(SvRadius.lg),
                   border: Border.all(color: c.divider),
                 ),
-                child: Column(
-                  children: <Widget>[
-                    Text(
-                      beatTitle,
-                      textAlign: TextAlign.center,
-                      style: SvType.title.copyWith(color: c.primary),
-                    ),
-                    const SizedBox(height: SvSpace.s4),
-                    Text(
-                      beatNote,
-                      textAlign: TextAlign.center,
-                      style: SvType.caption.copyWith(color: c.textSecondaryAa),
-                    ),
-                  ],
+                child: AnimatedSwitcher(
+                  duration: SvMotion.of(context).normal,
+                  child: Column(
+                    key: ValueKey<int>(_beat),
+                    children: <Widget>[
+                      Text(
+                        beatTitle,
+                        textAlign: TextAlign.center,
+                        style: SvType.title.copyWith(color: c.primary),
+                      ),
+                      const SizedBox(height: SvSpace.s4),
+                      Text(
+                        beatNote,
+                        textAlign: TextAlign.center,
+                        style: SvType.caption.copyWith(
+                          color: c.textSecondaryAa,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -754,39 +806,67 @@ class _Beat extends StatelessWidget {
       inMutuallyExclusiveGroup: true,
       label: label,
       excludeSemantics: true,
-      child: Material(
-        color: on ? c.brandFill : c.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(SvRadius.md),
-          side: BorderSide(color: on ? c.brandFill : c.divider),
-        ),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(SvRadius.md),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: SvSpace.s12),
-            child: Column(
-              children: <Widget>[
-                Text(
-                  '$n',
-                  style: SvType.title.copyWith(
-                    color: on ? c.onBrand : c.textPrimary,
+      child: AnimatedScale(
+        scale: on ? 1.06 : 1,
+        duration: SvMotion.of(context).normal,
+        curve: SvMotion.emphasized,
+        child: Material(
+          color: on ? c.brandFill : c.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(SvRadius.md),
+            side: BorderSide(color: on ? c.brandFill : c.divider),
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(SvRadius.md),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: SvSpace.s12),
+              child: Column(
+                children: <Widget>[
+                  Text(
+                    '$n',
+                    style: SvType.title.copyWith(
+                      color: on ? c.onBrand : c.textPrimary,
+                    ),
                   ),
-                ),
-                const SizedBox(height: SvSpace.s4),
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: on ? c.accentOnBrand : c.neutral300,
+                  const SizedBox(height: SvSpace.s4),
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: on ? c.accentOnBrand : c.neutral300,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
+  }
+}
+
+/// Slow breathing scale around the Shruti control while the preview
+/// "plays". Static under Reduce Motion.
+class _Breathing extends StatelessWidget {
+  const _Breathing({required this.active, required this.child});
+
+  final bool active;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final SvMotion m = SvMotion.of(context);
+    if (!active || m.reduced) return child;
+    return child
+        .animate(onPlay: (AnimationController c) => c.repeat(reverse: true))
+        .scaleXY(
+          begin: 1,
+          end: 1.08,
+          duration: m.ambientPeriod ~/ 2,
+          curve: Curves.easeInOut,
+        );
   }
 }

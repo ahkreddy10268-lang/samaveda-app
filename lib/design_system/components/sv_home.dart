@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens/sv_colors.dart';
+import 'sv_buttons.dart';
 import '../tokens/sv_layout.dart';
 import '../tokens/sv_type.dart';
 import 'sv_motion_widgets.dart';
@@ -82,7 +83,7 @@ class SvBlushCard extends StatelessWidget {
       button: true,
       label: semanticLabel,
       excludeSemantics: semanticLabel != null,
-      child: card,
+      child: SvPressScale(enabled: true, child: card),
     );
   }
 }

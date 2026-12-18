@@ -43,11 +43,6 @@ sealed class _TabPage {
   const _TabPage();
 }
 
-class _CoursePage extends _TabPage {
-  const _CoursePage(this.course);
-  final Course course;
-}
-
 /// An original info frame (FAQ, Contact, Testimonials, Legal, Moments)
 /// shown above a tab so the bottom navigation stays, as in Figma.
 class _InfoPage extends _TabPage {
@@ -129,12 +124,34 @@ class _GuestTabsState extends State<GuestTabs> {
         _selectedIndex = tab;
       });
 
-  void _openCourse(String id, {required int from}) {
+  /// Stitch G23 is full screen (no bottom navigation).
+  void _openCourse(String id) {
     final Course? course = CourseCatalog.byId(id);
     if (course != null) {
-      _push(_CoursePage(course), tab: _coursesTab, from: from);
+      Navigator.of(context).push(
+        guestRoute<void>(
+          builder: (BuildContext ctx) => _courseDetail(ctx, course),
+        ),
+      );
     }
   }
+
+  Widget _courseDetail(BuildContext ctx, Course course) => CourseDetailScreen(
+    course: course,
+    onBack: () => Navigator.of(ctx).maybePop(),
+    onBookDemo: () => _bookDemo(courseId: course.id),
+    onCourseSelected: (Course o) => Navigator.of(ctx).pushReplacement(
+      guestRoute<void>(builder: (BuildContext c2) => _courseDetail(c2, o)),
+    ),
+    onQuestions: () {
+      Navigator.of(ctx).popUntil((Route<dynamic> r) => r.isFirst);
+      _homePage(() => const CourseFaqScreen());
+    },
+    onAllCourses: () {
+      Navigator.of(ctx).popUntil((Route<dynamic> r) => r.isFirst);
+      _select(_coursesTab);
+    },
+  );
 
   void _openBranch(Branch b, {required int from}) =>
       _push(_BranchPage(b), tab: _coursesTab, from: from);
@@ -205,13 +222,6 @@ class _GuestTabsState extends State<GuestTabs> {
 
   Widget _page(_TabPage page) => switch (page) {
     _InfoPage(:final Widget Function() builder) => builder(),
-    _CoursePage(:final Course course) => CourseDetailScreen(
-      course: course,
-      onBack: _pop,
-      onBookDemo: () => _bookDemo(courseId: course.id),
-      onCourseSelected: (c) => _openCourse(c.id, from: _coursesTab),
-      onBranchSelected: (b) => _openBranch(b, from: _coursesTab),
-    ),
     _BranchesPage() => BranchesScreen(
       onBack: _pop,
       onBranchSelected: (b) => _openBranch(b, from: _coursesTab),
@@ -220,7 +230,7 @@ class _GuestTabsState extends State<GuestTabs> {
       branch: branch,
       onBack: _pop,
       onBookDemo: () => _bookDemo(branchId: branch.id),
-      onCourseSelected: (c) => _openCourse(c.id, from: _coursesTab),
+      onCourseSelected: (c) => _openCourse(c.id),
       onBranchSelected: (b) => _openBranch(b, from: _coursesTab),
     ),
     _FacultyPage() => FacultyScreen(
@@ -259,14 +269,14 @@ class _GuestTabsState extends State<GuestTabs> {
         from: _selectedIndex,
       ),
       onBookDemo: () => _bookDemo(),
-      onCourseSelected: (c) => _openCourse(c.id, from: _selectedIndex),
+      onCourseSelected: (c) => _openCourse(c.id),
       onBranchSelected: (b) => _openBranch(b, from: _selectedIndex),
     ),
     _EventPage(:final AcademyEvent event) => EventDetailScreen(
       event: event,
       onBack: _pop,
       onBookDemo: () => _bookDemo(branchId: event.branchId),
-      onCourseSelected: (c) => _openCourse(c.id, from: _eventsTab),
+      onCourseSelected: (c) => _openCourse(c.id),
       onBranchSelected: (b) => _openBranch(b, from: _eventsTab),
     ),
   };
@@ -308,7 +318,7 @@ class _GuestTabsState extends State<GuestTabs> {
                   content: GuestHomeContentSource.approved,
                   onBookDemo: () => _bookDemo(),
                   onViewAllCourses: () => _select(_coursesTab),
-                  onCourseSelected: (c) => _openCourse(c.id, from: _homeTab),
+                  onCourseSelected: (c) => _openCourse(c.id),
                   onOpenFaculty: () => _push(
                     const _FacultyPage(),
                     tab: _homeTab,
@@ -345,7 +355,8 @@ class _GuestTabsState extends State<GuestTabs> {
                 _coursesTab,
                 CoursesScreen(
                   onBookDemo: () => _bookDemo(),
-                  onCourseSelected: (c) => _openCourse(c.id, from: _coursesTab),
+                  onCourseSelected: (c) => _openCourse(c.id),
+                  detailBuilder: _courseDetail,
                   onBranchesSelected: () => _push(
                     const _BranchesPage(),
                     tab: _coursesTab,

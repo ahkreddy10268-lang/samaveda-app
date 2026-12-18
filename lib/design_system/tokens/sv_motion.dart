@@ -27,6 +27,9 @@ class SvMotion {
   static const Duration splashIntro = Duration(milliseconds: 2200);
   static const Duration splashHold = Duration(milliseconds: 4000);
 
+  /// One beat of the Riyaaz Tala explorer's visual cycle (80 bpm).
+  static const Duration talaBeat = Duration(milliseconds: 750);
+
   static const SvMotion standard = SvMotion._(
     reduced: false,
     ultraFast: Duration(milliseconds: 50),

@@ -348,7 +348,10 @@ void main() {
       }
       await tester.scrollUntilVisible(find.text('Madinaguda'), 300);
       expect(find.text('0 students'), findsWidgets);
-      await tester.scrollUntilVisible(find.text('Your academy, at a glance.'), 300);
+      await tester.scrollUntilVisible(
+        find.text('Your academy, at a glance.'),
+        300,
+      );
     });
 
     testWidgets('Academy setup (A13) lists five decisions; teaching '

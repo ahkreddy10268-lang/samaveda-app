@@ -44,8 +44,7 @@ void main() {
           (Widget w) =>
               w is Image &&
               w.image is AssetImage &&
-              (w.image as AssetImage).assetName ==
-                  'assets/stitch/logo.png',
+              (w.image as AssetImage).assetName == 'assets/stitch/logo.png',
         ),
         findsOneWidget,
       );
@@ -94,7 +93,9 @@ void main() {
       expect(find.text(OnboardingContent.explore), findsOneWidget);
     });
 
-    testWidgets('release builds show the Stitch body and photos', (tester) async {
+    testWidgets('release builds show the Stitch body and photos', (
+      tester,
+    ) async {
       setViewport(tester, logical: const Size(412, 915));
       await tester.pumpWidget(
         ContentPolicyScope(
@@ -309,7 +310,10 @@ void main() {
                 (Widget w) => w is ButtonStyleButton || w is SvPill,
               ),
             );
-            expect(tester.getSize(button.first).height, greaterThanOrEqualTo(48));
+            expect(
+              tester.getSize(button.first).height,
+              greaterThanOrEqualTo(48),
+            );
           }
         });
       }

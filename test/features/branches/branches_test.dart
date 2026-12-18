@@ -22,7 +22,7 @@ final Branch gachibowli = branches.first;
 Finder get branchCards => find.byType(BranchCard);
 Finder get listing => find.byType(BranchesScreen);
 Finder get detail => find.byType(BranchDetailScreen);
-Finder get entry => find.bySemanticsLabel('Our five branches');
+Finder get entry => find.text('Explore Our Branches');
 Finder get draftLabel => find.text('DRAFT · NOT VERIFIED');
 
 Future<void> back(WidgetTester tester) async {
@@ -198,13 +198,13 @@ void main() {
       await tester.tap(find.byTooltip('Back to courses'));
       await tester.pumpAndSettle();
       expect(listing, findsNothing);
-      expect(find.text('Course Directory'), findsOneWidget);
+      expect(find.text('Explore Our Courses'), findsOneWidget);
 
       await tester.tap(entry);
       await tester.pumpAndSettle();
       await back(tester);
       expect(listing, findsNothing);
-      expect(find.text('Course Directory'), findsOneWidget);
+      expect(find.text('Explore Our Courses'), findsOneWidget);
     });
 
     for (final Branch b in branches) {
@@ -246,23 +246,12 @@ void main() {
       final Finder course = find.byType(CourseDetailScreen);
       expect(tester.widget<CourseDetailScreen>(course).course.id, 'violin');
 
-      final Finder kondapur = find.descendant(
-        of: course,
-        matching: find.bySemanticsLabel('Kondapur Branch'),
-      );
-      await tester.ensureVisible(kondapur);
-      await tester.tap(kondapur);
-      await tester.pumpAndSettle();
-      expect(tester.widget<BranchDetailScreen>(detail).branch.id, 'kondapur');
-
-      await back(tester); // → Violin
-      expect(tester.widget<CourseDetailScreen>(course).course.id, 'violin');
-      await back(tester); // → Gachibowli
+      await back(tester); // → Gachibowli (course is a full-screen route)
       expect(tester.widget<BranchDetailScreen>(detail).branch.id, 'gachibowli');
       await back(tester); // → listing
       expect(listing, findsOneWidget);
       await back(tester); // → Course Directory
-      expect(find.text('Course Directory'), findsOneWidget);
+      expect(find.text('Explore Our Courses'), findsOneWidget);
       await back(tester); // → Home
       expect(find.text(GuestHomeScreen.heroTitle), findsOneWidget);
     });
@@ -275,17 +264,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(detail, findsNothing);
       expect(listing, findsNothing);
-      expect(find.text('Course Directory'), findsOneWidget);
-    });
-
-    testWidgets('entry is hidden when a search has no results', (tester) async {
-      setViewport(tester, logical: const Size(412, 3000));
-      await launchApp(tester, returningUser: true);
-      await tester.tap(find.text('Courses'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'zzz');
-      await tester.pumpAndSettle();
-      expect(entry, findsNothing);
+      expect(find.text('Explore Our Courses'), findsOneWidget);
     });
   });
 

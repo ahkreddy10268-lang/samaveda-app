@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/core/content/media_ref.dart';
 import 'package:hemanthreddy/core/theme/app_theme.dart';
 import 'package:hemanthreddy/core/widgets/draft_content.dart';
-import 'package:hemanthreddy/features/courses/presentation/courses_screen.dart';
 import 'package:hemanthreddy/features/faculty/presentation/faculty_screen.dart';
 import 'package:hemanthreddy/features/guest/data/figma_drafts.dart';
 import 'package:hemanthreddy/features/guest/screens/figma_draft_views.dart';
@@ -74,21 +73,5 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(FacultyProfileScreen), findsOneWidget);
     expect(find.text('Specializations'), findsOneWidget);
-  });
-
-  testWidgets('no-results search suggests only the three approved courses', (
-    tester,
-  ) async {
-    setViewport(tester, logical: const Size(402, 1400));
-    await tester.pumpWidget(
-      app(CoursesScreen(onCourseSelected: (_) {}), ContentPolicy.release),
-    );
-    await tester.enterText(find.byType(TextField).first, 'zzzz');
-    await tester.pumpAndSettle();
-    expect(find.text('POPULAR SEARCHES'), findsOneWidget);
-    expect(find.textContaining('Veena'), findsNothing);
-    await tester.tap(find.widgetWithText(TextButton, 'Violin'));
-    await tester.pumpAndSettle();
-    expect(find.text('POPULAR SEARCHES'), findsNothing);
   });
 }

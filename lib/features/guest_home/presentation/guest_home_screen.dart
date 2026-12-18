@@ -82,9 +82,13 @@ class GuestHomeScreen extends StatelessWidget {
     final List<Widget> children = <Widget>[
       _Header(onSignIn: onSignIn),
       const SizedBox(height: SvSpace.s16),
-      _Hero(
-        onFinder: onFinder ?? onViewAllCourses,
-        onCourses: onViewAllCourses,
+      // The one entrance on Home (motion decision: hero only).
+      SvEntrance(
+        index: 0,
+        child: _Hero(
+          onFinder: onFinder ?? onViewAllCourses,
+          onCourses: onViewAllCourses,
+        ),
       ),
       const SizedBox(height: SvSpace.s32),
       Text(
@@ -180,14 +184,17 @@ class GuestHomeScreen extends StatelessWidget {
                 button: onGallery != null,
                 label: 'Open the gallery',
                 excludeSemantics: true,
-                child: InkWell(
-                  onTap: onGallery,
-                  borderRadius: BorderRadius.circular(SvRadius.lg),
-                  child: ClipRRect(
+                child: SvPressScale(
+                  enabled: onGallery != null,
+                  child: InkWell(
+                    onTap: onGallery,
                     borderRadius: BorderRadius.circular(SvRadius.lg),
-                    child: AspectRatio(
-                      aspectRatio: 1.5,
-                      child: Image.asset(img, fit: BoxFit.cover),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(SvRadius.lg),
+                      child: AspectRatio(
+                        aspectRatio: 1.5,
+                        child: Image.asset(img, fit: BoxFit.cover),
+                      ),
                     ),
                   ),
                 ),

@@ -35,7 +35,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Explore All Courses →'));
     await tester.pumpAndSettle();
-    expect(find.text('Course Directory'), findsOneWidget);
+    expect(find.text('Explore Our Courses'), findsOneWidget);
 
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();

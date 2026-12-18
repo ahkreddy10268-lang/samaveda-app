@@ -649,14 +649,17 @@ class _OptionCard extends StatelessWidget {
       ),
     );
     if (on == null) return card;
-    return Semantics(
-      button: true,
-      checked: multi ? on : null,
-      selected: multi ? null : on,
-      inMutuallyExclusiveGroup: !multi,
-      label: '${option.$2}. ${option.$3}',
-      excludeSemantics: true,
-      child: card,
+    return SvPressScale(
+      enabled: onTap != null,
+      child: Semantics(
+        button: true,
+        checked: multi ? on : null,
+        selected: multi ? null : on,
+        inMutuallyExclusiveGroup: !multi,
+        label: '${option.$2}. ${option.$3}',
+        excludeSemantics: true,
+        child: card,
+      ),
     );
   }
 }

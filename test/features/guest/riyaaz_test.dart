@@ -18,9 +18,8 @@ void main() {
       MaterialApp(
         theme: SvTheme.light(),
         builder: (BuildContext context, Widget? child) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(textScaler: TextScaler.linear(scale)),
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(scale)),
           child: child!,
         ),
         home: RiyaazScreen(
@@ -59,10 +58,13 @@ void main() {
     await tap(t, find.text('Start with Shruti'));
     await tap(t, find.bySemanticsLabel('Ri (D)'));
     expect(find.text('Simulated Preview Ready · Ri (D)'), findsOneWidget);
-    await tap(t, find.bySemanticsLabel('Play preview'));
+    // The breathing pulse repeats while playing: pump, don't settle.
+    await t.tap(find.bySemanticsLabel('Play preview'));
+    await t.pump(const Duration(seconds: 1));
     expect(find.text('Playing (Simulated) · Ri (D)'), findsOneWidget);
     expect(find.textContaining('no real audio'), findsOneWidget);
-    await tap(t, find.bySemanticsLabel('Pause preview'));
+    await t.tap(find.bySemanticsLabel('Pause preview'));
+    await t.pumpAndSettle();
     expect(find.text('Paused · Ri (D)'), findsOneWidget);
     await tap(t, find.bySemanticsLabel('Unavailable State'));
     expect(find.text('Audio preview not yet available'), findsOneWidget);
@@ -79,7 +81,31 @@ void main() {
     expect(find.text('Beat 1 — Cycle Start'), findsNothing);
   });
 
-  testWidgets('back returns to the introduction before leaving', (t) async {
+  testWidgets('Play Cycle walks the beats and wraps to Sam; a tap stops it', (
+    t,
+  ) async {
+    await pump(t);
+    await tap(t, find.text('Explore Tala').first);
+    await t.ensureVisible(find.bySemanticsLabel('Play Cycle'));
+    await t.pumpAndSettle();
+    // Fixed pumps only: settling would let extra beats pass.
+    await t.tap(find.bySemanticsLabel('Play Cycle'));
+    await t.pump();
+    await t.pump(SvMotion.talaBeat);
+    expect(find.text('Beat 2 — Continuing Pulse'), findsOneWidget);
+    for (int i = 0; i < 3; i++) {
+      await t.pump(SvMotion.talaBeat);
+    }
+    expect(find.text('Beat 1 — Cycle Start'), findsOneWidget);
+    await t.tap(find.bySemanticsLabel('Beat 3 — Mid-Cycle'));
+    await t.pump();
+    expect(find.bySemanticsLabel('Play Cycle'), findsOneWidget);
+    await t.pump(SvMotion.talaBeat * 2);
+    await t.pumpAndSettle();
+    expect(find.text('Beat 3 — Mid-Cycle'), findsOneWidget);
+  });
+
+    testWidgets('back returns to the introduction before leaving', (t) async {
     await pump(t);
     await tap(t, find.text('Start with Shruti'));
     await tap(t, find.byTooltip('Back'));

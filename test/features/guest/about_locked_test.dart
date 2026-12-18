@@ -150,7 +150,7 @@ void main() {
       await tester.tap(find.text('Explore our courses'));
       await tester.pumpAndSettle();
       expect(find.byType(LockedFeatureScreen), findsNothing);
-      expect(find.text('Course Directory'), findsOneWidget);
+      expect(find.text('Explore Our Courses'), findsOneWidget);
     });
   });
 
