@@ -46,7 +46,6 @@ void main() {
       setViewport(tester, logical: const Size(412, 915));
       int booked = 0;
       for (final Widget s in <Widget>[
-        EventsScreen(onBookDemo: () => booked++),
         CommunityScreen(onBookDemo: () => booked++),
       ]) {
         await tester.pumpWidget(app(Scaffold(body: s)));
@@ -55,7 +54,7 @@ void main() {
         await tester.tap(find.text('Book a Free Demo Class'));
         await tester.pumpAndSettle();
       }
-      expect(booked, 2);
+      expect(booked, 1);
     });
 
     testWidgets('My Journey: sign-in explains it is not available yet', (

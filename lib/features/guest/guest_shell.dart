@@ -380,13 +380,12 @@ class _GuestTabsState extends State<GuestTabs> {
                 _eventsTab,
                 EventsScreen(
                   onBookDemo: () => _bookDemo(),
-                  onEventSelected: (e) => _openEvent(e, from: _eventsTab),
+                  onCourseSelected: _openCourse,
                   onViewBranches: () => _push(
                     const _BranchesPage(),
                     tab: _coursesTab,
                     from: _eventsTab,
                   ),
-                  onViewCommunity: () => _select(_communityTab),
                 ),
               ),
               _tab(

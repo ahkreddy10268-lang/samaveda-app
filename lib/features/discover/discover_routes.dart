@@ -127,7 +127,9 @@ abstract final class DiscoverRoutes {
       child: EventsScreen(
         onBookDemo: () => _book(ctx),
         onViewBranches: () => branches(ctx),
-        onEventSelected: (AcademyEvent e) => event(ctx, e),
+        onCourseSelected: (String id) {
+          if (CourseCatalog.byId(id) case final Course c) course(ctx, c);
+        },
       ),
     ),
   );
