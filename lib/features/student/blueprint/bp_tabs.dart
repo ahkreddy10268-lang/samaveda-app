@@ -9,23 +9,11 @@ import '../../../design_system/design_system.dart';
 
 import '../../../core/sound/sound_port.dart';
 import '../../sound/sound_screens.dart';
-import '../../courses/data/course_catalog.dart';
-import '../../courses/domain/course.dart';
-import '../../discover/discover_routes.dart';
-import '../../family/child_growth.dart';
 import '../../family/child_practice.dart';
 import '../../family/family_repository.dart';
-import '../../identity/presentation/privacy_terms_screen.dart';
 import 'bp_kit.dart';
-import 'bp_modules.dart';
-import 'bp_profile.dart';
 import 'bp_shell.dart';
 import 'practice_store.dart';
-import 'student_data.dart';
-import '../../events/events_data.dart';
-import '../../events/events_screens.dart';
-import '../../messages/messages.dart';
-import '../../messages/role_messages.dart';
 
 /// A feature that needs academy records the app does not have yet: an
 /// honest notice, never a dead tap or a fake screen.
@@ -67,262 +55,6 @@ class BpPendingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       SvPendingCard(feature: title, purpose: body, opensWhen: opens);
-}
-
-Widget _subtitle(String s) => Text(s, style: Bp.sans(14, color: Bp.muted));
-
-/// Figma `Student / Learning` (`12740:1647`).
-class LearningTab extends StatelessWidget {
-  const LearningTab({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final StudentData d = StudentScope.of(context).data;
-    final (FamilyRepository, String)? real = realStudent(context);
-    final MessagesRepository? messages = MessagesScope.of(context);
-    return BpPage(
-      title: 'Learning',
-      back: false,
-      gap: 16,
-      children: <Widget>[
-        _subtitle('Your course, lessons and notes'),
-        if (d.enrollment.isEmpty)
-          const BpPendingCard(
-            icon: LucideIcons.graduationCap,
-            title: 'Your course',
-            body:
-                'Your course, batch and teacher appear here once the academy '
-                'links your account to your admission.',
-            opens: 'Opens when class records are set up.',
-          )
-        else
-          BpTitledCard(
-            title: 'Your course',
-            gap: 8,
-            children: <Widget>[
-              for (final (String, String) e in d.enrollment)
-                BpKeyValue(e.$1, e.$2),
-              if (d.synthetic)
-                Text(
-                  'Sample data for design review',
-                  style: Bp.sans(12, color: Bp.goldInk),
-                ),
-            ],
-          ),
-        if ((real, EventsScope.active) case (
-          (_, final String id),
-          final EventsRepository ev,
-        ))
-          BpMenuItem(
-            icon: LucideIcons.calendarDays,
-            label: 'Events',
-            description: 'Recitals and workshops you are invited to',
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => StudentEvents(studentId: id, repository: ev),
-              ),
-            ),
-          ),
-        if (real != null && messages != null)
-          BpMenuItem(
-            icon: LucideIcons.messageCircleQuestion,
-            label: 'Ask your teacher',
-            description: 'A question about your lessons or practice',
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => StudentQuestions(
-                  studentId: real.$2,
-                  family: real.$1,
-                  repository: messages,
-                ),
-              ),
-            ),
-          ),
-        const BpPendingCard(
-          icon: LucideIcons.bookOpen,
-          title: 'Lessons and notes',
-          body:
-              'Lesson notes, practice audio and reference material from '
-              'your teacher.',
-          opens: 'Opens when the academy publishes lesson content.',
-        ),
-        const BpSectionTitle('Courses at SaMaVeDa Music Academy'),
-        for (final Course c in CourseCatalog.courses)
-          BpMenuItem(
-            icon: LucideIcons.music,
-            label: c.name,
-            description: 'About the ${c.name} course',
-            onTap: () => DiscoverRoutes.course(context, c),
-          ),
-        BpMenuItem(
-          icon: LucideIcons.users,
-          label: 'Our teachers',
-          description: 'Who teaches at the academy',
-          onTap: () => DiscoverRoutes.faculty(context),
-        ),
-      ],
-    );
-  }
-}
-
-/// Figma `Student / Musical Growth` (`12740:1780`): six areas, no scores.
-class GrowthTab extends StatelessWidget {
-  const GrowthTab({super.key});
-
-  static const List<(IconData, String)> areas = <(IconData, String)>[
-    (LucideIcons.audioWaveform, 'Shruti'),
-    (LucideIcons.clock, 'Laya'),
-    (LucideIcons.hand, 'Technique'),
-    (LucideIcons.sparkles, 'Expression'),
-    (LucideIcons.smile, 'Confidence'),
-    (LucideIcons.sprout, 'Overall Growth'),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final (FamilyRepository, String)? real = realStudent(context);
-    if (real != null) {
-      return BpPage(
-        title: 'Musical Growth',
-        back: false,
-        gap: 12,
-        children: <Widget>[
-          _subtitle('Six areas your teacher observes'),
-          Text(
-            'Your teacher writes observations on each area in words. There '
-            'are no marks or scores.',
-            style: Bp.sans(12, color: Bp.muted),
-          ),
-          ObservationsOf(
-            repository: real.$1,
-            studentId: real.$2,
-            builder: (List<Observation> o) => GrowthAreas(observations: o),
-          ),
-        ],
-      );
-    }
-    return _sample(context);
-  }
-
-  Widget _sample(BuildContext context) => BpPage(
-    title: 'Musical Growth',
-    back: false,
-    gap: 12,
-    children: <Widget>[
-      _subtitle('Six areas your teacher observes'),
-      BpCard(
-        sand: true,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text(
-              'How it works',
-              style: SvType.cardTitle.copyWith(
-                color: SvColors.of(context).primary,
-              ),
-            ),
-            const SizedBox(height: SvSpace.s4),
-            Text(
-              'Your teacher’s written observations will appear under each '
-              'area. The academy has not set a scale or schedule for them '
-              'yet, so nothing here is a mark.',
-              style: Bp.sans(12, color: Bp.muted),
-            ),
-          ],
-        ),
-      ),
-      for (final (IconData, String) a in areas)
-        BpMenuItem(
-          icon: a.$1,
-          label: a.$2,
-          description: 'No observations yet',
-          onTap: () => bpPending(
-            context,
-            a.$2,
-            'No observations yet. Your teacher’s written observations on '
-            '${a.$2} will appear here.',
-          ),
-        ),
-    ],
-  );
-}
-
-/// Figma `Student / Me` (`12741:1542`).
-class MeTab extends StatelessWidget {
-  const MeTab({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final StudentData d = StudentScope.of(context).data;
-    return BpPage(
-      title: 'Me',
-      back: false,
-      gap: 8,
-      children: <Widget>[
-        BpCard(
-          sand: true,
-          child: Row(
-            children: <Widget>[
-              const BpIconBox(LucideIcons.shield),
-              const SizedBox(width: SvSpace.s12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text('Student', style: Bp.sans(12, color: Bp.muted)),
-                    Text(d.name, style: Bp.serif(20)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: SvSpace.s8),
-        const BpSectionTitle('Your account'),
-        BpMenuItem(
-          icon: LucideIcons.user,
-          label: 'Personal information',
-          description: 'Kept by the academy',
-          onTap: () => bpOpen(context, const PersonalInfo()),
-        ),
-        BpMenuItem(
-          icon: LucideIcons.settings,
-          label: 'Settings',
-          description: 'Display, notifications and privacy',
-          onTap: () => openModule(context, BpModule.settings),
-        ),
-        BpMenuItem(
-          icon: LucideIcons.circleHelp,
-          label: 'Help and support',
-          description: 'Questions about classes, fees or the app',
-          onTap: () => openModule(context, BpModule.helpFeedback),
-        ),
-        const SizedBox(height: SvSpace.s8),
-        const BpSectionTitle('Privacy'),
-        BpMenuItem(
-          icon: LucideIcons.shieldCheck,
-          label: 'Privacy and terms',
-          description: 'How the academy uses your information',
-          onTap: () => bpOpen(context, const PrivacyTermsScreen()),
-        ),
-        const SizedBox(height: SvSpace.s8),
-        const BpSectionTitle('Help'),
-        BpMenuItem(
-          icon: LucideIcons.mapPin,
-          label: 'Visit a branch',
-          description: 'Find your nearest SaMaVeDa Music Academy branch',
-          onTap: () => DiscoverRoutes.branches(context),
-        ),
-        const SizedBox(height: SvSpace.s8),
-        // Figma Me: an outlined pill, not a red row.
-        BpButton(
-          'Sign out',
-          outlined: true,
-          onPressed: () => bpSignOut(context),
-        ),
-      ],
-    );
-  }
 }
 
 /// The academy's records for a real student, or null in preview builds and
@@ -586,7 +318,12 @@ class _PracticeTabState extends State<PracticeTab> with WidgetsBindingObserver {
       back: false,
       gap: 16,
       children: <Widget>[
-        _subtitle('Your daily riyaz'),
+        Text(
+          StudentScope.of(context).data.enrollment.isEmpty
+              ? 'Student Portal · Riyaaz'
+              : StudentScope.of(context).data.enrollment.first.$2,
+          style: SvType.label.copyWith(color: sv.gold700),
+        ),
         // Not a BpCard: its InkWell would merge the timer, button and note
         // into one screen-reader node.
         // Figma 12740:1721: the brand-fill hero with a gold action.
@@ -599,7 +336,7 @@ class _PracticeTabState extends State<PracticeTab> with WidgetsBindingObserver {
           child: Column(
             children: <Widget>[
               Text(
-                'PRACTICE TIMER',
+                'RIYAAZ SESSION TIMER',
                 style: SvType.label.copyWith(color: sv.accentOnBrand),
               ),
               const SizedBox(height: SvSpace.s8),
@@ -620,7 +357,7 @@ class _PracticeTabState extends State<PracticeTab> with WidgetsBindingObserver {
               SvPressScale(
                 enabled: _loaded && !_busy && !_broken,
                 child: SvPill(
-                  label: running ? 'Stop practice' : 'Start practice',
+                  label: running ? 'Stop Practice' : 'Start Practice',
                   icon: running ? LucideIcons.square : LucideIcons.play,
                   style: SvPillStyle.gold,
                   expand: true,
@@ -649,6 +386,7 @@ class _PracticeTabState extends State<PracticeTab> with WidgetsBindingObserver {
             ],
           ),
         ),
+        if (_sessions.isNotEmpty) _WeekCard(sessions: _sessions, now: now),
         // Wraps at large text sizes instead of overflowing.
         Wrap(
           spacing: 24,
@@ -668,7 +406,7 @@ class _PracticeTabState extends State<PracticeTab> with WidgetsBindingObserver {
         DroneCard(
           onKeyboard: () => bpOpen(context, const SwaraKeyboardScreen()),
         ),
-        const BpSectionTitle('Recent sessions'),
+        const BpSectionTitle('Recent Sessions'),
         if (_sessions.isEmpty)
           Text(
             'No sessions yet. Start the timer when you sit down to practise.',
@@ -721,6 +459,106 @@ class _PracticeTabState extends State<PracticeTab> with WidgetsBindingObserver {
           opens: 'Opens when the academy sets up file storage.',
         ),
       ],
+    );
+  }
+}
+
+/// Stitch st-practicelog: this week's minutes by day and the streak.
+class _WeekCard extends StatelessWidget {
+  const _WeekCard({required this.sessions, required this.now});
+  final List<PracticeSession> sessions;
+  final DateTime now;
+
+  static const List<String> _letters = <String>[
+    'M',
+    'T',
+    'W',
+    'T',
+    'F',
+    'S',
+    'S',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    final DateTime today = DateTime(now.year, now.month, now.day);
+    final DateTime monday = today.subtract(Duration(days: today.weekday - 1));
+    final List<int> minutes = List<int>.filled(7, 0);
+    final Set<DateTime> days = <DateTime>{};
+    for (final PracticeSession p in sessions) {
+      final DateTime d = DateTime(p.start.year, p.start.month, p.start.day);
+      days.add(d);
+      final int i = d.difference(monday).inDays;
+      if (i >= 0 && i < 7) minutes[i] += p.length.inMinutes;
+    }
+    int streak = 0;
+    DateTime cursor = days.contains(today)
+        ? today
+        : today.subtract(const Duration(days: 1));
+    while (days.contains(cursor)) {
+      streak++;
+      cursor = cursor.subtract(const Duration(days: 1));
+    }
+    final int total = minutes.fold(0, (int a, int b) => a + b);
+    final int peak = minutes.fold(1, (int a, int b) => b > a ? b : a);
+    return BpCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Text(
+            'This week',
+            style: SvType.caption.copyWith(color: c.textSecondaryAa),
+          ),
+          Text(
+            total >= 60 ? '${total ~/ 60} h ${total % 60} min' : '$total min',
+            style: SvType.h2.copyWith(color: c.primary),
+          ),
+          const SizedBox(height: SvSpace.s12),
+          Semantics(
+            label: 'Minutes by day: ${minutes.join(', ')}',
+            excludeSemantics: true,
+            child: SizedBox(
+              height: 72,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: <Widget>[
+                  for (int i = 0; i < 7; i++)
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: <Widget>[
+                          Container(
+                            width: 14,
+                            height: 4 + 44 * minutes[i] / peak,
+                            decoration: BoxDecoration(
+                              color: minutes[i] > 0 ? c.primary : c.divider,
+                              borderRadius: BorderRadius.circular(
+                                SvRadius.full,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: SvSpace.s4),
+                          Text(
+                            _letters[i],
+                            style: SvType.caption.copyWith(
+                              color: c.textSecondaryAa,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: SvSpace.s8),
+          SvInfoRow(
+            label: 'Current streak',
+            value: '$streak ${streak == 1 ? 'day' : 'days'}',
+          ),
+        ],
+      ),
     );
   }
 }

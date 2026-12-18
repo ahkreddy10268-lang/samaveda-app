@@ -232,12 +232,12 @@ void main() {
         'on, plays the celebration', (tester) async {
       await Sound.settings.setEnabled(true);
       await openPractice(tester);
-      await tester.tap(find.text('Start practice'));
+      await tester.tap(find.text('Start Practice'));
       await tester.pumpAndSettle();
       await play(tester);
-      await tester.ensureVisible(find.text('Stop practice'));
+      await tester.ensureVisible(find.text('Stop Practice'));
       await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.text('Stop practice'));
+      await tester.tap(find.text('Stop Practice'));
       await tester.pump(const Duration(milliseconds: 300));
       expect(fake.calls, <String>['startDrone', 'stopDrone', 'cue:celebrate']);
     });

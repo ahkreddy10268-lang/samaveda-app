@@ -446,7 +446,11 @@ class SvSegmented extends StatelessWidget {
                     child: InkWell(
                       borderRadius: BorderRadius.circular(SvRadius.full),
                       onTap: () => _pick(i),
-                      child: Padding(
+                      // Each segment is a full 48 dp target.
+                      child: Container(
+                        constraints: const BoxConstraints(
+                          minHeight: SvTarget.min,
+                        ),
                         padding: const EdgeInsets.symmetric(
                           vertical: SvSpace.s12,
                           horizontal: SvSpace.s8,

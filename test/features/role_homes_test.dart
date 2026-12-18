@@ -69,10 +69,7 @@ void main() {
       // never the sample enrollment.
       await tester.tap(find.text('Learning').last);
       await tester.pumpAndSettle();
-      expect(
-        find.textContaining('once the academy links your account'),
-        findsOneWidget,
-      );
+      expect(find.text('Pending Academy Decision 4 & 5'), findsOneWidget);
       expect(find.text('Sample data for design review'), findsNothing);
     });
 
@@ -108,7 +105,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Learning').last);
       await tester.pumpAndSettle();
-      expect(find.text('Sample data for design review'), findsOneWidget);
+      expect(find.text('Janta Varisai 1–2 (Sample)'), findsOneWidget);
     });
 
     testWidgets('preview data shows the blueprint sample; Sign out confirms', (

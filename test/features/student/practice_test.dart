@@ -81,29 +81,30 @@ void main() {
       find.text('Saved on this phone only. Your teacher doesn’t see it yet.'),
       findsOneWidget,
     );
-    await tester.tap(find.text('Start practice'));
+    await tester.tap(find.text('Start Practice'));
     await tester.pumpAndSettle();
     // No ticks while backgrounded: only the clock moves.
     now = now.add(const Duration(minutes: 24, seconds: 5));
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('24:05'), findsOneWidget);
     expect(find.bySemanticsLabel('Practising, 24 minutes'), findsOneWidget);
-    await tester.tap(find.text('Stop practice'));
+    await tester.tap(find.text('Stop Practice'));
     await tester.pumpAndSettle();
     expect(find.text('Today: 24 min'), findsOneWidget);
     expect(find.text('Last 7 days: 1 sessions'), findsOneWidget);
-    expect(find.text('24 min'), findsOneWidget);
+    // This week's total and the recent session.
+    expect(find.text('24 min'), findsNWidgets(2));
     sem.dispose();
   });
 
   Future<void> overThreeHours(WidgetTester tester) async {
     DateTime now = DateTime(2026, 12, 8, 8);
     await pumpPractice(tester, () => now);
-    await tester.tap(find.text('Start practice'));
+    await tester.tap(find.text('Start Practice'));
     await tester.pumpAndSettle();
     now = now.add(const Duration(hours: 5, minutes: 10));
     await tester.pump(const Duration(seconds: 1));
-    await tester.tap(find.text('Stop practice'));
+    await tester.tap(find.text('Stop Practice'));
     await tester.pumpAndSettle();
     expect(find.text('Long practice session'), findsOneWidget);
     await tester.tap(find.text('No'));
@@ -126,7 +127,7 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     expect(find.text('Today: 45 min'), findsOneWidget);
-    expect(find.text('Start practice'), findsOneWidget);
+    expect(find.text('Start Practice'), findsOneWidget);
     expect(await PracticeStore('a').runningSince(), isNull);
   });
 
@@ -137,7 +138,7 @@ void main() {
     await tester.tap(find.text('Discard session'));
     await tester.pumpAndSettle();
     expect(find.text('Today: 0 min'), findsOneWidget);
-    expect(find.text('Start practice'), findsOneWidget);
+    expect(find.text('Start Practice'), findsOneWidget);
     expect(await PracticeStore('a').runningSince(), isNull);
     expect(await PracticeStore('a').sessions(), isEmpty);
   });

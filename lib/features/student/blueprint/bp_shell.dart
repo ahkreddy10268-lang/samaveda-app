@@ -7,6 +7,7 @@ import '../../../core/widgets/detail_page.dart' show confirm;
 import 'bp_home.dart';
 import 'bp_kit.dart';
 import 'bp_tabs.dart';
+import 'student_stitch_tabs.dart';
 import 'student_data.dart';
 import '../../../design_system/design_system.dart';
 
