@@ -33,6 +33,14 @@ const BRANCHES = ['gachibowli', 'kondapur', 'nallagandla', 'miyapur', 'madinagud
 const STAFF_ROLES = ['admin', 'staff', 'teacher'];
 const PREFERRED_TIMES = ['morning', 'afternoon', 'evening'];
 const PREFERRED_DAYS_AHEAD = 60;
+// Booking (Stitch G35–G36): online learners, international numbers, extras.
+const BOOKING_FOR = ['myself', 'myChild', 'someoneElse'];
+const MODES = ['inPerson', 'online'];
+const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const DIAL_CODES = ['+91', '+1', '+44', '+61', '+65', '+971', '+49', '+81'];
+const COUNTRIES = ['IN', 'US', 'GB', 'CA', 'AU', 'SG', 'AE'];
+const TIME_ZONES = ['IST', 'ET', 'PT', 'GMT', 'SGT', 'AEST'];
+const EXPERIENCE = ['beginner', 'someLessons', 'twoPlusYears'];
 const RELATIONSHIPS = ['mother', 'father', 'guardian', 'other'];
 const ADMISSION_FLOW = {
   enquiry: ['demo_scheduled', 'applied', 'closed'],
@@ -405,16 +413,40 @@ exports.updateAdmissionStatus = onCall(opts, async (req) => {
 exports.submitDemoRequest = onCall(opts, async (req) => {
   const d = req.data || {};
   requireSynthetic(d);
-  const bookingFor = oneOf(d.bookingFor, ['myself', 'myChild'], 'bookingFor');
-  const mobile = text(d.mobile, 'mobile', { min: 10, max: 10, pattern: /^[6-9]\d{9}$/ });
+  const bookingFor = oneOf(d.bookingFor, BOOKING_FOR, 'bookingFor');
+  const mode = d.mode == null ? 'inPerson' : oneOf(d.mode, MODES, 'mode');
+  const dialCode = d.dialCode == null ? '+91' : oneOf(d.dialCode, DIAL_CODES, 'dialCode');
+  // Indian numbers keep the bare 10 digits (as before); others are stored E.164.
+  const mobile = dialCode === '+91'
+    ? text(d.mobile, 'mobile', { min: 10, max: 10, pattern: /^[6-9]\d{9}$/ })
+    : dialCode + text(d.mobile, 'mobile', { min: 6, max: 14, pattern: /^\d+$/ });
+  const optional = (v, check) => (v == null || v === '' ? null : check(v));
   const record = {
     courseId: oneOf(d.courseId, COURSES, 'course'),
-    branchId: oneOf(d.branchId, BRANCHES, 'branch'),
+    mode,
+    // Online learners have no branch; the academy arranges the class.
+    branchId: mode === 'online' ? null : oneOf(d.branchId, BRANCHES, 'branch'),
     bookingFor,
     contactName: name(d.contactName, 'name'),
     mobile,
-    learnerFirstName: bookingFor === 'myChild' ? name(d.learnerFirstName, 'child name') : null,
-    // A preference only; the academy confirms the actual slot.
+    learnerFirstName: bookingFor === 'myself' ? null : name(d.learnerFirstName, 'learner name'),
+    learnerAge: optional(d.learnerAge, (v) => {
+      if (!Number.isInteger(v) || v < 3 || v > 99) fail('invalid-argument', 'learnerAge is invalid.');
+      return v;
+    }),
+    email: optional(d.email, email),
+    message: optional(d.message, (v) => text(v, 'message', { max: 500 })),
+    experience: optional(d.experience, (v) => oneOf(v, EXPERIENCE, 'experience')),
+    country: mode === 'online' ? optional(d.country, (v) => oneOf(v, COUNTRIES, 'country')) : null,
+    timeZone: mode === 'online' ? optional(d.timeZone, (v) => oneOf(v, TIME_ZONES, 'timeZone')) : null,
+    // Preferences only; the academy confirms the actual slot.
+    preferredDays: optional(d.preferredDays, (v) => {
+      if (!Array.isArray(v) || v.length > 7 || !v.every((x) => WEEKDAYS.includes(x))) {
+        fail('invalid-argument', 'preferredDays is invalid.');
+      }
+      return [...new Set(v)];
+    }),
+    preferredSlot: optional(d.preferredSlot, (v) => text(v, 'preferredSlot', { max: 40 })),
     preferredDate: d.preferredDate == null ? null : preferredDate(d.preferredDate),
     preferredTime: d.preferredTime == null ? null : oneOf(d.preferredTime, PREFERRED_TIMES, 'preferredTime'),
     status: 'new',

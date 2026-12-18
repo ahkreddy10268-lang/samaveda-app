@@ -237,6 +237,30 @@ describe('records, linking and guardian access', () => {
       await rejects(submit({ ...req, mobile: '9800000104', preferredDate: '2026-02-30' }), 'invalid-argument');
       await rejects(submit({ ...req, mobile: '9800000105', preferredTime: '4pm' }), 'invalid-argument');
 
+      // Stitch G35–G36: online, international, extras; branch dropped online.
+      const online = await submit({
+        ...req, mode: 'online', branchId: 'gachibowli', bookingFor: 'someoneElse',
+        dialCode: '+1', mobile: '5550100200', country: 'US', timeZone: 'ET',
+        preferredDays: ['sat', 'sun', 'sat'], preferredTime: 'evening',
+        learnerAge: 9, email: 'Parent@Example.com', message: 'Beginner.', experience: 'beginner',
+      });
+      const onlineDoc = (await db.collection('demoRequests').where('reference', '==', online.reference).get()).docs[0].data();
+      assert.equal(onlineDoc.mode, 'online');
+      assert.equal(onlineDoc.branchId, null);
+      assert.equal(onlineDoc.mobile, '+15550100200');
+      assert.deepEqual(onlineDoc.preferredDays, ['sat', 'sun']);
+      assert.equal(onlineDoc.email, 'parent@example.com');
+      assert.equal(onlineDoc.learnerAge, 9);
+      const slot = await submit({ ...req, mobile: '9800000106', preferredDays: ['sat'], preferredSlot: '3:00 PM' });
+      assert.equal((await db.collection('demoRequests').where('reference', '==', slot.reference).get())
+        .docs[0].data().preferredSlot, '3:00 PM');
+      await rejects(submit({ ...req, mobile: '9800000107', mode: 'online', dialCode: '+7' }), 'invalid-argument');
+      await rejects(submit({ ...req, mobile: '9800000108', learnerAge: 120 }), 'invalid-argument');
+      await rejects(submit({ ...req, mobile: '9800000109', preferredDays: ['fun'] }), 'invalid-argument');
+      await rejects(submit({ ...req, mobile: '9800000110', bookingFor: 'someoneElse', learnerFirstName: undefined }),
+        'invalid-argument');
+      await rejects(submit({ ...req, mobile: '9800000111', branchId: undefined }), 'invalid-argument');
+
       const { admissionId, status } = await staffC.call('createAdmission', {
         demoRequestId: requestId, courseId: 'vocal', branchId: 'gachibowli',
       });
