@@ -98,6 +98,13 @@ void main() {
       find.text('Practice this week · no practice logged'),
       findsOneWidget,
     );
+    await tester.tap(find.text('Give Practice Task'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text('Assign'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Students are not notified'), findsOneWidget);
+    await tester.pumpAndSettle(const Duration(seconds: 5));
     await tester.tap(find.text('Mark class as done'));
     await tester.pump();
     expect(find.textContaining('Nothing was sent'), findsOneWidget);

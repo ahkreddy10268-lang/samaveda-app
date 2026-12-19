@@ -4,7 +4,7 @@ import '../../../core/platform/external_links.dart';
 import '../../../design_system/design_system.dart';
 import '../../branches/data/branch_stitch.dart';
 import '../../student/blueprint/bp_kit.dart';
-import 'tp_screens.dart' show PracticeReviews;
+import 'teacher_stitch_students.dart';
 import 'tp_shell.dart';
 
 /// Google Stitch teacher batch A on the owner's preview data: Today with
@@ -322,7 +322,7 @@ class TeacherTodayStitch extends StatelessWidget {
               childAspectRatio: 1.5,
               children: <Widget>[
                 _Need('4', 'Practice reviews', () {
-                  tpOpen(context, const PracticeReviews());
+                  tpOpen(context, const TeacherPracticeReviewStitch());
                 }),
                 _Need('1', 'Attendance to mark', () {
                   final TpClass k = tpWeek.firstWhere(
@@ -738,7 +738,10 @@ class _TeacherClassDetailState extends State<TeacherClassDetail> {
         SvPill(
           label: 'Give Practice Task',
           style: SvPillStyle.outlined,
-          onPressed: () => _practiceTask(context, k),
+          onPressed: () => tpPracticeTask(
+            context,
+            '${k.title} · ${k.students.length} students',
+          ),
         ),
         if (k.online)
           _muted(
@@ -774,15 +777,15 @@ class _TeacherClassDetailState extends State<TeacherClassDetail> {
 }
 
 /// Give Practice Task (sample): nothing reaches students.
-Future<void> _practiceTask(BuildContext context, TpClass k) async {
+Future<void> tpPracticeTask(BuildContext context, String who) async {
   final TextEditingController task = TextEditingController();
   final bool? ok = await showBpSheet<bool>(
     context,
     title: 'Give Practice Task',
     children: (BuildContext sheet) => <Widget>[
-      _muted(sheet, '${k.title} · ${k.students.length} students'),
+      _muted(sheet, who),
       const SizedBox(height: SvSpace.s12),
-      SvField(label: 'Task', controller: task, maxLines: 2),
+      SvField(label: 'Task', controller: task, maxLines: 3),
       const SizedBox(height: SvSpace.s12),
       SvPill(label: 'Assign', onPressed: () => Navigator.of(sheet).pop(true)),
     ],

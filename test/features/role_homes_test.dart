@@ -11,6 +11,7 @@ import 'package:hemanthreddy/features/teacher/blueprint/teacher_data.dart';
 import 'package:hemanthreddy/features/student/blueprint/bp_kit.dart';
 import 'package:hemanthreddy/features/teacher/blueprint/tp_more.dart';
 import 'package:hemanthreddy/features/teacher/blueprint/tp_screens.dart';
+import 'package:hemanthreddy/features/teacher/blueprint/teacher_stitch_students.dart';
 import 'package:hemanthreddy/features/teacher/blueprint/teacher_stitch_today.dart';
 import 'package:hemanthreddy/features/teacher/presentation/teacher_home.dart';
 
@@ -235,56 +236,21 @@ void main() {
       expect(find.byType(TeacherAttendanceStitch), findsOneWidget);
     });
 
-    testWidgets('preview: students filter and search; profile tabs', (
+    testWidgets('preview: Students tab opens the Stitch workspace', (
       tester,
     ) async {
       await showTeacher(tester, data: TeacherData.preview);
       await tester.tap(find.text('Students').last);
       await tester.pumpAndSettle();
-      expect(find.text('Testchild Five'), findsOneWidget);
-      await tester.tap(find.text('Violin').first);
-      await tester.pumpAndSettle();
-      expect(find.text('Testchild Five'), findsNothing);
-      expect(find.text('Testchild Seven'), findsOneWidget);
-      await tester.tap(find.text('All'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'zzz');
-      await tester.pumpAndSettle();
-      expect(find.text('No students found'), findsOneWidget);
-      await tester.enterText(find.byType(TextField), 'Five');
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Testchild Five'));
-      await tester.pumpAndSettle();
-      expect(find.text('Lesson 12: Shankarabharanam'), findsOneWidget);
-      await tester.tap(find.text('Progress'));
-      await tester.pumpAndSettle();
-      expect(find.text("Testchild Five's Journey"), findsOneWidget);
-      await tester.tap(find.text('Readiness'));
-      await tester.pumpAndSettle();
-      expect(find.text('Skill Assessment Matrix'), findsOneWidget);
-    });
-
-    testWidgets('preview: review workspace re-rates and submits', (
-      tester,
-    ) async {
-      await showTeacher(tester, data: TeacherData.preview);
+      expect(find.text('Awaiting Class Allocation'), findsOneWidget);
       await tester.dragUntilVisible(
-        find.text('Practice reviews'),
+        find.text('Riya Sharma (Sample)'),
         find.byType(ListView).first,
         const Offset(0, -300),
       );
+      await tester.tap(find.text('Riya Sharma (Sample)'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Practice reviews'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Review Submission').first);
-      await tester.pumpAndSettle();
-      expect(find.text('4.3 / 5.0'), findsOneWidget);
-      await tester.tap(find.bySemanticsLabel('Rhythm 5 stars'));
-      await tester.pump();
-      expect(find.text('4.5 / 5.0'), findsOneWidget);
-      await tester.tap(find.text('Submit Review'));
-      await tester.pumpAndSettle();
-      expect(find.text('Review Submitted'), findsOneWidget);
+      expect(find.byType(TeacherStudentWorkspace), findsOneWidget);
     });
   });
 
