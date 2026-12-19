@@ -18,6 +18,7 @@ import '../branches/presentation/branches_screen.dart';
 import '../guest_home/presentation/guest_home_screen.dart';
 import 'screens/music_finder_screen.dart';
 import 'screens/riyaaz_screen.dart';
+import 'screens/swara_taster_screen.dart';
 import 'screens/contact_screen.dart';
 import 'screens/faq_screen.dart';
 import 'screens/first_visit_screen.dart';
@@ -171,6 +172,22 @@ class _GuestTabsState extends State<GuestTabs> {
   void _openFinder() => Navigator.of(context).push(
     guestRoute<void>(
       builder: (BuildContext routeContext) => MusicFinderScreen(
+        onExploreCourses: () {
+          Navigator.of(routeContext).pop();
+          _select(_coursesTab);
+        },
+        onBookDemo: () {
+          Navigator.of(routeContext).pop();
+          _bookDemo();
+        },
+      ),
+    ),
+  );
+
+  /// Swara taster: full screen, like the finder.
+  void _openSwaras() => Navigator.of(context).push(
+    guestRoute<void>(
+      builder: (BuildContext routeContext) => SwaraTasterScreen(
         onExploreCourses: () {
           Navigator.of(routeContext).pop();
           _select(_coursesTab);
@@ -357,6 +374,7 @@ class _GuestTabsState extends State<GuestTabs> {
                   onOpenEvents: () => _select(_eventsTab),
                   onFinder: _openFinder,
                   onRiyaaz: _openRiyaaz,
+                  onSwaraTaster: _openSwaras,
                   onGallery: () => _homePage(_gallery),
                   onFindBranch: () => _push(
                     const _BranchesPage(),

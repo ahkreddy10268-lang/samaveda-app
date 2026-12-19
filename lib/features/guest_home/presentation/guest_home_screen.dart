@@ -31,6 +31,7 @@ class GuestHomeScreen extends StatelessWidget {
     this.onContact,
     this.onJourney,
     this.onWatchPractise,
+    this.onSwaraTaster,
   });
 
   final GuestHomeContent content;
@@ -60,6 +61,9 @@ class GuestHomeScreen extends StatelessWidget {
 
   /// Watch & Practise: YouTube channel and practice sheets (owner brief).
   final VoidCallback? onWatchPractise;
+
+  /// Guest swara taster (engagement feature, 2026-12-19).
+  final VoidCallback? onSwaraTaster;
 
   static const String portalLabel = 'Member Sign-in';
   static const String heroTitle =
@@ -157,6 +161,18 @@ class GuestHomeScreen extends StatelessWidget {
       ),
       const SizedBox(height: SvSpace.s24),
       _FinderCard(onFinder: onFinder ?? onViewAllCourses),
+      if (onSwaraTaster != null) ...<Widget>[
+        const SizedBox(height: SvSpace.s16),
+        _LinkCard(
+          icon: Icons.stairs_outlined,
+          title: 'Tap Your First Swaras',
+          body:
+              'Climb Sa Ri Ga Ma Pa Da Ni Sa in a few taps and find the '
+              'course that suits you.',
+          link: 'Try the Swaras →',
+          onTap: onSwaraTaster,
+        ),
+      ],
       const SizedBox(height: SvSpace.s16),
       _LinkCard(
         icon: Icons.graphic_eq,
