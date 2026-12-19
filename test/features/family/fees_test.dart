@@ -10,7 +10,7 @@ import 'package:hemanthreddy/features/family/family_repository.dart';
 import '../../helpers/fake_family.dart';
 import '../../helpers/test_app.dart';
 import '../identity/identity_admin_test.dart'
-    show FakeIdentity, FakeRepo, app, staff;
+    show FakeIdentity, FakeRepo, admin, app, staff;
 
 const Fee due = Fee(
   id: 'stu-testchild2_2026-12',
@@ -43,6 +43,29 @@ const Receipt receipt = Receipt(
   paidBy: 'Grandmother',
   paidOn: '2026-12-08',
   branchId: 'gachibowli',
+);
+
+const Fee claimed = Fee(
+  id: 'stu-testchild3_2026-12',
+  studentName: 'Testchild Three',
+  label: 'Vocal monthly fee',
+  period: '2026-12',
+  amountPaise: 200000,
+  dueDate: '2026-12-10',
+  status: 'submitted',
+  claimMethod: 'upi',
+  claimReference: '412345678901',
+  claimPaidOn: '2026-12-09',
+);
+const Fee rejected = Fee(
+  id: 'stu-testchild4_2026-12',
+  studentName: 'Testchild Four',
+  label: 'Keyboard monthly fee',
+  period: '2026-12',
+  amountPaise: 150000,
+  dueDate: '2026-12-20',
+  status: 'rejected',
+  rejectionReason: 'Not found in the account',
 );
 
 AdminContext ctx(FakeRepo r) =>
@@ -174,5 +197,121 @@ void main() {
     expect(r.calls, <String>[
       'fee stu-testchild2 2026-12 250000 2026-12-11 Monthly fee',
     ]);
+  });
+
+  testWidgets('parent shares payment details for a due fee', (t) async {
+    setViewport(t, logical: const Size(412, 1400));
+    final FakeFamily f = FakeFamily(
+      feeList: const <Fee>[due, claimed, rejected],
+    );
+    await t.pumpWidget(
+      app(
+        FamilyFees(
+          guardianId: 'gd-1',
+          repository: f,
+          today: DateTime(2026, 12, 11),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Awaiting Verification'), findsOneWidget);
+    expect(
+      find.text("Why it wasn't accepted: Not found in the account"),
+      findsOneWidget,
+    );
+    expect(find.text('Share Correct Details'), findsOneWidget);
+    await t.tap(find.text('Already Paid? Share Payment Details'));
+    await t.pumpAndSettle();
+    expect(find.text('Share Your Payment Details'), findsOneWidget);
+    await t.tap(find.widgetWithText(SvPill, 'Share Payment Details'));
+    await t.pumpAndSettle();
+    expect(f.calls, isEmpty, reason: 'reference is required');
+    expect(find.textContaining('6 to 40 letters'), findsOneWidget);
+    await t.tap(find.text('Bank Transfer'));
+    await t.enterText(find.byType(TextField), 'UTR-99887766');
+    await t.tap(find.widgetWithText(SvPill, 'Share Payment Details'));
+    await t.pumpAndSettle();
+    expect(f.calls, <String>[
+      'submitPaymentClaim stu-testchild2_2026-12 bankTransfer UTR-99887766 '
+          '2026-12-11',
+    ]);
+    expect(find.text('Payment Details Shared'), findsOneWidget);
+  });
+
+  testWidgets('admin confirms or rejects a payment claim', (t) async {
+    setViewport(t, logical: const Size(412, 1400));
+    final FakeRepo r = FakeRepo()..feeList = <Fee>[claimed, due];
+    await t.pumpWidget(
+      app(
+        Scaffold(
+          body: FeesTab(
+            ctx: AdminContext(
+              session: admin,
+              repository: r,
+              identity: FakeIdentity(),
+            ),
+            today: DateTime(2026, 12, 11),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Payment verification · 1 to check'), findsOneWidget);
+    expect(find.text('1 due · 1 overdue'), findsOneWidget);
+    await t.tap(find.text('Confirm payment'));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(FilledButton, 'Confirm payment'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Not accepted'));
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(SvPill, 'Not accepted').last);
+    await t.pumpAndSettle();
+    expect(find.text('Give the family a reason.'), findsOneWidget);
+    await t.enterText(find.byType(TextField), 'Amount does not match');
+    await t.tap(find.widgetWithText(SvPill, 'Not accepted').last);
+    await t.pumpAndSettle();
+    expect(r.calls, <String>[
+      'claim stu-testchild3_2026-12 accept null',
+      'claim stu-testchild3_2026-12 reject Amount does not match',
+    ]);
+  });
+
+  testWidgets('branch staff cannot verify claims', (t) async {
+    setViewport(t, logical: const Size(412, 1400));
+    final FakeRepo r = FakeRepo()..feeList = <Fee>[claimed];
+    await t.pumpWidget(
+      app(
+        Scaffold(
+          body: FeesTab(ctx: ctx(r), today: DateTime(2026, 12, 11)),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Only an admin can verify this payment.'), findsOneWidget);
+    expect(find.text('Confirm payment'), findsNothing);
+  });
+
+  testWidgets('claim screens fit at 2x text', (t) async {
+    setViewport(t, logical: const Size(360, 1400));
+    t.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    final FakeFamily f = FakeFamily(feeList: const <Fee>[claimed, rejected]);
+    await t.pumpWidget(
+      app(
+        FamilyFees(
+          guardianId: 'gd-1',
+          repository: f,
+          today: DateTime(2026, 12, 11),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
+    await t.ensureVisible(find.text('Share Correct Details'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Share Correct Details'));
+    await t.pumpAndSettle();
+    expect(find.text('Share Your Payment Details'), findsOneWidget);
+    expect(t.takeException(), isNull);
   });
 }

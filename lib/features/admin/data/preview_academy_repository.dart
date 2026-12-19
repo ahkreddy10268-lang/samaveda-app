@@ -177,6 +177,13 @@ class PreviewAcademyRepository implements AcademyRepository {
   Future<void> undoPayment(String paymentId) => Future<void>.error(readOnly);
 
   @override
+  Future<void> decidePaymentClaim(
+    String invoiceId, {
+    required bool accept,
+    String? reason,
+  }) => Future<void>.error(readOnly);
+
+  @override
   Stream<List<MakeupRequest>> makeupRequests(ActiveSession s) =>
       Stream.value(const <MakeupRequest>[]);
 

@@ -279,6 +279,18 @@ class AcademyRepository {
     'upiRef': upiRef,
   });
 
+  /// P10/P12, admins only: accept a family's payment claim (issues the
+  /// receipt) or reject it with a [reason] the family sees.
+  Future<void> decidePaymentClaim(
+    String invoiceId, {
+    required bool accept,
+    String? reason,
+  }) => _call('decidePaymentClaim', <String, dynamic>{
+    'invoiceId': invoiceId,
+    'accept': accept,
+    'reason': reason,
+  });
+
   /// Within 24 hours; the receipt is voided.
   Future<void> undoPayment(String paymentId) =>
       _call('undoPayment', <String, dynamic>{'paymentId': paymentId});

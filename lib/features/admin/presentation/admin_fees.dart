@@ -43,8 +43,14 @@ class FeesTab extends StatelessWidget {
           stream: ctx.repository.fees(ctx.session),
           empty: 'No fees added yet.',
           builder: (BuildContext context, List<Fee> all) {
-            final List<Fee> due = all.where((Fee f) => !f.paid).toList()
-              ..sort((Fee a, Fee b) => a.dueDate.compareTo(b.dueDate));
+            final List<Fee> claims = all.where((Fee f) => f.submitted).toList()
+              ..sort(
+                (Fee a, Fee b) =>
+                    (a.claimPaidOn ?? '').compareTo(b.claimPaidOn ?? ''),
+              );
+            final List<Fee> due =
+                all.where((Fee f) => !f.paid && !f.submitted).toList()
+                  ..sort((Fee a, Fee b) => a.dueDate.compareTo(b.dueDate));
             final List<Fee> paid = all.where((Fee f) => f.paid).toList()
               ..sort(
                 (Fee a, Fee b) => (b.paidOn ?? '').compareTo(a.paidOn ?? ''),
@@ -55,6 +61,39 @@ class FeesTab extends StatelessWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
+                if (claims.isNotEmpty) ...<Widget>[
+                  SectionHeader(
+                    title: 'Payment verification · ${claims.length} to check',
+                  ),
+                  const SizedBox(height: SvSpace.s12),
+                  for (final Fee f in claims)
+                    _FeeCard(
+                      fee: f,
+                      action: ctx.isAdmin
+                          ? Wrap(
+                              spacing: SvSpace.s8,
+                              runSpacing: SvSpace.s8,
+                              children: <Widget>[
+                                SvPill(
+                                  label: 'Confirm payment',
+                                  onPressed: () => _accept(context, f),
+                                  expand: false,
+                                ),
+                                SvPill(
+                                  label: 'Not accepted',
+                                  onPressed: () => _reject(context, f),
+                                  style: SvPillStyle.outlined,
+                                  expand: false,
+                                ),
+                              ],
+                            )
+                          : Text(
+                              'Only an admin can verify this payment.',
+                              style: Theme.of(context).textTheme.bodySmall,
+                            ),
+                    ),
+                  const SizedBox(height: SvSpace.s16),
+                ],
                 SectionHeader(
                   title: due.isEmpty
                       ? 'Nothing due'
@@ -120,6 +159,45 @@ class FeesTab extends StatelessWidget {
     );
   }
 
+  /// P10: the money is in the academy account; issue the receipt.
+  Future<void> _accept(BuildContext context, Fee f) async {
+    final bool yes = await confirm(
+      context,
+      title: 'Confirm this payment?',
+      message:
+          'Only confirm after you find ${rupees(f.amountPaise)} with '
+          'reference ${f.claimReference ?? ''} in the academy account. '
+          'A receipt is issued to the family.',
+      action: 'Confirm payment',
+    );
+    if (!yes || !context.mounted) return;
+    await runPrivileged(
+      context,
+      ctx.identity,
+      () => ctx.repository.decidePaymentClaim(f.id, accept: true),
+      success: 'Payment confirmed. The receipt is in the family’s app.',
+    );
+  }
+
+  /// P12: not found or wrong amount; the family sees the reason.
+  Future<void> _reject(BuildContext context, Fee f) async {
+    final String? reason = await showDialog<String>(
+      context: context,
+      builder: (_) => const _ReasonDialog(),
+    );
+    if (reason == null || !context.mounted) return;
+    await runPrivileged(
+      context,
+      ctx.identity,
+      () => ctx.repository.decidePaymentClaim(
+        f.id,
+        accept: false,
+        reason: reason,
+      ),
+      success: 'Marked not accepted. The family sees your reason.',
+    );
+  }
+
   Future<void> _undo(BuildContext context, Fee f) async {
     final bool? yes = await showDialog<bool>(
       context: context,
@@ -177,6 +255,14 @@ class _FeeCard extends StatelessWidget {
               ],
             ),
             Text('${fee.label} · ${monthLabel(fee.period)}'),
+            if (fee.submitted)
+              Text(
+                'Family says paid by ${payMethods[fee.claimMethod] ?? '-'} on '
+                '${dayLabel(fee.claimPaidOn ?? '')} · ref '
+                '${fee.claimReference ?? ''}',
+              ),
+            if (fee.rejected)
+              Text('Not accepted: ${fee.rejectionReason ?? ''}'),
             Text(
               fee.paid
                   ? 'Paid ${dayLabel(fee.paidOn ?? '')} · ${fee.receiptNumber ?? ''}'
@@ -194,6 +280,53 @@ class _FeeCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _ReasonDialog extends StatefulWidget {
+  const _ReasonDialog();
+
+  @override
+  State<_ReasonDialog> createState() => _ReasonDialogState();
+}
+
+class _ReasonDialogState extends State<_ReasonDialog> {
+  final TextEditingController _c = TextEditingController();
+  String? _error;
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Why isn’t it accepted?'),
+    content: TextField(
+      controller: _c,
+      maxLength: 280,
+      maxLines: 3,
+      decoration: brandInputDecoration(
+        context,
+        'Shown to the family, e.g. not found in the account',
+      ).copyWith(errorText: _error),
+    ),
+    actions: <Widget>[
+      SvTextAction(label: 'Cancel', onPressed: () => Navigator.pop(context)),
+      SvPill(
+        label: 'Not accepted',
+        expand: false,
+        onPressed: () {
+          final String r = _c.text.trim();
+          if (r.length < 3) {
+            setState(() => _error = 'Give the family a reason.');
+            return;
+          }
+          Navigator.pop(context, r);
+        },
+      ),
+    ],
+  );
 }
 
 class _PaymentSheet extends StatefulWidget {

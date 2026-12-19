@@ -462,6 +462,15 @@ abstract interface class FamilyRepository {
     String missedSessionId,
     String sessionId,
   );
+
+  /// P08: the guardian says they paid [invoiceId] by [method] (upi or
+  /// bankTransfer) on [paidOn]. An admin confirms or rejects it.
+  Future<void> submitPaymentClaim(
+    String invoiceId, {
+    required String method,
+    required String reference,
+    required String paidOn,
+  });
 }
 
 class FirestoreFamilyRepository implements FamilyRepository {
@@ -607,6 +616,19 @@ class FirestoreFamilyRepository implements FamilyRepository {
         .limit(60),
     Receipt.fromJson,
   );
+
+  @override
+  Future<void> submitPaymentClaim(
+    String invoiceId, {
+    required String method,
+    required String reference,
+    required String paidOn,
+  }) => _call('submitPaymentClaim', <String, dynamic>{
+    'invoiceId': invoiceId,
+    'method': method,
+    'reference': reference,
+    'paidOn': paidOn,
+  });
 
   Future<Object?> _call(String name, Map<String, dynamic> data) async {
     try {

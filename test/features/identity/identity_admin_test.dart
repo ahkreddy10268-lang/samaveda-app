@@ -138,6 +138,12 @@ class FakeRepo implements AcademyRepository {
   @override
   Future<void> undoPayment(String paymentId) =>
       _write('undoPay $paymentId', null);
+  @override
+  Future<void> decidePaymentClaim(
+    String invoiceId, {
+    required bool accept,
+    String? reason,
+  }) => _write('claim $invoiceId ${accept ? 'accept' : 'reject'} $reason', null);
   List<MakeupRequest> makeupList = <MakeupRequest>[];
   @override
   Stream<List<MakeupRequest>> makeupRequests(ActiveSession s) =>
