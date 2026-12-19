@@ -38,7 +38,7 @@ class ParentFeeSample {
     this.payments = const <FeePayment>[],
   });
 
-  /// Index into the preview children.
+  /// Index into the preview children; -1 is the parent's own fee.
   final int child;
   final String title;
   final String ref;
@@ -171,6 +171,7 @@ SvChipTone _tone(String status) => switch (status) {
 };
 
 String _childName(BuildContext context, int i) {
+  if (i < 0) return 'Me';
   final List<ParentChild> kids = ParentScope.of(context).data.children;
   return i < kids.length ? kids[i].name : '';
 }

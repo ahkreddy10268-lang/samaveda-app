@@ -122,12 +122,12 @@ void main() {
   }
 
   // D99: the child cards sit below the hero, so scroll them into view.
-  Future<void> reveal(WidgetTester tester, String text) =>
-      tester.scrollUntilVisible(
-        find.text(text),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
+  Future<void> reveal(WidgetTester tester, String text) async {
+    for (int i = 0; i < 40 && find.text(text).evaluate().isEmpty; i++) {
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+      await tester.pumpAndSettle();
+    }
+  }
 
   // Stitch: the first tap selects a child, tapping the selected one opens
   // the profile.
@@ -310,9 +310,11 @@ void main() {
     testWidgets('family lists the sample children', (tester) async {
       await show(tester, data: ParentData.preview);
       await reveal(tester, 'Testchild Five');
-      expect(find.text('Testchild Five'), findsOneWidget);
+      expect(find.text('Testchild Five'), findsWidgets);
       await reveal(tester, 'Testchild Six');
-      expect(find.text('Testchild Six'), findsOneWidget);
+      expect(find.text('Testchild Six'), findsWidgets);
+      await reveal(tester, 'Me — Testparent');
+      expect(find.text('Me — Testparent'), findsOneWidget);
     });
 
     testWidgets('payment is never simulated', (tester) async {

@@ -20,6 +20,7 @@ import '../../student/blueprint/bp_kit.dart' show BpCard, BpPage;
 import '../blueprint/parent_stitch_child.dart';
 import '../blueprint/parent_stitch_fees.dart';
 import '../blueprint/parent_stitch_linking.dart';
+import '../blueprint/parent_stitch_me.dart';
 import '../blueprint/pp_comms.dart';
 import '../blueprint/pp_shell.dart';
 import 'child_profile_screen.dart';
@@ -134,6 +135,7 @@ class FamilyTab extends StatelessWidget {
                       ? openProfile()
                       : scope.selectChild(i),
                 ),
+              const ParentMeOnFamily(),
               SvNavRow(
                 title: 'Enrol Another Learner',
                 subtitle: 'Another child, or yourself',

@@ -32,8 +32,17 @@ class ParentData {
     this.account,
     this.guardianId,
     ParentSample? sample,
+    ParentLearner? me,
   }) : _synthetic = synthetic,
-       _sample = sample;
+       _sample = sample,
+       _me = me;
+
+  final ParentLearner? _me;
+
+  /// The parent's own classes when they learn too (Stitch "Family with Me").
+  /// Preview only: the academy's records do not mark a guardian as a
+  /// learner yet, so real accounts never show it.
+  ParentLearner? get me => synthetic ? _me : null;
 
   final bool _synthetic;
   final ParentSample? _sample;
@@ -86,6 +95,12 @@ class ParentData {
     parentName: 'Testparent Four',
     account: 'testparent4@samaveda.test',
     sample: ParentSample(),
+    me: ParentLearner(
+      course: 'Vocal',
+      level: 'Beginner',
+      mode: 'Online',
+      teacher: 'Guru Ananya Lakshmi',
+    ),
     children: <ParentChild>[
       ParentChild(
         name: 'Testchild Five',
@@ -115,6 +130,22 @@ class ParentData {
       ),
     ],
   );
+}
+
+/// The parent's own enrolment (parent-learner).
+@immutable
+class ParentLearner {
+  const ParentLearner({
+    required this.course,
+    required this.level,
+    required this.mode,
+    required this.teacher,
+  });
+
+  final String course;
+  final String level;
+  final String mode;
+  final String teacher;
 }
 
 /// One linked child.

@@ -242,10 +242,15 @@ class ParentScheduleScreen extends StatelessWidget {
       const SvSectionHeader(title: 'Weekly Agenda (Preview)'),
       for (final (String day, String time, String meta) in agenda)
         SvNavRow(
-          iconData: Icons.event_outlined,
+          iconData: meta.startsWith('Online')
+              ? Icons.videocam_outlined
+              : Icons.event_outlined,
           title: day,
           subtitle: '$time · $meta',
-          onTap: () => ppOpen(context, const ParentClassDetails()),
+          onTap: () => ppOpen(
+            context,
+            ParentClassDetails(online: meta.startsWith('Online')),
+          ),
         ),
       const SvSectionHeader(title: 'More'),
       SvNavRow(
@@ -272,24 +277,37 @@ class ParentScheduleScreen extends StatelessWidget {
 
 /// Stitch parent-class-details (sample data).
 class ParentClassDetails extends StatelessWidget {
-  const ParentClassDetails({super.key});
+  const ParentClassDetails({super.key, this.online = false});
+
+  /// Stitch class-details-confirmed-online-preview.
+  final bool online;
 
   @override
   Widget build(BuildContext context) {
     final ParentChild cur = ParentScope.of(context).current!;
-    final String? address = parentBranchAddress(cur.branch);
+    final String? address = online ? null : parentBranchAddress(cur.branch);
     return _page(this, 'Class Details', <Widget>[
       _StatusCard(
         title: 'Confirmed Session',
         status: 'Confirmed',
         tone: SvChipTone.positive,
         children: <Widget>[
-          SvInfoRow(label: 'Date', value: 'Saturday, 19 Dec 2026'),
-          const SvInfoRow(label: 'Time', value: '3:00 PM – 4:00 PM'),
-          const SvInfoRow(label: 'Mode', value: 'In-Person'),
+          SvInfoRow(
+            label: 'Date',
+            value: online ? 'Wednesday, 23 Dec 2026' : 'Saturday, 19 Dec 2026',
+          ),
+          SvInfoRow(
+            label: 'Time',
+            value: online ? '5:00 PM – 6:00 PM' : '3:00 PM – 4:00 PM',
+          ),
+          SvInfoRow(
+            label: 'Mode',
+            value: online ? 'Online · Video call' : 'In-Person',
+          ),
           SvInfoRow(label: 'Course', value: cur.course),
           const SvInfoRow(label: 'Teacher', value: 'Ananya Lakshmi (Sample)'),
-          SvInfoRow(label: 'Branch', value: '${cur.branch} Branch'),
+          if (!online)
+            SvInfoRow(label: 'Branch', value: '${cur.branch} Branch'),
           if (address != null) SvInfoRow(label: 'Address', value: address),
         ],
       ),
@@ -300,9 +318,18 @@ class ParentClassDetails extends StatelessWidget {
         children: <Widget>[
           _line(
             context,
-            'The class link appears here once the academy shares it. '
-            'Nothing to set up yet.',
+            online
+                ? 'Join opens 10 minutes before class, once the academy '
+                      'shares the link. Use headphones and a quiet room.'
+                : 'The class link appears here once the academy shares it. '
+                      'Nothing to set up yet.',
           ),
+          if (online)
+            const SvPill(
+              label: 'Join Class',
+              icon: Icons.videocam_outlined,
+              onPressed: null,
+            ),
         ],
       ),
       BpCard(
@@ -682,16 +709,16 @@ class _ParentLearningProgressState extends State<ParentLearningProgress> {
 
 // --------------------------------------------------------------- riyaz
 
-/// Stitch parent-riyaz-practice: a device-only timer (nothing is saved or
-/// sent), teacher practice and guidance.
-class ParentRiyaz extends StatefulWidget {
-  const ParentRiyaz({super.key});
+/// Personal practice timer: counts on this device only; nothing is saved
+/// or sent.
+class DevicePracticeTimer extends StatefulWidget {
+  const DevicePracticeTimer({super.key});
 
   @override
-  State<ParentRiyaz> createState() => _ParentRiyazState();
+  State<DevicePracticeTimer> createState() => _DevicePracticeTimerState();
 }
 
-class _ParentRiyazState extends State<ParentRiyaz> {
+class _DevicePracticeTimerState extends State<DevicePracticeTimer> {
   int _seconds = 0;
   Timer? _tick;
 
@@ -725,59 +752,70 @@ class _ParentRiyazState extends State<ParentRiyaz> {
   @override
   Widget build(BuildContext context) {
     final SvColors c = SvColors.of(context);
-    final bool synthetic = parentHasSample(context);
     final Duration d = Duration(seconds: _seconds);
     final String time =
         '${d.inMinutes.toString().padLeft(2, '0')}:'
         '${(d.inSeconds % 60).toString().padLeft(2, '0')}';
-    return _page(widget, 'Riyaz & Practice', <Widget>[
-      BpCard(
-        sand: true,
-        child: Column(
-          children: <Widget>[
-            Text(
-              'Personal Practice · This Device Only',
-              textAlign: TextAlign.center,
-              style: SvType.label.copyWith(color: c.gold700),
+    return BpCard(
+      sand: true,
+      child: Column(
+        children: <Widget>[
+          Text(
+            'Personal Practice · This Device Only',
+            textAlign: TextAlign.center,
+            style: SvType.label.copyWith(color: c.gold700),
+          ),
+          const SizedBox(height: SvSpace.s8),
+          Semantics(
+            liveRegion: true,
+            label: 'Timer $time',
+            excludeSemantics: true,
+            child: Text(
+              time,
+              style: SvType.statNumber.copyWith(color: c.primary),
             ),
-            const SizedBox(height: SvSpace.s8),
-            Semantics(
-              liveRegion: true,
-              label: 'Timer $time',
-              excludeSemantics: true,
-              child: Text(
-                time,
-                style: SvType.statNumber.copyWith(color: c.primary),
+          ),
+          const SizedBox(height: SvSpace.s12),
+          Row(
+            children: <Widget>[
+              Expanded(
+                child: SvPill(
+                  label: _running ? 'Pause' : 'Start',
+                  onPressed: _toggle,
+                ),
               ),
-            ),
-            const SizedBox(height: SvSpace.s12),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: SvPill(
-                    label: _running ? 'Pause' : 'Start',
-                    onPressed: _toggle,
-                  ),
+              const SizedBox(width: SvSpace.s8),
+              Expanded(
+                child: SvPill(
+                  label: 'Reset',
+                  style: SvPillStyle.outlined,
+                  onPressed: d == Duration.zero ? null : _reset,
                 ),
-                const SizedBox(width: SvSpace.s8),
-                Expanded(
-                  child: SvPill(
-                    label: 'Reset',
-                    style: SvPillStyle.outlined,
-                    onPressed: d == Duration.zero ? null : _reset,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: SvSpace.s8),
-            Text(
-              'Not saved or sent to the teacher.',
-              textAlign: TextAlign.center,
-              style: SvType.caption.copyWith(color: c.textSecondaryAa),
-            ),
-          ],
-        ),
+              ),
+            ],
+          ),
+          const SizedBox(height: SvSpace.s8),
+          Text(
+            'Not saved or sent to the teacher.',
+            textAlign: TextAlign.center,
+            style: SvType.caption.copyWith(color: c.textSecondaryAa),
+          ),
+        ],
       ),
+    );
+  }
+}
+
+/// Stitch parent-riyaz-practice: the device-only timer, teacher practice
+/// and guidance.
+class ParentRiyaz extends StatelessWidget {
+  const ParentRiyaz({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final bool synthetic = parentHasSample(context);
+    return _page(this, 'Riyaz & Practice', <Widget>[
+      const DevicePracticeTimer(),
       const SvSectionHeader(title: 'Teacher-Assigned Practice'),
       const ParentEmpty(
         Icons.library_music_outlined,
