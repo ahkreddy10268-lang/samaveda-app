@@ -201,7 +201,14 @@ void main() {
       await tester.tap(find.text('More').last);
       await tester.pumpAndSettle();
       // T12: the archived Profile opens from More.
-      await tester.tap(find.byType(BpMenuItem).first);
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byType(TeacherMore),
+              matching: find.byType(BpCard),
+            )
+            .first,
+      );
       await tester.pumpAndSettle();
       expect(find.byType(TeacherWorkspace), findsOneWidget);
       await tester.binding.handlePopRoute();

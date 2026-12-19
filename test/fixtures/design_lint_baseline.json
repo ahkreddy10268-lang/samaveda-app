@@ -269,8 +269,7 @@
   "radius-number": 1
  },
  "lib/features/teacher/blueprint/tp_screens.dart": {
-  "gap-number": 7,
-  "radius-number": 4,
-  "insets-number": 2
+  "gap-number": 5,
+  "radius-number": 4
  }
 }

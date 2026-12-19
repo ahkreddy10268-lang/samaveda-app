@@ -12,6 +12,7 @@ import '../../identity/presentation/privacy_terms_screen.dart';
 import '../../student/blueprint/bp_kit.dart';
 import '../data/class_repository.dart';
 import 'teacher_data.dart';
+import 'teacher_stitch_more.dart';
 import 'teacher_stitch_students.dart';
 import 'teacher_stitch_today.dart';
 import 'tp_classes.dart';
@@ -23,7 +24,6 @@ import '../../messages/role_messages.dart';
 // Figma page "Teacher Experience" (`12252:6970`), D79. Node ids name the
 // frame each widget implements.
 
-void _snack(BuildContext context, String m) => showSvToast(context, m);
 
 /// For flows whose Figma frames exist but are not built because they need
 /// the academy's teaching structure in every build (D79).
@@ -951,319 +951,41 @@ class _DayChip extends StatelessWidget {
 
 /// `screen-conversation-list` (`12401:78336`); empty
 /// `screen-messages-empty` (`12429:69847`).
-class AllConversations extends StatefulWidget {
+class AllConversations extends StatelessWidget {
   const AllConversations({super.key});
-
-  @override
-  State<AllConversations> createState() => _AllConversationsState();
-}
-
-class _AllConversationsState extends State<AllConversations> {
-  static const List<String> _filters = <String>[
-    'All',
-    'Students',
-    'Parents',
-    'Staff',
-    'Priority',
-  ];
-  int _filter = 0;
-  String _query = '';
 
   @override
   Widget build(BuildContext context) {
     final TeacherScope scope = TeacherScope.of(context);
     final MessagesRepository? messages = MessagesScope.of(context);
     final ClassRepository? classes = scope.classes;
-    if (classes != null && messages != null && !scope.data.synthetic) {
+    if (scope.data.synthetic) return const TeacherFamiliesStitch();
+    if (classes != null && messages != null) {
       return TeacherInbox(
         uid: scope.uid,
         repository: messages,
         classes: classes,
       );
     }
-    final List<Conversation> all = scope.data.conversations;
-    if (all.isEmpty) {
-      // T10 (`12705:2973`).
-      return const TpPage(
-        children: <Widget>[
-          TpHeader(title: 'Families', subtitle: 'Family Engagement Hub'),
-          SizedBox(height: SvSpace.s16),
-          TpEmpty(
-            icon: LucideIcons.messageSquare,
-            title: 'No conversations yet',
-            message:
-                'Message the families of your students here once students are '
-                'assigned and the Hub opens.',
-          ),
-          SizedBox(height: SvSpace.s12),
-          SvPendingCard(
-            feature: 'Announcements to a class',
-            purpose: 'Send one update to every family in a class.',
-            opensWhen: 'Opens when classes and the Hub are set up.',
-          ),
-        ],
-      );
-    }
-    final List<Conversation> shown = <Conversation>[
-      for (final Conversation c in all)
-        if (c.name.toLowerCase().contains(_query.toLowerCase()) &&
-            (_filter == 0 ||
-                (_filter == 4 ? c.starred : c.group == _filters[_filter])))
-          c,
-    ];
-    return TpPage(
+    // T10 (`12705:2973`).
+    return const TpPage(
       children: <Widget>[
-        const TpHeader(title: 'All Conversations', size: 32),
-        const SizedBox(height: SvSpace.s20),
-        BpSearchField(
-          hint: 'Search messages...',
-          onChanged: (String v) => setState(() => _query = v.trim()),
+        TpHeader(title: 'Families', subtitle: 'Family Engagement Hub'),
+        SizedBox(height: SvSpace.s16),
+        TpEmpty(
+          icon: LucideIcons.messageSquare,
+          title: 'No conversations yet',
+          message:
+              'Message the families of your students here once students are '
+              'assigned and the Hub opens.',
         ),
-        const SizedBox(height: SvSpace.s16),
-        BpChips(
-          labels: _filters,
-          selected: _filter,
-          onSelected: (int i) => setState(() => _filter = i),
+        SizedBox(height: SvSpace.s12),
+        SvPendingCard(
+          feature: 'Announcements to a class',
+          purpose: 'Send one update to every family in a class.',
+          opensWhen: 'Opens when classes and the Hub are set up.',
         ),
-        const SizedBox(height: SvSpace.s16),
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: Text('Sort by:', style: Bp.sans(13, color: Bp.muted)),
-            ),
-            Text(
-              'Recent',
-              style: Bp.sans(13, weight: Bp.bold, color: Bp.maroon),
-            ),
-          ],
-        ),
-        const SizedBox(height: SvSpace.s12),
-        if (shown.isEmpty)
-          const BpEmpty(
-            icon: LucideIcons.searchX,
-            title: 'No conversations found',
-            message: 'Try another name or filter.',
-          ),
-        for (final Conversation c in shown) ...<Widget>[
-          BpCard(
-            sand: true,
-            onTap: () => tpOpen(context, ChatScreen(conversation: c)),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                BpAvatar(size: 44, asset: c.avatar, name: c.name),
-                const SizedBox(width: SvSpace.s12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Row(
-                        children: <Widget>[
-                          Expanded(child: Text(c.name, style: Bp.serif(18))),
-                          if (c.starred)
-                            const Padding(
-                              padding: EdgeInsets.only(right: SvSpace.s4),
-                              child: Icon(
-                                LucideIcons.star,
-                                size: 14,
-                                color: Bp.goldInk,
-                              ),
-                            ),
-                          Text(c.when, style: Bp.sans(11, color: Bp.muted)),
-                        ],
-                      ),
-                      const SizedBox(height: SvSpace.s4),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 4,
-                        children: <Widget>[
-                          TpPill(c.tag, color: Bp.white, fill: Bp.goldInk),
-                          if (c.unread > 0)
-                            TpPill(
-                              '${c.unread}',
-                              color: Bp.white,
-                              fill: Bp.maroon,
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        c.preview,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: c.preview == 'typing...'
-                            ? Bp.sans(14, weight: Bp.bold, color: Bp.maroon)
-                            : Bp.sans(13),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-        ],
       ],
-    );
-  }
-}
-
-/// `screen-chat-conversation` (`12401:78441`). Preview: messages typed
-/// here stay on this screen; nothing is sent.
-class ChatScreen extends StatefulWidget {
-  const ChatScreen({super.key, required this.conversation});
-
-  final Conversation conversation;
-
-  @override
-  State<ChatScreen> createState() => _ChatScreenState();
-}
-
-class _ChatScreenState extends State<ChatScreen> {
-  final TextEditingController _text = TextEditingController();
-  final List<(String, bool, String)> _added = <(String, bool, String)>[];
-
-  @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
-  }
-
-  void _send() {
-    final String t = _text.text.trim();
-    if (t.isEmpty) return;
-    setState(() {
-      _added.add((t, true, 'Now'));
-      _text.clear();
-    });
-    _snack(context, 'Preview: nothing is sent.');
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final Conversation c = widget.conversation;
-    final TeacherSample? s = TeacherScope.of(context).data.sample;
-    final List<(String, bool, String)> msgs = <(String, bool, String)>[
-      if (s != null && c.group == 'Parents') ...s.chat,
-      if (s != null && c.group != 'Parents') (c.preview, false, c.when),
-      ..._added,
-    ];
-    return Scaffold(
-      backgroundColor: Bp.canvas,
-      body: SafeArea(
-        child: Column(
-          children: <Widget>[
-            Container(
-              color: Bp.sand,
-              padding: const EdgeInsets.fromLTRB(
-                SvSpace.s4,
-                SvSpace.s8,
-                SvSpace.s16,
-                SvSpace.s12,
-              ),
-              child: Row(
-                children: <Widget>[
-                  BpBackButton(
-                    onPressed: () => Navigator.of(context).maybePop(),
-                  ),
-                  BpAvatar(size: 44, asset: c.avatar, name: c.name),
-                  const SizedBox(width: SvSpace.s12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        Semantics(
-                          header: true,
-                          child: Text(c.name, style: Bp.serif(20)),
-                        ),
-                        const SizedBox(height: SvSpace.s4),
-                        TpPill(c.tag, color: Bp.white, fill: Bp.goldInk),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.all(SvSpace.s16),
-                children: <Widget>[
-                  for (final (String text, bool mine, String time) in msgs)
-                    Align(
-                      alignment: mine
-                          ? Alignment.centerRight
-                          : Alignment.centerLeft,
-                      child: Padding(
-                        padding: const EdgeInsets.only(bottom: 14),
-                        child: Column(
-                          crossAxisAlignment: mine
-                              ? CrossAxisAlignment.end
-                              : CrossAxisAlignment.start,
-                          children: <Widget>[
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 290),
-                              child: Container(
-                                padding: const EdgeInsets.all(14),
-                                decoration: BoxDecoration(
-                                  color: mine ? Bp.maroon : Bp.sand,
-                                  borderRadius: BorderRadius.circular(
-                                    SvRadius.xl,
-                                  ),
-                                ),
-                                child: Text(
-                                  text,
-                                  style: Bp.sans(
-                                    14,
-                                    color: mine ? Bp.white : Bp.ink,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: SvSpace.s4),
-                            Text(time, style: Bp.sans(11, color: Bp.muted)),
-                          ],
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            Container(
-              color: Bp.sand,
-              padding: const EdgeInsets.fromLTRB(
-                SvSpace.s16,
-                SvSpace.s8,
-                SvSpace.s8,
-                SvSpace.s8,
-              ),
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: TextField(
-                      controller: _text,
-                      onSubmitted: (_) => _send(),
-                      decoration: const InputDecoration(
-                        hintText: 'Type a message...',
-                        border: InputBorder.none,
-                      ),
-                    ),
-                  ),
-                  IconButton.filled(
-                    tooltip: 'Send',
-                    style: IconButton.styleFrom(backgroundColor: Bp.maroon),
-                    onPressed: _send,
-                    icon: const Icon(
-                      LucideIcons.send,
-                      color: Bp.white,
-                      size: 18,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

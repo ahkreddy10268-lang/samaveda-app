@@ -11,7 +11,7 @@ import '../../identity/presentation/privacy_terms_screen.dart';
 import '../../student/blueprint/bp_kit.dart';
 import '../data/class_repository.dart' show RosterStudent;
 import 'teacher_data.dart';
-import 'tp_kit.dart';
+import 'teacher_stitch_more.dart';
 import 'tp_screens.dart';
 import 'tp_shell.dart';
 
@@ -42,56 +42,75 @@ class TeacherMore extends StatelessWidget {
     final TeacherData d = scope.data;
     final EventsRepository? events = EventsScope.active;
     final bool real = events != null && scope.classes != null && !d.synthetic;
-    return TpPage(
+    final SvColors c = SvColors.of(context);
+    return BpPage(
+      title: 'Profile & More',
+      back: false,
+      gap: 12,
       children: <Widget>[
-        const TpHeader(title: 'More'),
-        const SizedBox(height: SvSpace.s16),
-        BpMenuItem(
-          icon: LucideIcons.user,
-          label: d.name,
-          description: d.role,
+        Text('Faculty · More', style: SvType.label.copyWith(color: c.gold700)),
+        // Stitch t-profile; the archived Profile opens from this card.
+        BpCard(
+          sand: true,
           onTap: () => tpOpen(context, const TeacherWorkspace()),
-        ),
-        const SizedBox(height: SvSpace.s16),
-        BpMenuItem(
-          icon: LucideIcons.chartLine,
-          label: 'Insights',
-          description: 'Academy Intelligence Center',
-          onTap: () => _pending(
-            context,
-            'Insights',
-            'It needs attendance, practice and observation records.',
+          child: Row(
+            children: <Widget>[
+              SvInitialsDisc(d.name.isEmpty ? '?' : d.name[0]),
+              const SizedBox(width: SvSpace.s12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(
+                      d.name,
+                      style: SvType.bodyBold.copyWith(color: c.textPrimary),
+                    ),
+                    Text(
+                      d.role,
+                      style: SvType.caption.copyWith(color: c.textSecondaryAa),
+                    ),
+                    if (!real) ...<Widget>[
+                      const SizedBox(height: SvSpace.s4),
+                      const SvChip(
+                        label: 'Pending Decision 5',
+                        tone: SvChipTone.warning,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
-        BpMenuItem(
-          icon: LucideIcons.bell,
-          label: 'Notifications',
-          description: 'Alerts and reminders',
-          onTap: () => tpOpen(context, const NotificationsScreen()),
+        const SvSectionHeader(title: 'Workspace & Support'),
+        SvNavRow(
+          iconData: LucideIcons.bell,
+          title: 'Faculty Announcements',
+          subtitle: 'Academy updates & notifications',
+          onTap: () => tpOpen(
+            context,
+            d.synthetic
+                ? const TeacherNotificationsStitch()
+                : const NotificationsScreen(),
+          ),
         ),
-        BpMenuItem(
-          icon: LucideIcons.compass,
-          label: 'Discover',
-          description: 'Academy news and events',
-          onTap: () => DiscoverRoutes.community(context),
+        SvNavRow(
+          iconData: LucideIcons.lifeBuoy,
+          title: 'Faculty Help & Support',
+          subtitle: 'Schedule allocation & desk contact',
+          onTap: () => tpOpen(context, const TeacherHelpStitch()),
         ),
-        BpMenuItem(
-          icon: LucideIcons.shield,
-          label: 'Privacy and terms',
-          description: 'How the academy uses information',
+        SvNavRow(
+          iconData: LucideIcons.shield,
+          title: 'Privacy & Terms',
+          subtitle: 'Academy faculty policy & terms',
           onTap: () => tpOpen(context, const PrivacyTermsScreen()),
         ),
-        const SizedBox(height: SvSpace.s16),
-        BpMenuItem(
-          icon: LucideIcons.messageCircleQuestion,
-          label: 'Student questions',
-          description: 'Parents can read every conversation',
-          onTap: () => _pending(context, 'Student questions', _records),
-        ),
-        BpMenuItem(
-          icon: LucideIcons.calendarX,
-          label: 'Request leave',
-          description: 'The branch admin plans cover',
+        const SvSectionHeader(title: 'Teaching tools'),
+        SvNavRow(
+          iconData: LucideIcons.calendarX,
+          title: 'Request leave',
+          subtitle: 'The branch admin plans cover',
           onTap: () => real
               ? tpOpen(
                   context,
@@ -103,10 +122,10 @@ class TeacherMore extends StatelessWidget {
                 )
               : _pending(context, 'Request leave', _records),
         ),
-        BpMenuItem(
-          icon: LucideIcons.music,
-          label: 'Recital performers',
-          description: 'Choose performers for a recital',
+        SvNavRow(
+          iconData: LucideIcons.music,
+          title: 'Recital performers',
+          subtitle: 'Choose performers for a recital',
           onTap: () => real
               ? tpOpen(
                   context,
@@ -118,12 +137,34 @@ class TeacherMore extends StatelessWidget {
                 )
               : _pending(context, 'Recital performers', _records),
         ),
-        const SizedBox(height: SvSpace.s16),
-        BpMenuItem(
-          icon: LucideIcons.logOut,
+        SvNavRow(
+          iconData: LucideIcons.messageCircleQuestion,
+          title: 'Student questions',
+          subtitle: 'Parents can read every conversation',
+          onTap: () => _pending(context, 'Student questions', _records),
+        ),
+        SvNavRow(
+          iconData: LucideIcons.chartLine,
+          title: 'Insights',
+          subtitle: 'Academy Intelligence Center',
+          onTap: () => _pending(
+            context,
+            'Insights',
+            'It needs attendance, practice and observation records.',
+          ),
+        ),
+        SvNavRow(
+          iconData: LucideIcons.compass,
+          title: 'Discover',
+          subtitle: 'Academy news and events',
+          onTap: () => DiscoverRoutes.community(context),
+        ),
+        const SizedBox(height: SvSpace.s8),
+        SvPill(
           label: 'Sign out',
-          danger: true,
-          onTap: () => tpSignOut(context),
+          style: SvPillStyle.outlined,
+          destructive: true,
+          onPressed: () => tpSignOut(context),
         ),
       ],
     );
