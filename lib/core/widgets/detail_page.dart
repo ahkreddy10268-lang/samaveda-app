@@ -44,7 +44,11 @@ class DetailPage extends StatelessWidget {
     this.subtitle,
     required this.children,
     this.action,
+    this.header,
   });
+
+  /// Replaces the title and subtitle (Stitch admin headers).
+  final Widget? header;
 
   final String title;
   final String? subtitle;
@@ -81,24 +85,28 @@ class DetailPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      title,
-                      style: text.displaySmall?.copyWith(
-                        color: scheme.primary,
-                        height: null,
+                  if (header case final Widget h)
+                    h
+                  else ...<Widget>[
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        style: text.displaySmall?.copyWith(
+                          color: scheme.primary,
+                          height: null,
+                        ),
                       ),
                     ),
-                  ),
-                  if (sub != null) ...<Widget>[
-                    const SizedBox(height: AppSpace.xs),
-                    Text(
-                      sub,
-                      style: text.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
+                    if (sub != null) ...<Widget>[
+                      const SizedBox(height: AppSpace.xs),
+                      Text(
+                        sub,
+                        style: text.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
                       ),
-                    ),
+                    ],
                   ],
                   ...children,
                 ],

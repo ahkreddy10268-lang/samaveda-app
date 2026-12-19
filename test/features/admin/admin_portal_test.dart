@@ -488,4 +488,131 @@ void main() {
       expect(repo.staffReads, 0);
     });
   });
+
+  group('Stitch admin batch A (A04–A10)', () {
+    const GuardianRecord priya = GuardianRecord(
+      id: 'g1',
+      displayName: 'Testparent One',
+      phone: '+919800000101',
+      status: 'active',
+      synthetic: true,
+    );
+    const StudentRecord linked = StudentRecord(
+      id: 'st-linked',
+      firstName: 'Testchild Linked',
+      lastName: '',
+      branchId: 'kondapur',
+      courseIds: <String>['violin'],
+      guardianIds: <String>['g9'],
+      synthetic: true,
+    );
+
+    testWidgets('A06 guardian: masked mobile header, Link Another Child', (
+      t,
+    ) async {
+      final _Repo repo = _Repo()
+        ..studentList = <StudentRecord>[_meera, linked]
+        ..guardianList = const <GuardianRecord>[priya];
+      await _open(t, GuardianDetail(ctx: _ctx(repo), guardianId: 'g1'));
+      expect(find.text('ADMIN PORTAL · GUARDIAN'), findsOneWidget);
+      expect(find.textContaining('••••'), findsWidgets);
+      await _tap(t, find.text('Link Another Child'));
+      expect(find.byType(LinkChildScreen), findsOneWidget);
+      // A07: the child already linked elsewhere cannot be chosen.
+      expect(find.text('Already linked to another parent'), findsOneWidget);
+      await t.tap(find.text('Testchild Linked'));
+      await t.pump();
+      expect(find.text('Choose a child to link.'), findsOneWidget);
+      await t.tap(find.text('Testchild Three'));
+      await t.pump();
+      expect(
+        find.textContaining('Testchild Three will be linked to Testparent One'),
+        findsOneWidget,
+      );
+      await _tap(t, find.text('Link Child'));
+      expect(repo.calls, <String>['link st-testchild3 g1 mother']);
+    });
+
+    testWidgets('A08 staff filters by role', (t) async {
+      final _Repo repo = _Repo()
+        ..staffList = const <StaffRecord>[
+          StaffRecord(
+            uid: 't1',
+            displayName: 'Testteacher One',
+            email: 't1@samaveda.test',
+            role: 'teacher',
+            status: 'active',
+          ),
+          StaffRecord(
+            uid: 's1',
+            displayName: 'Teststaff One',
+            email: 's1@samaveda.test',
+            role: 'staff',
+            status: 'invited',
+          ),
+        ];
+      await _open(t, StaffScreen(ctx: _ctx(repo)));
+      expect(find.text('Testteacher One'), findsOneWidget);
+      await t.tap(find.widgetWithText(ChoiceChip, 'Invited'));
+      await t.pumpAndSettle();
+      expect(find.text('Testteacher One'), findsNothing);
+      expect(find.text('Teststaff One'), findsOneWidget);
+      expect(find.textContaining('never verify payments'), findsOneWidget);
+    });
+
+    testWidgets('A09 branch staff keep one branch', (t) async {
+      await _open(t, InviteStaffForm(ctx: _ctx(_Repo()), showTestLink: false));
+      expect(find.text(roleDuties['teacher']!), findsOneWidget);
+      await _tap(t, find.text('Branch staff'));
+      await _tap(t, find.widgetWithText(FilterChip, 'Kondapur'));
+      await _tap(t, find.widgetWithText(FilterChip, 'Miyapur'));
+      final Iterable<FilterChip> on = t
+          .widgetList<FilterChip>(find.byType(FilterChip))
+          .where((FilterChip c) => c.selected);
+      expect(on.length, 1);
+    });
+
+    testWidgets('A10 shows the saved invitation, masked email', (t) async {
+      await _open(
+        t,
+        const InvitationSavedScreen(
+          name: 'Testteacher Two',
+          role: 'Teacher',
+          where: 'Kondapur',
+          email: 'teacher2@samaveda.test',
+        ),
+      );
+      expect(find.text('Testteacher Two'), findsOneWidget);
+      expect(find.textContaining('teacher2@'), findsNothing);
+      expect(find.text('What happens next'), findsOneWidget);
+    });
+
+    testWidgets('batch A screens fit at 2x text on 320 dp', (t) async {
+      final _Repo repo = _Repo()
+        ..studentList = <StudentRecord>[_meera, linked]
+        ..guardianList = const <GuardianRecord>[priya];
+      for (final Widget page in <Widget>[
+        PeopleTab(ctx: _ctx(repo)),
+        StudentDetail(ctx: _ctx(repo), studentId: 'st-testchild3'),
+        GuardianDetail(ctx: _ctx(repo), guardianId: 'g1'),
+        LinkChildScreen(ctx: _ctx(repo), guardian: priya),
+        StaffScreen(ctx: _ctx(repo)),
+        InviteStaffForm(ctx: _ctx(repo), showTestLink: false),
+        const InvitationSavedScreen(name: 'A', role: 'Teacher', where: 'B'),
+      ]) {
+        setViewport(t, logical: const Size(320, 1400));
+        await t.pumpWidget(
+          MediaQuery(
+            data: const MediaQueryData(
+              size: Size(320, 1400),
+              textScaler: TextScaler.linear(2),
+            ),
+            child: app(page),
+          ),
+        );
+        await t.pumpAndSettle();
+        expect(t.takeException(), isNull, reason: '${page.runtimeType}');
+      }
+    });
+  });
 }

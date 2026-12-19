@@ -72,7 +72,6 @@
   "text-style": 1
  },
  "lib/features/admin/presentation/admin_people.dart": {
-  "gap-number": 1,
   "text-style": 1,
   "font-size": 1
  },

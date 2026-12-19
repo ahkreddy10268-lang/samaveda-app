@@ -469,10 +469,12 @@ class InfoCard extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(
-                      label,
-                      style: text.bodySmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
+                    Flexible(
+                      child: Text(
+                        label,
+                        style: text.bodySmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
                       ),
                     ),
                     const SizedBox(width: SvSpace.s16),
@@ -568,3 +570,70 @@ class _ListSkeleton extends StatelessWidget {
     ),
   );
 }
+
+/// Stitch admin page header: "ADMIN PORTAL · …" overline, title, and for a
+/// record an initials disc, a status chip and a subtitle (A04–A10).
+class AdminHero extends StatelessWidget {
+  const AdminHero({
+    super.key,
+    required this.section,
+    required this.title,
+    this.subtitle,
+    this.status,
+    this.initials = false,
+    this.action,
+  });
+
+  final String section;
+  final String title;
+  final String? subtitle;
+  final String? status;
+  final bool initials;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    final String? sub = subtitle;
+    final String? st = status;
+    final Widget heading = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        Text(
+          'Admin Portal · $section'.toUpperCase(),
+          style: SvType.overline.copyWith(color: c.accent, letterSpacing: 1.2),
+        ),
+        const SizedBox(height: SvSpace.s4),
+        Semantics(
+          header: true,
+          child: Text(title, style: SvType.h1.copyWith(color: c.textPrimary)),
+        ),
+        if (st != null) ...<Widget>[
+          const SizedBox(height: SvSpace.s4),
+          SvChip(
+            label: st,
+            tone: st == 'Active' ? SvChipTone.positive : SvChipTone.warning,
+          ),
+        ],
+        if (sub != null) ...<Widget>[
+          const SizedBox(height: SvSpace.s4),
+          Text(sub, style: SvType.body.copyWith(color: c.textSecondaryAa)),
+        ],
+      ],
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        if (initials) ...<Widget>[
+          SvInitialsDisc(title.isEmpty ? '?' : title[0]),
+          const SizedBox(width: SvSpace.s12),
+        ],
+        Expanded(child: heading),
+        ?action,
+      ],
+    );
+  }
+}
+
+String capitalised(String s) =>
+    s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);

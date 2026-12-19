@@ -5,11 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../design_system/design_system.dart';
 
 import '../../../core/backend/backend.dart';
-import '../../../core/widgets/brand_page.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/pending_feature_card.dart';
 import '../../branches/data/branch_catalog.dart';
 import '../../branches/domain/branch.dart';
+import '../../entry/sign_in_screens.dart' show maskEmail;
 import '../data/academy_records.dart';
 import 'admin_common.dart';
 import 'admin_shell.dart';
@@ -20,12 +20,43 @@ const Map<String, String> staffRoles = <String, String>{
   'admin': 'Admin',
 };
 
+/// Stitch A09 role descriptions.
+const Map<String, String> roleDuties = <String, String>{
+  'teacher': 'Teaches classes, takes attendance, adds practice notes',
+  'staff': 'Handles front-desk enquiries at one branch',
+  'admin': 'Full academy access across branches and payments',
+};
+
 /// Admin only: staff accounts, invitations, roles and access.
-/// Figma A08 Staff, opened from More › Staff (AM01, D84).
-class StaffScreen extends StatelessWidget {
+/// Stitch A08 over live accounts, opened from More › Staff (AM01, D84).
+class StaffScreen extends StatefulWidget {
   const StaffScreen({super.key, required this.ctx});
 
   final AdminContext ctx;
+
+  @override
+  State<StaffScreen> createState() => _StaffScreenState();
+}
+
+class _StaffScreenState extends State<StaffScreen> {
+  static const List<String> _filters = <String>[
+    'All',
+    'Teachers',
+    'Branch Staff',
+    'Admins',
+    'Invited',
+  ];
+  int _filter = 0;
+
+  bool _shows(StaffRecord s) => switch (_filter) {
+    1 => s.role == 'teacher',
+    2 => s.role == 'staff',
+    3 => s.role == 'admin',
+    4 => s.status == 'invited',
+    _ => true,
+  };
+
+  AdminContext get ctx => widget.ctx;
 
   @override
   Widget build(BuildContext context) => DetailPage(
@@ -36,9 +67,26 @@ class StaffScreen extends StatelessWidget {
       label: const Text('Invite staff'),
     ),
     title: 'Staff',
-    subtitle: 'Teachers, branch staff and admins',
+    header: const AdminHero(
+      section: 'Staff',
+      title: 'Staff',
+      subtitle: 'Teachers, branch staff and admins',
+    ),
     children: <Widget>[
       const SizedBox(height: SvSpace.s16),
+      Wrap(
+        spacing: SvSpace.s8,
+        runSpacing: SvSpace.s8,
+        children: <Widget>[
+          for (int i = 0; i < _filters.length; i++)
+            ChoiceChip(
+              label: Text(_filters[i]),
+              selected: _filter == i,
+              onSelected: (_) => setState(() => _filter = i),
+            ),
+        ],
+      ),
+      const SizedBox(height: SvSpace.s12),
       StreamBuilder<List<StaffRecord>>(
         stream: ctx.repository.staff(),
         builder: (BuildContext c, AsyncSnapshot<List<StaffRecord>> a) {
@@ -61,22 +109,23 @@ class StaffScreen extends StatelessWidget {
         builder: (BuildContext context, List<StaffRecord> list) => Column(
           children: <Widget>[
             for (final StaffRecord s in list)
-              RecordTile(
-                initial: s.displayName.isEmpty ? null : s.displayName[0],
-                title: s.displayName,
-                // Role and branches, then email (Figma `12722:1687`).
-                subtitle:
-                    '${staffRoles[s.role] ?? s.role}'
-                    '${s.branches.isEmpty ? '' : ' · ${s.branches.map(branchName).join(', ')}'}'
-                    '\n${s.email}',
-                chip: StatusChip(
-                  s.status[0].toUpperCase() + s.status.substring(1),
-                  strong: s.status == 'active',
+              if (_shows(s))
+                RecordTile(
+                  initial: s.displayName.isEmpty ? null : s.displayName[0],
+                  title: s.displayName,
+                  // Role and branches, then email (Figma `12722:1687`).
+                  subtitle:
+                      '${staffRoles[s.role] ?? s.role}'
+                      '${s.branches.isEmpty ? '' : ' · ${s.branches.map(branchName).join(', ')}'}'
+                      '\n${s.email}',
+                  chip: StatusChip(
+                    capitalised(s.status),
+                    strong: s.status == 'active',
+                  ),
+                  onTap: s.uid == ctx.session.uid
+                      ? null
+                      : () => _manage(context, s),
                 ),
-                onTap: s.uid == ctx.session.uid
-                    ? null
-                    : () => _manage(context, s),
-              ),
           ],
         ),
       ),
@@ -135,7 +184,7 @@ class _AdminsOnlyNote extends StatelessWidget {
           const SizedBox(height: SvSpace.s4),
           Text(
             'Only admins can invite, disable or re-enable accounts. Branch '
-            'staff and teachers do not see this tab.',
+            'Staff see one branch and never verify payments.',
             style: text.bodySmall?.copyWith(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -214,7 +263,17 @@ class _InviteStaffFormState extends State<InviteStaffForm> {
     if (invite == null) {
       // Figma A10: the form is replaced by the honest result.
       await Navigator.of(context).pushReplacement(
-        MaterialPageRoute<void>(builder: (_) => const InvitationSavedScreen()),
+        MaterialPageRoute<void>(
+          builder: (_) => InvitationSavedScreen(
+            ctx: widget.ctx,
+            name: _name.text.trim(),
+            role: staffRoles[_role] ?? _role,
+            where: _role == 'admin'
+                ? 'All branches'
+                : _branches.map(branchName).join(', '),
+            email: _email.text.trim(),
+          ),
+        ),
       );
       return;
     } else {
@@ -289,16 +348,21 @@ class _InviteStaffFormState extends State<InviteStaffForm> {
           padding: const EdgeInsets.only(top: SvSpace.s20, bottom: SvSpace.s8),
           child: Text('Role', style: Theme.of(context).textTheme.titleMedium),
         ),
-        SegmentedButton<String>(
-          segments: <ButtonSegment<String>>[
-            for (final MapEntry<String, String> r in staffRoles.entries)
-              ButtonSegment<String>(value: r.key, label: Text(r.value)),
-          ],
-          selected: <String>{_role},
-          showSelectedIcon: false,
-          onSelectionChanged: (Set<String> v) =>
-              setState(() => _role = v.single),
-        ),
+        // Stitch A09: each role says what it can do.
+        for (final MapEntry<String, String> r in staffRoles.entries)
+          SvNavRow(
+            iconData: _role == r.key
+                ? Icons.radio_button_checked
+                : Icons.radio_button_off,
+            title: r.value,
+            subtitle: roleDuties[r.key],
+            onTap: () => setState(() {
+              _role = r.key;
+              if (_role == 'staff' && _branches.length > 1) {
+                _branches.retainAll(<String>{_branches.first});
+              }
+            }),
+          ),
         if (_role != 'admin') ...<Widget>[
           Padding(
             padding: const EdgeInsets.only(
@@ -318,11 +382,23 @@ class _InviteStaffFormState extends State<InviteStaffForm> {
                 FilterChip(
                   label: Text(b.name),
                   selected: _branches.contains(b.id),
-                  onSelected: (bool on) => setState(
-                    () => on ? _branches.add(b.id) : _branches.remove(b.id),
-                  ),
+                  onSelected: (bool on) => setState(() {
+                    // Branch Staff work at one branch only.
+                    if (on && _role == 'staff') _branches.clear();
+                    on ? _branches.add(b.id) : _branches.remove(b.id);
+                  }),
                 ),
             ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: SvSpace.s8),
+            child: Text(
+              _role == 'staff'
+                  ? 'Branch Staff work at one branch only and have no payment '
+                        'verification access.'
+                  : 'Teachers can work at several branches.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           ),
           if (_tried && _branches.isEmpty)
             Padding(
@@ -345,31 +421,84 @@ class _InviteStaffFormState extends State<InviteStaffForm> {
   }
 }
 
-/// Figma A10 "Invitation saved, not sent" (`12706:3451`). Nothing was
+/// Stitch A10 as "Invitation saved, not sent" (`12706:3451`). Nothing was
 /// emailed, so nothing here says it was.
 class InvitationSavedScreen extends StatelessWidget {
-  const InvitationSavedScreen({super.key});
+  const InvitationSavedScreen({
+    super.key,
+    this.ctx,
+    this.name,
+    this.role,
+    this.where,
+    this.email,
+  });
+
+  final AdminContext? ctx;
+  final String? name;
+  final String? role;
+  final String? where;
+  final String? email;
 
   @override
-  Widget build(BuildContext context) => DetailPage(
-    title: 'Invite staff',
-    children: <Widget>[
-      BrandEmptyState(
-        icon: Icons.mail_outline,
+  Widget build(BuildContext context) {
+    final String? n = name;
+    final String? e = email;
+    final AdminContext? x = ctx;
+    return DetailPage(
+      title: 'Invite staff',
+      header: const AdminHero(
+        section: 'Staff',
         title: 'Invitation saved, not sent',
-        message:
-            'The account and role are ready. Email delivery is not set up, '
-            'so the academy must share sign-in steps another way for now.',
-        actionLabel: 'Back to staff',
-        onAction: () => Navigator.of(context).maybePop(),
       ),
-      const SizedBox(height: SvSpace.s12),
-      const PendingFeatureCard(
-        icon: Icons.send_outlined,
-        title: 'Email invitations',
-        message: 'Send the set-password email automatically.',
-        waitingFor: 'Academy decision 3: email provider and sender.',
-      ),
-    ],
-  );
+      children: <Widget>[
+        const SizedBox(height: SvSpace.s12),
+        Text(
+          'The account and role are ready. Email delivery is not set up, so '
+          'the academy must share sign-in steps another way for now.',
+          style: SvType.body.copyWith(
+            color: SvColors.of(context).textSecondaryAa,
+          ),
+        ),
+        if (n != null) ...<Widget>[
+          const SizedBox(height: SvSpace.s16),
+          const SvSectionHeader(title: 'Invitation'),
+          const SizedBox(height: SvSpace.s8),
+          InfoCard(<(String, String)>[
+            ('Name', n),
+            ('Role', role ?? ''),
+            ('Where', where ?? ''),
+            if (e != null) ('Email', maskEmail(e)),
+          ]),
+        ],
+        const SizedBox(height: SvSpace.s16),
+        const SvSectionHeader(title: 'What happens next'),
+        const SizedBox(height: SvSpace.s8),
+        for (final (int i, String t) in const <(int, String)>[
+          (1, 'The academy shares the sign-in steps with them'),
+          (2, 'They set a password (Account Activation)'),
+          (3, 'They appear as Active in Staff'),
+        ])
+          SvInfoRow(label: '$i', value: t),
+        const SizedBox(height: SvSpace.s12),
+        const PendingFeatureCard(
+          icon: Icons.send_outlined,
+          title: 'Email invitations',
+          message: 'Send the set-password email automatically.',
+          waitingFor: 'Academy decision 3: email provider and sender.',
+        ),
+        const SizedBox(height: SvSpace.s16),
+        SvPill(
+          label: 'Back to staff',
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+        if (x != null)
+          SvTextAction(
+            label: 'Invite Another Person',
+            onPressed: () => Navigator.of(context).pushReplacement(
+              MaterialPageRoute<void>(builder: (_) => InviteStaffForm(ctx: x)),
+            ),
+          ),
+      ],
+    );
+  }
 }
