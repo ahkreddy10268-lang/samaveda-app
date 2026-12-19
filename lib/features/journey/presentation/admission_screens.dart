@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/content/academy_channels.dart';
+import '../../../core/platform/external_links.dart';
 import '../../../design_system/design_system.dart';
 import '../../booking/domain/demo_request.dart';
 import '../../booking/presentation/book_demo_screen.dart'
@@ -658,7 +660,6 @@ class AdmissionStatusScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final GuestRequest r = request;
-    final SvColors c = SvColors.of(context);
     final Widget summary = BookingCard(
       title: 'Learner Summary',
       child: BookingRows(<(String, String)>[
@@ -679,24 +680,7 @@ class AdmissionStatusScreen extends StatelessWidget {
         'Your Admission Is Approved!',
         'Congratulations! SaMaVeDa Music Academy has reviewed your free '
             'demo and approved your admission.',
-        <Widget>[
-          BookingCard(
-            title: 'Complete Your First Payment',
-            child: Text(
-              r.branchId == null
-                  ? 'Your first-payment instructions will be shared by '
-                        'the SaMaVeDa team. You do not need to visit the '
-                        'academy. Once your payment is verified, the '
-                        'academy completes your registration and shares '
-                        'your app access.'
-                  : 'Visit ${branchName(r.branchId)} to complete your '
-                        'first payment with the academy team. Once it is '
-                        'recorded, the academy completes your '
-                        'registration and shares your app access.',
-              style: SvType.body.copyWith(color: c.textSecondaryAa),
-            ),
-          ),
-        ],
+        _approved(context, r),
       ),
       'follow_up' => (
         Icons.forum_outlined,
@@ -774,5 +758,97 @@ class AdmissionStatusScreen extends StatelessWidget {
         const BookingHelpCard(title: 'Contact the Academy'),
       ],
     );
+  }
+
+  /// C10 with P04 (pay at the branch) or P03 (online: WhatsApp help), then
+  /// P13: how sign-in works once the academy has set up the account.
+  List<Widget> _approved(BuildContext context, GuestRequest r) {
+    final SvColors c = SvColors.of(context);
+    final String? id = r.branchId;
+    final BranchStitch? b = id == null ? null : BranchStitchContent.of(id);
+    Text body(String t) =>
+        Text(t, style: SvType.body.copyWith(color: c.textSecondaryAa));
+    return <Widget>[
+      if (b != null) ...<Widget>[
+        BookingCard(
+          title: 'Complete Your First Payment at the Academy',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              BookingRows(<(String, String)>[
+                ('Selected branch', b.name),
+                ('Branch address', b.address),
+                ('Academy phone', AcademyChannels.phone),
+              ]),
+              const SizedBox(height: SvSpace.s8),
+              SvTextAction(
+                label: 'Open in Google Maps',
+                onPressed: () => ExternalLinks.open(
+                  context,
+                  Uri.parse(b.mapsUrl),
+                  failure: "Couldn't open Maps on this phone.",
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: SvSpace.s12),
+        const BookingNotice(
+          title: 'How In-Person Payment Works',
+          message:
+              '1. Visit your selected branch. 2. Meet the academy team. '
+              '3. Complete your first payment directly with the academy. '
+              '4. The academy records your payment and gives you a receipt. '
+              '5. Registration is completed and your app access is set up.',
+        ),
+      ] else ...<Widget>[
+        BookingCard(
+          title: 'Complete Your First Payment Online',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              body(
+                'Your first-payment instructions will be shared by the '
+                'SaMaVeDa team through WhatsApp. You do not need to visit '
+                'the academy.',
+              ),
+              const SizedBox(height: SvSpace.s12),
+              SvPill(
+                label: 'Chat With Our Academy Team',
+                icon: Icons.chat_outlined,
+                onPressed: () => ExternalLinks.open(
+                  context,
+                  AcademyChannels.whatsApp(
+                    'Hello SaMaVeDa team, my admission (${r.reference}) is '
+                    'approved. Please share the first-payment instructions.',
+                  ),
+                  failure:
+                      "We couldn't open WhatsApp right now. You can call the "
+                      'academy instead.',
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: SvSpace.s12),
+        const BookingNotice(
+          message:
+              '1. Contact the academy. 2. Receive official payment '
+              'instructions. 3. Complete the payment remotely. 4. Share the '
+              'payment reference. 5. Wait for academy verification.',
+        ),
+      ],
+      const SizedBox(height: SvSpace.s12),
+      BookingCard(
+        title: 'When Your Account Is Ready',
+        child: body(
+          'Once your first payment is verified, the academy completes your '
+          'registration. Then sign in with your registered mobile number and '
+          'the one-time code we send by SMS. Both parents can sign in with '
+          'the same number on their own phones. Learners 18 or older manage '
+          'their own classes and fees from the Student app.',
+        ),
+      ),
+    ];
   }
 }

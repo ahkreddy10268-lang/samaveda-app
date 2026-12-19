@@ -485,8 +485,8 @@ class _FeeFormState extends State<FeeForm> {
 
   @override
   Widget build(BuildContext context) => FormPage(
-    title: 'Add a fee',
-    subtitle: 'One month’s fee for one student',
+    title: 'Issue a Fee',
+    subtitle: 'One fee for one student. Students 18+ pay their own fees.',
     ctaLabel: 'Add fee',
     busyLabel: 'Saving…',
     busy: _busy,
@@ -529,6 +529,24 @@ class _FeeFormState extends State<FeeForm> {
         ],
       ),
       const SizedBox(height: SvSpace.s16),
+      // Stitch A15 fee types: each sets the label the family sees.
+      Wrap(
+        spacing: SvSpace.s8,
+        runSpacing: SvSpace.s8,
+        children: <Widget>[
+          for (final String t in const <String>[
+            'Monthly fee',
+            'Admission fee',
+            'Exam / certificate fee',
+          ])
+            SvChoice(
+              label: t,
+              selected: _label.text == t,
+              onTap: () => setState(() => _label.text = t),
+            ),
+        ],
+      ),
+      const SizedBox(height: SvSpace.s16),
       TextField(
         controller: _amount,
         keyboardType: TextInputType.number,
@@ -541,6 +559,7 @@ class _FeeFormState extends State<FeeForm> {
       TextField(
         controller: _label,
         maxLength: 60,
+        onChanged: (_) => setState(() {}),
         decoration: brandInputDecoration(context, 'Shown to the family as'),
       ),
       Text(

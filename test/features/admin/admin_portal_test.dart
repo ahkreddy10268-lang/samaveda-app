@@ -328,6 +328,8 @@ void main() {
       await t.tap(find.text('Confirm'));
       await t.pumpAndSettle();
       expect(repo.calls, <String>['move ad2 follow_up']);
+      expect(find.text('Follow-up Requested'), findsOneWidget);
+      expect(find.text('What happens next'), findsOneWidget);
     });
   });
 

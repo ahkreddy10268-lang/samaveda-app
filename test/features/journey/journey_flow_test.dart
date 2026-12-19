@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hemanthreddy/core/platform/external_links.dart';
 import 'package:hemanthreddy/core/theme/app_theme.dart';
 import 'package:hemanthreddy/features/booking/presentation/book_demo_screen.dart';
 import 'package:hemanthreddy/features/guest/screens/my_journey_screen.dart';
@@ -373,6 +374,37 @@ void main() {
       await tapText(tester, 'View Admission Status');
       expect(find.text(title), findsOneWidget);
     }
+  });
+
+  testWidgets('approved online admission: WhatsApp help (C10/P03)', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final List<Uri> opened = <Uri>[];
+    final Future<bool> Function(Uri) old = ExternalLinks.opener;
+    ExternalLinks.opener = (Uri u) async {
+      opened.add(u);
+      return true;
+    };
+    addTearDown(() => ExternalLinks.opener = old);
+    final GuestRequest online = GuestRequest.fromJson(<String, Object?>{
+      'reference': 'SMV-ABC234',
+      'courseId': 'vocal',
+      'contactName': 'Ravi',
+      'admissionStatus': 'admitted',
+    });
+    await tester.pumpWidget(
+      journeyApp(AdmissionStatusScreen(request: online, links: links)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Complete Your First Payment Online'), findsOneWidget);
+    expect(find.text('When Your Account Is Ready'), findsOneWidget);
+    await tester.tap(find.text('Chat With Our Academy Team'));
+    await tester.pumpAndSettle();
+    expect(opened.single.host, 'wa.me');
+    expect(opened.single.queryParameters['text'], contains('SMV-ABC234'));
   });
 
   for (final double scale in <double>[1, 2]) {

@@ -499,7 +499,7 @@ Future<void> _move(
   if (!context.mounted) return;
   final String? text = await askNote(context, 'Move to “${next.label}”?');
   if (text == null || !context.mounted) return;
-  await runPrivileged(
+  final bool ok = await runPrivileged(
     context,
     ctx.identity,
     () => ctx.repository.moveAdmission(
@@ -510,6 +510,103 @@ Future<void> _move(
     ),
     success: 'Admission moved to ${next.label}.',
   );
+  if (ok &&
+      context.mounted &&
+      (next == AdmissionStatus.admitted ||
+          next == AdmissionStatus.followUp ||
+          next == AdmissionStatus.closed)) {
+    openPage(
+      context,
+      DecisionRecordedScreen(
+        admission: a,
+        decision: next,
+        note: text.isEmpty ? null : text,
+      ),
+    );
+  }
+}
+
+/// Stitch A03b: what the admin decided and what the family sees next.
+class DecisionRecordedScreen extends StatelessWidget {
+  const DecisionRecordedScreen({
+    super.key,
+    required this.admission,
+    required this.decision,
+    this.note,
+  });
+
+  final AdmissionRecord admission;
+  final AdmissionStatus decision;
+  final String? note;
+
+  @override
+  Widget build(BuildContext context) {
+    final AdmissionRecord a = admission;
+    final (String title, String body, List<String> next) = switch (decision) {
+      AdmissionStatus.admitted => (
+        'Admission Approved',
+        'The family has been told and can now make the first payment.',
+        <String>[
+          'Family sees “Admission Approved” in their journey',
+          'Family pays the first fee (desk, or UPI / bank transfer)',
+          'You verify the payment in Fees',
+        ],
+      ),
+      AdmissionStatus.followUp => (
+        'Follow-up Requested',
+        'The family sees that the academy needs to talk to them.',
+        <String>[
+          'Family sees “Academy Follow-up Required” with your note',
+          'Call the family and clarify',
+          'Move the admission back to Applied, or decide',
+        ],
+      ),
+      _ => (
+        'Not Approved',
+        'The family sees that admission could not proceed.',
+        <String>[
+          'Family sees the decision with your note',
+          'They can call the academy to discuss other options',
+        ],
+      ),
+    };
+    return DetailPage(
+      title: title,
+      subtitle: body,
+      children: <Widget>[
+        const SizedBox(height: SvSpace.s16),
+        InfoCard(<(String, String)>[
+          if (a.reference case final String r) ('Application', r),
+          if (a.label case final String l) ('Learner', l),
+          ('Course', courseName(a.courseId)),
+          (
+            'Branch',
+            a.branchId.isEmpty
+                ? 'Online (academy office)'
+                : branchName(a.branchId),
+          ),
+          if (note case final String n) ('Note sent to family', n),
+        ]),
+        const SizedBox(height: SvSpace.s24),
+        const SectionHeader(title: 'What happens next'),
+        const SizedBox(height: SvSpace.s8),
+        for (int i = 0; i < next.length; i++)
+          RecordTile(title: 'Step ${i + 1}', subtitle: next[i]),
+        const SizedBox(height: SvSpace.s8),
+        Text(
+          'Logged in Activity Log.',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const SizedBox(height: SvSpace.s16),
+        SvPill(
+          label: 'Back to Admissions Queue',
+          onPressed: () => Navigator.of(context)
+            ..pop()
+            ..pop(),
+        ),
+      ],
+    );
+  }
 }
 
 /// Picks an existing student in [branchId] (create one first if needed).

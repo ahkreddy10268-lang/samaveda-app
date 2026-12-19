@@ -192,10 +192,12 @@ void main() {
     await t.tap(find.text('Testchild Two · Kondapur').last);
     await t.pumpAndSettle();
     await t.enterText(find.byType(TextField).first, '2500');
+    await t.tap(find.text('Admission fee'));
+    await t.pump();
     await t.tap(find.text('Add fee'));
     await t.pumpAndSettle();
     expect(r.calls, <String>[
-      'fee stu-testchild2 2026-12 250000 2026-12-11 Monthly fee',
+      'fee stu-testchild2 2026-12 250000 2026-12-11 Admission fee',
     ]);
   });
 
