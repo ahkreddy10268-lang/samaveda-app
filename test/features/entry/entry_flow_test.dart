@@ -156,9 +156,8 @@ void main() {
     await t.pump(const Duration(seconds: 4));
   });
 
-  testWidgets('not linked opens G05 and Sign out signs out to the start', (
-    WidgetTester t,
-  ) async {
+  testWidgets('parent not linked: account not ready; another number signs '
+      'out and returns to the number', (WidgetTester t) async {
     final Harness h = Harness()
       ..auth.sendResult = const AuthFailure(AuthFailureKind.notLinked);
     await t.pumpWidget(h.app());
@@ -166,14 +165,15 @@ void main() {
     await tapText(t, 'Parent / Guardian');
     await t.enterText(find.byType(TextField), '9811111111');
     await tapText(t, 'Continue');
-    expect(find.text('This account isn’t linked yet'), findsOneWidget);
+    expect(find.text('Your Parent Account Isn’t Ready Yet'), findsOneWidget);
     expect(
-      find.textContaining('+91 98111 11111 is not registered'),
+      find.textContaining('+91 98111 11111 is not linked'),
       findsOneWidget,
     );
-    await tapText(t, 'Sign out');
+    expect(find.text('Contact the Academy'), findsOneWidget);
+    await tapText(t, 'Try Another Number');
     expect(h.auth.calls.last, 'signOut');
-    expect(find.text('Your Musical Journey Starts Here'), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget);
   });
 
   testWidgets('staff: disabled account opens G06', (WidgetTester t) async {

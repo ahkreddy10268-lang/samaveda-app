@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../design_system/design_system.dart';
+import '../branches/presentation/branches_screen.dart' show callAcademy;
 import 'entry_contract.dart';
 import 'entry_widgets.dart';
 
@@ -15,9 +16,14 @@ class AccountStateScreen extends StatelessWidget {
     required this.state,
     this.mobileNumber,
     this.onPrimary,
+    this.parent = false,
   });
 
   final AccountState state;
+
+  /// Parent phone sign-in: "not linked" shows Stitch
+  /// parent-account-not-ready-yet instead of the general card.
+  final bool parent;
 
   /// 10 digits; shown on "not linked" so the person sees which number failed.
   final String? mobileNumber;
@@ -28,6 +34,9 @@ class AccountStateScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (parent && state == AccountState.notLinked) {
+      return _parentNotReady(context);
+    }
     final SvColors c = SvColors.of(context);
     final (
       SvIcon icon,
@@ -95,6 +104,52 @@ class AccountStateScreen extends StatelessWidget {
       ),
     );
   }
+
+  Widget _parentNotReady(BuildContext context) => PopScope(
+    canPop: false,
+    child: EntryScaffold(
+      showBack: false,
+      tag: 'Parent Access',
+      title: 'Your Parent Account Isn’t Ready Yet',
+      subtitle:
+          'Your access to the SaMaVeDa Parent Portal may need to be set up by '
+          'the academy team.',
+      bottom: SvPill(
+        label: 'Contact the Academy',
+        icon: Icons.call_outlined,
+        onPressed: () => callAcademy(context),
+      ),
+      footer: EntryPlainAction(
+        label: 'Try Another Number',
+        onPressed: () async {
+          final NavigatorState nav = Navigator.of(context);
+          await EntryScope.of(context).auth.signOut();
+          nav.pop();
+        },
+      ),
+      children: <Widget>[
+        if (mobileNumber != null)
+          Text(
+            '${formatMobile(mobileNumber!)} is not linked to a parent account '
+            'yet.',
+            style: SvType.support.copyWith(
+              color: SvColors.of(context).textPrimary,
+            ),
+          ),
+        const SizedBox(height: SvSpace.s12),
+        const EntryNote(
+          'What You Can Do: if you have already enrolled your child or '
+          'received an invitation, please contact the academy so the team can '
+          'check your account details.',
+        ),
+        const SizedBox(height: SvSpace.s8),
+        const EntryNote(
+          'Have an Academy Invitation? Parent invitation codes are not in use '
+          'yet. The academy activates parent accounts directly.',
+        ),
+      ],
+    ),
+  );
 
   Future<void> _defaultAction(BuildContext context) async {
     final NavigatorState nav = Navigator.of(context);

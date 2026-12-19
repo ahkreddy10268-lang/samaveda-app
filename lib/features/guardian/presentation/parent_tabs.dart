@@ -19,6 +19,7 @@ import '../blueprint/parent_data.dart';
 import '../../student/blueprint/bp_kit.dart' show BpCard, BpPage;
 import '../blueprint/parent_stitch_child.dart';
 import '../blueprint/parent_stitch_fees.dart';
+import '../blueprint/parent_stitch_linking.dart';
 import '../blueprint/pp_comms.dart';
 import '../blueprint/pp_shell.dart';
 import 'child_profile_screen.dart';
@@ -134,18 +135,16 @@ class FamilyTab extends StatelessWidget {
                       : scope.selectChild(i),
                 ),
               SvNavRow(
-                title: 'Add Another Child',
-                subtitle: 'Linked by SaMaVeDa Academy',
+                title: 'Enrol Another Learner',
+                subtitle: 'Another child, or yourself',
                 iconData: Icons.person_add_alt_outlined,
-                onTap: () => showSvDialog(
-                  context,
-                  title: 'Academy-Controlled Linking',
-                  message:
-                      "Your child's student profile is linked by the "
-                      'SaMaVeDa Academy team after verifying the parent or '
-                      'guardian relationship.',
-                  actionLabel: 'Close',
-                ),
+                onTap: () => ppOpen(context, const ParentEnrolAnother()),
+              ),
+              SvNavRow(
+                title: 'How Child Linking Works',
+                subtitle: 'Linked by SaMaVeDa Academy',
+                iconData: Icons.link_outlined,
+                onTap: () => ppOpen(context, const ParentLinkingGuide()),
               ),
               const SizedBox(height: SvSpace.s16),
               SvSectionHeader(title: "${cur.firstName}'s Learning Journey"),
@@ -297,9 +296,10 @@ class _NoChildYet extends StatelessWidget {
   Widget build(BuildContext context) {
     final SvColors c = SvColors.of(context);
     const List<String> steps = <String>[
-      'Contact the SaMaVeDa Academy team.',
-      'The academy verifies your parent or guardian relationship.',
-      "Your child's student profile is linked to your account.",
+      'Connect with the Academy.',
+      'The academy verifies the parent or guardian relationship.',
+      "Your child's profile appears in your Family Overview after successful "
+          'linking.',
     ];
     return SvBlushCard(
       child: Column(
@@ -319,7 +319,7 @@ class _NoChildYet extends StatelessWidget {
           ),
           const SizedBox(height: SvSpace.s8),
           Text(
-            "Your parent account is ready. Your child's learning journey will "
+            "Your parent account is ready. Your child's musical journey will "
             'appear here once the academy links their student profile to your '
             'account.',
             style: SvType.body.copyWith(color: c.textSecondaryAa),
@@ -359,12 +359,21 @@ class _NoChildYet extends StatelessWidget {
                 ],
               ),
             ),
-          const SizedBox(height: SvSpace.s8),
+          Text(
+            'Only verified linked children appear in your Family Overview to '
+            'protect student privacy.',
+            style: SvType.meta.copyWith(color: c.textSecondaryAa),
+          ),
+          const SizedBox(height: SvSpace.s12),
           SvPill(
             label: 'Contact the Academy',
             height: 48,
             icon: Icons.support_agent_outlined,
             onPressed: onContact,
+          ),
+          SvTextAction(
+            label: 'How Child Linking Works',
+            onPressed: () => ppOpen(context, const ParentLinkingGuide()),
           ),
         ],
       ),

@@ -44,6 +44,7 @@ AuthFailure? _route(
           builder: (_) => AccountStateScreen(
             state: AccountState.notLinked,
             mobileNumber: mobile,
+            parent: mobile != null,
           ),
         ),
       );
