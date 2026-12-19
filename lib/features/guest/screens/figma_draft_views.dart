@@ -549,4 +549,3 @@ class ContactDraft extends StatelessWidget {
     );
   }
 }
-

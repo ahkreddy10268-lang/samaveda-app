@@ -12,6 +12,7 @@ import '../../identity/presentation/privacy_terms_screen.dart';
 import '../../student/blueprint/bp_kit.dart';
 import '../data/class_repository.dart';
 import 'teacher_data.dart';
+import 'teacher_stitch_today.dart';
 import 'tp_classes.dart';
 import 'tp_kit.dart';
 import 'tp_shell.dart';
@@ -20,35 +21,6 @@ import '../../messages/role_messages.dart';
 
 // Figma page "Teacher Experience" (`12252:6970`), D79. Node ids name the
 // frame each widget implements.
-
-const List<String> _weekdays = <String>[
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-];
-const List<String> _months = <String>[
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-
-String _today() {
-  final DateTime d = DateTime.now();
-  return '${_weekdays[d.weekday - 1]}, ${d.day} ${_months[d.month - 1]}';
-}
 
 void _snack(BuildContext context, String m) => showSvToast(context, m);
 
@@ -71,130 +43,9 @@ class TeacherDashboard extends StatelessWidget {
   const TeacherDashboard({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final TeacherScope scope = TeacherScope.of(context);
-    final TeacherData d = scope.data;
-    final List<TeacherBatch> today = <TeacherBatch>[
-      for (final TeacherBatch b in d.batches)
-        if (b.today) b,
-    ];
-    final String? notice = d.notice;
-    if (!d.synthetic) return const _RealToday();
-    return _TeacherHomePage(
-      children: <Widget>[
-        SvGreeting(
-          name: d.name,
-          subtitle: 'Teacher · ${d.dateLine ?? _today()}',
-        ),
-        const SizedBox(height: SvSpace.s24),
-        Row(
-          children: <Widget>[
-            Expanded(
-              child: _QuickTile(
-                icon: LucideIcons.check,
-                label: 'Mark Attendance',
-                onTap: () => scope.selectTab(TeacherShell.schedule),
-              ),
-            ),
-            const SizedBox(width: SvSpace.s12),
-            Expanded(
-              child: _QuickTile(
-                icon: LucideIcons.search,
-                label: 'Review Practice',
-                badge: d.submissions.isEmpty ? null : '${d.submissions.length}',
-                onTap: () => tpOpen(context, const PracticeReviews()),
-              ),
-            ),
-            // 'Assign HW' hidden until the owner sends its Figma frame (D97).
-          ],
-        ),
-        TpSection(
-          "Today's Batches",
-          action: 'VIEW ALL',
-          onAction: () => scope.selectTab(TeacherShell.schedule),
-        ),
-        if (today.isEmpty)
-          BpCard(
-            sand: true,
-            child: Text(
-              'No batches assigned yet. Your classes appear here once the '
-              'academy assigns them to you.',
-              style: Bp.sans(14, color: Bp.muted),
-            ),
-          ),
-        for (int i = 0; i < today.length; i++) ...<Widget>[
-          if (i > 0) const SizedBox(height: SvSpace.s16),
-          _BatchCard(batch: today[i], start: i == 0),
-        ],
-        if (d.attention.isNotEmpty) ...<Widget>[
-          const TpSection('Students Needing Attention'),
-          for (final AttentionNote a in d.attention) ...<Widget>[
-            _AttentionCard(note: a),
-            const SizedBox(height: SvSpace.s12),
-          ],
-        ],
-        if (notice != null) ...<Widget>[
-          const SizedBox(height: SvSpace.s12),
-          BpCard(
-            sand: true,
-            padding: 20,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                const TpEyebrow('Academy Notice'),
-                const SizedBox(height: SvSpace.s8),
-                Text(notice, style: Bp.serif(20)),
-              ],
-            ),
-          ),
-        ],
-        const SizedBox(height: SvSpace.s24),
-        BpCard(
-          sand: true,
-          padding: 20,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                '“The teacher is the channel through which divine knowledge '
-                'flows into the heart of the seeker.”',
-                style: Bp.serif(19).copyWith(
-                  fontStyle: FontStyle.italic,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 10),
-              const TpEyebrow('— Upanishadic Wisdom'),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Teacher home frame (Figma "Teacher Home" `12868:24614`, D99): brand bar
-/// over the page.
-class _TeacherHomePage extends StatelessWidget {
-  const _TeacherHomePage({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final TeacherScope scope = TeacherScope.of(context);
-    return Scaffold(
-      backgroundColor: Bp.canvas,
-      body: SvHomePage(
-        bar: SvHomeBar(
-          roleLabel: 'Teacher portal',
-          initial: scope.data.name,
-          onAvatar: () => scope.selectTab(TeacherShell.more),
-        ),
-        children: children,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => TeacherScope.of(context).data.synthetic
+      ? const TeacherTodayStitch()
+      : const _RealToday();
 }
 
 /// T01 in the Stitch teacher-home layout: a real teacher's Today. Before
@@ -706,20 +557,17 @@ class _QuickTile extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
-    this.badge,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-  final String? badge;
 
   @override
   Widget build(BuildContext context) {
-    final String? b = badge;
     return Semantics(
       button: true,
-      label: b == null ? label : '$label, $b waiting',
+      label: label,
       excludeSemantics: true,
       child: Material(
         color: Bp.sand,
@@ -754,25 +602,6 @@ class _QuickTile extends StatelessWidget {
                   ],
                 ),
               ),
-              if (b != null)
-                Positioned(
-                  top: 6,
-                  right: 6,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 7,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Bp.goldInk,
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Text(
-                      b,
-                      style: Bp.sans(11, weight: Bp.bold, color: Bp.white),
-                    ),
-                  ),
-                ),
             ],
           ),
         ),
@@ -782,10 +611,9 @@ class _QuickTile extends StatelessWidget {
 }
 
 class _BatchCard extends StatelessWidget {
-  const _BatchCard({required this.batch, this.start = false});
+  const _BatchCard({required this.batch});
 
   final TeacherBatch batch;
-  final bool start;
 
   @override
   Widget build(BuildContext context) => BpCard(
@@ -807,55 +635,9 @@ class _BatchCard extends StatelessWidget {
           '${batch.students} Students  •  ${batch.room}',
           style: Bp.sans(14),
         ),
-        if (start) ...<Widget>[
-          const SizedBox(height: 14),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: SizedBox(
-              width: 140,
-              child: BpButton(
-                'Start Session',
-                onPressed: () => tpOpen(context, LiveClass(batch: batch)),
-              ),
-            ),
-          ),
-        ],
       ],
     ),
   );
-}
-
-class _AttentionCard extends StatelessWidget {
-  const _AttentionCard({required this.note});
-
-  final AttentionNote note;
-
-  @override
-  Widget build(BuildContext context) {
-    final TeacherStudent? s = TeacherScope.of(context).data.student(note.name);
-    return BpCard(
-      borderColor: Bp.danger.withValues(alpha: 0.2),
-      onTap: s == null
-          ? null
-          : () => tpOpen(context, StudentProfile(student: s)),
-      child: Row(
-        children: <Widget>[
-          BpAvatar(size: 40, asset: note.avatar, name: note.name),
-          const SizedBox(width: SvSpace.s12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(note.name, style: Bp.serif(18)),
-                Text(note.reason, style: Bp.sans(12, color: Bp.danger)),
-              ],
-            ),
-          ),
-          const Icon(LucideIcons.triangleAlert, size: 18, color: Bp.danger),
-        ],
-      ),
-    );
-  }
 }
 
 // ───────────────────────── Students ─────────────────────────
@@ -1383,15 +1165,6 @@ class TodaySchedule extends StatefulWidget {
 }
 
 class _TodayScheduleState extends State<TodaySchedule> {
-  static const List<String> _letters = <String>[
-    'M',
-    'T',
-    'W',
-    'T',
-    'F',
-    'S',
-    'S',
-  ];
   static const List<String> _names = <String>[
     'Mon',
     'Tue',
@@ -1424,23 +1197,17 @@ class _TodayScheduleState extends State<TodaySchedule> {
   @override
   Widget build(BuildContext context) {
     final TeacherScope scope = TeacherScope.of(context);
-    final TeacherData d = scope.data;
-    // The sample is printed for Tuesday 12; real weeks start today.
-    final bool sample = d.synthetic;
-    final bool real = !sample && scope.classes != null;
-    // Real weeks show Sunday too (TE02); the sample frame shows Mon–Sat.
-    final int days = sample ? 6 : 7;
-    final int selected =
-        _day ?? (sample ? 1 : (_now.weekday - 1).clamp(0, days - 1));
-    final bool sampleDay = sample && selected == 1;
+    // The owner's preview gets the Stitch mixed week (t-mixedweek).
+    if (scope.data.synthetic) return const TeacherCalendarStitch();
+    final bool real = scope.classes != null;
+    const int days = 7;
+    final int selected = _day ?? (_now.weekday - 1).clamp(0, days - 1);
     return TpPage(
       children: <Widget>[
         TpHeader(
-          // T02 (`12705:2528`) for real teachers; the sample keeps its frame.
-          title: !sample ? 'Calendar' : "Today's Schedule",
-          subtitle: sample
-              ? null
-              : _monday == _now.subtract(Duration(days: _now.weekday - 1))
+          // T02 (`12705:2528`).
+          title: 'Calendar',
+          subtitle: _monday == _now.subtract(Duration(days: _now.weekday - 1))
               ? 'This week'
               : 'Week of ${dayLabel(dayKey(_monday))}',
           trailing: IconButton(
@@ -1465,11 +1232,11 @@ class _TodayScheduleState extends State<TodaySchedule> {
         Row(
           children: <Widget>[
             for (int i = 0; i < days; i++) ...<Widget>[
-              if (i > 0) SizedBox(width: sample ? 8 : 6),
+              if (i > 0) const SizedBox(width: 6),
               Expanded(
                 child: _DayChip(
-                  letter: sample ? _letters[i] : _names[i],
-                  day: sample ? 11 + i : _monday.add(Duration(days: i)).day,
+                  letter: _names[i],
+                  day: _monday.add(Duration(days: i)).day,
                   on: i == selected,
                   onTap: () => setState(() => _day = i),
                 ),
@@ -1522,26 +1289,8 @@ class _TodayScheduleState extends State<TodaySchedule> {
                   );
                 },
           )
-        else if (!sample)
-          const _NoClassesWeek()
-        else if (!sampleDay)
-          TpEmpty(
-            icon: LucideIcons.shapes,
-            title: 'No Classes Today',
-            message:
-                'Your teaching schedule is clear for today. Use this peaceful '
-                'interval to evaluate student practice submissions or update '
-                'the curriculum tracker.',
-            primary: 'Review Practice Submissions',
-            onPrimary: () => tpOpen(context, const PracticeReviews()),
-            secondary: 'Plan Upcoming Lessons',
-            onSecondary: () => tpUnavailable(context, 'Lesson planning'),
-          )
         else
-          for (final TeacherBatch b in d.batches) ...<Widget>[
-            _TimelineRow(batch: b),
-            const SizedBox(height: SvSpace.s12),
-          ],
+          const _NoClassesWeek(),
       ],
     );
   }
@@ -1622,409 +1371,6 @@ class _DayChip extends StatelessWidget {
         ),
       ),
     ),
-  );
-}
-
-class _TimelineRow extends StatelessWidget {
-  const _TimelineRow({required this.batch});
-
-  final TeacherBatch batch;
-
-  @override
-  Widget build(BuildContext context) {
-    final bool live = batch.status == BatchStatus.inProgress;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: <Widget>[
-        SizedBox(
-          width: 66,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(
-                batch.time,
-                style: Bp.sans(13, weight: Bp.bold, color: Bp.maroon),
-              ),
-              Text('45 Min', style: Bp.sans(11, color: Bp.muted)),
-            ],
-          ),
-        ),
-        Expanded(
-          child: BpCard(
-            sand: true,
-            borderColor: live ? Bp.gold : null,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  spacing: 8,
-                  runSpacing: 6,
-                  children: <Widget>[
-                    Text(batch.title, style: Bp.serif(18)),
-                    TpPill(
-                      batch.status.label,
-                      color: switch (batch.status) {
-                        BatchStatus.completed => Bp.muted,
-                        BatchStatus.inProgress => Bp.success,
-                        BatchStatus.upcoming => Bp.goldInk,
-                      },
-                      fill: live ? Bp.successFill : Bp.white,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: SvSpace.s8),
-                Text(
-                  batch.oneOnOne
-                      ? batch.room
-                      : '${batch.room} • ${batch.students} Students',
-                  style: Bp.sans(13),
-                ),
-                if (live) ...<Widget>[
-                  const SizedBox(height: SvSpace.s12),
-                  SizedBox(
-                    width: 160,
-                    child: BpButton(
-                      'Enter Classroom',
-                      onPressed: () => tpOpen(context, LiveClass(batch: batch)),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// `screen-live-class` (`12292:68693`). Preview only: real accounts have
-/// no batches to open.
-class LiveClass extends StatefulWidget {
-  const LiveClass({super.key, required this.batch});
-
-  final TeacherBatch batch;
-
-  @override
-  State<LiveClass> createState() => _LiveClassState();
-}
-
-class _LiveClassState extends State<LiveClass> {
-  late final List<bool> _present;
-  late final List<bool> _objectives;
-  final Stopwatch _clock = Stopwatch()..start();
-  Timer? _tick;
-  int _coach = 0; // seconds left on the coaching timer; 0 = stopped
-
-  TeacherSample get _s => TeacherScope.of(context).data.sample!;
-
-  @override
-  void initState() {
-    super.initState();
-    final TeacherSample s = TeacherScope.active!.data.sample!;
-    _present = <bool>[for (final (_, bool p, _) in s.roster) p];
-    _objectives = <bool>[for (final (_, bool done) in s.objectives) done];
-    _tick = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) return;
-      setState(() {
-        if (_coach > 0) _coach--;
-      });
-    });
-  }
-
-  @override
-  void dispose() {
-    _tick?.cancel();
-    super.dispose();
-  }
-
-  String _mmss(int sec) =>
-      '${(sec ~/ 60).toString().padLeft(2, '0')}:${(sec % 60).toString().padLeft(2, '0')}';
-
-  Future<void> _end() async {
-    final bool ok = await showBpDialog(
-      context,
-      icon: LucideIcons.circleCheck,
-      title: 'End this session?',
-      message: 'Attendance for ${widget.batch.title} will be saved.',
-      confirm: 'End Session',
-    );
-    if (!ok || !mounted) return;
-    final int present = _present.where((bool p) => p).length;
-    await Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (_) => AttendanceSaved(
-          batch: widget.batch.title,
-          present: present,
-          absent: _present.length - present,
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final TeacherSample s = _s;
-    return Scaffold(
-      backgroundColor: Bp.canvas,
-      body: Column(
-        children: <Widget>[
-          Container(
-            color: Bp.maroon,
-            child: SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  SvSpace.s4,
-                  SvSpace.s4,
-                  SvSpace.s16,
-                  SvSpace.s16,
-                ),
-                child: Row(
-                  children: <Widget>[
-                    BpBackButton(
-                      color: Bp.white,
-                      onPressed: () => Navigator.of(context).maybePop(),
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Semantics(
-                            header: true,
-                            child: Text(
-                              widget.batch.title,
-                              style: Bp.serif(24, color: Bp.white),
-                            ),
-                          ),
-                          Text(
-                            '${widget.batch.room.toUpperCase()} • ${s.guruLine}',
-                            style: Bp.sans(
-                              11,
-                              weight: Bp.bold,
-                              color: Bp.white,
-                              spacing: 1,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: SvSpace.s8,
-                        vertical: SvSpace.s4,
-                      ),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Bp.gold),
-                        borderRadius: BorderRadius.circular(SvRadius.lg),
-                      ),
-                      child: Text(
-                        _mmss(_clock.elapsed.inSeconds),
-                        semanticsLabel:
-                            'Session time ${_mmss(_clock.elapsed.inSeconds)}',
-                        style: Bp.sans(13, weight: Bp.bold, color: Bp.white),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(
-                SvSpace.s16,
-                SvSpace.s0,
-                SvSpace.s16,
-                SvSpace.s24,
-              ),
-              children: <Widget>[
-                TpSection(
-                  'Active Attendance',
-                  action: 'SELECT ALL',
-                  onAction: () => setState(
-                    () => _present.fillRange(0, _present.length, true),
-                  ),
-                ),
-                GridView.count(
-                  crossAxisCount: 3,
-                  padding: EdgeInsets.zero,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 0.92,
-                  children: <Widget>[
-                    for (int i = 0; i < s.roster.length; i++)
-                      _RosterTile(
-                        name: s.roster[i].$1,
-                        avatar: s.roster[i].$3,
-                        present: _present[i],
-                        onTap: () => setState(() => _present[i] = !_present[i]),
-                      ),
-                  ],
-                ),
-                const TpSection("Today's Lesson Objectives"),
-                for (int i = 0; i < s.objectives.length; i++) ...<Widget>[
-                  Semantics(
-                    checked: _objectives[i],
-                    label: s.objectives[i].$1,
-                    excludeSemantics: true,
-                    child: BpCard(
-                      sand: true,
-                      onTap: () =>
-                          setState(() => _objectives[i] = !_objectives[i]),
-                      child: Row(
-                        children: <Widget>[
-                          Icon(
-                            _objectives[i]
-                                ? LucideIcons.check
-                                : LucideIcons.plus,
-                            color: _objectives[i] ? Bp.maroon : Bp.muted,
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Text(
-                              s.objectives[i].$1,
-                              style: Bp.sans(14).copyWith(
-                                decoration: _objectives[i]
-                                    ? TextDecoration.underline
-                                    : null,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                ],
-                const SizedBox(height: 10),
-                BpCard(
-                  sand: true,
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            const TpEyebrow('Coaching Timer'),
-                            const SizedBox(height: 6),
-                            Text(
-                              '${_mmss(_coach == 0 ? 480 : _coach)} Min Sing-along',
-                              style: Bp.serif(20),
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton.filled(
-                        tooltip: _coach == 0
-                            ? 'Start coaching timer'
-                            : 'Stop coaching timer',
-                        style: IconButton.styleFrom(backgroundColor: Bp.maroon),
-                        onPressed: () =>
-                            setState(() => _coach = _coach == 0 ? 480 : 0),
-                        icon: Icon(
-                          _coach == 0
-                              ? LucideIcons.chevronRight
-                              : LucideIcons.square,
-                          color: Bp.white,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const TpSection('Teacher Live Notes'),
-                BpTextField(
-                  label: 'Teacher Live Notes',
-                  hint: s.liveNotesHint,
-                  maxLines: 3,
-                ),
-                const SizedBox(height: SvSpace.s20),
-                BpButton('End Classroom Session', onPressed: _end),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RosterTile extends StatelessWidget {
-  const _RosterTile({
-    required this.name,
-    required this.avatar,
-    required this.present,
-    required this.onTap,
-  });
-
-  final String name;
-  final String avatar;
-  final bool present;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: '$name, ${present ? 'present' : 'absent'}',
-    hint: 'Double tap to mark ${present ? 'absent' : 'present'}',
-    excludeSemantics: true,
-    child: BpCard(
-      sand: true,
-      padding: 8,
-      borderColor: present ? Bp.gold : null,
-      onTap: onTap,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: <Widget>[
-          BpAvatar(size: 36, asset: avatar, name: name),
-          const SizedBox(height: 6),
-          FittedBox(
-            child: Text(name, style: Bp.sans(12, weight: Bp.medium)),
-          ),
-          const SizedBox(height: 6),
-          TpPill(
-            present ? 'Present' : 'Absent',
-            color: present ? Bp.success : Bp.danger,
-            fill: present ? Bp.successFill : Bp.dangerFill,
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
-/// `screen-success-attendance` (`12292:70681`).
-class AttendanceSaved extends StatelessWidget {
-  const AttendanceSaved({
-    super.key,
-    required this.batch,
-    required this.present,
-    required this.absent,
-  });
-
-  final String batch;
-  final int present;
-  final int absent;
-
-  @override
-  Widget build(BuildContext context) => TpPage(
-    children: <Widget>[
-      TpSuccess(
-        title: 'Attendance Saved',
-        message: 'Preview: sample register only. Nothing is stored.',
-        eyebrow: 'Batch Details',
-        heading: batch,
-        lines: <String>['$present Present • $absent Absent'],
-        primary: 'Back to Schedule',
-        onPrimary: () {
-          Navigator.of(context).popUntil((Route<dynamic> r) => r.isFirst);
-          TeacherScope.of(context).selectTab(TeacherShell.schedule);
-        },
-      ),
-    ],
   );
 }
 

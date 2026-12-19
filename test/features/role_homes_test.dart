@@ -11,6 +11,7 @@ import 'package:hemanthreddy/features/teacher/blueprint/teacher_data.dart';
 import 'package:hemanthreddy/features/student/blueprint/bp_kit.dart';
 import 'package:hemanthreddy/features/teacher/blueprint/tp_more.dart';
 import 'package:hemanthreddy/features/teacher/blueprint/tp_screens.dart';
+import 'package:hemanthreddy/features/teacher/blueprint/teacher_stitch_today.dart';
 import 'package:hemanthreddy/features/teacher/presentation/teacher_home.dart';
 
 import '../helpers/test_app.dart';
@@ -223,47 +224,15 @@ void main() {
       expect(signOuts, 1);
     });
 
-    testWidgets('preview: sample batches, Start Session → live class → '
-        'End → Attendance Saved → Back to Schedule', (tester) async {
+    testWidgets('preview: Stitch Today, Start Class opens attendance', (
+      tester,
+    ) async {
       await showTeacher(tester, data: TeacherData.preview);
-      expect(find.text('Namaste, Vocal teacher 1 (VT-01)'), findsOneWidget);
-      expect(find.text('VIOLIN ADVANCED'), findsOneWidget);
+      expect(find.text('Pranam, Sample Guru'), findsOneWidget);
       expect(find.textContaining('Veena'), findsNothing);
-      await tester.tap(find.text('Start Session'));
-      await tester.pumpAndSettle(const Duration(milliseconds: 300));
-      expect(find.text('Active Attendance'), findsOneWidget);
-      // Testchild Three is absent in the frame; mark her present, then select all.
-      await tester.tap(
-        find.bySemanticsLabel(RegExp('^Testchild Nine, absent')),
-      );
-      await tester.pump();
-      expect(
-        find.bySemanticsLabel(RegExp('^Testchild Nine, present')),
-        findsOneWidget,
-      );
-      await tester.scrollUntilVisible(
-        find.text('End Classroom Session'),
-        300,
-        scrollable: find
-            .descendant(
-              of: find.byType(LiveClass),
-              matching: find.byType(Scrollable),
-            )
-            .first,
-      );
-      await tester.ensureVisible(find.text('End Classroom Session'));
-      await tester.pump();
-      await tester.tap(find.text('End Classroom Session'));
-      await tester.pump(const Duration(milliseconds: 500));
-      await tester.tap(find.text('End Session'));
-      await tester.pump(const Duration(milliseconds: 500));
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('Attendance Saved'), findsOneWidget);
-      expect(find.text('6 Present • 0 Absent'), findsOneWidget);
-      await tester.tap(find.text('Back to Schedule'));
-      await tester.pump(const Duration(milliseconds: 500));
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text("Today's Schedule"), findsOneWidget);
+      await tester.tap(find.text('Start Class'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TeacherAttendanceStitch), findsOneWidget);
     });
 
     testWidgets('preview: students filter and search; profile tabs', (
@@ -299,7 +268,13 @@ void main() {
       tester,
     ) async {
       await showTeacher(tester, data: TeacherData.preview);
-      await tester.tap(find.text('Review Practice'));
+      await tester.dragUntilVisible(
+        find.text('Practice reviews'),
+        find.byType(ListView).first,
+        const Offset(0, -300),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Practice reviews'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Review Submission').first);
       await tester.pumpAndSettle();
