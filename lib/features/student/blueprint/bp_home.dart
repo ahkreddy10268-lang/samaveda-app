@@ -1,3 +1,5 @@
+import '../../engagement/raga_of_week.dart';
+
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -94,6 +96,8 @@ class DashboardHome extends StatelessWidget {
                     onTanpura: () => scope.selectTab(StudentShell.practice),
                   ),
                 ),
+                const SizedBox(height: SvSpace.s24),
+                const RagaOfWeekCard(),
                 const SizedBox(height: SvSpace.s24),
                 const SvSectionHeader(title: 'Quick Actions'),
                 const SizedBox(height: SvSpace.s8),

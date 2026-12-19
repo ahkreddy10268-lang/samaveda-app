@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../design_system/design_system.dart';
 import '../../branches/domain/branch.dart';
+import '../../engagement/raga_of_week.dart';
 import '../domain/guest_home_content.dart';
 
 /// Guest Home — Google Stitch G14, section for section: header with Member
@@ -161,6 +162,8 @@ class GuestHomeScreen extends StatelessWidget {
       ),
       const SizedBox(height: SvSpace.s24),
       _FinderCard(onFinder: onFinder ?? onViewAllCourses),
+      const SizedBox(height: SvSpace.s16),
+      const RagaOfWeekCard(),
       if (onSwaraTaster != null) ...<Widget>[
         const SizedBox(height: SvSpace.s16),
         _LinkCard(
