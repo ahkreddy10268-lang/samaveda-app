@@ -61,6 +61,15 @@ class FeesTab extends StatelessWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
+                // Stitch Payments & Verification overview.
+                SummaryStrip(
+                  items: <(int, String)>[
+                    (claims.length, 'Awaiting verification'),
+                    (paid.length, 'Confirmed'),
+                    (all.where((Fee f) => f.rejected).length, 'Not accepted'),
+                  ],
+                ),
+                const SizedBox(height: SvSpace.s16),
                 if (claims.isNotEmpty) ...<Widget>[
                   SectionHeader(
                     title: 'Payment verification · ${claims.length} to check',

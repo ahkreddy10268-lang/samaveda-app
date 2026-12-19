@@ -264,7 +264,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.widgetWithText(FilledButton, 'Confirm payment'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Not accepted'));
+    await t.tap(find.widgetWithText(SvPill, 'Not accepted'));
     await t.pumpAndSettle();
     await t.tap(find.widgetWithText(SvPill, 'Not accepted').last);
     await t.pumpAndSettle();

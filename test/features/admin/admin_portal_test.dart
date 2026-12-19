@@ -325,11 +325,99 @@ void main() {
       expect(find.text('Sat, Sun'), findsOneWidget);
       expect(find.text('Prefers weekends'), findsOneWidget);
       await _tap(t, find.text('Follow-up'));
-      await t.tap(find.text('Confirm'));
+      expect(find.text('Confirm Decision'), findsOneWidget);
+      await t.tap(find.text('Request Follow-up').last);
+      await t.pumpAndSettle();
+      expect(find.text('Write the note the family will see.'), findsOneWidget);
+      expect(repo.calls, isEmpty);
+      await t.enterText(find.byType(TextField), 'Please call us about timing');
+      await t.tap(find.text('Request Follow-up').last);
       await t.pumpAndSettle();
       expect(repo.calls, <String>['move ad2 follow_up']);
       expect(find.text('Follow-up Requested'), findsOneWidget);
       expect(find.text('What happens next'), findsOneWidget);
+    });
+  });
+
+  group('A03 decision / A02b demo visit', () {
+    testWidgets('approval needs the schedule checked', (t) async {
+      final _Repo repo = _Repo()
+        ..studentList = <StudentRecord>[_meera]
+        ..admissionList = <AdmissionRecord>[
+          AdmissionRecord(
+            id: 'ad3',
+            courseId: 'vocal',
+            branchId: _meera.branchId,
+            status: AdmissionStatus.applied,
+            studentId: _meera.id,
+            label: 'Meera',
+          ),
+        ];
+      await _open(t, AdmissionDetail(ctx: _ctx(repo), admissionId: 'ad3'));
+      await _tap(t, find.text('Admitted'));
+      expect(find.textContaining('not payment confirmation'), findsOneWidget);
+      await t.tap(find.text('Confirm Admission Approval'));
+      await t.pumpAndSettle();
+      expect(
+        find.text('Confirm you checked batch availability first.'),
+        findsOneWidget,
+      );
+      await t.tap(find.textContaining('Schedule checked'));
+      await t.pump();
+      await t.tap(find.text('Confirm Admission Approval'));
+      await t.pumpAndSettle();
+      expect(repo.calls, <String>['move ad3 admitted']);
+      expect(find.text('Admission Approved'), findsOneWidget);
+    });
+
+    testWidgets('confirm a demo visit (A02b)', (t) async {
+      final _Repo repo = _Repo()..enquiryList = <EnquiryRecord>[_diya];
+      await _open(
+        t,
+        ConfirmVisitScreen(
+          ctx: _ctx(repo),
+          enquiry: _diya,
+          today: DateTime(2026, 12, 19),
+        ),
+      );
+      await t.tap(find.text('Confirm Visit'));
+      await t.pumpAndSettle();
+      expect(find.text('Choose a date.'), findsOneWidget);
+      await t.tap(find.text('Choose a date'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('OK'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('3:00 PM'));
+      await t.pump();
+      expect(
+        find.textContaining('Your demo visit is confirmed for'),
+        findsOneWidget,
+      );
+      await t.tap(find.text('Confirm Visit'));
+      await t.pumpAndSettle();
+      expect(repo.calls, <String>['visit dq1 gachibowli 2026-12-19 3:00 PM']);
+    });
+
+    testWidgets('a confirmed visit can be marked completed', (t) async {
+      const EnquiryRecord visited = EnquiryRecord(
+        id: 'dq1',
+        contactName: 'Test Parent',
+        mobile: '9800000103',
+        courseId: 'violin',
+        branchId: 'gachibowli',
+        status: 'new',
+        visitStatus: 'confirmed',
+        visitDate: '2026-12-20',
+        visitTime: '3:00 PM',
+        visitBranchId: 'gachibowli',
+      );
+      final _Repo repo = _Repo()..enquiryList = <EnquiryRecord>[visited];
+      await _open(t, EnquiryDetail(enquiry: visited, ctx: _ctx(repo)));
+      expect(find.text('Confirm Demo Visit'), findsNothing);
+      await _tap(t, find.text('Mark Visit Completed'));
+      await t.tap(find.text('Mark completed'));
+      await t.pumpAndSettle();
+      expect(repo.calls, <String>['visitStatus dq1 completed']);
     });
   });
 

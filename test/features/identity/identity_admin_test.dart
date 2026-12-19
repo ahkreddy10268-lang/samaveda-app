@@ -136,6 +136,16 @@ class FakeRepo implements AcademyRepository {
     String? upiRef,
   }) => _write('pay $invoiceId $method $paidBy $upiRef', null);
   @override
+  Future<void> scheduleDemoVisit(
+    String demoRequestId, {
+    required String branchId,
+    required String date,
+    required String time,
+  }) => _write('visit $demoRequestId $branchId $date $time', null);
+  @override
+  Future<void> setDemoVisitStatus(String demoRequestId, String status) =>
+      _write('visitStatus $demoRequestId $status', null);
+  @override
   Future<void> undoPayment(String paymentId) =>
       _write('undoPay $paymentId', null);
   @override

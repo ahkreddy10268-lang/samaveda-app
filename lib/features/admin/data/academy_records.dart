@@ -197,6 +197,11 @@ class EnquiryRecord {
     required this.status,
     this.learnerFirstName,
     this.reference,
+    this.visitStatus,
+    this.visitDate,
+    this.visitTime,
+    this.visitBranchId,
+    this.change,
   });
 
   factory EnquiryRecord.fromJson(String id, Json d) => EnquiryRecord(
@@ -208,6 +213,11 @@ class EnquiryRecord {
     status: d['status'] as String? ?? 'new',
     learnerFirstName: d['learnerFirstName'] as String?,
     reference: d['reference'] as String?,
+    visitStatus: (d['visit'] as Map?)?['status'] as String?,
+    visitDate: (d['visit'] as Map?)?['date'] as String?,
+    visitTime: (d['visit'] as Map?)?['time'] as String?,
+    visitBranchId: (d['visit'] as Map?)?['branchId'] as String?,
+    change: (d['changeRequest'] as Map?)?['kind'] as String?,
   );
 
   final String id;
@@ -217,6 +227,16 @@ class EnquiryRecord {
   final String branchId;
   final String status;
   final String? learnerFirstName;
+
+  /// The demo visit the branch confirmed (A02b): confirmed, completed or
+  /// cancelled; date is YYYY-MM-DD.
+  final String? visitStatus;
+  final String? visitDate;
+  final String? visitTime;
+  final String? visitBranchId;
+
+  /// The family's pending ask: reschedule or cancel.
+  final String? change;
 
   /// Friendly booking reference made by the server (e.g. SMV-7KQ2MX).
   final String? reference;

@@ -291,6 +291,26 @@ class AcademyRepository {
     'reason': reason,
   });
 
+  /// A02b: confirms the demo visit the family sees (G47).
+  Future<void> scheduleDemoVisit(
+    String demoRequestId, {
+    required String branchId,
+    required String date,
+    required String time,
+  }) => _call('scheduleDemoVisit', <String, dynamic>{
+    'demoRequestId': demoRequestId,
+    'branchId': branchId,
+    'date': date,
+    'time': time,
+  });
+
+  /// After the visit: completed (opens admission for the family) or
+  /// cancelled.
+  Future<void> setDemoVisitStatus(String demoRequestId, String status) => _call(
+    'setDemoVisitStatus',
+    <String, dynamic>{'demoRequestId': demoRequestId, 'status': status},
+  );
+
   /// Within 24 hours; the receipt is voided.
   Future<void> undoPayment(String paymentId) =>
       _call('undoPayment', <String, dynamic>{'paymentId': paymentId});
