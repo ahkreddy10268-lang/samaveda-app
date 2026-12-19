@@ -142,6 +142,12 @@ class FakeRepo implements AcademyRepository {
     required String date,
     required String time,
   }) => _write('visit $demoRequestId $branchId $date $time', null);
+  bool learner = false;
+  @override
+  Stream<bool> guardianIsLearner(String guardianId) => Stream.value(learner);
+  @override
+  Future<void> setGuardianLearner(String guardianId, {required bool learner}) =>
+      _write('learner $guardianId $learner', null);
   @override
   Future<void> setDemoVisitStatus(String demoRequestId, String status) =>
       _write('visitStatus $demoRequestId $status', null);
@@ -153,7 +159,8 @@ class FakeRepo implements AcademyRepository {
     String invoiceId, {
     required bool accept,
     String? reason,
-  }) => _write('claim $invoiceId ${accept ? 'accept' : 'reject'} $reason', null);
+  }) =>
+      _write('claim $invoiceId ${accept ? 'accept' : 'reject'} $reason', null);
   List<MakeupRequest> makeupList = <MakeupRequest>[];
   @override
   Stream<List<MakeupRequest>> makeupRequests(ActiveSession s) =>

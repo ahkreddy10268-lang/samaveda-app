@@ -185,6 +185,13 @@ class PreviewAcademyRepository implements AcademyRepository {
   }) => Future<void>.error(readOnly);
 
   @override
+  Stream<bool> guardianIsLearner(String guardianId) => Stream.value(false);
+
+  @override
+  Future<void> setGuardianLearner(String guardianId, {required bool learner}) =>
+      Future<void>.error(readOnly);
+
+  @override
   Future<void> setDemoVisitStatus(String demoRequestId, String status) =>
       Future<void>.error(readOnly);
 

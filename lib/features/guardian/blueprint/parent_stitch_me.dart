@@ -87,8 +87,33 @@ class ParentMeOnFamily extends StatelessWidget {
   Widget build(BuildContext context) {
     final ParentData data = ParentScope.of(context).data;
     final ParentLearner? me = data.me;
-    if (me == null) return const SizedBox.shrink();
     final SvColors c = SvColors.of(context);
+    if (data.realLearner) {
+      // Real parent-learner: honest until the academy enrols them.
+      return Padding(
+        padding: const EdgeInsets.only(bottom: SvSpace.s16),
+        child: BpCard(
+          sand: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Text(
+                'Me · My Learning',
+                style: SvType.h3.copyWith(color: c.textPrimary),
+              ),
+              const SizedBox(height: SvSpace.s4),
+              _muted(
+                context,
+                'The academy has marked you as a learner too. Your classes, '
+                'practice and schedule appear here once you are enrolled in '
+                'a batch. Your fees show with the family fees.',
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    if (me == null) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[

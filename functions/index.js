@@ -243,6 +243,20 @@ exports.createStudent = onCall(opts, async (req) => {
 });
 
 /** Links a guardian to a student (many-to-many) with the relationship. */
+/** Admin marks a parent as also a learner (parent-learner, owner 2026-12-19). */
+exports.setGuardianLearner = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['admin'], { fresh: true });
+  const d = req.data || {};
+  const guardianId = text(d.guardianId, 'guardianId', { max: 64 });
+  const learner = d.learner === true;
+  const ref = db.collection('guardians').doc(guardianId);
+  const g = await ref.get();
+  if (!g.exists) fail('not-found', 'Guardian not found.');
+  await ref.update({ learner, updatedAt: FieldValue.serverTimestamp() });
+  await audit(null, caller, learner ? 'guardian.learnerOn' : 'guardian.learnerOff', 'guardian', guardianId);
+  return { guardianId, learner };
+});
+
 exports.linkGuardian = onCall(opts, async (req) => {
   const caller = await requireCaller(req, ['admin', 'staff'], { fresh: true });
   const d = req.data || {};

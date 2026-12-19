@@ -421,6 +421,43 @@ void main() {
     });
   });
 
+  group('parent-learner tick', () {
+    testWidgets('admin marks a parent as also a student', (t) async {
+      final _Repo repo = _Repo()
+        ..guardianList = const <GuardianRecord>[
+          GuardianRecord(
+            id: 'g9',
+            displayName: 'Learner Testparent',
+            phone: '+919800000103',
+            status: 'active',
+          ),
+        ];
+      await _open(t, GuardianDetail(ctx: _ctx(repo), guardianId: 'g9'));
+      await _tap(t, find.text('Parent is also a student'));
+      await t.pumpAndSettle();
+      expect(repo.calls, <String>['learner g9 true']);
+    });
+
+    testWidgets('branch staff cannot change it', (t) async {
+      final _Repo repo = _Repo()
+        ..guardianList = const <GuardianRecord>[
+          GuardianRecord(
+            id: 'g9',
+            displayName: 'Learner Testparent',
+            phone: '+919800000103',
+            status: 'active',
+            learner: true,
+          ),
+        ];
+      await _open(
+        t,
+        GuardianDetail(ctx: _ctx(repo, session: staff), guardianId: 'g9'),
+      );
+      expect(find.text('Parent is also a student'), findsNothing);
+      expect(find.text('This parent is also a student.'), findsOneWidget);
+    });
+  });
+
   group('A05 / A07 student and guardian link', () {
     testWidgets('no guardian: empty card, sheet links with the chosen '
         'relationship; teaching stays pending', (t) async {

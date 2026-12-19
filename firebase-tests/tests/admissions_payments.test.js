@@ -3,6 +3,7 @@
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deleteApp } from 'firebase/app';
+import { doc, getDoc } from 'firebase/firestore';
 import { auth, client, db, rejects, seedClass, today } from './helpers.js';
 
 /** A guest whose ID token carries a verified phone number. */
@@ -106,5 +107,24 @@ describe('payment claims', () => {
     assert.equal((await db.doc(`receipts/${r.receiptNumber}`).get()).data().method, 'upi');
     await rejects(adminC.call('decidePaymentClaim', { invoiceId: invoiceId(), accept: true }),
       'failed-precondition', /no-claim/);
+  });
+});
+
+describe('setGuardianLearner', () => {
+  test('admins mark a parent as also a learner; the parent can read it', async () => {
+    const gid = 'g-ap-learner';
+    await db.collection('guardians').doc(gid).set({
+      displayName: 'Parent AP', phone: '+919800000199', status: 'active',
+      studentIds: [], branchIds: ['gachibowli'], synthetic: true,
+    });
+    const learnerParent = await client('apLearner', { role: 'guardian', guardianId: gid });
+    await rejects(staff.call('setGuardianLearner', { guardianId: gid, learner: true }), 'permission-denied');
+    await rejects(adminC.call('setGuardianLearner', { guardianId: 'g-none', learner: true }), 'not-found');
+    assert.equal((await adminC.call('setGuardianLearner', { guardianId: gid, learner: true })).learner, true);
+    const mine = await getDoc(doc(learnerParent.fs, 'guardians', gid));
+    assert.equal(mine.data().learner, true);
+    await adminC.call('setGuardianLearner', { guardianId: gid, learner: false });
+    assert.equal((await db.collection('guardians').doc(gid).get()).data().learner, false);
+    await deleteApp(learnerParent.app);
   });
 });

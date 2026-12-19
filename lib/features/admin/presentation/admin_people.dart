@@ -526,6 +526,32 @@ class GuardianDetail extends StatelessWidget {
                   : 'Signed in and linked.',
             ),
           ]),
+          if (ctx.isAdmin) ...<Widget>[
+            const SizedBox(height: SvSpace.s12),
+            SvToggleRow(
+              title: 'Parent is also a student',
+              helper:
+                  'Shows “Me · My Learning” in their Parent app. Their '
+                  'classes appear there once they are enrolled.',
+              value: g.learner,
+              onChanged: (bool on) => runPrivileged(
+                context,
+                ctx.identity,
+                () => ctx.repository.setGuardianLearner(g.id, learner: on),
+                success: on
+                    ? 'Marked as a learner. They see My Learning.'
+                    : 'No longer marked as a learner.',
+              ),
+            ),
+          ] else if (g.learner) ...<Widget>[
+            const SizedBox(height: SvSpace.s8),
+            Text(
+              'This parent is also a student.',
+              style: SvType.caption.copyWith(
+                color: SvColors.of(context).textSecondaryAa,
+              ),
+            ),
+          ],
           const SizedBox(height: SvSpace.s24),
           const SvSectionHeader(title: 'Children'),
           const SizedBox(height: SvSpace.s8),

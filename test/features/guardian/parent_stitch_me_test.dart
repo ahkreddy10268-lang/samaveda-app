@@ -54,6 +54,22 @@ void main() {
     expect(find.textContaining('Me —'), findsNothing);
   });
 
+  testWidgets('a parent the admin ticked sees an honest My Learning', (
+    tester,
+  ) async {
+    final ParentData real = ParentData.forAccount(
+      guardianId: 'g1',
+      students: const <Never>[],
+      links: const <Never>[],
+      learner: true,
+    );
+    expect(real.me, isNull);
+    await host(tester, const ParentMeOnFamily(), data: real);
+    expect(find.text('Me · My Learning'), findsOneWidget);
+    expect(find.textContaining('once you are enrolled'), findsOneWidget);
+    expect(find.textContaining('Next class'), findsNothing);
+  });
+
   testWidgets('family shows Me, my next class with Join closed', (
     tester,
   ) async {

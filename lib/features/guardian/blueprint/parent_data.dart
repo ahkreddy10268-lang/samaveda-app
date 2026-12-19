@@ -33,16 +33,21 @@ class ParentData {
     this.guardianId,
     ParentSample? sample,
     ParentLearner? me,
-  }) : _synthetic = synthetic,
+    bool learner = false,
+  }) : _learner = learner,
+       _synthetic = synthetic,
        _sample = sample,
        _me = me;
 
   final ParentLearner? _me;
 
-  /// The parent's own classes when they learn too (Stitch "Family with Me").
-  /// Preview only: the academy's records do not mark a guardian as a
-  /// learner yet, so real accounts never show it.
+  /// The parent's own sample classes (Stitch "Family with Me"); preview only.
   ParentLearner? get me => synthetic ? _me : null;
+
+  final bool _learner;
+
+  /// A real parent the academy marked as also a student (admin tick).
+  bool get realLearner => !synthetic && _learner;
 
   final bool _synthetic;
   final ParentSample? _sample;
@@ -73,8 +78,10 @@ class ParentData {
     required List<StudentRecord> students,
     required List<GuardianLink> links,
     String? account,
+    bool learner = false,
   }) => ParentData._(
     synthetic: false,
+    learner: learner,
     account: account,
     guardianId: guardianId,
     children: <ParentChild>[

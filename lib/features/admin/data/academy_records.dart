@@ -50,6 +50,7 @@ class GuardianRecord {
     this.email,
     this.studentIds = const <String>[],
     this.synthetic = false,
+    this.learner = false,
   });
 
   factory GuardianRecord.fromJson(String id, Json d) => GuardianRecord(
@@ -60,6 +61,7 @@ class GuardianRecord {
     status: d['status'] as String? ?? 'invited',
     studentIds: _strings(d['studentIds']),
     synthetic: d['synthetic'] == true,
+    learner: d['learner'] == true,
   );
 
   final String id;
@@ -71,6 +73,9 @@ class GuardianRecord {
   final String status;
   final List<String> studentIds;
   final bool synthetic;
+
+  /// The parent also learns at the academy (parent-learner, set by admin).
+  final bool learner;
 }
 
 @immutable

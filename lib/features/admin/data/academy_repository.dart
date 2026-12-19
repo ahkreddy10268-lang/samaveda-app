@@ -113,6 +113,12 @@ class AcademyRepository {
     StudentRecord.fromJson,
   );
 
+  /// Whether the signed-in parent is also a learner (their own record).
+  Stream<bool> guardianIsLearner(String guardianId) => _db
+      .doc('guardians/$guardianId')
+      .snapshots()
+      .map((DocumentSnapshot<Json> d) => d.data()?['learner'] == true);
+
   /// A guardian's own links (relationship and consent per child). Filtered
   /// by guardianId so the query matches the rules.
   Stream<List<GuardianLink>> linksOfGuardian(String guardianId) => _list(
@@ -290,6 +296,13 @@ class AcademyRepository {
     'accept': accept,
     'reason': reason,
   });
+
+  /// Admin only: marks a parent as also a learner.
+  Future<void> setGuardianLearner(String guardianId, {required bool learner}) =>
+      _call('setGuardianLearner', <String, dynamic>{
+        'guardianId': guardianId,
+        'learner': learner,
+      });
 
   /// A02b: confirms the demo visit the family sees (G47).
   Future<void> scheduleDemoVisit(
