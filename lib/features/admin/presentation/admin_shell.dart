@@ -12,7 +12,6 @@ import '../../../core/widgets/home_widgets.dart';
 import '../../../core/widgets/nav_row.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../identity/data/identity_service.dart';
-import '../../identity/presentation/notifications_screen.dart';
 import '../../identity/domain/session.dart';
 import '../data/academy_records.dart';
 import '../data/academy_repository.dart';
@@ -81,7 +80,7 @@ class _AdminShellState extends State<AdminShell> {
       ),
       (
         const AppNavDestination(label: 'More', icon: Icons.more_horiz),
-        _MoreTab(ctx: ctx),
+        _MoreTab(ctx: ctx, onOpenTab: (int i) => setState(() => _index = i)),
       ),
     ];
     final int index = _index.clamp(0, tabs.length - 1);
@@ -837,9 +836,10 @@ class _BranchStudents extends StatelessWidget {
 /// Figma AM01 "More — admin" (`12815:6790`): everything that isn't a daily
 /// task. Rows whose screens are not built yet open a pending card (D84).
 class _MoreTab extends StatelessWidget {
-  const _MoreTab({required this.ctx});
+  const _MoreTab({required this.ctx, required this.onOpenTab});
 
   final AdminContext ctx;
+  final ValueChanged<int> onOpenTab;
 
   static const String _dataModel =
       'Opens when the academy’s records for it '
@@ -883,10 +883,53 @@ class _MoreTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final TextTheme text = Theme.of(context).textTheme;
     return BrandPage(
-      title: 'More',
-      subtitle: 'Everything that isn’t a daily task',
+      title: 'More & Settings',
+      header: const AdminHero(section: 'More', title: 'More & Settings'),
       children: <Widget>[
+        if (!ctx.isAdmin) ...<Widget>[
+          const SizedBox(height: SvSpace.s12),
+          Text(
+            'Branch Staff view: the Staff list and Activity Log are '
+            'admin-only. Scope is limited to '
+            '${ctx.session.branches.map(branchName).join(', ')}.',
+            style: text.bodySmall,
+          ),
+        ],
         const SizedBox(height: SvSpace.s20),
+        const SectionHeader(title: 'Operations & Setup'),
+        NavRow(
+          icon: Icons.receipt_long_outlined,
+          title: 'Payments & Verification',
+          subtitle: 'Review fees and payments',
+          onTap: () => onOpenTab(_HomeTab.feesTab),
+        ),
+        if (ctx.isAdmin)
+          NavRow(
+            icon: Icons.history_outlined,
+            title: 'Activity log',
+            subtitle: 'Read-only admin audit trail',
+            onTap: () => openPage(context, ActivityLogScreen(ctx: ctx)),
+          ),
+        NavRow(
+          icon: Icons.notifications_none_outlined,
+          title: 'Notifications',
+          subtitle: 'Operational alerts and queue notices',
+          onTap: () => openPage(context, AdminNotificationsScreen(ctx: ctx)),
+        ),
+        NavRow(
+          icon: Icons.rule_outlined,
+          title: 'Academy setup',
+          subtitle:
+              '${academyDecisions.length} decisions awaiting owner approval',
+          onTap: () => openPage(context, const AcademySetupScreen()),
+        ),
+        NavRow(
+          icon: Icons.layers_outlined,
+          title: 'Teaching setup',
+          subtitle: 'Blocked by Academy Decision 5',
+          onTap: () => openPage(context, const TeachingSetupScreen()),
+        ),
+        const SizedBox(height: SvSpace.s16),
         const SectionHeader(title: 'People and classes'),
         if (ctx.isAdmin)
           NavRow(
@@ -947,25 +990,21 @@ class _MoreTab extends StatelessWidget {
           'Reports',
           'Attendance and fees by branch',
         ),
-        if (ctx.isAdmin)
-          NavRow(
-            icon: Icons.history_outlined,
-            title: 'Activity log',
-            subtitle: 'Who changed what, and when',
-            onTap: () => openPage(context, ActivityLogScreen(ctx: ctx)),
+        const SizedBox(height: SvSpace.s16),
+        const SectionHeader(title: 'Account & Session'),
+        NavRow(
+          icon: Icons.account_circle_outlined,
+          title: 'Account & Session Info',
+          subtitle: ctx.session.label ?? ctx.session.role.name,
+          onTap: () => showSvDialog(
+            context,
+            title: 'Account & Session Info',
+            message:
+                'Role: ${ctx.isAdmin ? 'Academy Admin' : 'Branch Staff'}\n'
+                'Branch scope: ${ctx.isAdmin ? 'All Branches' : ctx.session.branches.map(branchName).join(', ')}\n'
+                'Additional admin sign-in rules await Academy Decision 3.',
+            actionLabel: 'OK',
           ),
-        NavRow(
-          icon: Icons.rule_outlined,
-          title: 'Academy setup',
-          subtitle: 'Decisions still to make',
-          onTap: () => openPage(context, const AcademySetupScreen()),
-        ),
-        // Not in AM01; kept from D81 so G10 stays reachable.
-        NavRow(
-          icon: Icons.notifications_none_outlined,
-          title: 'Notifications',
-          subtitle: 'Academy updates',
-          onTap: () => openPage(context, const NotificationsScreen()),
         ),
         const SizedBox(height: SvSpace.s24),
         PillButton.outlined(
@@ -1050,30 +1089,70 @@ class ActivityLogScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => DetailPage(
-    title: 'Activity log',
-    subtitle: 'Latest 50 changes',
-    children: <Widget>[
-      const SizedBox(height: SvSpace.s16),
-      RecordStream<AuditEntry>(
-        stream: ctx.repository.audit(),
-        empty: 'No changes recorded yet.',
-        emptyWidget: const BrandEmptyState(
-          icon: Icons.history_outlined,
-          title: 'No activity yet',
-          message: 'Changes to records appear here as they happen.',
-        ),
-        builder: (BuildContext context, List<AuditEntry> list) =>
-            InfoCard(<(String, String)>[
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    return DetailPage(
+      title: 'Activity log',
+      header: const AdminHero(
+        section: 'Admin only',
+        title: 'Activity Log',
+        subtitle: 'Latest 50 changes',
+        status: 'Read-Only',
+      ),
+      children: <Widget>[
+        const SizedBox(height: SvSpace.s16),
+        RecordStream<AuditEntry>(
+          stream: ctx.repository.audit(),
+          empty: 'No changes recorded yet.',
+          emptyWidget: const BrandEmptyState(
+            icon: Icons.history_outlined,
+            title: 'No activity yet',
+            message: 'Changes to records appear here as they happen.',
+          ),
+          builder: (BuildContext context, List<AuditEntry> list) => Column(
+            children: <Widget>[
               for (final AuditEntry e in list)
-                (_labels[e.action] ?? e.action, when(e, DateTime.now())),
-            ]),
-      ),
-      const SizedBox(height: SvSpace.s12),
-      Text(
-        'Read-only. Entries are written by the server, never edited.',
-        style: Theme.of(context).textTheme.bodySmall,
-      ),
-    ],
-  );
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(bottom: SvSpace.s8),
+                  padding: const EdgeInsets.all(SvSpace.s12),
+                  decoration: BoxDecoration(
+                    color: c.white,
+                    borderRadius: BorderRadius.circular(SvRadius.lg),
+                    border: Border.all(color: c.divider),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        _labels[e.action] ?? e.action,
+                        style: SvType.bodyBold.copyWith(color: c.textPrimary),
+                      ),
+                      Text(
+                        when(e, DateTime.now()),
+                        style: SvType.caption.copyWith(
+                          color: c.textSecondaryAa,
+                        ),
+                      ),
+                      if (e.targetId.isNotEmpty)
+                        Text(
+                          'Ref: ${e.targetType} ${e.targetId}',
+                          style: SvType.caption.copyWith(
+                            color: c.textSecondaryAa,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: SvSpace.s12),
+        Text(
+          'Read-only. Entries are written by the server, never edited.',
+          style: SvType.support.copyWith(color: c.textSecondaryAa),
+        ),
+      ],
+    );
+  }
 }

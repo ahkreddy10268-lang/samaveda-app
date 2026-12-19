@@ -319,10 +319,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(AcademySetupScreen), findsOneWidget);
       expect(find.text('Decision needed from the academy'), findsNWidgets(5));
-      await tester.scrollUntilVisible(find.text('Teaching structure'), 200);
-      await tester.ensureVisible(find.text('Teaching structure'));
+      await tester.scrollUntilVisible(
+        find.text('Open Teaching Setup Preview'),
+        200,
+      );
+      await tester.ensureVisible(find.text('Open Teaching Setup Preview'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Teaching structure'));
+      await tester.tap(find.text('Open Teaching Setup Preview'));
       await tester.pumpAndSettle();
       expect(find.byType(TeachingSetupScreen), findsOneWidget);
       expect(find.text('Not open yet'), findsOneWidget);

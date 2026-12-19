@@ -6,6 +6,7 @@ import 'package:hemanthreddy/features/admin/presentation/admin_admissions.dart';
 import 'package:hemanthreddy/features/admin/presentation/admin_common.dart';
 import 'package:hemanthreddy/features/admin/presentation/admin_people.dart';
 import 'package:hemanthreddy/features/admin/presentation/admin_shell.dart';
+import 'package:hemanthreddy/features/admin/presentation/admin_setup.dart';
 import 'package:hemanthreddy/features/admin/presentation/admin_staff.dart';
 import 'package:hemanthreddy/features/identity/domain/session.dart';
 
@@ -189,13 +190,17 @@ void main() {
       await t.tap(find.text('More'));
       await t.pumpAndSettle();
       await _tap(t, find.text('Notifications'));
-      expect(find.text('No notifications yet'), findsOneWidget);
-      // Nothing is fabricated: no notification rows.
-      expect(find.text('Push notifications'), findsOneWidget);
+      // Live counts only; fee receipts stay a pending card.
+      expect(find.text('0 New Enquiries'), findsOneWidget);
+      expect(find.text('Fee receipts awaiting verification'), findsOneWidget);
+      await _tap(t, find.text('5 Academy Setup Decisions Pending'));
+      expect(find.byType(AcademySetupScreen), findsOneWidget);
+      await t.pageBack();
+      await t.pumpAndSettle();
       await t.pageBack();
       await t.pumpAndSettle();
       await _tap(t, find.text('Academy setup'));
-      expect(find.text('Decisions the academy still needs to make'), findsOne);
+      expect(find.text('5 Decisions Awaiting Academy Owner'), findsOneWidget);
     });
 
     testWidgets('branch staff: no Staff tab, no staff query, no Activity '
@@ -611,6 +616,92 @@ void main() {
           ),
         );
         await t.pumpAndSettle();
+        expect(t.takeException(), isNull, reason: '${page.runtimeType}');
+      }
+    });
+  });
+
+  group('Stitch admin batch B (A12–A14, notifications, More)', () {
+    testWidgets('A13 decision expands to what it blocks', (t) async {
+      await _open(t, const AcademySetupScreen());
+      expect(find.text('5 Waiting'), findsOneWidget);
+      await t.tap(find.text('Payments & Financial Policy'));
+      await t.pumpAndSettle();
+      expect(
+        find.text(
+          'Confirm official fee schedule and refund policy in writing.',
+        ),
+        findsOneWidget,
+      );
+      await _tap(t, find.text('Open Teaching Setup Preview'));
+      expect(find.text('Guru-to-Batch Assignment'), findsOneWidget);
+      expect(find.text('Blocked'), findsNWidgets(3));
+    });
+
+    testWidgets('More: payments opens Fees; staff scope hides admin rows', (
+      t,
+    ) async {
+      await _open(
+        t,
+        AdminShell(
+          session: admin,
+          repository: _Repo(),
+          service: FakeIdentity(),
+        ),
+      );
+      await t.tap(find.text('More'));
+      await t.pumpAndSettle();
+      expect(find.text('More & Settings'), findsOneWidget);
+      await _tap(t, find.text('Payments & Verification'));
+      expect(find.text('No fees added yet.'), findsOneWidget);
+
+      await _open(
+        t,
+        AdminShell(
+          session: staff,
+          repository: _Repo(),
+          service: FakeIdentity(),
+        ),
+      );
+      await t.tap(find.text('More'));
+      await t.pumpAndSettle();
+      expect(find.textContaining('Scope is limited to'), findsOneWidget);
+      expect(find.text('Activity log'), findsNothing);
+    });
+
+    testWidgets('batch B screens fit at 2x text on 320 dp', (t) async {
+      final _Repo repo = _Repo()
+        ..auditList = <AuditEntry>[
+          AuditEntry(
+            action: 'guardian.linked',
+            actorRole: 'admin',
+            targetType: 'student',
+            targetId: 'st-testchild3',
+            at: DateTime.now(),
+          ),
+        ];
+      for (final Widget page in <Widget>[
+        const AcademySetupScreen(),
+        const TeachingSetupScreen(),
+        AdminNotificationsScreen(ctx: _ctx(repo)),
+        ActivityLogScreen(ctx: _ctx(repo)),
+        AdminShell(session: admin, repository: repo, service: FakeIdentity()),
+      ]) {
+        setViewport(t, logical: const Size(320, 1400));
+        await t.pumpWidget(
+          MediaQuery(
+            data: const MediaQueryData(
+              size: Size(320, 1400),
+              textScaler: TextScaler.linear(2),
+            ),
+            child: app(page),
+          ),
+        );
+        await t.pumpAndSettle();
+        if (page is AdminShell) {
+          await t.tap(find.text('More').last);
+          await t.pumpAndSettle();
+        }
         expect(t.takeException(), isNull, reason: '${page.runtimeType}');
       }
     });

@@ -24,7 +24,6 @@ import '../../messages/role_messages.dart';
 // Figma page "Teacher Experience" (`12252:6970`), D79. Node ids name the
 // frame each widget implements.
 
-
 /// For flows whose Figma frames exist but are not built because they need
 /// the academy's teaching structure in every build (D79).
 Future<void> tpUnavailable(BuildContext context, String action) => showBpDialog(
