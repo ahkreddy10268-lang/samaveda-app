@@ -201,7 +201,7 @@ void main() {
     WidgetTester t,
   ) async {
     await openCalendar(t, FakeClasses(<ClassSession>[]));
-    expect(find.text('No classes this week'), findsOneWidget);
+    expect(find.textContaining('No Classes Assigned'), findsOneWidget);
     expect(find.text('This week'), findsOneWidget);
   });
 

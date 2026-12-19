@@ -182,7 +182,7 @@ void main() {
       expect(find.text('No students assigned yet'), findsOneWidget);
       await tester.tap(find.text('Calendar').last);
       await tester.pumpAndSettle();
-      expect(find.text('No classes this week'), findsOneWidget);
+      expect(find.textContaining('No Classes Assigned'), findsOneWidget);
       expect(find.text('Plan Upcoming Lessons'), findsNothing);
       await tester.tap(find.text('Families').last);
       await tester.pumpAndSettle();

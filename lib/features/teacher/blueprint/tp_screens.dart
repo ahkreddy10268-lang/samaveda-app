@@ -777,8 +777,9 @@ class _TodayScheduleState extends State<TodaySchedule> {
     return TpPage(
       children: <Widget>[
         TpHeader(
-          // T02 (`12705:2528`).
-          title: 'Calendar',
+          // Stitch t-schedule.
+          eyebrow: 'Faculty · Calendar',
+          title: 'Teaching Schedule',
           subtitle: _monday == _now.subtract(Duration(days: _now.weekday - 1))
               ? 'This week'
               : 'Week of ${dayLabel(dayKey(_monday))}',
@@ -834,7 +835,11 @@ class _TodayScheduleState extends State<TodaySchedule> {
                   if (!snap.hasData) {
                     return const SvSkeleton();
                   }
-                  if (snap.data!.isEmpty) return const _NoClassesWeek();
+                  if (snap.data!.isEmpty) {
+                    return _NoClassesWeek(
+                      day: _monday.add(Duration(days: selected)),
+                    );
+                  }
                   final String key = dayKey(
                     _monday.add(Duration(days: selected)),
                   );
@@ -862,26 +867,29 @@ class _TodayScheduleState extends State<TodaySchedule> {
                 },
           )
         else
-          const _NoClassesWeek(),
+          _NoClassesWeek(day: _monday.add(Duration(days: selected))),
       ],
     );
   }
 }
 
-/// T02 (`12705:2528`): the week before the academy publishes schedules.
+/// Stitch t-schedule: the week before the academy publishes schedules.
 class _NoClassesWeek extends StatelessWidget {
-  const _NoClassesWeek();
+  const _NoClassesWeek({required this.day});
+
+  final DateTime day;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: <Widget>[
-      const TpEmpty(
+      TpEmpty(
         icon: LucideIcons.calendar,
-        title: 'No classes this week',
+        title: '${dayLabel(dayKey(day))} — No Classes Assigned',
         message:
-            'Classes appear here once the academy publishes schedules and '
-            'assigns you.',
+            'Timetable allocation is pending with the academy (teaching '
+            'structure and schedules). Assigned batches will appear here once '
+            'published.',
       ),
       const SizedBox(height: SvSpace.s16),
       Text(
