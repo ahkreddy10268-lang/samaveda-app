@@ -302,6 +302,10 @@ class Fee {
     this.receiptNumber,
     this.paymentId,
     this.paidOn,
+    this.claimMethod,
+    this.claimReference,
+    this.claimPaidOn,
+    this.rejectionReason,
   });
 
   factory Fee.fromJson(String id, Json d) => Fee(
@@ -315,6 +319,12 @@ class Fee {
     receiptNumber: d['receiptNumber'] as String?,
     paymentId: d['paymentId'] as String?,
     paidOn: d['paidOn'] as String?,
+    claimMethod: (d['claim'] as Map<String, dynamic>?)?['method'] as String?,
+    claimReference:
+        (d['claim'] as Map<String, dynamic>?)?['reference'] as String?,
+    claimPaidOn: (d['claim'] as Map<String, dynamic>?)?['paidOn'] as String?,
+    rejectionReason:
+        (d['rejection'] as Map<String, dynamic>?)?['reason'] as String?,
   );
 
   final String id;
@@ -326,13 +336,23 @@ class Fee {
   final int amountPaise;
   final String dueDate;
 
-  /// due · paid.
+  /// due · submitted (family says they paid) · rejected · paid.
   final String status;
   final String? receiptNumber;
   final String? paymentId;
   final String? paidOn;
 
+  /// The family's payment claim (P08): upi or bankTransfer, reference, day.
+  final String? claimMethod;
+  final String? claimReference;
+  final String? claimPaidOn;
+
+  /// Why the academy did not accept the claim (P12).
+  final String? rejectionReason;
+
   bool get paid => status == 'paid';
+  bool get submitted => status == 'submitted';
+  bool get rejected => status == 'rejected';
 }
 
 /// A receipt the academy issued (`receipts/{number}`, PF06/AE08).

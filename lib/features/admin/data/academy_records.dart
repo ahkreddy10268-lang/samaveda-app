@@ -102,6 +102,7 @@ enum AdmissionStatus {
   enquiry('Enquiry'),
   demoScheduled('Demo scheduled'),
   applied('Applied'),
+  followUp('Follow-up'),
   admitted('Admitted'),
   closed('Closed');
 
@@ -110,6 +111,7 @@ enum AdmissionStatus {
 
   String get wire => switch (this) {
     demoScheduled => 'demo_scheduled',
+    followUp => 'follow_up',
     _ => name,
   };
 
@@ -121,7 +123,8 @@ enum AdmissionStatus {
   List<AdmissionStatus> get next => switch (this) {
     enquiry => const <AdmissionStatus>[demoScheduled, applied, closed],
     demoScheduled => const <AdmissionStatus>[applied, closed],
-    applied => const <AdmissionStatus>[admitted, closed],
+    applied => const <AdmissionStatus>[admitted, followUp, closed],
+    followUp => const <AdmissionStatus>[applied, admitted, closed],
     admitted => const <AdmissionStatus>[],
     closed => const <AdmissionStatus>[enquiry],
   };

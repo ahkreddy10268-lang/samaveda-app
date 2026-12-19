@@ -101,6 +101,7 @@ class GuestRequest {
     this.visit,
     this.change,
     this.admissionStatus,
+    this.admissionNote,
   });
 
   factory GuestRequest.local(SentRequest r) => GuestRequest(
@@ -162,6 +163,7 @@ class GuestRequest {
       visit: ConfirmedVisit.fromJson(j['visit']),
       change: VisitChange.fromJson(j['changeRequest']),
       admissionStatus: j['admissionStatus'] as String?,
+      admissionNote: j['admissionNote'] as String?,
     );
   }
 
@@ -187,12 +189,15 @@ class GuestRequest {
   final VisitChange? change;
   final String? admissionStatus;
 
+  /// The academy's latest note: what it needs (follow-up) or why it closed.
+  final String? admissionNote;
+
   /// Index into [journeyStages] of the current stage.
   int get stage {
     switch (admissionStatus) {
       case 'admitted':
         return 4;
-      case 'applied':
+      case 'applied' || 'follow_up':
         return 3;
     }
     return switch (visit?.status) {
@@ -205,6 +210,7 @@ class GuestRequest {
   /// One line for the current status.
   String get statusLabel {
     if (admissionStatus == 'closed') return 'Request Closed by the Academy';
+    if (admissionStatus == 'follow_up') return 'Academy Follow-up Required';
     if (change case final VisitChange c) {
       return c.isCancel
           ? 'Cancellation Requested — Awaiting Academy'
