@@ -6,6 +6,7 @@ import 'package:hemanthreddy/features/journey/data/journey_repository.dart';
 import 'package:hemanthreddy/features/journey/domain/guest_request.dart';
 import 'package:hemanthreddy/features/journey/presentation/journey_screens.dart';
 import 'package:hemanthreddy/features/journey/presentation/lookup_screens.dart';
+import 'package:hemanthreddy/features/journey/presentation/admission_screens.dart';
 import 'package:hemanthreddy/features/journey/presentation/visit_screens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,6 +17,13 @@ class FakeJourney implements JourneyRepository {
   final List<GuestRequest> requests;
   final bool live;
   final List<Map<String, String?>> changes = <Map<String, String?>>[];
+  final List<Map<String, Object?>> admissions = <Map<String, Object?>>[];
+  @override
+  Future<void> requestAdmission(String reference, AdmissionAsk ask) async =>
+      admissions.add(<String, Object?>{
+        ...ask.toJson(),
+        'reference': reference,
+      });
   String? sentTo;
 
   @override
@@ -261,6 +269,112 @@ void main() {
     expect(find.text('Begin Admission Application'), findsNothing);
   });
 
+  testWidgets('completed demo: family sends an admission request (C01–C08)', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(412, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final FakeJourney repo = FakeJourney();
+    await tester.pumpWidget(
+      journeyApp(
+        VisitCompletedScreen(
+          request: confirmed(status: 'completed'),
+          links: links,
+          repository: repo,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Begin Admission Application');
+    expect(find.text('Step 1 of 4 — Admission Preferences'), findsOneWidget);
+    await tapText(tester, 'International');
+    await tapText(tester, 'Offline Learning');
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('only in Hyderabad. Switch'), findsOneWidget);
+    await tapText(tester, 'India');
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Step 2 of 4 — Learning Details'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('first and last name'), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextField, "Learner's Last Name *"),
+      'Rao',
+    );
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Step 3 of 4 — Learning Location'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    await tapText(tester, 'Evening');
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue to Review'));
+    await tester.pumpAndSettle();
+    expect(find.text('Review Your Admission Request'), findsOneWidget);
+    await tester.tap(find.text('Submit Admission Request'));
+    await tester.pumpAndSettle();
+    expect(repo.admissions, isEmpty, reason: 'consent first');
+    final Finder consent = find.textContaining('I understand that this');
+    await tester.scrollUntilVisible(
+      consent,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(consent);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Submit Admission Request'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Your Admission Request Has Been Received'),
+      findsOneWidget,
+    );
+    expect(repo.admissions.single, <String, Object?>{
+      'courseId': 'violin',
+      'mode': 'inPerson',
+      'branchId': 'miyapur',
+      'preferredDays': <String>['sun'],
+      'preferredTime': 'evening',
+      'learnerFirstName': 'Asha',
+      'learnerLastName': 'Rao',
+      'learnerAge': 9,
+      'contactName': 'Ravi',
+      'email': null,
+      'note': null,
+      'reference': 'SMV-ABC234',
+    });
+  });
+
+  testWidgets('admission status follows the academy (C09–C12)', (tester) async {
+    tester.view.physicalSize = const Size(412, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (final (String a, String title) in <(String, String)>[
+      ('applied', 'Your Admission Is Under Review'),
+      ('follow_up', "Let's Discuss Your Learning Journey"),
+      ('admitted', 'Your Admission Is Approved!'),
+      ('closed', 'Your Admission Request Could Not Proceed'),
+    ]) {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        journeyApp(
+          VisitCompletedScreen(
+            request: confirmed(status: 'completed', admission: a),
+            links: links,
+            repository: FakeJourney(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Begin Admission Application'), findsNothing);
+      await tapText(tester, 'View Admission Status');
+      expect(find.text(title), findsOneWidget);
+    }
+  });
+
   for (final double scale in <double>[1, 2]) {
     testWidgets('journey screens fit 320 dp at ${scale}x text', (tester) async {
       tester.view.physicalSize = const Size(320, 640);
@@ -290,6 +404,21 @@ void main() {
           links: links,
         ),
         VisitCompletedScreen(request: confirmed(), links: links),
+        AdmissionRequestFlow(
+          request: confirmed(status: 'completed'),
+          repository: FakeJourney(),
+          links: links,
+        ),
+        for (final String a in <String>[
+          'applied',
+          'follow_up',
+          'admitted',
+          'closed',
+        ])
+          AdmissionStatusScreen(
+            request: confirmed(status: 'completed', admission: a),
+            links: links,
+          ),
       ]) {
         await tester.pumpWidget(
           MaterialApp(

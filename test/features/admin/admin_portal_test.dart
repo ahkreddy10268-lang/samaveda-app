@@ -294,6 +294,41 @@ void main() {
       await t.pumpAndSettle();
       expect(repo.calls, <String>['move ad1 demo_scheduled']);
     });
+
+    testWidgets('family request: shows what they asked for; follow-up move', (
+      t,
+    ) async {
+      final _Repo repo = _Repo()
+        ..admissionList = const <AdmissionRecord>[
+          AdmissionRecord(
+            id: 'ad2',
+            courseId: 'violin',
+            branchId: '',
+            status: AdmissionStatus.applied,
+            label: 'Asha Rao',
+            reference: 'SMV-ABC234',
+            request: <String, Object?>{
+              'learnerFirstName': 'Asha',
+              'learnerLastName': 'Rao',
+              'learnerAge': 9,
+              'contactName': 'Ravi',
+              'mode': 'online',
+              'preferredDays': <String>['sat', 'sun'],
+              'preferredTime': 'evening',
+              'note': 'Prefers weekends',
+            },
+          ),
+        ];
+      await _open(t, AdmissionDetail(ctx: _ctx(repo), admissionId: 'ad2'));
+      expect(find.text('Online (academy office)'), findsOneWidget);
+      expect(find.text('Family’s request'), findsOneWidget);
+      expect(find.text('Sat, Sun'), findsOneWidget);
+      expect(find.text('Prefers weekends'), findsOneWidget);
+      await _tap(t, find.text('Follow-up'));
+      await t.tap(find.text('Confirm'));
+      await t.pumpAndSettle();
+      expect(repo.calls, <String>['move ad2 follow_up']);
+    });
   });
 
   group('A05 / A07 student and guardian link', () {

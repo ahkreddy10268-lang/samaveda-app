@@ -12,6 +12,7 @@ import '../../courses/data/course_catalog.dart';
 import '../../courses/domain/course.dart';
 import '../data/journey_repository.dart';
 import '../domain/guest_request.dart';
+import 'admission_screens.dart';
 import 'journey_screens.dart';
 
 /// G47 — Your Demo Visit Is Confirmed: the date, time and branch the
@@ -553,10 +554,14 @@ class VisitCompletedScreen extends StatelessWidget {
     super.key,
     required this.request,
     required this.links,
+    this.repository,
   });
 
   final GuestRequest request;
   final JourneyLinks links;
+
+  /// Sends the admission request (C07); null keeps admission closed.
+  final JourneyRepository? repository;
 
   static const String title = 'Thank You for Visiting SaMaVeDa!';
 
@@ -638,19 +643,45 @@ class VisitCompletedScreen extends StatelessWidget {
             children: <Widget>[
               const SizedBox(height: SvSpace.s8),
               Text(
-                'Once the academy enables admission after your completed '
-                'demo, you can begin your admission application or review '
-                'next steps.',
+                r.admissionStatus != null
+                    ? 'Admission: ${r.statusLabel}.'
+                    : 'Your demo is complete. You can now ask the academy for '
+                          'regular-class admission. No payment is required at '
+                          'this stage.',
                 style: SvType.caption.copyWith(color: c.textSecondaryAa),
               ),
               const SizedBox(height: SvSpace.s12),
-              SvPill(
-                label: r.admissionStatus == null
-                    ? 'Admission Not Yet Enabled'
-                    : 'Admission: ${r.statusLabel}',
-                style: SvPillStyle.outlined,
-                onPressed: null,
-              ),
+              if (r.admissionStatus != null)
+                SvPill(
+                  label: 'View Admission Status',
+                  style: SvPillStyle.outlined,
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          AdmissionStatusScreen(request: r, links: links),
+                    ),
+                  ),
+                )
+              else if (repository case final JourneyRepository repo
+                  when r.verified && v?.status == 'completed')
+                SvPill(
+                  label: 'Begin Admission Application',
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => AdmissionRequestFlow(
+                        request: r,
+                        repository: repo,
+                        links: links,
+                      ),
+                    ),
+                  ),
+                )
+              else
+                const SvPill(
+                  label: 'Admission Not Yet Enabled',
+                  style: SvPillStyle.outlined,
+                  onPressed: null,
+                ),
             ],
           ),
         ),

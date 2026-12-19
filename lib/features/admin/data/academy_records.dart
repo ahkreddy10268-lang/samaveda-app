@@ -141,6 +141,7 @@ class AdmissionRecord {
     this.studentId,
     this.demoRequestId,
     this.reference,
+    this.request,
     this.history = const <(String, String?, String)>[],
   });
 
@@ -153,6 +154,7 @@ class AdmissionRecord {
     studentId: d['studentId'] as String?,
     demoRequestId: d['demoRequestId'] as String?,
     reference: d['reference'] as String?,
+    request: (d['request'] as Map?)?.cast<String, Object?>(),
     history: <(String, String?, String)>[
       for (final Object? h in d['history'] as List? ?? const [])
         if (h is Map)
@@ -174,6 +176,9 @@ class AdmissionRecord {
 
   /// Booking reference of the demo request it came from.
   final String? reference;
+
+  /// What the family asked for (Stitch C01–C07), when they sent it.
+  final Map<String, Object?>? request;
   final String? studentId;
   final String? demoRequestId;
 

@@ -18,6 +18,7 @@ class BookingStitchPage extends StatelessWidget {
     required this.children,
     this.subtitle,
     this.step,
+    this.steps = 3,
     this.stepLabel,
     this.onBack,
     this.bottom,
@@ -29,6 +30,7 @@ class BookingStitchPage extends StatelessWidget {
 
   /// 1–3 for the form steps; null on result pages.
   final int? step;
+  final int steps;
   final String? stepLabel;
   final VoidCallback? onBack;
   final Widget? leading;
@@ -59,10 +61,10 @@ class BookingStitchPage extends StatelessWidget {
                   if (back != null) BackLogoBar(onBack: back),
                   if (s != null) ...<Widget>[
                     const SizedBox(height: SvSpace.s16),
-                    _StepBar(step: s),
+                    _StepBar(step: s, of: steps),
                     const SizedBox(height: SvSpace.s8),
                     Text(
-                      'Step $s of 3 — $stepLabel',
+                      'Step $s of $steps — $stepLabel',
                       style: SvType.label.copyWith(color: c.gold700),
                     ),
                   ],
@@ -121,20 +123,21 @@ class BookingStitchPage extends StatelessWidget {
 
 /// Three segments; the current one fills in as the step opens.
 class _StepBar extends StatelessWidget {
-  const _StepBar({required this.step});
+  const _StepBar({required this.step, required this.of});
 
   final int step;
+  final int of;
 
   @override
   Widget build(BuildContext context) {
     final SvColors c = SvColors.of(context);
     final SvMotion m = SvMotion.of(context);
     return Semantics(
-      label: 'Step $step of 3',
+      label: 'Step $step of $of',
       excludeSemantics: true,
       child: Row(
         children: <Widget>[
-          for (int i = 1; i <= 3; i++) ...<Widget>[
+          for (int i = 1; i <= of; i++) ...<Widget>[
             if (i > 1) const SizedBox(width: SvSpace.s4),
             Expanded(
               child: ClipRRect(

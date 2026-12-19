@@ -406,9 +406,42 @@ class AdmissionDetail extends StatelessWidget {
           const SizedBox(height: SvSpace.s16),
           InfoCard(<(String, String)>[
             ('Course', courseName(a.courseId)),
-            ('Branch', branchName(a.branchId)),
+            (
+              'Branch',
+              a.branchId.isEmpty
+                  ? 'Online (academy office)'
+                  : branchName(a.branchId),
+            ),
             ('Status', a.status.label),
           ]),
+          if (a.request case final Map<String, Object?> q) ...<Widget>[
+            const SizedBox(height: SvSpace.s24),
+            const SectionHeader(title: 'Family’s request'),
+            const SizedBox(height: SvSpace.s8),
+            InfoCard(<(String, String)>[
+              ('Learner', '${q['learnerFirstName']} ${q['learnerLastName']}'),
+              if (q['learnerAge'] != null) ('Age', '${q['learnerAge']}'),
+              ('Contact', '${q['contactName']}'),
+              ('Mode', q['mode'] == 'online' ? 'Online' : 'In person'),
+              (
+                'Preferred days',
+                <String>[
+                  for (final Object? d
+                      in q['preferredDays'] as List? ?? const [])
+                    capitalised('$d'),
+                ].join(', '),
+              ),
+              ('Preferred time', capitalised('${q['preferredTime']}')),
+              if (q['email'] case final String e) ('Email', e),
+              if (q['note'] case final String n) ('Note', n),
+            ]),
+            const SizedBox(height: SvSpace.s8),
+            Text(
+              'A preference, not a booking. Call the family before deciding; '
+              'their number is on the demo enquiry.',
+              style: text.bodySmall,
+            ),
+          ],
           if (a.studentId != null) ...<Widget>[
             const SizedBox(height: SvSpace.s12),
             PillButton.outlined(
@@ -488,8 +521,9 @@ Future<String?> _pickStudent(
   final List<StudentRecord> all = await ctx.repository
       .students(ctx.session)
       .first;
+  // Online admissions have no branch: any student may be linked.
   final List<StudentRecord> options = all
-      .where((StudentRecord s) => s.branchId == branchId)
+      .where((StudentRecord s) => branchId.isEmpty || s.branchId == branchId)
       .toList();
   if (!context.mounted) return null;
   if (options.isEmpty) {

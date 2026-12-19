@@ -289,7 +289,11 @@ class RequestStatusScreen extends StatelessWidget {
               trailingIcon: Icons.arrow_forward_rounded,
               onPressed: () => _open(
                 context,
-                VisitCompletedScreen(request: r, links: links),
+                VisitCompletedScreen(
+                  request: r,
+                  links: links,
+                  repository: repository,
+                ),
               ),
             ),
           SvTextAction(

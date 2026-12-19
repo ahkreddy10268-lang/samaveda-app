@@ -14,6 +14,8 @@ enum JourneyFailure {
   expiredCode,
   tooMany,
   notFound,
+  alreadyOpen,
+  invalid,
   unavailable,
 }
 
@@ -28,6 +30,12 @@ class JourneyException implements Exception {
     JourneyFailure.tooMany =>
       'Too many attempts. Wait a few minutes, then try again.',
     JourneyFailure.notFound => 'We could not find that request.',
+    JourneyFailure.alreadyOpen =>
+      'An admission request is already open for this demo. The academy will '
+          'contact you.',
+    JourneyFailure.invalid =>
+      'Some details are not valid. Check the names (letters only) and try '
+          'again.',
     JourneyFailure.unavailable =>
       'Verification is unavailable right now. Check your connection or call '
           'the academy.',
@@ -56,6 +64,58 @@ abstract interface class JourneyRepository {
     String? time,
     String? reason,
   });
+
+  /// C07: asks for regular-class admission after the demo [reference].
+  /// The academy reviews it (admin Admissions); nothing is confirmed here.
+  Future<void> requestAdmission(String reference, AdmissionAsk ask);
+}
+
+/// What the family asks for in the admission flow (Stitch C01–C06).
+@immutable
+class AdmissionAsk {
+  const AdmissionAsk({
+    required this.courseId,
+    required this.online,
+    required this.preferredDays,
+    required this.preferredTime,
+    required this.learnerFirstName,
+    required this.learnerLastName,
+    required this.contactName,
+    this.branchId,
+    this.learnerAge,
+    this.email,
+    this.note,
+  });
+
+  final String courseId;
+  final bool online;
+  final String? branchId;
+
+  /// mon … sun.
+  final List<String> preferredDays;
+
+  /// morning, afternoon or evening.
+  final String preferredTime;
+  final String learnerFirstName;
+  final String learnerLastName;
+  final int? learnerAge;
+  final String contactName;
+  final String? email;
+  final String? note;
+
+  Map<String, Object?> toJson() => <String, Object?>{
+    'courseId': courseId,
+    'mode': online ? 'online' : 'inPerson',
+    'branchId': online ? null : branchId,
+    'preferredDays': preferredDays,
+    'preferredTime': preferredTime,
+    'learnerFirstName': learnerFirstName,
+    'learnerLastName': learnerLastName,
+    'learnerAge': learnerAge,
+    'contactName': contactName,
+    'email': email,
+    'note': note,
+  };
 }
 
 class UnconnectedJourneyRepository implements JourneyRepository {
@@ -83,6 +143,9 @@ class UnconnectedJourneyRepository implements JourneyRepository {
     String? time,
     String? reason,
   }) async => _off();
+  @override
+  Future<void> requestAdmission(String reference, AdmissionAsk ask) async =>
+      _off();
 }
 
 /// Uses its own Firebase app so the guest's phone verification never
@@ -192,6 +255,15 @@ class FirebaseJourneyRepository implements JourneyRepository {
     'reason': ?reason,
   });
 
+  @override
+  Future<void> requestAdmission(String reference, AdmissionAsk ask) =>
+      _call('submitAdmissionRequest', <String, Object?>{
+        ...ask.toJson(),
+        'reference': reference,
+        // ponytail: synthetic until the academy approves live personal data.
+        'synthetic': true,
+      });
+
   Future<Map<Object?, Object?>> _call(String name, Object? data) async {
     try {
       final HttpsCallableResult<dynamic> r = await _functions(await _ready())
@@ -199,11 +271,12 @@ class FirebaseJourneyRepository implements JourneyRepository {
           .call(data);
       return (r.data as Map?) ?? const <Object?, Object?>{};
     } on FirebaseFunctionsException catch (e) {
-      throw JourneyException(
-        e.code == 'not-found'
-            ? JourneyFailure.notFound
-            : JourneyFailure.unavailable,
-      );
+      throw JourneyException(switch (e.code) {
+        'not-found' => JourneyFailure.notFound,
+        'already-exists' => JourneyFailure.alreadyOpen,
+        'invalid-argument' => JourneyFailure.invalid,
+        _ => JourneyFailure.unavailable,
+      });
     }
   }
 
