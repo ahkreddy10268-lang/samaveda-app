@@ -244,12 +244,17 @@ void main() {
     await tapText(t, 'Sign In');
     expect(find.text('That email and password don’t match.'), findsOneWidget);
     await tapText(t, 'Forgot password?');
-    expect(
-      find.text('If this email is registered, a reset link is on its way.'),
-      findsOneWidget,
-    );
-    await t.pump(const Duration(seconds: 4));
-    await t.pumpAndSettle();
+    // X06: the same screen whatever the result.
+    expect(find.text('Check Your Email'), findsOneWidget);
+    expect(find.text('n•••••@academy.example'), findsOneWidget);
+    expect(find.text('Resend email in 0:45'), findsOneWidget);
+    await t.pump(const Duration(seconds: 46));
+    expect(find.text('Resend email'), findsOneWidget);
+    await tapText(t, 'Resend email');
+    expect(h.auth.calls.where((String c) => c.startsWith('reset')).length, 2);
+    expect(find.text('Resend email in 0:45'), findsOneWidget);
+    await tapText(t, 'Back to Sign In');
+    expect(find.text('Check Your Email'), findsNothing);
   });
 
   testWidgets(

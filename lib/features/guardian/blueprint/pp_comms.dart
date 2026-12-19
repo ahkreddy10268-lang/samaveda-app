@@ -7,6 +7,7 @@ import '../../branches/presentation/branches_screen.dart' show callAcademy;
 import '../../messages/messages.dart';
 import '../../messages/role_messages.dart';
 import '../../student/blueprint/bp_kit.dart';
+import '../../identity/presentation/privacy_terms_screen.dart';
 import 'parent_data.dart';
 import 'parent_stitch_child.dart' show ParentEmpty, ParentRiyaz;
 import 'parent_stitch_fees.dart' show ParentFeesScreen;
@@ -974,14 +975,6 @@ class ParentSettings extends StatelessWidget {
   }
 }
 
-/// Privacy & Terms waits for the academy's policy text (GU01).
-Future<void> parentPrivacy(BuildContext context) => showSvDialog(
-  context,
-  title: 'Privacy & Terms',
-  message:
-      "The academy's privacy policy and terms are being finalised and will "
-      'appear here once approved. Guardian details are visible only to you '
-      'and the academy.',
-  actionLabel: 'Close',
-  cancelLabel: '',
-);
+/// Stitch GU01 Privacy & Terms.
+void parentPrivacy(BuildContext context) =>
+    ppOpen(context, const PrivacyTermsScreen());

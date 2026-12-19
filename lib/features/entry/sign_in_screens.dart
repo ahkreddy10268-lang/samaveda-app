@@ -432,11 +432,22 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
       _showOffline(context, _reset);
       return;
     }
-    // Same message whatever the result, so the screen never confirms
-    // whether an address has an account.
-    showSvToast(
-      context,
-      'If this email is registered, a reset link is on its way.',
+    // Same screen whatever the result, so it never confirms whether an
+    // address has an account.
+    final String email = _email.text.trim();
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => ResetLinkSentScreen(
+          email: email,
+          tag: widget.neutral
+              ? 'Student'
+              : widget.admin
+              ? 'Operations'
+              : 'Faculty',
+          onResend: () =>
+              EntryScope.of(context).auth.requestPasswordReset(email),
+        ),
+      ),
     );
   }
 
@@ -509,6 +520,113 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Masks an email for display: m•••••@samaveda.in.
+String maskEmail(String email) {
+  final int at = email.indexOf('@');
+  if (at < 1) return email;
+  return '${email[0]}•••••${email.substring(at)}';
+}
+
+/// Stitch X06 "Check Your Email" after a password-reset request. Shown
+/// whatever the result, so it never reveals whether an account exists.
+class ResetLinkSentScreen extends StatefulWidget {
+  const ResetLinkSentScreen({
+    super.key,
+    required this.email,
+    required this.onResend,
+    this.tag = 'Faculty',
+  });
+
+  final String email;
+  final Future<AuthOutcome> Function() onResend;
+  final String tag;
+
+  @override
+  State<ResetLinkSentScreen> createState() => _ResetLinkSentScreenState();
+}
+
+class _ResetLinkSentScreenState extends State<ResetLinkSentScreen> {
+  static const int _wait = 45;
+  int _left = _wait;
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  void _start() {
+    _tick?.cancel();
+    _left = _wait;
+    _tick = Timer.periodic(const Duration(seconds: 1), (Timer t) {
+      if (!mounted) return t.cancel();
+      setState(() => _left--);
+      if (_left <= 0) t.cancel();
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _resend() async {
+    setState(_start);
+    final void Function(String) toast = svToaster(context);
+    await widget.onResend();
+    toast('If this email is registered, a new link is on its way.');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    return EntryScaffold(
+      tag: widget.tag,
+      title: 'Check Your Email',
+      subtitle:
+          "If this email is registered with SaMaVeDa, we've sent a link to "
+          'reset your password. The link works for 1 hour.',
+      bottom: SvPill(
+        label: 'Back to Sign In',
+        height: 48,
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+      children: <Widget>[
+        Text(
+          maskEmail(widget.email),
+          style: SvType.bodyBold.copyWith(color: c.textPrimary),
+        ),
+        EntryPlainAction(
+          label: 'Change email',
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        const SizedBox(height: SvSpace.s8),
+        const EntrySteps(<String>[
+          'Open the email from SaMaVeDa',
+          'Tap "Reset password"',
+          'Choose a new password and sign in',
+        ]),
+        const SizedBox(height: SvSpace.s8),
+        const EntryNote("Can't find it? Check your spam or promotions folder."),
+        const SizedBox(height: SvSpace.s8),
+        SvTextAction(
+          label: _left > 0
+              ? 'Resend email in 0:${_left.toString().padLeft(2, '0')}'
+              : 'Resend email',
+          onPressed: _left > 0 ? null : _resend,
+        ),
+        const SizedBox(height: SvSpace.s8),
+        Text(
+          'Need help accessing your account? 9866513521',
+          style: SvType.caption.copyWith(color: c.textSecondaryAa),
+        ),
+      ],
     );
   }
 }

@@ -22,7 +22,6 @@ Widget app(Widget home, ContentPolicy policy) => ContentPolicyScope(
 void main() {
   final Map<String, (Widget, String)> screens = <String, (Widget, String)>{
     'Testimonials': (const TestimonialsScreen(), 'Testchild Nineteen'),
-    'Privacy': (const LegalInformationScreen(), 'Information We Collect'),
   };
 
   for (final MapEntry<String, (Widget, String)> e in screens.entries) {

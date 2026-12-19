@@ -43,48 +43,6 @@ class TestimonialsScreen extends StatelessWidget {
         );
 }
 
-/// Figma `screen-privacy-terms` (`12652:21976`): the Privacy Policy and
-/// Terms tabs. The legal text is held until the academy supplies it.
-class LegalInformationScreen extends StatefulWidget {
-  const LegalInformationScreen({super.key});
-
-  @override
-  State<LegalInformationScreen> createState() => _LegalInformationScreenState();
-}
-
-class _LegalInformationScreenState extends State<LegalInformationScreen> {
-  int _tab = 0;
-
-  @override
-  Widget build(BuildContext context) => DetailPage(
-    title: 'Legal Information',
-    children: <Widget>[
-      const SizedBox(height: AppSpace.l),
-      SegmentedButton<int>(
-        showSelectedIcon: false,
-        segments: const <ButtonSegment<int>>[
-          ButtonSegment<int>(value: 0, label: Text('Privacy Policy')),
-          ButtonSegment<int>(value: 1, label: Text('Terms & Conditions')),
-        ],
-        selected: <int>{_tab},
-        onSelectionChanged: (Set<int> s) => setState(() => _tab = s.first),
-      ),
-      if (_tab == 0 && FigmaDraftViews.on(context)) ...<Widget>[
-        const SizedBox(height: AppSpace.l),
-        const PrivacyDraft(),
-      ] else
-        BrandEmptyState(
-          icon: _tab == 0 ? Icons.privacy_tip_outlined : Icons.gavel_outlined,
-          title: _tab == 0 ? 'Privacy Policy' : 'Terms & Conditions',
-          message:
-              'Not published yet. The academy will supply this text before '
-              'release. Until then, only test records are stored and no '
-              'consent is collected.',
-        ),
-    ],
-  );
-}
-
 /// Figma `screen-404` (`12652:22624`): unknown destinations. Logo bar with
 /// close, icon tile, message, full-width Go to Home, Contact Support.
 class NotFoundScreen extends StatelessWidget {

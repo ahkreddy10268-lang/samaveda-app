@@ -28,6 +28,7 @@ import '../events/presentation/events_screen.dart';
 import '../about/presentation/about_screen.dart';
 import '../identity/presentation/session_gate.dart';
 import '../identity/presentation/sign_in_screens.dart';
+import '../identity/presentation/privacy_terms_screen.dart';
 import 'screens/guest_info_screens.dart';
 import 'screens/course_questions_screen.dart';
 import 'screens/my_journey_screen.dart';
@@ -293,7 +294,7 @@ class _GuestTabsState extends State<GuestTabs> {
       onContact: () =>
           _push(_InfoPage(_contact), tab: _selectedIndex, from: _selectedIndex),
       onLegal: () => _push(
-        _InfoPage(() => const LegalInformationScreen()),
+        _InfoPage(() => const PrivacyTermsScreen()),
         tab: _selectedIndex,
         from: _selectedIndex,
       ),
