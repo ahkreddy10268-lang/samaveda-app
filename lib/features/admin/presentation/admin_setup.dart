@@ -237,7 +237,11 @@ class AdminNotificationsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => DetailPage(
     title: 'Admin Notifications',
-    header: const AdminHero(section: 'Alerts', title: 'Admin Notifications'),
+    header: AdminHero(
+      scope: ctx.scope,
+      section: 'Alerts',
+      title: ctx.isAdmin ? 'Admin Notifications' : 'Branch Notifications',
+    ),
     children: <Widget>[
       const SizedBox(height: SvSpace.s16),
       StreamBuilder<List<EnquiryRecord>>(
@@ -254,19 +258,21 @@ class AdminNotificationsScreen extends StatelessWidget {
           );
         },
       ),
-      SvNavRow(
-        iconData: Icons.rule_outlined,
-        title: '${academyDecisions.length} Academy Setup Decisions Pending',
-        subtitle: 'Teaching & student account rollout awaits approval',
-        onTap: () => openPage(context, const AcademySetupScreen()),
-      ),
-      const SizedBox(height: SvSpace.s12),
-      const PendingFeatureCard(
-        icon: Icons.receipt_long_outlined,
-        title: 'Fee receipts awaiting verification',
-        message: 'Receipts families upload will be counted here.',
-        waitingFor: 'Academy decision 1: payments policy.',
-      ),
+      if (ctx.isAdmin) ...<Widget>[
+        SvNavRow(
+          iconData: Icons.rule_outlined,
+          title: '${academyDecisions.length} Academy Setup Decisions Pending',
+          subtitle: 'Teaching & student account rollout awaits approval',
+          onTap: () => openPage(context, const AcademySetupScreen()),
+        ),
+        const SizedBox(height: SvSpace.s12),
+        const PendingFeatureCard(
+          icon: Icons.receipt_long_outlined,
+          title: 'Fee receipts awaiting verification',
+          message: 'Receipts families upload will be counted here.',
+          waitingFor: 'Academy decision 1: payments policy.',
+        ),
+      ],
     ],
   );
 }

@@ -578,6 +578,7 @@ class AdminHero extends StatelessWidget {
     super.key,
     required this.section,
     required this.title,
+    this.scope = 'Admin Portal',
     this.subtitle,
     this.status,
     this.initials = false,
@@ -586,6 +587,9 @@ class AdminHero extends StatelessWidget {
 
   final String section;
   final String title;
+
+  /// "Admin Portal" for admins, the branch name for branch staff.
+  final String scope;
   final String? subtitle;
   final String? status;
   final bool initials;
@@ -600,7 +604,7 @@ class AdminHero extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(
-          'Admin Portal · $section'.toUpperCase(),
+          '$scope · $section'.toUpperCase(),
           style: SvType.overline.copyWith(color: c.accent, letterSpacing: 1.2),
         ),
         const SizedBox(height: SvSpace.s4),

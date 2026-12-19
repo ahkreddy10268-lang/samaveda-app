@@ -217,7 +217,7 @@ void main() {
       await t.tap(find.text('More'));
       await t.pumpAndSettle();
       expect(find.text('Activity log'), findsNothing);
-      expect(find.text('Notifications'), findsOneWidget);
+      expect(find.text('Branch Notifications'), findsOneWidget);
     });
 
     testWidgets('preview data stays inside the branch staff scope', (t) async {
@@ -665,8 +665,9 @@ void main() {
       );
       await t.tap(find.text('More'));
       await t.pumpAndSettle();
-      expect(find.textContaining('Scope is limited to'), findsOneWidget);
+      expect(find.text('More & Account'), findsOneWidget);
       expect(find.text('Activity log'), findsNothing);
+      expect(find.text('Academy setup'), findsNothing);
     });
 
     testWidgets('batch B screens fit at 2x text on 320 dp', (t) async {
@@ -703,6 +704,101 @@ void main() {
           await t.pumpAndSettle();
         }
         expect(t.takeException(), isNull, reason: '${page.runtimeType}');
+      }
+    });
+  });
+
+  group('Stitch branch staff (bs-*)', () {
+    const GuardianRecord two = GuardianRecord(
+      id: 'g2',
+      displayName: 'Testparent Two',
+      phone: '+919800000102',
+      status: 'active',
+      studentIds: <String>['st-testchild3', 'st-elsewhere'],
+      synthetic: true,
+    );
+
+    testWidgets('home scope note, no Academy Setup row', (t) async {
+      await _open(
+        t,
+        AdminShell(
+          session: staff,
+          repository: _Repo(),
+          service: FakeIdentity(),
+        ),
+      );
+      expect(find.textContaining('Scoped to Gachibowli'), findsOneWidget);
+      expect(find.text('Academy Setup'), findsNothing);
+    });
+
+    testWidgets('parent detail: branch header, hidden child count, no link', (
+      t,
+    ) async {
+      final _Repo repo = _Repo()
+        ..studentList = <StudentRecord>[_meera]
+        ..guardianList = const <GuardianRecord>[two];
+      await _open(
+        t,
+        GuardianDetail(
+          ctx: _ctx(repo, session: staff),
+          guardianId: 'g2',
+        ),
+      );
+      expect(find.text('GACHIBOWLI · PARENT'), findsOneWidget);
+      expect(
+        find.text('1 more child at another branch — not shown.'),
+        findsOneWidget,
+      );
+      expect(find.text('Link Another Child'), findsNothing);
+      expect(
+        find.textContaining('handled by the academy admin'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('enquiry detail tells staff who decides', (t) async {
+      await _open(t, const EnquiryDetail(enquiry: _diya, staff: true));
+      expect(find.textContaining('performed by Academy Admin'), findsOneWidget);
+    });
+
+    testWidgets('branch screens fit at 2x text on 320 dp', (t) async {
+      final _Repo repo = _Repo()
+        ..studentList = <StudentRecord>[_meera]
+        ..guardianList = const <GuardianRecord>[two]
+        ..enquiryList = <EnquiryRecord>[_diya];
+      for (final Widget page in <Widget>[
+        PeopleTab(ctx: _ctx(repo, session: staff)),
+        StudentDetail(
+          ctx: _ctx(repo, session: staff),
+          studentId: 'st-testchild3',
+        ),
+        GuardianDetail(
+          ctx: _ctx(repo, session: staff),
+          guardianId: 'g2',
+        ),
+        AdminNotificationsScreen(ctx: _ctx(repo, session: staff)),
+        const EnquiryDetail(enquiry: _diya, staff: true),
+        AdminShell(session: staff, repository: repo, service: FakeIdentity()),
+      ]) {
+        setViewport(t, logical: const Size(320, 1400));
+        await t.pumpWidget(
+          MediaQuery(
+            data: const MediaQueryData(
+              size: Size(320, 1400),
+              textScaler: TextScaler.linear(2),
+            ),
+            child: app(page),
+          ),
+        );
+        await t.pumpAndSettle();
+        expect(t.takeException(), isNull, reason: '${page.runtimeType}');
+        if (page is AdminShell) {
+          for (final String tab in <String>['Admissions', 'More']) {
+            await t.tap(find.text(tab).last);
+            await t.pumpAndSettle();
+            expect(t.takeException(), isNull, reason: tab);
+          }
+        }
       }
     });
   });

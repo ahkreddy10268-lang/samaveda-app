@@ -30,7 +30,14 @@ class _AdmissionsTabState extends State<AdmissionsTab> {
     final AdminContext ctx = widget.ctx;
     return BrandPage(
       title: 'Admissions',
-      subtitle: 'From demo enquiry to admitted student',
+      header: AdminHero(
+        scope: ctx.scope,
+        section: 'Admissions',
+        title: ctx.isAdmin ? 'Admissions' : 'Branch Admissions',
+        subtitle: ctx.isAdmin
+            ? 'From demo enquiry to admitted student'
+            : 'Branch scope: ${ctx.scope} only',
+      ),
       children: <Widget>[
         const SizedBox(height: SvSpace.s16),
         StreamBuilder<List<EnquiryRecord>>(
@@ -106,7 +113,10 @@ class _AdmissionsTabState extends State<AdmissionsTab> {
                 _EnquiryCard(
                   enquiry: e,
                   onStart: () => _startFromEnquiry(context, ctx, e),
-                  onDetails: () => openPage(context, EnquiryDetail(enquiry: e)),
+                  onDetails: () => openPage(
+                    context,
+                    EnquiryDetail(enquiry: e, staff: !ctx.isAdmin),
+                  ),
                 ),
             ],
           ),
@@ -283,9 +293,12 @@ class _EnquiryCard extends StatelessWidget {
 /// One demo request in full (Figma A03 layout `12706:3038`). A request is
 /// not a class: the only next step is starting an admission.
 class EnquiryDetail extends StatelessWidget {
-  const EnquiryDetail({super.key, required this.enquiry});
+  const EnquiryDetail({super.key, required this.enquiry, this.staff = false});
 
   final EnquiryRecord enquiry;
+
+  /// Branch staff see who makes the final decisions.
+  final bool staff;
 
   @override
   Widget build(BuildContext context) {
@@ -309,6 +322,14 @@ class EnquiryDetail extends StatelessWidget {
           'from the Admissions list to move it forward.',
           style: Theme.of(context).textTheme.bodySmall,
         ),
+        if (staff) ...<Widget>[
+          const SizedBox(height: SvSpace.s8),
+          Text(
+            'Final admission approval and fee verification are performed by '
+            'Academy Admin.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
       ],
     );
   }

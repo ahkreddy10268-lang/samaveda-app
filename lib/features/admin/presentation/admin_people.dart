@@ -64,15 +64,18 @@ class _PeopleTabState extends State<PeopleTab> {
             96,
           ),
           children: <Widget>[
-            const AdminHero(section: 'People', title: 'People'),
+            AdminHero(
+              scope: ctx.scope,
+              section: ctx.isAdmin ? 'People' : 'Directory',
+              title: ctx.isAdmin ? 'People' : 'Branch People',
+            ),
             const SizedBox(height: SvSpace.s12),
             const SyntheticDataBanner(),
             if (!ctx.isAdmin) ...<Widget>[
               const SizedBox(height: SvSpace.s12),
               Text(
-                'Branch Staff scope active: showing '
-                '${ctx.session.branches.map(branchName).join(', ')} records '
-                'only. Records from other branches are restricted.',
+                'Showing ${ctx.scope} branch students and guardians only. '
+                'Cross-branch records are restricted to Academy Admin.',
                 style: SvType.support.copyWith(color: c.textSecondaryAa),
               ),
             ],
@@ -217,6 +220,7 @@ class StudentDetail extends StatelessWidget {
         return DetailPage(
           title: s.fullName,
           header: AdminHero(
+            scope: ctx.scope,
             section: 'Student',
             title: s.fullName,
             status: 'Active',
@@ -226,6 +230,16 @@ class StudentDetail extends StatelessWidget {
                 '${s.synthetic ? ' · test record' : ''}',
           ),
           children: <Widget>[
+            if (!ctx.isAdmin) ...<Widget>[
+              const SizedBox(height: SvSpace.s12),
+              Text(
+                '${ctx.scope} Records — you can see students at your branch '
+                'only. Fees and payments are managed by the academy admin.',
+                style: SvType.support.copyWith(
+                  color: SvColors.of(context).textSecondaryAa,
+                ),
+              ),
+            ],
             const SizedBox(height: SvSpace.s24),
             const SvSectionHeader(title: 'Enrolment'),
             const SizedBox(height: SvSpace.s8),
@@ -489,7 +503,8 @@ class GuardianDetail extends StatelessWidget {
       return DetailPage(
         title: g.displayName,
         header: AdminHero(
-          section: 'Guardian',
+          scope: ctx.scope,
+          section: ctx.isAdmin ? 'Guardian' : 'Parent',
           title: g.displayName,
           status: _cap(g.status),
           initials: true,
@@ -524,6 +539,7 @@ class GuardianDetail extends StatelessWidget {
                 ),
             empty: 'No children linked yet.',
             builder: (BuildContext context, List<StudentRecord> kids) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 for (final StudentRecord s in kids)
                   RecordTile(
@@ -537,15 +553,33 @@ class GuardianDetail extends StatelessWidget {
                       StudentDetail(ctx: ctx, studentId: s.id),
                     ),
                   ),
+                if (g.studentIds.length > kids.length)
+                  Text(
+                    '${g.studentIds.length - kids.length} more '
+                    '${g.studentIds.length - kids.length == 1 ? 'child' : 'children'} '
+                    'at another branch — not shown.',
+                    style: SvType.support.copyWith(
+                      color: SvColors.of(context).textSecondaryAa,
+                    ),
+                  ),
               ],
             ),
           ),
           const SizedBox(height: SvSpace.s8),
-          PillButton.outlined(
-            label: 'Link Another Child',
-            onPressed: () =>
-                openPage(context, LinkChildScreen(ctx: ctx, guardian: g)),
-          ),
+          if (ctx.isAdmin)
+            PillButton.outlined(
+              label: 'Link Another Child',
+              onPressed: () =>
+                  openPage(context, LinkChildScreen(ctx: ctx, guardian: g)),
+            )
+          else
+            Text(
+              'Fees, payments and account changes are handled by the academy '
+              'admin.',
+              style: SvType.support.copyWith(
+                color: SvColors.of(context).textSecondaryAa,
+              ),
+            ),
           const SizedBox(height: SvSpace.s12),
           const PendingFeatureCard(
             icon: Icons.receipt_long_outlined,

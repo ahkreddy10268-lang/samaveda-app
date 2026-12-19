@@ -16,6 +16,7 @@ import '../../identity/domain/session.dart';
 import '../data/academy_records.dart';
 import '../data/academy_repository.dart';
 import 'admin_admissions.dart';
+import '../../identity/presentation/privacy_terms_screen.dart';
 import 'admin_common.dart';
 import 'admin_fees.dart';
 import 'admin_makeups.dart';
@@ -119,6 +120,10 @@ class AdminContext {
   final IdentityService identity;
 
   bool get isAdmin => session.role == AppRole.admin;
+
+  /// Header scope: "Admin Portal" or the branch staff's branches.
+  String get scope =>
+      isAdmin ? 'Admin Portal' : session.branches.map(branchName).join(', ');
 }
 
 /// Academy operations centre (Figma "Admin Home" `12868:24932`, D99).
@@ -192,6 +197,14 @@ class _HomeTab extends StatelessWidget {
       ),
       const SizedBox(height: SvSpace.s16),
       const SyntheticDataBanner(),
+      if (!ctx.isAdmin) ...<Widget>[
+        const SizedBox(height: SvSpace.s12),
+        Text(
+          'Scoped to ${ctx.scope}. Staff management, Activity Log, and '
+          'Academy Setup are restricted to Academy Admin.',
+          style: SvType.support.copyWith(color: c.textSecondaryAa),
+        ),
+      ],
       const SizedBox(height: SvSpace.s24),
       const SvSectionHeader(title: 'Overview'),
       const SizedBox(height: SvSpace.s8),
@@ -219,13 +232,15 @@ class _HomeTab extends StatelessWidget {
         ),
       ),
       const SizedBox(height: SvSpace.s12),
-      SvNavRow(
-        iconData: Icons.tune,
-        title: 'Academy Setup',
-        subtitle: '5 decisions waiting for the academy.',
-        onTap: () => openPage(context, const AcademySetupScreen()),
-      ),
-      const SizedBox(height: SvSpace.s8),
+      if (ctx.isAdmin) ...<Widget>[
+        SvNavRow(
+          iconData: Icons.tune,
+          title: 'Academy Setup',
+          subtitle: '5 decisions waiting for the academy.',
+          onTap: () => openPage(context, const AcademySetupScreen()),
+        ),
+        const SizedBox(height: SvSpace.s8),
+      ],
       StreamBuilder<List<EnquiryRecord>>(
         stream: enquiries(),
         builder: (BuildContext context, AsyncSnapshot<List<EnquiryRecord>> e) {
@@ -879,22 +894,63 @@ class _MoreTab extends StatelessWidget {
     onTap: () => _pending(context, title, icon, subtitle),
   );
 
+  Future<void> _signOut(BuildContext context) async {
+    final bool ok = await confirm(
+      context,
+      title: 'Sign out?',
+      message:
+          'You will return to the public app. Sign in again with '
+          'your work email to manage the academy.',
+      action: 'Sign out',
+    );
+    if (ok) ctx.identity.signOut();
+  }
+
+  /// Stitch bs-more: branch staff get only their desk tools.
+  Widget _staff(BuildContext context) => BrandPage(
+    title: 'More & Account',
+    header: AdminHero(
+      scope: ctx.scope,
+      section: 'Branch Staff',
+      title: 'More & Account',
+    ),
+    children: <Widget>[
+      const SizedBox(height: SvSpace.s16),
+      RecordTile(
+        initial: (ctx.session.label ?? 'S')[0],
+        title: ctx.session.label ?? 'Branch Staff',
+        subtitle: 'Branch Staff · ${ctx.scope} Only',
+      ),
+      const SizedBox(height: SvSpace.s16),
+      const SectionHeader(title: 'Branch Desk Tools'),
+      NavRow(
+        icon: Icons.notifications_none_outlined,
+        title: 'Branch Notifications',
+        subtitle: '${ctx.scope} alerts & demo reminders',
+        onTap: () => openPage(context, AdminNotificationsScreen(ctx: ctx)),
+      ),
+      NavRow(
+        icon: Icons.shield_outlined,
+        title: 'Privacy & Terms',
+        subtitle: 'Academy operational policy',
+        onTap: () => openPage(context, const PrivacyTermsScreen()),
+      ),
+      const SizedBox(height: SvSpace.s24),
+      PillButton.outlined(
+        label: 'Sign out',
+        onPressed: () => _signOut(context),
+      ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
+    if (!ctx.isAdmin) return _staff(context);
     final TextTheme text = Theme.of(context).textTheme;
     return BrandPage(
       title: 'More & Settings',
       header: const AdminHero(section: 'More', title: 'More & Settings'),
       children: <Widget>[
-        if (!ctx.isAdmin) ...<Widget>[
-          const SizedBox(height: SvSpace.s12),
-          Text(
-            'Branch Staff view: the Staff list and Activity Log are '
-            'admin-only. Scope is limited to '
-            '${ctx.session.branches.map(branchName).join(', ')}.',
-            style: text.bodySmall,
-          ),
-        ],
         const SizedBox(height: SvSpace.s20),
         const SectionHeader(title: 'Operations & Setup'),
         NavRow(
@@ -1010,17 +1066,7 @@ class _MoreTab extends StatelessWidget {
         PillButton.outlined(
           label: 'Sign out',
           // Same confirmation as every other role (design decision D8).
-          onPressed: () async {
-            final bool ok = await confirm(
-              context,
-              title: 'Sign out?',
-              message:
-                  'You will return to the public app. Sign in again with '
-                  'your work email to manage the academy.',
-              action: 'Sign out',
-            );
-            if (ok) ctx.identity.signOut();
-          },
+          onPressed: () => _signOut(context),
         ),
         const SizedBox(height: SvSpace.s8),
         Text(
