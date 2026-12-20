@@ -129,7 +129,7 @@ void main() {
       await t.enterText(find.byType(TextField), '020713');
       await tapText(t, 'Verify & Continue');
       expect(
-        find.text('That code didn’t match. Check the SMS and try again.'),
+        find.text('That code doesn’t match. Check the SMS and try again.'),
         findsOneWidget,
       );
       expect(h.signedIn, isNull);
@@ -183,7 +183,7 @@ void main() {
     await t.enterText(find.byType(TextField).at(0), 'name@academy.example');
     await t.enterText(find.byType(TextField).at(1), 'secret');
     await tapText(t, 'Sign In');
-    expect(find.text('Account disabled'), findsOneWidget);
+    expect(find.text('Your Account Is Paused'), findsOneWidget);
   });
 
   testWidgets('offline sign-in opens G08; Try again repeats the request', (
@@ -195,11 +195,11 @@ void main() {
     await t.enterText(find.byType(TextField).at(0), 'name@academy.example');
     await t.enterText(find.byType(TextField).at(1), 'secret');
     await tapText(t, 'Sign In');
-    expect(find.text('You are offline'), findsOneWidget);
+    expect(find.text('You’re Offline'), findsOneWidget);
     expect(h.auth.calls, <String>['email:name@academy.example']);
     h.auth.emailResult = const AuthSignedIn(SvRole.teacher);
-    await tapText(t, 'Try again');
-    expect(find.text('You are offline'), findsNothing);
+    await tapText(t, 'Try Again');
+    expect(find.text('You’re Offline'), findsNothing);
     expect(h.auth.calls.length, 2);
     expect(h.signedIn, SvRole.teacher);
   });
@@ -212,7 +212,7 @@ void main() {
     await t.pumpWidget(h.app(home: const PhoneSignInScreen()));
     await t.enterText(find.byType(TextField), '9800000101');
     await tapText(t, 'Continue');
-    expect(find.text('You are offline'), findsOneWidget);
+    expect(find.text('You’re Offline'), findsOneWidget);
     await t.binding.handlePopRoute(); // G08 allows Back
     await t.pumpAndSettle();
     expect(find.text('Continue with Your Mobile Number'), findsOneWidget);
@@ -331,5 +331,81 @@ void main() {
         );
       }
     }
+  });
+
+  testWidgets('G09b: expired code offers a new code at once', (t) async {
+    final Harness h = Harness()
+      ..auth.verifyResult = const AuthFailure(AuthFailureKind.codeExpired);
+    await t.pumpWidget(
+      h.app(home: const VerifyCodeScreen(mobileNumber: '9800000101')),
+    );
+    await t.enterText(find.byType(TextField), '123456');
+    await tapText(t, 'Verify & Continue');
+    expect(
+      find.text('This code has expired. Send a new code to continue.'),
+      findsOneWidget,
+    );
+    await tapText(t, 'Send a New Code');
+    expect(h.auth.calls.last, startsWith('send'));
+    await t.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('G09b: too many attempts offers the academy line', (t) async {
+    final Harness h = Harness()
+      ..auth.verifyResult = const AuthFailure(AuthFailureKind.tooManyAttempts);
+    await t.pumpWidget(
+      h.app(home: const VerifyCodeScreen(mobileNumber: '9800000101')),
+    );
+    await t.enterText(find.byType(TextField), '123456');
+    await tapText(t, 'Verify & Continue');
+    expect(find.textContaining('Too many incorrect attempts'), findsOneWidget);
+    expect(find.text('Call the Academy (9866513521)'), findsOneWidget);
+    expect(find.text('Resend OTP'), findsNothing);
+    await t.pump(const Duration(seconds: 4));
+  });
+
+  testWidgets('X03 paused: guest, WhatsApp and sign out', (t) async {
+    final Harness h = Harness();
+    int signedOut = 0;
+    await t.pumpWidget(
+      h.app(
+        home: AccountStateScreen(
+          state: AccountState.disabled,
+          onPrimary: () => signedOut++,
+        ),
+      ),
+    );
+    expect(find.text('Your Account Is Paused'), findsOneWidget);
+    expect(find.text('WhatsApp the Academy'), findsOneWidget);
+    await tapText(t, 'Explore as Guest');
+    expect(h.handoffs, <String>['guest']);
+    await tapText(t, 'Sign Out');
+    expect(signedOut, 1);
+  });
+
+  testWidgets('X02 and X04 follow Stitch', (t) async {
+    final Harness h = Harness();
+    await t.pumpWidget(
+      h.app(
+        home: AccountStateScreen(
+          state: AccountState.sessionExpired,
+          onPrimary: () {},
+        ),
+      ),
+    );
+    expect(find.text('Please Sign In Again'), findsOneWidget);
+    expect(find.text('Sign In Again'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    await t.pumpWidget(
+      h.app(
+        home: AccountStateScreen(state: AccountState.offline, onPrimary: () {}),
+      ),
+    );
+    expect(find.text('You’re Offline'), findsOneWidget);
+    expect(
+      find.textContaining('Saved on this phone: nothing yet.'),
+      findsOneWidget,
+    );
+    expect(find.text('Call the Academy (9866513521)'), findsOneWidget);
   });
 }

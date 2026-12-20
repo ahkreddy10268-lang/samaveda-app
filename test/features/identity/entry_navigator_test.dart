@@ -187,8 +187,8 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    expect(find.text('Session expired'), findsOneWidget);
-    await tapText(t, 'Sign in again');
+    expect(find.text('Please Sign In Again'), findsOneWidget);
+    await tapText(t, 'Sign In Again');
     expect(find.byType(WelcomeScreen), findsOneWidget);
   });
 }

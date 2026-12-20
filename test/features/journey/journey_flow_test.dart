@@ -287,6 +287,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    expect(find.text('Admission Progress'), findsOneWidget);
+    expect(find.text('Starts when you ask for admission.'), findsOneWidget);
+    expect(find.text('After payment verification.'), findsOneWidget);
     await tapText(tester, 'Begin Admission Application');
     expect(find.text('Step 1 of 4 — Admission Preferences'), findsOneWidget);
     await tapText(tester, 'International');

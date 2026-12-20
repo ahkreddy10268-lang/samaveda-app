@@ -98,10 +98,10 @@ Future<void> ppSignOut(BuildContext context) async {
   final bool ok = await showBpDialog(
     context,
     icon: LucideIcons.logOut,
-    title: 'Sign Out?',
+    title: 'Sign Out of SaMaVeDa?',
     message:
-        'You will be signed out of SaMaVeDa on this device. You can sign back '
-        'in anytime.',
+        'You’ll need your registered mobile number and a one-time code to '
+        'sign in again on this phone.',
     confirm: 'Sign Out',
     danger: true,
   );

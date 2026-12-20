@@ -637,6 +637,11 @@ class VisitCompletedScreen extends StatelessWidget {
             ),
         const SizedBox(height: SvSpace.s16),
         BookingCard(
+          title: 'Admission Progress',
+          child: _AdmissionProgress(request: r),
+        ),
+        const SizedBox(height: SvSpace.s16),
+        BookingCard(
           title: 'Ready to Keep Learning?',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -691,6 +696,56 @@ class VisitCompletedScreen extends StatelessWidget {
           body:
               'Have questions about learning options, branches or getting '
               'started? Our academy team can help.',
+        ),
+      ],
+    );
+  }
+}
+
+/// Stitch P01 "Admission Progress": the five steps from demo to app access,
+/// ticked from the request's real status.
+class _AdmissionProgress extends StatelessWidget {
+  const _AdmissionProgress({required this.request});
+  final GuestRequest request;
+
+  @override
+  Widget build(BuildContext context) {
+    final String? a = request.admissionStatus;
+    final bool demoDone = request.visit?.status == 'completed';
+    final bool admitted = a == 'admitted';
+    final String review = switch (a) {
+      'applied' => 'Awaiting academy decision.',
+      'follow_up' => 'The academy would like to talk to you first.',
+      'admitted' => 'Completed.',
+      'closed' => 'Closed by the academy.',
+      _ => 'Starts when you ask for admission.',
+    };
+    return Column(
+      children: <Widget>[
+        SvChecklistItem(
+          title: 'Free Demo Completed',
+          done: demoDone,
+          helper: demoDone ? 'Completed.' : 'After your demo visit.',
+        ),
+        SvChecklistItem(
+          title: 'Academy Admission Review',
+          done: admitted,
+          helper: review,
+        ),
+        SvChecklistItem(
+          title: 'Admission Approval',
+          done: admitted,
+          helper: admitted ? 'Approved.' : 'Pending.',
+        ),
+        const SvChecklistItem(
+          title: 'First Payment',
+          done: false,
+          helper: 'Depends on learning mode.',
+        ),
+        const SvChecklistItem(
+          title: 'Registration and App Access',
+          done: false,
+          helper: 'After payment verification.',
         ),
       ],
     );

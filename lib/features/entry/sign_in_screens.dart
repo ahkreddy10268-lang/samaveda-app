@@ -7,6 +7,7 @@ import '../../core/preview/preview_mode.dart';
 import '../../core/test_mode/test_mode.dart';
 
 import '../../design_system/design_system.dart';
+import '../branches/presentation/branches_screen.dart' show callAcademy;
 import 'account_state_screen.dart';
 import 'entry_contract.dart';
 import 'entry_widgets.dart';
@@ -199,6 +200,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
   Timer? _timer;
   int _secondsLeft = 0;
   String? _error;
+  AuthFailureKind? _kind; // G09b: expired and locked-out codes get actions
   bool _busy = false;
   bool _resending = false;
   int _sends = 0; // re-reads the test-mode code hint after a resend
@@ -245,13 +247,19 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
       mobile: widget.mobileNumber,
       retry: _verify,
     );
-    if (inline != null) setState(() => _error = failureText(inline));
+    if (inline != null) {
+      setState(() {
+        _error = failureText(inline);
+        _kind = inline.kind;
+      });
+    }
   }
 
   Future<void> _resend() async {
     setState(() {
       _resending = true;
       _error = null;
+      _kind = null;
     });
     final AuthOutcome outcome = await EntryScope.of(context).auth
         .sendPhoneCode(widget.mobileNumber);
@@ -314,31 +322,46 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => _verify(),
           onChanged: (_) {
-            if (_error != null) setState(() => _error = null);
+            if (_error != null && _kind != AuthFailureKind.tooManyAttempts) {
+              setState(() => _error = null);
+            }
           },
           helper: 'Enter the 6 digits from the SMS.',
           error: _error,
         ),
         const SizedBox(height: SvSpace.s8),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: _secondsLeft > 0
-              ? Semantics(
-                  label: 'Resend code available in $_secondsLeft seconds',
-                  excludeSemantics: true,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    child: Text(
-                      'Resend code in $mm:$ss',
-                      style: SvType.action.copyWith(color: c.textSecondaryAa),
+        if (_kind == AuthFailureKind.tooManyAttempts)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: SvTextAction(
+              label: 'Call the Academy (9866513521)',
+              onPressed: () => callAcademy(context),
+            ),
+          )
+        else
+          Align(
+            alignment: Alignment.centerLeft,
+            child: _secondsLeft > 0 && _kind != AuthFailureKind.codeExpired
+                ? Semantics(
+                    label: 'Resend code available in $_secondsLeft seconds',
+                    excludeSemantics: true,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      child: Text(
+                        'Resend code in $mm:$ss',
+                        style: SvType.action.copyWith(color: c.textSecondaryAa),
+                      ),
                     ),
+                  )
+                : SvTextAction(
+                    label: _resending
+                        ? 'Sending…'
+                        : _kind == AuthFailureKind.codeExpired
+                        ? 'Send a New Code'
+                        : 'Resend OTP',
+                    onPressed: _resending ? null : _resend,
                   ),
-                )
-              : SvTextAction(
-                  label: _resending ? 'Sending…' : 'Resend OTP',
-                  onPressed: _resending ? null : _resend,
-                ),
-        ),
+          ),
         if (TestMode.enabled)
           TestCodeHint(
             key: ValueKey<int>(_sends),

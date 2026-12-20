@@ -319,7 +319,7 @@ void main() {
       );
       await tester.tap(signOut);
       await tester.pumpAndSettle();
-      expect(find.text('Sign out?'), findsOneWidget);
+      expect(find.text('Sign Out of SaMaVeDa?'), findsOneWidget);
       expect(identity.calls, isNot(contains('signOut')));
       await tester.tap(find.text('Sign out').last);
       await tester.pumpAndSettle();
@@ -333,8 +333,8 @@ void main() {
             'This account isn’t linked yet',
             'Sign out',
           ),
-          (const DisabledSession(), 'Account disabled', 'OK'),
-          (const ExpiredSession(), 'Session expired', 'Sign in again'),
+          (const DisabledSession(), 'Your Account Is Paused', 'Sign Out'),
+          (const ExpiredSession(), 'Please Sign In Again', 'Sign In Again'),
         ]) {
       testWidgets('$title state offers a way out', (tester) async {
         await show(tester, s);
@@ -407,15 +407,16 @@ void main() {
       );
     });
 
-    testWidgets('disabled: closes open pages, OK returns to the guest app', (
+    testWidgets('disabled: closes open pages, Sign Out returns to the guest app', (
       tester,
     ) async {
       await signedInWithOpenPage(tester);
       identity.controller.add(const DisabledSession());
       await tester.pumpAndSettle();
       expect(find.text('STUDENT RECORD'), findsNothing);
-      expect(find.text('Account disabled'), findsOneWidget);
-      await tester.tap(find.text('OK'));
+      expect(find.text('Your Account Is Paused'), findsOneWidget);
+      await tester.ensureVisible(find.text('Sign Out'));
+      await tester.tap(find.text('Sign Out'));
       await tester.pumpAndSettle();
       expect(find.text('GUEST APP'), findsOneWidget);
     });
@@ -426,8 +427,8 @@ void main() {
       await signedInWithOpenPage(tester);
       identity.controller.add(const ExpiredSession());
       await tester.pumpAndSettle();
-      expect(find.text('Session expired'), findsOneWidget);
-      await tester.tap(find.text('Sign in again'));
+      expect(find.text('Please Sign In Again'), findsOneWidget);
+      await tester.tap(find.text('Sign In Again'));
       await tester.pumpAndSettle();
       expect(find.byType(SignInScreen), findsOneWidget);
     });

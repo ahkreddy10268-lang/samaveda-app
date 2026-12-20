@@ -121,10 +121,12 @@ class EntryScope extends InheritedWidget {
 String failureMessage(AuthFailureKind kind) => switch (kind) {
   AuthFailureKind.invalidNumber => 'Enter a valid 10-digit mobile number.',
   AuthFailureKind.wrongCode =>
-    'That code didn’t match. Check the SMS and try again.',
-  AuthFailureKind.codeExpired => 'That code has expired. Send a new one.',
+    'That code doesn’t match. Check the SMS and try again.',
+  AuthFailureKind.codeExpired =>
+    'This code has expired. Send a new code to continue.',
   AuthFailureKind.tooManyAttempts =>
-    'Too many attempts. Wait a few minutes, then try again.',
+    'Too many incorrect attempts. For your security, please wait a few '
+        'minutes before trying again.',
   AuthFailureKind.invalidCredentials => 'That email and password don’t match.',
   AuthFailureKind.notLinked => 'This account isn’t linked yet.',
   AuthFailureKind.disabled => 'This account has been disabled.',

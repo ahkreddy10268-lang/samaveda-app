@@ -267,7 +267,7 @@ void main() {
     await tab(tester, 'Account');
     expect(find.textContaining('98000 00101'), findsWidgets);
     await tapText(tester, 'Sign out');
-    expect(find.text('Sign out?'), findsOneWidget);
+    expect(find.text('Sign Out of SaMaVeDa?'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(signOuts, 0);

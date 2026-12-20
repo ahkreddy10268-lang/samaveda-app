@@ -81,7 +81,7 @@ Future<void> tpSignOut(BuildContext context) async {
   final TeacherScope scope = TeacherScope.of(context);
   final bool ok = await confirm(
     context,
-    title: 'Sign out?',
+    title: 'Sign Out of SaMaVeDa?',
     message:
         'You will return to the public app. Sign in again with your work '
         'email to open your teaching workspace.',

@@ -226,7 +226,7 @@ void main() {
       );
       await tester.tap(signOut);
       await tester.pumpAndSettle();
-      expect(find.text('Sign out?'), findsOneWidget);
+      expect(find.text('Sign Out of SaMaVeDa?'), findsOneWidget);
       await tester.tap(find.text('Sign out').last);
       await tester.pumpAndSettle();
       expect(signOuts, 1);

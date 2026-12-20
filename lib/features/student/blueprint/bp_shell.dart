@@ -75,10 +75,10 @@ Future<void> bpSignOut(BuildContext context) async {
   final StudentScope scope = StudentScope.of(context);
   final bool ok = await confirm(
     context,
-    title: 'Sign out?',
+    title: 'Sign Out of SaMaVeDa?',
     message:
-        'You will return to the public app. Sign in again to see '
-        'your classes.',
+        'You’ll need your registered mobile number and a one-time code to '
+        'sign in again on this phone.',
     action: 'Sign out',
   );
   if (ok) scope.onSignOut();

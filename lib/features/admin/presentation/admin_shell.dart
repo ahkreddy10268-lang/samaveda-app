@@ -897,7 +897,7 @@ class _MoreTab extends StatelessWidget {
   Future<void> _signOut(BuildContext context) async {
     final bool ok = await confirm(
       context,
-      title: 'Sign out?',
+      title: 'Sign Out of SaMaVeDa?',
       message:
           'You will return to the public app. Sign in again with '
           'your work email to manage the academy.',

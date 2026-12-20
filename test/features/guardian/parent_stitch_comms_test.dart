@@ -151,7 +151,7 @@ void main() {
     expect(find.textContaining('Not Configured'), findsOneWidget);
     await tester.tap(find.text('Sign Out'));
     await tester.pumpAndSettle();
-    expect(find.text('Sign Out?'), findsOneWidget);
+    expect(find.text('Sign Out of SaMaVeDa?'), findsOneWidget);
     await tester.tap(find.text('Sign Out').last);
     await tester.pumpAndSettle();
     expect(signOuts, 1);
