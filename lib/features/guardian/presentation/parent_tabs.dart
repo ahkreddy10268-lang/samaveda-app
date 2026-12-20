@@ -10,6 +10,7 @@ import '../../events/events_data.dart';
 import '../../events/events_screens.dart';
 import '../../family/family_fees.dart';
 import '../../family/child_growth.dart';
+import '../../family/child_journey.dart';
 import '../../family/child_practice.dart';
 import '../../family/child_schedule.dart';
 import '../../family/family_repository.dart';
@@ -235,8 +236,9 @@ class FamilyTab extends StatelessWidget {
               _InfoBlock(
                 title: 'Musical Journey',
                 body:
-                    'Teacher-shared milestones, learning updates and musical '
-                    'achievements will appear here as they become available.',
+                    'Milestones from ${cur.firstName}’s classes, riyaz and '
+                    'teacher notes, ready to share with family.',
+                onTap: () => openChildJourney(context),
               ),
               _InfoBlock(
                 title: 'Academy Announcements',
@@ -595,6 +597,46 @@ void openChildPractice(BuildContext context) => ppOpen(
         ),
       ) ??
       const ParentRiyaz(),
+);
+
+/// Family journey timeline for the selected child (sample in previews).
+void openChildJourney(BuildContext context) => ppOpen(
+  context,
+  _real(
+        context,
+        (String id, FamilyRepository f) => ChildJourney(
+          studentId: id,
+          firstName: _first(context),
+          repository: f,
+        ),
+      ) ??
+      JourneyTimeline(
+        firstName: _first(context),
+        body: JourneyList(
+          firstName: _first(context),
+          sample: true,
+          milestones: const <Milestone>[
+            (
+              date: '2026-12-12',
+              title: 'Seven days of riyaz in a row',
+              detail: 'Practised every day for a week',
+              icon: Icons.local_florist,
+            ),
+            (
+              date: '2026-11-28',
+              title: '10 classes attended',
+              detail: 'Vocal Beginners',
+              icon: Icons.event_available_outlined,
+            ),
+            (
+              date: '2026-10-03',
+              title: 'First class attended',
+              detail: 'Vocal Beginners',
+              icon: Icons.event_available_outlined,
+            ),
+          ],
+        ),
+      ),
 );
 
 /// Google Stitch parent-child-profile: enrolment, teacher, progress,
