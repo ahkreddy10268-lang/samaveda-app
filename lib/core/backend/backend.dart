@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 
@@ -9,15 +10,28 @@ import 'package:firebase_core/firebase_core.dart';
 ///   accounts are not open, booking stays an unsent preview.
 /// [emulator]: the local Firebase Emulator Suite (`demo-samaveda`), with
 ///   synthetic data only. `--dart-define=BACKEND=emulator`.
-/// A real Firebase project is added only after owner approval
-/// (`flutterfire configure`), never by default.
-enum BackendMode { off, emulator }
+/// [production]: the academy's real Firebase project (owner approved
+///   preparing it 2026-12-20). `--dart-define=BACKEND=production` plus the
+///   project values from an untracked file, see
+///   docs/production-backend-setup.md.
+enum BackendMode { off, emulator, production }
 
 abstract final class Backend {
-  static const BackendMode mode =
-      String.fromEnvironment('BACKEND') == 'emulator'
+  static const String _mode = String.fromEnvironment('BACKEND');
+  static const BackendMode mode = _mode == 'emulator'
       ? BackendMode.emulator
+      : _mode == 'production'
+      ? BackendMode.production
       : BackendMode.off;
+
+  /// The real project's public client values (not secrets, but kept out of
+  /// git): `--dart-define-from-file=firebase.prod.json`.
+  static const FirebaseOptions _production = FirebaseOptions(
+    apiKey: String.fromEnvironment('FIREBASE_API_KEY'),
+    appId: String.fromEnvironment('FIREBASE_APP_ID'),
+    messagingSenderId: String.fromEnvironment('FIREBASE_SENDER_ID'),
+    projectId: String.fromEnvironment('FIREBASE_PROJECT_ID'),
+  );
 
   static bool get enabled => mode != BackendMode.off;
 
@@ -35,6 +49,7 @@ abstract final class Backend {
   /// Initialises Firebase for [mode]. Safe to call when [enabled] is false.
   static Future<void> init() async {
     if (!enabled) return;
+    if (mode == BackendMode.production) return _initProduction();
     await Firebase.initializeApp(
       // Emulator-only project: these values are placeholders by design.
       options: const FirebaseOptions(
@@ -67,5 +82,24 @@ abstract final class Backend {
     );
     // ponytail: App Check (Play Integrity / App Attest) is activated with the
     // real project; the emulator does not enforce it.
+  }
+
+  static Future<void> _initProduction() async {
+    final List<String> missing = <String>[
+      if (_production.apiKey.isEmpty) 'FIREBASE_API_KEY',
+      if (_production.appId.isEmpty) 'FIREBASE_APP_ID',
+      if (_production.messagingSenderId.isEmpty) 'FIREBASE_SENDER_ID',
+      if (_production.projectId.isEmpty) 'FIREBASE_PROJECT_ID',
+    ];
+    if (missing.isNotEmpty) {
+      throw StateError('Production build is missing ${missing.join(', ')}.');
+    }
+    // Sample photos and drafts are for the owner's review phone only.
+    if (const bool.fromEnvironment('CONTENT_REVIEW')) {
+      throw StateError('CONTENT_REVIEW must be off in production builds.');
+    }
+    await Firebase.initializeApp(options: _production);
+    // The functions enforce App Check outside the emulator.
+    await FirebaseAppCheck.instance.activate();
   }
 }

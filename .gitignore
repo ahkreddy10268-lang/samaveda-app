@@ -62,3 +62,6 @@ emulator-data/
 *.keystore
 *.jks
 key.properties
+
+# Real Firebase project values (docs/production-backend-setup.md)
+firebase.prod.json

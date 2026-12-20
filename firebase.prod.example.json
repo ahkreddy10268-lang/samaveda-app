@@ -1,0 +1,7 @@
+{
+  "BACKEND": "production",
+  "FIREBASE_PROJECT_ID": "your-project-id",
+  "FIREBASE_API_KEY": "from Firebase console > Project settings > Your apps > Android",
+  "FIREBASE_APP_ID": "1:000000000000:android:0000000000000000",
+  "FIREBASE_SENDER_ID": "000000000000"
+}
