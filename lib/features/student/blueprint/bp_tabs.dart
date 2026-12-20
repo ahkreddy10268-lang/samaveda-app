@@ -9,6 +9,7 @@ import '../../../design_system/design_system.dart';
 
 import '../../../core/sound/sound_port.dart';
 import '../../sound/sound_screens.dart';
+import '../../engagement/riyaz_garden.dart';
 import '../../family/child_practice.dart';
 import '../../family/family_repository.dart';
 import 'bp_kit.dart';
@@ -387,6 +388,16 @@ class _PracticeTabState extends State<PracticeTab> with WidgetsBindingObserver {
           ),
         ),
         if (_sessions.isNotEmpty) _WeekCard(sessions: _sessions, now: now),
+        if (_sessions.isNotEmpty)
+          RiyazGarden(
+            minutesByDay: minutesPerDay(
+              _sessions.map(
+                (PracticeSession p) => (p.start, p.length.inMinutes),
+              ),
+            ),
+            now: now,
+            celebrateFor: StudentScope.of(context).studentId ?? 'me',
+          ),
         // Wraps at large text sizes instead of overflowing.
         Wrap(
           spacing: 24,
@@ -485,20 +496,10 @@ class _WeekCard extends StatelessWidget {
     final DateTime today = DateTime(now.year, now.month, now.day);
     final DateTime monday = today.subtract(Duration(days: today.weekday - 1));
     final List<int> minutes = List<int>.filled(7, 0);
-    final Set<DateTime> days = <DateTime>{};
     for (final PracticeSession p in sessions) {
       final DateTime d = DateTime(p.start.year, p.start.month, p.start.day);
-      days.add(d);
       final int i = d.difference(monday).inDays;
       if (i >= 0 && i < 7) minutes[i] += p.length.inMinutes;
-    }
-    int streak = 0;
-    DateTime cursor = days.contains(today)
-        ? today
-        : today.subtract(const Duration(days: 1));
-    while (days.contains(cursor)) {
-      streak++;
-      cursor = cursor.subtract(const Duration(days: 1));
     }
     final int total = minutes.fold(0, (int a, int b) => a + b);
     final int peak = minutes.fold(1, (int a, int b) => b > a ? b : a);
@@ -551,11 +552,6 @@ class _WeekCard extends StatelessWidget {
                 ],
               ),
             ),
-          ),
-          const SizedBox(height: SvSpace.s8),
-          SvInfoRow(
-            label: 'Current streak',
-            value: '$streak ${streak == 1 ? 'day' : 'days'}',
           ),
         ],
       ),

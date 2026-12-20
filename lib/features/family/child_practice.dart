@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../design_system/design_system.dart';
 
+import '../engagement/riyaz_garden.dart';
 import '../student/blueprint/bp_kit.dart';
 import '../teacher/blueprint/tp_classes.dart' show dayLabel;
 import '../teacher/blueprint/tp_kit.dart';
@@ -132,6 +133,12 @@ class ChildPractice extends StatelessWidget {
                 style: Bp.serif(22),
               ),
               const SizedBox(height: SvSpace.s12),
+              RiyazGarden(
+                minutesByDay: _byDay(s.data!),
+                now: today ?? DateTime.now(),
+                who: firstName,
+              ),
+              const SizedBox(height: SvSpace.s12),
               if (s.data!.isEmpty)
                 _note('No practice logged yet.')
               else
@@ -171,3 +178,10 @@ class ChildPractice extends StatelessWidget {
     ],
   );
 }
+
+/// Logged minutes per day; dates are YYYY-MM-DD, bad ones are skipped.
+Map<DateTime, int> _byDay(List<PracticeLog> logs) =>
+    minutesPerDay(<(DateTime, int)>[
+      for (final PracticeLog l in logs)
+        if (DateTime.tryParse(l.date) case final DateTime d) (d, l.minutes),
+    ]);
