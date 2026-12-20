@@ -549,35 +549,3 @@ class ContactDraft extends StatelessWidget {
     );
   }
 }
-
-/// Figma `screen-privacy-terms` Privacy Policy text.
-class PrivacyDraft extends StatelessWidget {
-  const PrivacyDraft({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final TextTheme text = Theme.of(context).textTheme;
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    return DraftContent(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpace.s),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text('Privacy Policy', style: text.headlineSmall),
-            Text(
-              FigmaDrafts.privacyUpdated,
-              style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-            ),
-            for (final (String h, String b) in FigmaDrafts.privacy) ...<Widget>[
-              const SizedBox(height: AppSpace.l),
-              Text(h, style: text.titleLarge),
-              const SizedBox(height: AppSpace.xs),
-              Text(b, style: text.bodyMedium),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}

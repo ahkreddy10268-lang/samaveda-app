@@ -32,8 +32,22 @@ class ParentData {
     this.account,
     this.guardianId,
     ParentSample? sample,
-  }) : _synthetic = synthetic,
-       _sample = sample;
+    ParentLearner? me,
+    bool learner = false,
+  }) : _learner = learner,
+       _synthetic = synthetic,
+       _sample = sample,
+       _me = me;
+
+  final ParentLearner? _me;
+
+  /// The parent's own sample classes (Stitch "Family with Me"); preview only.
+  ParentLearner? get me => synthetic ? _me : null;
+
+  final bool _learner;
+
+  /// A real parent the academy marked as also a student (admin tick).
+  bool get realLearner => !synthetic && _learner;
 
   final bool _synthetic;
   final ParentSample? _sample;
@@ -64,8 +78,10 @@ class ParentData {
     required List<StudentRecord> students,
     required List<GuardianLink> links,
     String? account,
+    bool learner = false,
   }) => ParentData._(
     synthetic: false,
+    learner: learner,
     account: account,
     guardianId: guardianId,
     children: <ParentChild>[
@@ -86,6 +102,12 @@ class ParentData {
     parentName: 'Testparent Four',
     account: 'testparent4@samaveda.test',
     sample: ParentSample(),
+    me: ParentLearner(
+      course: 'Vocal',
+      level: 'Beginner',
+      mode: 'Online',
+      teacher: 'Guru Ananya Lakshmi',
+    ),
     children: <ParentChild>[
       ParentChild(
         name: 'Testchild Five',
@@ -115,6 +137,22 @@ class ParentData {
       ),
     ],
   );
+}
+
+/// The parent's own enrolment (parent-learner).
+@immutable
+class ParentLearner {
+  const ParentLearner({
+    required this.course,
+    required this.level,
+    required this.mode,
+    required this.teacher,
+  });
+
+  final String course;
+  final String level;
+  final String mode;
+  final String teacher;
 }
 
 /// One linked child.
@@ -583,205 +621,6 @@ class ParentSample {
         ),
       ];
 
-  // ------------------------------------------------------- Communication
-  final List<PpItem> conversations = const <PpItem>[
-    (
-      title: 'Your Vocal teacher',
-      body:
-          'Great progress on Raga Yaman today! Please practice the arohi '
-          'pattern...',
-      meta: '2h ago',
-    ),
-    (
-      title: 'Academy Office',
-      body:
-          'Fee receipt for October has been generated. Please download '
-          'from...',
-      meta: '5h ago',
-    ),
-    (
-      title: 'Your Vocal teacher',
-      body:
-          'Monthly progress report for September is ready. Testchild Five has '
-          'shown...',
-      meta: 'Yesterday',
-    ),
-    (
-      title: 'SaMaVeDa Music Academy',
-      body:
-          'Reminder: Winter Recital registration closes on Nov 15. Reserve '
-          'your...',
-      meta: '2 days ago',
-    ),
-    (
-      title: 'Your Vocal teacher',
-      body:
-          'Please ensure Testchild Five completes the Raga identification exercise '
-          'before...',
-      meta: '3 days ago',
-    ),
-  ];
-  final List<(String, String, bool)> announcements =
-      const <(String, String, bool)>[
-        (
-          'Special Raga Masterclass This Saturday',
-          'A special workshop on the ragas related to Shankarabharanam.',
-          false,
-        ),
-        (
-          'Winter Recital Schedule Released',
-          'Check slots for the Dec 15 performances.',
-          false,
-        ),
-        (
-          'Holiday Notice: Diwali Break Oct 28 - Nov 2',
-          'Academy will remain closed. Online classes resume Nov 4.',
-          true,
-        ),
-        (
-          'New Beginner Batch Starting January',
-          'Registrations open for January 2025 foundation course.',
-          false,
-        ),
-        (
-          'Monthly Fee Payment Reminder',
-          'October fees due by Oct 25. Late fee of ₹200 applies after.',
-          false,
-        ),
-      ];
-
-  /// Message Detail: text, sent by the parent, time.
-  final List<(String, bool, String)> thread = const <(String, bool, String)>[
-    (
-      'Great progress on Raga Yaman today! Please practice the arohi pattern '
-          'at least 3 times before our next session. Focus especially on the '
-          'Ni-Sa transition - your intonation was excellent but the speed '
-          'needs work.',
-      false,
-      '2:30 PM',
-    ),
-    (
-      "Thank you! Testchild Five really enjoyed today's session. She will "
-          'practice the arohi pattern. Should she also continue with the '
-          'alaap exercises?',
-      true,
-      '2:45 PM - Read',
-    ),
-    (
-      "Yes, absolutely! The alaap exercises are essential. I'd also recommend "
-          "she listens to the recording I've attached - it demonstrates the "
-          "exact bhav we're working on.",
-      false,
-      '3:10 PM',
-    ),
-  ];
-
-  // ------------------------------------------------------- Notifications
-  /// Category, title, body, time, section.
-  final List<(String, String, String, String, String)>
-  notifications = const <(String, String, String, String, String)>[
-    (
-      'Alerts',
-      'Attendance Alert',
-      'Testchild Five was marked absent for Oct 15 Vocal class. Contact teacher '
-          'if this is incorrect.',
-      '2 hours ago',
-      'TODAY',
-    ),
-    (
-      'Messages',
-      'New Message from your Vocal teacher',
-      'Great progress on Raga Yaman today! Please practice the arohanam '
-          'pattern at least 3 times.',
-      '3 hours ago',
-      'TODAY',
-    ),
-    (
-      'Practice',
-      'Practice Reminder',
-      "Daily vocal practice session starts in 30 minutes. Today's focus: "
-          'Shankarabharanam varnam.',
-      '5 hours ago',
-      'TODAY',
-    ),
-    (
-      'Fees',
-      'Fee Payment Due',
-      'Term 2 fees of ₹12,500 due by Oct 25. Pay now to avoid late fees.',
-      '6 hours ago',
-      'TODAY',
-    ),
-    (
-      'Events',
-      'Event Reminder',
-      'Winter Recital rehearsal this Saturday at 3 PM. Confirm '
-          'attendance.',
-      'Yesterday, 4:30 PM',
-      'YESTERDAY',
-    ),
-    (
-      'Alerts',
-      'Certificate Issued',
-      'Foundation Level 1 certificate is ready for download. View and '
-          'share.',
-      'Yesterday, 2:15 PM',
-      'YESTERDAY',
-    ),
-    (
-      'Alerts',
-      'Assessment Results',
-      'Module 4 assessment results published. Testchild Five scored 87/100 in '
-          'Raga identification.',
-      'Yesterday, 11:00 AM',
-      'YESTERDAY',
-    ),
-    (
-      'Events',
-      'Workshop Registration',
-      'Advanced Raga Masterclass registration confirmed. Oct 19, 3-5 PM '
-          'via Zoom.',
-      'Oct 12, 9:00 AM',
-      'EARLIER THIS WEEK',
-    ),
-    (
-      'Alerts',
-      'Support Ticket Update',
-      'Your ticket #2847 regarding schedule change has been resolved. '
-          'Please review.',
-      'Oct 11, 3:45 PM',
-      'EARLIER THIS WEEK',
-    ),
-    (
-      'Alerts',
-      'Progress Milestone',
-      'Testchild Five reached Intermediate Level 2 in vocal training. View '
-          'achievement details.',
-      'Oct 10, 10:00 AM',
-      'EARLIER THIS WEEK',
-    ),
-  ];
-  final List<(String, String)> alertDetail = const <(String, String)>[
-    ('Student', 'Testchild Five'),
-    ('Class', 'Vocal - Intermediate'),
-    ('Teacher', 'Your Vocal teacher'),
-    ('Date', 'October 15, 2024'),
-    ('Time', '3:00 PM - 4:30 PM'),
-    ('Status', 'Absent (Unexcused)'),
-  ];
-
-  // ---------------------------------------------------------------- Fees
-  final List<(String, String)> feeTotals = const <(String, String)>[
-    ('₹50,000', 'Annual Fee'),
-    ('₹27,500', 'Paid'),
-    ('₹22,500', 'Remaining'),
-  ];
-  final List<(String, String)> receipts = const <(String, String)>[
-    ('Q1 Fee (Apr - Jun)', 'Apr 5, 2024 • ₹12,500'),
-    ('Registration Fee', 'Jan 10, 2024 • ₹2,500'),
-    ('Exam Fee — Level 1', 'Mar 1, 2024 • ₹1,500'),
-    ('Workshop: Raag Intensive', 'Feb 15, 2024 • ₹3,000'),
-  ];
-
   // -------------------------------------------------------- Certificates
   final List<(String, String, String)> certificates =
       const <(String, String, String)>[
@@ -805,22 +644,6 @@ class ParentSample {
     ('Carnatic Vocal Level 1 Completed', 'Oct 12, 2024'),
     ('Level 2 Advanced Commenced', 'Nov 01, 2024'),
   ];
-
-  // ------------------------------------------------------------- Support
-  final List<(String, String, String)> contacts =
-      // Academy contacts: none until the academy provides them.
-      const <(String, String, String)>[];
-  final String branchLine =
-      'Plot 44, Telecom Nagar, Hyderabad • Open 9:00 AM - 8:00 PM';
-  final List<(String, String, String)> tickets =
-      const <(String, String, String)>[
-        (
-          '#TKT-1024 Fee payment not reflected',
-          'In Progress',
-          'Jul 22 • Medium',
-        ),
-        ('#TKT-1019 Certificate download issue', 'Resolved', 'Jul 18 • Low'),
-      ];
 
   // ------------------------------------------------------------ Search
   final List<String> recentSearches = const <String>[

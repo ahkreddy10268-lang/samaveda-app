@@ -26,27 +26,27 @@ void main() {
     expect(officialNameLabel, findsOneWidget);
     expect(find.text('SaMaVeDa Music Academy'), findsNothing);
 
-    // Core Disciplines' "Curriculum" link opens the Course Directory.
+    // G14 "Explore All Courses" opens the Course Directory.
     await tester.scrollUntilVisible(
-      find.text('Curriculum'),
+      find.text('Explore All Courses →'),
       300,
       scrollable: homeScroll,
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Curriculum'));
+    await tester.tap(find.text('Explore All Courses →'));
     await tester.pumpAndSettle();
-    expect(find.text('Course Directory'), findsOneWidget);
+    expect(find.text('Explore Our Courses'), findsOneWidget);
 
     await tester.tap(find.text('Home'));
     await tester.pumpAndSettle();
     // Home keeps its scroll position; bring the hero CTA back into view.
     await tester.scrollUntilVisible(
-      find.text(GuestHomeScreen.heroTitle),
-      -300,
+      find.text('Request a Free Demo →'),
+      300,
       scrollable: homeScroll,
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Book a Free Demo Class').first);
+    await tester.tap(find.text('Request a Free Demo →'));
     await tester.pumpAndSettle();
     expect(find.byType(DemoRequestScreen), findsOneWidget);
   });

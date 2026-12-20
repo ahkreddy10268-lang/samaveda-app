@@ -14,8 +14,7 @@ class SentRequest {
     required this.courseId,
     required this.branchId,
     required this.sentAt,
-    this.preferredDate,
-    this.preferredTime,
+    this.preference,
   });
 
   factory SentRequest.of(DemoRequest r, String reference, DateTime sentAt) =>
@@ -24,24 +23,25 @@ class SentRequest {
         courseId: r.courseId,
         branchId: r.branchId,
         sentAt: sentAt,
-        preferredDate: r.preferredDate,
-        preferredTime: r.preferredTime,
+        preference: preferenceLine(r),
       );
 
   final String reference;
   final String courseId;
-  final String branchId;
+
+  /// Null for an online request.
+  final String? branchId;
   final DateTime sentAt;
-  final DateTime? preferredDate;
-  final PreferredTime? preferredTime;
+
+  /// The preferred day and time as shown, e.g. "Saturday · 3:00 PM".
+  final String? preference;
 
   Map<String, Object?> toJson() => <String, Object?>{
     'reference': reference,
     'courseId': courseId,
     'branchId': branchId,
     'sentAt': sentAt.toIso8601String(),
-    'preferredDate': preferredDate == null ? null : isoDay(preferredDate!),
-    'preferredTime': preferredTime?.name,
+    'preference': preference,
   };
 
   static SentRequest? fromJson(Map<String, Object?> j) {
@@ -49,22 +49,40 @@ class SentRequest {
     final Object? course = j['courseId'];
     final Object? branch = j['branchId'];
     final DateTime? sent = DateTime.tryParse('${j['sentAt']}');
-    if (ref is! String || course is! String || branch is! String) return null;
+    if (ref is! String || course is! String || branch is! String?) return null;
     if (sent == null) return null;
     return SentRequest(
       reference: ref,
       courseId: course,
       branchId: branch,
       sentAt: sent,
-      preferredDate: j['preferredDate'] is String
-          ? DateTime.tryParse(j['preferredDate']! as String)
-          : null,
-      preferredTime: PreferredTime.values
-          .where((PreferredTime t) => t.name == j['preferredTime'])
-          .firstOrNull,
+      preference: j['preference'] as String?,
     );
   }
 }
+
+/// "Saturday · 3:00 PM" (branch timing) or "Sat, Sun · Evening" (online).
+String? preferenceLine(DemoRequest r) {
+  final String days = r.preferredDays.length == 1 && r.preferredSlot != null
+      ? _fullDay(r.preferredDays.single)
+      : <String>[
+          for (final (String code, String label) in weekdays)
+            if (r.preferredDays.contains(code)) label,
+        ].join(', ');
+  final String? time = r.preferredSlot ?? r.preferredTime?.label;
+  final String line = <String>[if (days.isNotEmpty) days, ?time].join(' · ');
+  return line.isEmpty ? null : line;
+}
+
+String _fullDay(String code) => const <String, String>{
+  'mon': 'Monday',
+  'tue': 'Tuesday',
+  'wed': 'Wednesday',
+  'thu': 'Thursday',
+  'fri': 'Friday',
+  'sat': 'Saturday',
+  'sun': 'Sunday',
+}[code]!;
 
 abstract final class LastRequestStore {
   static const String _key = 'booking.lastRequest';

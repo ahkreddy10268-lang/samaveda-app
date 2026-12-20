@@ -38,7 +38,7 @@ class AccountTab extends StatelessWidget {
   Future<void> _signOut(BuildContext context) async {
     final bool ok = await confirm(
       context,
-      title: 'Sign out?',
+      title: 'Sign Out of SaMaVeDa?',
       message: signOutMessage,
       action: 'Sign out',
     );

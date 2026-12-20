@@ -174,7 +174,7 @@ void main() {
       );
       await t.pumpAndSettle();
       await tapText(t, 'Testchild One');
-      await tapText(t, 'Schedule and attendance');
+      await tapText(t, 'Schedule & Attendance');
       expect(find.byType(ChildSchedule), findsOneWidget);
       expect(family.asked, <String>['s1']);
       expect(find.text('Violin Beginners A'), findsWidgets);
@@ -203,7 +203,7 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    await tapText(t, 'This week');
+    await tapText(t, 'Attendance');
     expect(find.byType(ChildSchedule), findsOneWidget);
     expect(family.asked, <String>['stu-testchild1']);
   });

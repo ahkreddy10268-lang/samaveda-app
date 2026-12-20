@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../design_system/design_system.dart';
 
 import '../../../core/widgets/brand_page.dart';
+import '../../../core/widgets/form_page.dart';
+import '../../branches/data/branch_catalog.dart';
+import '../../teacher/blueprint/tp_classes.dart' show dayKey, dayLabel;
 import '../../../core/widgets/home_widgets.dart';
 import '../../../core/widgets/nav_row.dart';
 import '../../../core/widgets/pill_button.dart';
@@ -30,7 +33,14 @@ class _AdmissionsTabState extends State<AdmissionsTab> {
     final AdminContext ctx = widget.ctx;
     return BrandPage(
       title: 'Admissions',
-      subtitle: 'From demo enquiry to admitted student',
+      header: AdminHero(
+        scope: ctx.scope,
+        section: 'Admissions',
+        title: ctx.isAdmin ? 'Admissions' : 'Branch Admissions',
+        subtitle: ctx.isAdmin
+            ? 'From demo enquiry to admitted student'
+            : 'Branch scope: ${ctx.scope} only',
+      ),
       children: <Widget>[
         const SizedBox(height: SvSpace.s16),
         StreamBuilder<List<EnquiryRecord>>(
@@ -106,7 +116,10 @@ class _AdmissionsTabState extends State<AdmissionsTab> {
                 _EnquiryCard(
                   enquiry: e,
                   onStart: () => _startFromEnquiry(context, ctx, e),
-                  onDetails: () => openPage(context, EnquiryDetail(enquiry: e)),
+                  onDetails: () => openPage(
+                    context,
+                    EnquiryDetail(enquiry: e, staff: !ctx.isAdmin, ctx: ctx),
+                  ),
                 ),
             ],
           ),
@@ -283,13 +296,64 @@ class _EnquiryCard extends StatelessWidget {
 /// One demo request in full (Figma A03 layout `12706:3038`). A request is
 /// not a class: the only next step is starting an admission.
 class EnquiryDetail extends StatelessWidget {
-  const EnquiryDetail({super.key, required this.enquiry});
+  const EnquiryDetail({
+    super.key,
+    required this.enquiry,
+    this.staff = false,
+    this.ctx,
+  });
 
   final EnquiryRecord enquiry;
 
+  /// Branch staff see who makes the final decisions.
+  final bool staff;
+
+  /// When set, the visit can be confirmed and closed here (A02b).
+  final AdminContext? ctx;
+
   @override
   Widget build(BuildContext context) {
-    final EnquiryRecord e = enquiry;
+    final AdminContext? x = ctx;
+    if (x == null) return _body(context, enquiry, null);
+    return StreamBuilder<List<EnquiryRecord>>(
+      stream: x.repository.enquiries(x.session),
+      builder: (BuildContext context, AsyncSnapshot<List<EnquiryRecord>> s) =>
+          _body(
+            context,
+            s.data
+                    ?.where((EnquiryRecord r) => r.id == enquiry.id)
+                    .firstOrNull ??
+                enquiry,
+            x,
+          ),
+    );
+  }
+
+  Widget _body(BuildContext context, EnquiryRecord e, AdminContext? x) {
+    final TextTheme text = Theme.of(context).textTheme;
+    final String? v = e.visitStatus;
+    Future<void> mark(String status, String done) async {
+      final bool ok = await confirm(
+        context,
+        title: status == 'completed'
+            ? 'Mark the demo visit completed?'
+            : 'Mark the demo visit cancelled?',
+        message: status == 'completed'
+            ? 'The family can then send an admission request from their '
+                  'journey.'
+            : 'The family sees that the visit was cancelled.',
+        action: status == 'completed' ? 'Mark completed' : 'Mark cancelled',
+        destructive: status == 'cancelled',
+      );
+      if (!ok || !context.mounted) return;
+      await runPrivileged(
+        context,
+        x!.identity,
+        () => x.repository.setDemoVisitStatus(e.id, status),
+        success: done,
+      );
+    }
+
     return DetailPage(
       title: e.reference ?? e.contactName,
       subtitle: 'Demo enquiry',
@@ -297,18 +361,224 @@ class EnquiryDetail extends StatelessWidget {
         const SizedBox(height: SvSpace.s16),
         InfoCard(<(String, String)>[
           ('Course', courseName(e.courseId)),
-          ('Branch', branchName(e.branchId)),
+          ('Branch', e.branchId.isEmpty ? 'Online' : branchName(e.branchId)),
           ('Booking for', e.learnerFirstName ?? 'Themselves'),
           ('Contact', e.contactName),
           ('Mobile', '+91 ${e.mobile}'),
           ('Status', e.status == 'new' ? 'New' : e.status),
+          if (v != null)
+            (
+              'Demo visit',
+              '${capitalised(v)} · ${dayLabel(e.visitDate ?? '')}, '
+                  '${e.visitTime ?? ''} · ${branchName(e.visitBranchId ?? '')}',
+            ),
+          if (e.change case final String c)
+            (
+              'Family asks to',
+              c == 'cancel' ? 'Cancel the visit' : 'Reschedule',
+            ),
         ]),
         const SizedBox(height: SvSpace.s12),
         Text(
-          'A demo request is not a confirmed class. Start an admission '
-          'from the Admissions list to move it forward.',
-          style: Theme.of(context).textTheme.bodySmall,
+          'A demo request is not a confirmed class. Confirm the visit, then '
+          'mark it completed so the family can request admission.',
+          style: text.bodySmall,
         ),
+        if (x != null) ...<Widget>[
+          const SizedBox(height: SvSpace.s16),
+          if (e.branchId.isEmpty && v == null)
+            Text(
+              'Online enquiry: arrange the video call with the family by '
+              'phone, then confirm it here with the office branch.',
+              style: text.bodySmall,
+            ),
+          if (v == null || v == 'cancelled' || e.change == 'reschedule')
+            SvPill(
+              label: v == null ? 'Confirm Demo Visit' : 'Set New Visit Details',
+              onPressed: () =>
+                  openPage(context, ConfirmVisitScreen(ctx: x, enquiry: e)),
+            ),
+          if (v == 'confirmed') ...<Widget>[
+            const SizedBox(height: SvSpace.s8),
+            SvPill(
+              label: 'Mark Visit Completed',
+              onPressed: () => mark(
+                'completed',
+                'Visit marked completed. The family can now request admission.',
+              ),
+            ),
+            const SizedBox(height: SvSpace.s8),
+            SvPill(
+              label: 'Mark Visit Cancelled',
+              style: SvPillStyle.outlined,
+              onPressed: () => mark('cancelled', 'Visit marked cancelled.'),
+            ),
+          ],
+        ],
+        if (staff) ...<Widget>[
+          const SizedBox(height: SvSpace.s8),
+          Text(
+            'Final admission approval and fee verification are performed by '
+            'Academy Admin.',
+            style: text.bodySmall,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Stitch A02b: set the demo visit's branch, date and time. The family sees
+/// it as "Your Demo Visit Is Confirmed" (G47).
+class ConfirmVisitScreen extends StatefulWidget {
+  const ConfirmVisitScreen({
+    super.key,
+    required this.ctx,
+    required this.enquiry,
+    this.today,
+  });
+
+  final AdminContext ctx;
+  final EnquiryRecord enquiry;
+  final DateTime? today;
+
+  static const List<String> times = <String>[
+    '10:00 AM',
+    '11:30 AM',
+    '3:00 PM',
+    '5:00 PM',
+  ];
+
+  @override
+  State<ConfirmVisitScreen> createState() => _ConfirmVisitScreenState();
+}
+
+class _ConfirmVisitScreenState extends State<ConfirmVisitScreen> {
+  late final DateTime _now = widget.today ?? DateTime.now();
+  late final List<String> _branches = <String>[
+    for (final b in BranchCatalog.branches)
+      if (widget.ctx.isAdmin || widget.ctx.session.branches.contains(b.id))
+        b.id,
+  ];
+  late String? _branch = _branches.contains(widget.enquiry.branchId)
+      ? widget.enquiry.branchId
+      : (_branches.length == 1 ? _branches.single : null);
+  DateTime? _date;
+  String? _time;
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _pickDate() async {
+    final DateTime? d = await showDatePicker(
+      context: context,
+      initialDate: _date ?? _now,
+      firstDate: _now,
+      lastDate: _now.add(const Duration(days: 59)),
+    );
+    if (d != null) setState(() => _date = d);
+  }
+
+  Future<void> _save() async {
+    final String? e = _branch == null
+        ? 'Choose a branch.'
+        : _date == null
+        ? 'Choose a date.'
+        : _time == null
+        ? 'Choose a time.'
+        : null;
+    setState(() => _error = e);
+    if (e != null) return;
+    setState(() => _busy = true);
+    final bool ok = await runPrivileged(
+      context,
+      widget.ctx.identity,
+      () => widget.ctx.repository.scheduleDemoVisit(
+        widget.enquiry.id,
+        branchId: _branch!,
+        date: dayKey(_date!),
+        time: _time!,
+      ),
+      success: 'Visit confirmed. The family sees it in their journey.',
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (ok) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final EnquiryRecord q = widget.enquiry;
+    final String? d = _date == null ? null : dayLabel(dayKey(_date!));
+    return FormPage(
+      title: 'Confirm Demo Visit',
+      subtitle:
+          '${q.learnerFirstName ?? q.contactName} · '
+          '${courseName(q.courseId)}',
+      ctaLabel: 'Confirm Visit',
+      busyLabel: 'Saving…',
+      busy: _busy,
+      onCta: _save,
+      children: <Widget>[
+        const SizedBox(height: SvSpace.s16),
+        const SectionHeader(title: 'Branch'),
+        const SizedBox(height: SvSpace.s8),
+        Wrap(
+          spacing: SvSpace.s8,
+          runSpacing: SvSpace.s8,
+          children: <Widget>[
+            for (final String b in _branches)
+              SvChoice(
+                label: branchName(b),
+                selected: _branch == b,
+                onTap: () => setState(() => _branch = b),
+              ),
+          ],
+        ),
+        const SizedBox(height: SvSpace.s16),
+        const SectionHeader(title: 'Date'),
+        const SizedBox(height: SvSpace.s8),
+        SvNavRow(
+          iconData: Icons.event_outlined,
+          title: d ?? 'Choose a date',
+          subtitle: 'Within the next two months',
+          onTap: _pickDate,
+        ),
+        const SizedBox(height: SvSpace.s16),
+        const SectionHeader(title: 'Time'),
+        const SizedBox(height: SvSpace.s8),
+        Wrap(
+          spacing: SvSpace.s8,
+          runSpacing: SvSpace.s8,
+          children: <Widget>[
+            for (final String t in ConfirmVisitScreen.times)
+              SvChoice(
+                label: t,
+                selected: _time == t,
+                onTap: () => setState(() => _time = t),
+              ),
+          ],
+        ),
+        const SizedBox(height: SvSpace.s16),
+        if (_branch != null && d != null && _time != null)
+          InfoCard(<(String, String)>[
+            (
+              'Family will see',
+              'Your demo visit is confirmed for $d at $_time, '
+                  '${branchName(_branch!)} branch.',
+            ),
+          ]),
+        if (_error case final String e) ...<Widget>[
+          const SizedBox(height: SvSpace.s12),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              e,
+              style: SvType.bodyBold.copyWith(
+                color: Theme.of(context).colorScheme.error,
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -385,9 +655,42 @@ class AdmissionDetail extends StatelessWidget {
           const SizedBox(height: SvSpace.s16),
           InfoCard(<(String, String)>[
             ('Course', courseName(a.courseId)),
-            ('Branch', branchName(a.branchId)),
+            (
+              'Branch',
+              a.branchId.isEmpty
+                  ? 'Online (academy office)'
+                  : branchName(a.branchId),
+            ),
             ('Status', a.status.label),
           ]),
+          if (a.request case final Map<String, Object?> q) ...<Widget>[
+            const SizedBox(height: SvSpace.s24),
+            const SectionHeader(title: 'Family’s request'),
+            const SizedBox(height: SvSpace.s8),
+            InfoCard(<(String, String)>[
+              ('Learner', '${q['learnerFirstName']} ${q['learnerLastName']}'),
+              if (q['learnerAge'] != null) ('Age', '${q['learnerAge']}'),
+              ('Contact', '${q['contactName']}'),
+              ('Mode', q['mode'] == 'online' ? 'Online' : 'In person'),
+              (
+                'Preferred days',
+                <String>[
+                  for (final Object? d
+                      in q['preferredDays'] as List? ?? const [])
+                    capitalised('$d'),
+                ].join(', '),
+              ),
+              ('Preferred time', capitalised('${q['preferredTime']}')),
+              if (q['email'] case final String e) ('Email', e),
+              if (q['note'] case final String n) ('Note', n),
+            ]),
+            const SizedBox(height: SvSpace.s8),
+            Text(
+              'A preference, not a booking. Call the family before deciding; '
+              'their number is on the demo enquiry.',
+              style: text.bodySmall,
+            ),
+          ],
           if (a.studentId != null) ...<Widget>[
             const SizedBox(height: SvSpace.s12),
             PillButton.outlined(
@@ -443,9 +746,21 @@ Future<void> _move(
     if (studentId == null) return;
   }
   if (!context.mounted) return;
-  final String? text = await askNote(context, 'Move to “${next.label}”?');
+  final bool decision =
+      next == AdmissionStatus.admitted ||
+      next == AdmissionStatus.followUp ||
+      (next == AdmissionStatus.closed &&
+          (a.status == AdmissionStatus.applied ||
+              a.status == AdmissionStatus.followUp));
+  final String? text = decision
+      ? await Navigator.of(context).push<String>(
+          MaterialPageRoute<String>(
+            builder: (_) => ConfirmDecisionScreen(admission: a, decision: next),
+          ),
+        )
+      : await askNote(context, 'Move to “${next.label}”?');
   if (text == null || !context.mounted) return;
-  await runPrivileged(
+  final bool ok = await runPrivileged(
     context,
     ctx.identity,
     () => ctx.repository.moveAdmission(
@@ -456,6 +771,229 @@ Future<void> _move(
     ),
     success: 'Admission moved to ${next.label}.',
   );
+  if (ok &&
+      context.mounted &&
+      (next == AdmissionStatus.admitted ||
+          next == AdmissionStatus.followUp ||
+          next == AdmissionStatus.closed)) {
+    openPage(
+      context,
+      DecisionRecordedScreen(
+        admission: a,
+        decision: next,
+        note: text.isEmpty ? null : text,
+      ),
+    );
+  }
+}
+
+/// Stitch A03 decision confirmation: approving needs the schedule checked;
+/// follow-up and not approved need a note the family sees. Pops the note.
+class ConfirmDecisionScreen extends StatefulWidget {
+  const ConfirmDecisionScreen({
+    super.key,
+    required this.admission,
+    required this.decision,
+  });
+
+  final AdmissionRecord admission;
+  final AdmissionStatus decision;
+
+  @override
+  State<ConfirmDecisionScreen> createState() => _ConfirmDecisionScreenState();
+}
+
+class _ConfirmDecisionScreenState extends State<ConfirmDecisionScreen> {
+  final TextEditingController _note = TextEditingController();
+  bool _checked = false;
+  String? _error;
+
+  bool get _approve => widget.decision == AdmissionStatus.admitted;
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  void _confirm() {
+    final String n = _note.text.trim();
+    final String? e = _approve && !_checked
+        ? 'Confirm you checked batch availability first.'
+        : !_approve && n.length < 3
+        ? 'Write the note the family will see.'
+        : null;
+    setState(() => _error = e);
+    if (e == null) Navigator.of(context).pop(n);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AdmissionRecord a = widget.admission;
+    final TextTheme text = Theme.of(context).textTheme;
+    final (String title, String body, String cta) = switch (widget.decision) {
+      AdmissionStatus.admitted => (
+        'Approve Admission',
+        'Approval allows the learner to proceed to the first admission '
+            'payment step. It is not payment confirmation and does not '
+            'activate a member account.',
+        'Confirm Admission Approval',
+      ),
+      AdmissionStatus.followUp => (
+        'Request Follow-up',
+        'This application needs more information or academy clarification '
+            'before a decision. It will not be marked as approved.',
+        'Request Follow-up',
+      ),
+      _ => (
+        'Mark Not Approved',
+        'Records an unsuccessful admission decision. No payment was taken, '
+            'refunded or reversed at this stage.',
+        'Mark Not Approved',
+      ),
+    };
+    return FormPage(
+      title: 'Confirm Decision',
+      subtitle: a.reference ?? a.label ?? 'Admission',
+      ctaLabel: cta,
+      busyLabel: 'Saving…',
+      busy: false,
+      onCta: _confirm,
+      children: <Widget>[
+        const SizedBox(height: SvSpace.s16),
+        InfoCard(<(String, String)>[
+          if (a.label case final String l) ('Applicant', l),
+          ('Course', courseName(a.courseId)),
+          (
+            'Branch',
+            a.branchId.isEmpty
+                ? 'Online (academy office)'
+                : branchName(a.branchId),
+          ),
+        ]),
+        const SizedBox(height: SvSpace.s16),
+        SectionHeader(title: title),
+        const SizedBox(height: SvSpace.s8),
+        Text(body, style: text.bodyMedium),
+        const SizedBox(height: SvSpace.s16),
+        if (_approve)
+          SvChecklistItem(
+            title:
+                'Schedule checked: I verified batch availability with the '
+                'applicant and branch.',
+            done: _checked,
+            onTap: () => setState(() => _checked = !_checked),
+          ),
+        const SizedBox(height: SvSpace.s12),
+        TextField(
+          controller: _note,
+          maxLength: 280,
+          maxLines: 3,
+          decoration: brandInputDecoration(
+            context,
+            _approve
+                ? 'Note to the family (optional)'
+                : (widget.decision == AdmissionStatus.followUp
+                      ? 'Follow-up reason the family sees *'
+                      : 'Reason the family sees *'),
+          ),
+        ),
+        if (_error case final String e)
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              e,
+              style: SvType.bodyBold.copyWith(
+                color: Theme.of(context).colorScheme.error,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Stitch A03b: what the admin decided and what the family sees next.
+class DecisionRecordedScreen extends StatelessWidget {
+  const DecisionRecordedScreen({
+    super.key,
+    required this.admission,
+    required this.decision,
+    this.note,
+  });
+
+  final AdmissionRecord admission;
+  final AdmissionStatus decision;
+  final String? note;
+
+  @override
+  Widget build(BuildContext context) {
+    final AdmissionRecord a = admission;
+    final (String title, String body, List<String> next) = switch (decision) {
+      AdmissionStatus.admitted => (
+        'Admission Approved',
+        'The family has been told and can now make the first payment.',
+        <String>[
+          'Family sees “Admission Approved” in their journey',
+          'Family pays the first fee (desk, or UPI / bank transfer)',
+          'You verify the payment in Fees',
+        ],
+      ),
+      AdmissionStatus.followUp => (
+        'Follow-up Requested',
+        'The family sees that the academy needs to talk to them.',
+        <String>[
+          'Family sees “Academy Follow-up Required” with your note',
+          'Call the family and clarify',
+          'Move the admission back to Applied, or decide',
+        ],
+      ),
+      _ => (
+        'Not Approved',
+        'The family sees that admission could not proceed.',
+        <String>[
+          'Family sees the decision with your note',
+          'They can call the academy to discuss other options',
+        ],
+      ),
+    };
+    return DetailPage(
+      title: title,
+      subtitle: body,
+      children: <Widget>[
+        const SizedBox(height: SvSpace.s16),
+        InfoCard(<(String, String)>[
+          if (a.reference case final String r) ('Application', r),
+          if (a.label case final String l) ('Learner', l),
+          ('Course', courseName(a.courseId)),
+          (
+            'Branch',
+            a.branchId.isEmpty
+                ? 'Online (academy office)'
+                : branchName(a.branchId),
+          ),
+          if (note case final String n) ('Note sent to family', n),
+        ]),
+        const SizedBox(height: SvSpace.s24),
+        const SectionHeader(title: 'What happens next'),
+        const SizedBox(height: SvSpace.s8),
+        for (int i = 0; i < next.length; i++)
+          RecordTile(title: 'Step ${i + 1}', subtitle: next[i]),
+        const SizedBox(height: SvSpace.s8),
+        Text(
+          'Logged in Activity Log.',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const SizedBox(height: SvSpace.s16),
+        SvPill(
+          label: 'Back to Admissions Queue',
+          onPressed: () => Navigator.of(context)
+            ..pop()
+            ..pop(),
+        ),
+      ],
+    );
+  }
 }
 
 /// Picks an existing student in [branchId] (create one first if needed).
@@ -467,8 +1005,9 @@ Future<String?> _pickStudent(
   final List<StudentRecord> all = await ctx.repository
       .students(ctx.session)
       .first;
+  // Online admissions have no branch: any student may be linked.
   final List<StudentRecord> options = all
-      .where((StudentRecord s) => s.branchId == branchId)
+      .where((StudentRecord s) => branchId.isEmpty || s.branchId == branchId)
       .toList();
   if (!context.mounted) return null;
   if (options.isEmpty) {

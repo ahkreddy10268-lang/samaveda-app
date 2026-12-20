@@ -10,11 +10,15 @@ class BrandPage extends StatelessWidget {
     required this.title,
     this.subtitle,
     required this.children,
+    this.header,
   });
 
   final String title;
   final String? subtitle;
   final List<Widget> children;
+
+  /// Replaces the title and subtitle (Stitch admin headers).
+  final Widget? header;
 
   @override
   Widget build(BuildContext context) {
@@ -29,22 +33,26 @@ class BrandPage extends StatelessWidget {
         AppSpace.xxl,
       ),
       children: <Widget>[
-        Semantics(
-          header: true,
-          child: Text(
-            title,
-            style: text.displaySmall?.copyWith(
-              color: scheme.primary,
-              height: null,
+        if (header case final Widget h)
+          h
+        else ...<Widget>[
+          Semantics(
+            header: true,
+            child: Text(
+              title,
+              style: text.displaySmall?.copyWith(
+                color: scheme.primary,
+                height: null,
+              ),
             ),
           ),
-        ),
-        if (sub != null) ...<Widget>[
-          const SizedBox(height: AppSpace.xs),
-          Text(
-            sub,
-            style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-          ),
+          if (sub != null) ...<Widget>[
+            const SizedBox(height: AppSpace.xs),
+            Text(
+              sub,
+              style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+          ],
         ],
         ...children,
       ],

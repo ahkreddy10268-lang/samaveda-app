@@ -1,3 +1,4 @@
+import 'package:animations/animations.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -96,9 +97,9 @@ abstract final class SvTheme {
   }
 }
 
-/// Push: the new screen slides in from the right while the previous one
-/// shifts left by a third, 300 ms on the emphasized curve. Back reverses it.
-/// Under Reduce Motion the route still animates for 0 ms (instant).
+/// Push: shared-axis horizontal (motion guide §6). The new screen slides in
+/// 30 px from the right while fading in; the old one fades out. Back reverses
+/// it. 300 ms. Under Reduce Motion the route changes instantly.
 class SvPushTransitionsBuilder extends PageTransitionsBuilder {
   const SvPushTransitionsBuilder();
 
@@ -114,28 +115,12 @@ class SvPushTransitionsBuilder extends PageTransitionsBuilder {
     Widget child,
   ) {
     if (SvMotion.of(context).reduced) return child;
-    final Animation<double> inCurve = CurvedAnimation(
-      parent: animation,
-      curve: SvMotion.emphasized,
-      reverseCurve: SvMotion.emphasized.flipped,
-    );
-    final Animation<double> outCurve = CurvedAnimation(
-      parent: secondaryAnimation,
-      curve: SvMotion.emphasized,
-      reverseCurve: SvMotion.emphasized.flipped,
-    );
-    return SlideTransition(
-      position: Tween<Offset>(
-        begin: Offset.zero,
-        end: const Offset(-1 / 3, 0),
-      ).animate(outCurve),
-      child: SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(1, 0),
-          end: Offset.zero,
-        ).animate(inCurve),
-        child: child,
-      ),
+    return SharedAxisTransition(
+      animation: animation,
+      secondaryAnimation: secondaryAnimation,
+      transitionType: SharedAxisTransitionType.horizontal,
+      fillColor: SvColors.of(context).background,
+      child: child,
     );
   }
 }

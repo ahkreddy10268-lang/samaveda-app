@@ -18,10 +18,10 @@ abstract final class SvSpace {
 /// Radius scale — Figma "Saamaveda Design Tokens" › radius.
 abstract final class SvRadius {
   static const double none = 0;
-  static const double sm = 4;
-  static const double md = 8;
-  static const double lg = 12;
-  static const double xl = 16;
+  static const double sm = 8;
+  static const double md = 12;
+  static const double lg = 16;
+  static const double xl = 20;
   static const double x2l = 24;
   static const double full = 999;
 }

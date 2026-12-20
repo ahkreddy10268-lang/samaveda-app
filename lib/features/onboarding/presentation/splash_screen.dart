@@ -5,12 +5,8 @@ import '../../../design_system/design_system.dart';
 
 import '../../../core/content/media_ref.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/app_tokens.dart';
-import '../../../core/widgets/brand_lockup.dart';
-import '../../../core/widgets/replaceable_image.dart';
-import '../data/onboarding_content.dart';
 
-/// Splash (Figma `screen-splash`, node 12652:20627).
+/// Splash — Google Stitch G01 "Editorial Arch".
 ///
 /// Shows the brand while [load] reads first-run state, for at least
 /// [minDuration] so the mark doesn't flash, then calls [onReady].
@@ -24,7 +20,8 @@ class SplashScreen extends StatefulWidget {
     this.logo,
   });
 
-  static const Duration defaultDuration = Duration(milliseconds: 1200);
+  // Long enough for the intro to finish and the brand to breathe.
+  static const Duration defaultDuration = SvMotion.splashHold;
 
   final String brandName;
   final Future<bool> Function() load;
@@ -39,10 +36,23 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
+  /// One orchestrated entrance: logo, arch, eyebrow, tagline words, then
+  /// the progress bar and buttons.
   late final AnimationController _intro = AnimationController(
     vsync: this,
-    duration: SvMotion.standard.slow,
+    duration: SvMotion.splashIntro,
+  );
+
+  /// Slow push-in on the arch photo for the whole wait.
+  late final AnimationController _drift = AnimationController(
+    vsync: this,
+    duration: widget.minDuration,
+  );
+
+  Animation<double> _seg(double a, double b) => CurvedAnimation(
+    parent: _intro,
+    curve: Interval(a, b, curve: SvMotion.emphasized),
   );
 
   @override
@@ -56,7 +66,7 @@ class _SplashScreenState extends State<SplashScreen>
       widget.load(),
       Future<void>.delayed(widget.minDuration),
     ]);
-    if (mounted) widget.onReady(context, results.first! as bool);
+    _leave(results.first! as bool);
   }
 
   @override
@@ -65,68 +75,154 @@ class _SplashScreenState extends State<SplashScreen>
     // Reduced motion: show the final frame without animating.
     if (MediaQuery.disableAnimationsOf(context)) {
       _intro.value = 1;
+      _drift.value = 1;
     } else if (!_intro.isAnimating && _intro.value == 0) {
       _intro.forward();
+      _drift.forward();
     }
   }
 
   @override
   void dispose() {
     _intro.dispose();
+    _drift.dispose();
     super.dispose();
+  }
+
+  /// Stitch "First-Time Visitor" / "Returning Visitor": leave early.
+  bool _left = false;
+  void _leave(bool onboardingCompleted) {
+    if (_left || !mounted) return;
+    _left = true;
+    widget.onReady(context, onboardingCompleted);
   }
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    final TextTheme text = Theme.of(context).textTheme;
-    final Animation<double> fade = CurvedAnimation(
-      parent: _intro,
-      curve: SvMotion.emphasized,
-    );
+    final SvColors c = SvColors.of(context);
+    final Animation<double> arch = _seg(0.1, 0.55);
+    const List<String> words = <String>['Learn', 'Practice', 'Grow', 'Perform'];
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: AppTheme.systemBars,
       child: Scaffold(
-        body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSpace.x3l),
-              child: FadeTransition(
-                opacity: fade,
-                child: ScaleTransition(
-                  scale: Tween<double>(begin: 0.96, end: 1).animate(fade),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      if (widget.logo == null) ...<Widget>[
-                        const _LogoTile(logo: null),
-                        const SizedBox(height: AppSpace.xxl),
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            widget.brandName,
-                            textAlign: TextAlign.center,
-                            style: text.displaySmall?.copyWith(
-                              color: scheme.primary,
-                              letterSpacing: 1,
-                            ),
+        backgroundColor: c.background,
+        body: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: <Color>[c.background, c.surface],
+            ),
+          ),
+          child: SafeArea(
+            child: Builder(
+              builder: (BuildContext context) => LayoutBuilder(
+                builder: (BuildContext context, BoxConstraints box) {
+                  final double archH = (box.maxHeight * 0.48).clamp(220, 380);
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(
+                      SvSpace.s20,
+                      SvSpace.s24,
+                      SvSpace.s20,
+                      SvSpace.s24,
+                    ),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: box.maxHeight - SvSpace.s48,
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: <Widget>[
+                          Column(
+                            children: <Widget>[
+                              _Rise(
+                                anim: _seg(0, 0.35),
+                                from: -0.3,
+                                child: Semantics(
+                                  header: true,
+                                  child: const SvLogo(height: SvLogo.splash),
+                                ),
+                              ),
+                              const SizedBox(height: SvSpace.s24),
+                              FadeTransition(
+                                opacity: arch,
+                                child: ScaleTransition(
+                                  scale: Tween<double>(
+                                    begin: 0.86,
+                                    end: 1,
+                                  ).animate(arch),
+                                  child: _Arch(
+                                    height: archH,
+                                    drift: _drift,
+                                    eyebrow: _seg(0.45, 0.75),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                      ] else
-                        // The logo carries the name; it is the screen-reader
-                        // heading, with no text drawn under it.
-                        Semantics(
-                          header: true,
-                          label: widget.brandName,
-                          image: true,
-                          excludeSemantics: true,
-                          child: _LogoTile(logo: widget.logo),
-                        ),
-                      const SizedBox(height: AppSpace.x3l),
-                      const _LoadingDots(),
-                    ],
-                  ),
-                ),
+                          Column(
+                            children: <Widget>[
+                              const SizedBox(height: SvSpace.s24),
+                              Semantics(
+                                label: 'Learn · Practice · Grow · Perform',
+                                excludeSemantics: true,
+                                child: Wrap(
+                                  alignment: WrapAlignment.center,
+                                  children: <Widget>[
+                                    for (int i = 0; i < words.length; i++)
+                                      _Rise(
+                                        anim: _seg(
+                                          0.5 + i * 0.08,
+                                          0.75 + i * 0.08,
+                                        ),
+                                        child: Text(
+                                          i == 0 ? words[i] : ' · ${words[i]}',
+                                          style: SvType.h2.copyWith(
+                                            color: c.primary,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: SvSpace.s12),
+                              FadeTransition(
+                                opacity: _seg(0.7, 0.9),
+                                child: _Progress(duration: widget.minDuration),
+                              ),
+                              const SizedBox(height: SvSpace.s24),
+                              _Rise(
+                                anim: _seg(0.8, 1),
+                                child: Row(
+                                  children: <Widget>[
+                                    Expanded(
+                                      child: SvPill(
+                                        label: 'First-Time Visitor',
+                                        height: 44,
+                                        trailingIcon:
+                                            Icons.arrow_forward_rounded,
+                                        onPressed: () => _leave(false),
+                                      ),
+                                    ),
+                                    const SizedBox(width: SvSpace.s8),
+                                    Expanded(
+                                      child: SvPill(
+                                        label: 'Returning Visitor',
+                                        height: 44,
+                                        style: SvPillStyle.outlined,
+                                        onPressed: () => _leave(true),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ),
@@ -136,129 +232,162 @@ class _SplashScreenState extends State<SplashScreen>
   }
 }
 
-/// Figma `mandala-watermark` (180, r32) holding `logo-circle` (120, r32).
-class _LogoTile extends StatelessWidget {
-  const _LogoTile({required this.logo});
+/// Stitch editorial arch: violin and keyboard photo, maroon fade, eyebrow.
+class _Arch extends StatelessWidget {
+  const _Arch({
+    required this.height,
+    required this.drift,
+    required this.eyebrow,
+  });
 
-  final MediaRef? logo;
+  final double height;
+  final Animation<double> drift;
+  final Animation<double> eyebrow;
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    final MediaRef? mark = logo;
-    if (mark != null) {
-      return ExcludeSemantics(
-        child: SizedBox(
-          width: 280,
-          height: 280 / BrandLockup.logoAspect,
-          child: ReplaceableImage(media: mark, fit: BoxFit.contain),
-        ),
-      );
-    }
-    return ExcludeSemantics(
-      child: SizedBox.square(
-        dimension: 180,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(32),
-          child: Stack(
-            alignment: Alignment.center,
-            children: <Widget>[
-              ReplaceableImage(
-                media: OnboardingContent.splashMandala,
-                placeholderColor: scheme.surfaceContainer,
+    final SvColors c = SvColors.of(context);
+    final double w = height * 0.8;
+    final BorderRadius r = BorderRadius.vertical(
+      top: Radius.circular(w / 2),
+      bottom: const Radius.circular(SvRadius.xl),
+    );
+    return Container(
+      width: w,
+      height: height,
+      padding: const EdgeInsets.all(SvSpace.s4),
+      decoration: BoxDecoration(
+        color: c.white,
+        borderRadius: r,
+        border: Border.all(color: c.divider),
+        boxShadow: SvShadow.elevated,
+      ),
+      child: ClipRRect(
+        borderRadius: r,
+        child: Stack(
+          fit: StackFit.expand,
+          children: <Widget>[
+            ScaleTransition(
+              scale: Tween<double>(begin: 1.12, end: 1).animate(
+                CurvedAnimation(parent: drift, curve: Curves.easeOutCubic),
               ),
-              Container(
-                width: 120,
-                height: 120,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: scheme.primary,
-                  borderRadius: BorderRadius.circular(32),
-                  boxShadow: <BoxShadow>[
-                    BoxShadow(
-                      color: scheme.primary.withValues(alpha: 0.2),
-                      offset: const Offset(0, 8),
-                      blurRadius: 12,
-                    ),
+              child: Image.asset(
+                'assets/stitch/splash_arch.jpg',
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+              ),
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                  stops: const <double>[0, 0.18, 0.55],
+                  colors: <Color>[
+                    c.brandFill,
+                    c.brandFill,
+                    c.brandFill.withValues(alpha: 0),
                   ],
                 ),
-                child: mark == null
-                    ? Text(
-                        'S',
-                        style: Theme.of(context).textTheme.displaySmall
-                            ?.copyWith(fontSize: 32, color: scheme.secondary),
-                      )
-                    : ReplaceableImage(media: mark, fit: BoxFit.contain),
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Figma three-dot row (maroon at 100 / 50 / 20 %), animated as a
-/// loading pulse; static under reduced motion.
-class _LoadingDots extends StatefulWidget {
-  const _LoadingDots();
-
-  @override
-  State<_LoadingDots> createState() => _LoadingDotsState();
-}
-
-class _LoadingDotsState extends State<_LoadingDots>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _c.stop();
-    } else if (!_c.isAnimating) {
-      _c.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final Color dot = Theme.of(context).colorScheme.primary;
-    const List<double> rest = <double>[1, 0.5, 0.2];
-    return Semantics(
-      label: 'Loading',
-      child: AnimatedBuilder(
-        animation: _c,
-        builder: (BuildContext context, _) {
-          final int lead = _c.isAnimating ? (_c.value * 3).floor() % 3 : 0;
-          return Row(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              for (int i = 0; i < 3; i++)
-                Padding(
-                  padding: EdgeInsets.only(left: i == 0 ? 0 : 8),
-                  child: Container(
-                    width: 6,
-                    height: 6,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: dot.withValues(alpha: rest[(i - lead) % 3]),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: SvSpace.s16,
+              child: AnimatedBuilder(
+                animation: eyebrow,
+                // Tracking-in: the letters settle as the line fades up.
+                builder: (BuildContext context, _) => Opacity(
+                  opacity: eyebrow.value,
+                  child: Text(
+                    'INDIAN CLASSICAL HERITAGE',
+                    textAlign: TextAlign.center,
+                    style: SvType.overline.copyWith(
+                      color: c.accentOnBrand,
+                      letterSpacing: 2 + 6 * (1 - eyebrow.value),
                     ),
                   ),
                 ),
-            ],
-          );
-        },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
+}
+
+/// "Preparing your studio": a gold bar that fills while the app loads.
+/// Static (half full) under reduced motion.
+class _Progress extends StatelessWidget {
+  const _Progress({required this.duration});
+
+  final Duration duration;
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    final bool reduced = MediaQuery.disableAnimationsOf(context);
+    return Semantics(
+      label: 'Loading',
+      excludeSemantics: true,
+      child: Column(
+        children: <Widget>[
+          SizedBox(
+            width: 88,
+            height: 4,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(SvRadius.full),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween<double>(
+                  begin: reduced ? 0.5 : 0,
+                  end: reduced ? 0.5 : 1,
+                ),
+                duration: reduced ? Duration.zero : duration,
+                builder: (BuildContext context, double v, _) =>
+                    LinearProgressIndicator(
+                      value: v,
+                      minHeight: 4,
+                      color: c.gold300,
+                      backgroundColor: c.divider,
+                    ),
+              ),
+            ),
+          ),
+          const SizedBox(height: SvSpace.s8),
+          Text(
+            'PREPARING YOUR STUDIO',
+            style: SvType.overline.copyWith(
+              color: c.textSecondaryAa,
+              letterSpacing: 1.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Fades in while sliding up (or down, for a negative [from]) a little.
+class _Rise extends StatelessWidget {
+  const _Rise({required this.anim, required this.child, this.from = 0.4});
+
+  final Animation<double> anim;
+  final Widget child;
+
+  /// Start offset, as a fraction of the child's height.
+  final double from;
+
+  @override
+  Widget build(BuildContext context) => FadeTransition(
+    opacity: anim,
+    child: SlideTransition(
+      position: Tween<Offset>(
+        begin: Offset(0, from),
+        end: Offset.zero,
+      ).animate(anim),
+      child: child,
+    ),
+  );
 }

@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/preview/preview_mode.dart';
 import '../../core/test_mode/test_mode.dart';
 
 import '../../design_system/design_system.dart';
+import '../branches/presentation/branches_screen.dart' show callAcademy;
 import 'account_state_screen.dart';
 import 'entry_contract.dart';
 import 'entry_widgets.dart';
@@ -43,6 +45,7 @@ AuthFailure? _route(
           builder: (_) => AccountStateScreen(
             state: AccountState.notLinked,
             mobileNumber: mobile,
+            parent: mobile != null,
           ),
         ),
       );
@@ -105,7 +108,7 @@ class _PhoneSignInScreenState extends State<PhoneSignInScreen> {
 
   Future<void> _send() async {
     final String digits = _number.text;
-    if (!isValidMobile(digits)) {
+    if (!PreviewMode.openLogin && !isValidMobile(digits)) {
       setState(() => _error = failureMessage(AuthFailureKind.invalidNumber));
       return;
     }
@@ -137,12 +140,30 @@ class _PhoneSignInScreenState extends State<PhoneSignInScreen> {
   @override
   Widget build(BuildContext context) {
     return EntryScaffold(
-      title: 'Parent sign-in',
-      subtitle: 'We’ll send a one-time code to your mobile number.',
-      bottom: SvPill(label: 'Send code', busy: _busy, onPressed: _send),
+      title: 'Continue with Your Mobile Number',
+      subtitle:
+          'Enter your registered mobile number to securely access your '
+          'parent space.',
+      tag: 'Parent',
+      bottom: SvPill(
+        label: 'Continue',
+        height: 48,
+        trailingIcon: Icons.arrow_forward_rounded,
+        busy: _busy,
+        onPressed: _send,
+      ),
+      footer: EntryFooter(
+        links: <(String, VoidCallback)>[
+          entryHelpLink(context),
+          (
+            'Explore as Guest',
+            () => EntryScope.of(context).actions.onExploreGuest(context),
+          ),
+        ],
+      ),
       children: <Widget>[
         SvField(
-          label: 'Mobile number',
+          label: 'Registered Mobile Number',
           controller: _number,
           prefixText: '+91',
           keyboardType: TextInputType.phone,
@@ -156,7 +177,7 @@ class _PhoneSignInScreenState extends State<PhoneSignInScreen> {
           onChanged: (_) {
             if (_error != null) setState(() => _error = null);
           },
-          helper: 'Use the number the academy has for you.',
+          helper: 'We will send a one-time verification code to this number.',
           error: _error,
         ),
       ],
@@ -179,6 +200,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
   Timer? _timer;
   int _secondsLeft = 0;
   String? _error;
+  AuthFailureKind? _kind; // G09b: expired and locked-out codes get actions
   bool _busy = false;
   bool _resending = false;
   int _sends = 0; // re-reads the test-mode code hint after a resend
@@ -207,7 +229,7 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
   }
 
   Future<void> _verify() async {
-    if (_code.text.length != 6) {
+    if (!PreviewMode.openLogin && _code.text.length != 6) {
       setState(() => _error = 'Enter the 6 digits from the SMS.');
       return;
     }
@@ -225,13 +247,19 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
       mobile: widget.mobileNumber,
       retry: _verify,
     );
-    if (inline != null) setState(() => _error = failureText(inline));
+    if (inline != null) {
+      setState(() {
+        _error = failureText(inline);
+        _kind = inline.kind;
+      });
+    }
   }
 
   Future<void> _resend() async {
     setState(() {
       _resending = true;
       _error = null;
+      _kind = null;
     });
     final AuthOutcome outcome = await EntryScope.of(context).auth
         .sendPhoneCode(widget.mobileNumber);
@@ -259,16 +287,30 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
     final String mm = (_secondsLeft ~/ 60).toString();
     final String ss = (_secondsLeft % 60).toString().padLeft(2, '0');
     return EntryScaffold(
-      title: 'Enter the code',
-      subtitle: 'Sent to ${formatMobile(widget.mobileNumber)}.',
+      title: 'Verify Your Mobile Number',
+      subtitle:
+          'We’ve sent a one-time verification code to '
+          '${formatMobile(widget.mobileNumber)}.',
+      tag: 'Parent',
+      footer: EntryFooter(
+        links: <(String, VoidCallback)>[
+          entryHelpLink(context),
+          (
+            'Explore as Guest',
+            () => EntryScope.of(context).actions.onExploreGuest(context),
+          ),
+        ],
+      ),
       bottom: SvPill(
-        label: 'Verify and sign in',
+        label: 'Verify & Continue',
+        height: 48,
+        trailingIcon: Icons.arrow_forward_rounded,
         busy: _busy,
         onPressed: _verify,
       ),
       children: <Widget>[
         SvField(
-          label: '6-digit code',
+          label: 'Enter the 6-digit code',
           controller: _code,
           autofocus: true,
           keyboardType: TextInputType.number,
@@ -280,31 +322,46 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => _verify(),
           onChanged: (_) {
-            if (_error != null) setState(() => _error = null);
+            if (_error != null && _kind != AuthFailureKind.tooManyAttempts) {
+              setState(() => _error = null);
+            }
           },
           helper: 'Enter the 6 digits from the SMS.',
           error: _error,
         ),
         const SizedBox(height: SvSpace.s8),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: _secondsLeft > 0
-              ? Semantics(
-                  label: 'Resend code available in $_secondsLeft seconds',
-                  excludeSemantics: true,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    child: Text(
-                      'Resend code in $mm:$ss',
-                      style: SvType.action.copyWith(color: c.textSecondaryAa),
+        if (_kind == AuthFailureKind.tooManyAttempts)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: SvTextAction(
+              label: 'Call the Academy (9866513521)',
+              onPressed: () => callAcademy(context),
+            ),
+          )
+        else
+          Align(
+            alignment: Alignment.centerLeft,
+            child: _secondsLeft > 0 && _kind != AuthFailureKind.codeExpired
+                ? Semantics(
+                    label: 'Resend code available in $_secondsLeft seconds',
+                    excludeSemantics: true,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 13),
+                      child: Text(
+                        'Resend code in $mm:$ss',
+                        style: SvType.action.copyWith(color: c.textSecondaryAa),
+                      ),
                     ),
+                  )
+                : SvTextAction(
+                    label: _resending
+                        ? 'Sending…'
+                        : _kind == AuthFailureKind.codeExpired
+                        ? 'Send a New Code'
+                        : 'Resend OTP',
+                    onPressed: _resending ? null : _resend,
                   ),
-                )
-              : SvTextAction(
-                  label: _resending ? 'Sending…' : 'Resend code',
-                  onPressed: _resending ? null : _resend,
-                ),
-        ),
+          ),
         if (TestMode.enabled)
           TestCodeHint(
             key: ValueKey<int>(_sends),
@@ -321,7 +378,14 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
 
 /// G04 Staff sign-in — teachers, admins and the owner.
 class StaffSignInScreen extends StatefulWidget {
-  const StaffSignInScreen({super.key, this.neutral = false});
+  const StaffSignInScreen({
+    super.key,
+    this.neutral = false,
+    this.admin = false,
+  });
+
+  /// Reached from "Academy Admin": Stitch G11 wording.
+  final bool admin;
 
   /// Test mode, reached from the Student role: "Sign in with email" instead
   /// of the staff wording (D92).
@@ -347,18 +411,19 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
   }
 
   Future<void> _signIn() async {
-    final bool emailOk = isValidEmail(_email.text);
+    final bool open = PreviewMode.openLogin;
+    final bool emailOk = open || isValidEmail(_email.text);
     setState(() {
       _emailError = emailOk
           ? null
           : widget.neutral
           ? 'Enter your email.'
           : 'Enter your work email.';
-      _formError = emailOk && _password.text.isEmpty
+      _formError = !open && emailOk && _password.text.isEmpty
           ? 'Enter your password.'
           : null;
     });
-    if (!emailOk || _password.text.isEmpty) return;
+    if (!open && (!emailOk || _password.text.isEmpty)) return;
     setState(() => _busy = true);
     final AuthOutcome outcome = await EntryScope.of(context).auth
         .signInWithEmail(_email.text.trim(), _password.text);
@@ -390,11 +455,22 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
       _showOffline(context, _reset);
       return;
     }
-    // Same message whatever the result, so the screen never confirms
-    // whether an address has an account.
-    showSvToast(
-      context,
-      'If this email is registered, a reset link is on its way.',
+    // Same screen whatever the result, so it never confirms whether an
+    // address has an account.
+    final String email = _email.text.trim();
+    Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => ResetLinkSentScreen(
+          email: email,
+          tag: widget.neutral
+              ? 'Student'
+              : widget.admin
+              ? 'Operations'
+              : 'Faculty',
+          onResend: () =>
+              EntryScope.of(context).auth.requestPasswordReset(email),
+        ),
+      ),
     );
   }
 
@@ -402,14 +478,36 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
   Widget build(BuildContext context) {
     return AutofillGroup(
       child: EntryScaffold(
-        title: widget.neutral ? 'Sign in with email' : 'Staff sign-in',
+        title: widget.neutral
+            ? 'Student Sign-in'
+            : widget.admin
+            ? 'Admin Sign-in'
+            : 'Teacher Sign-in',
         subtitle: widget.neutral
             ? 'Use the email the academy gave you.'
-            : 'Use the email the academy invited.',
-        bottom: SvPill(label: 'Sign in', busy: _busy, onPressed: _signIn),
+            : widget.admin
+            ? 'Authorised academy administrators can sign in to manage '
+                  'academy operations.'
+            : 'Welcome back. Sign in to continue your teaching journey '
+                  'with SaMaVeDa.',
+        tag: widget.neutral
+            ? 'Student'
+            : widget.admin
+            ? 'Operations'
+            : 'Faculty',
+        bottom: SvPill(
+          label: 'Sign In',
+          height: 48,
+          trailingIcon: Icons.arrow_forward_rounded,
+          busy: _busy,
+          onPressed: _signIn,
+        ),
+        footer: EntryFooter(
+          links: <(String, VoidCallback)>[entryHelpLink(context)],
+        ),
         children: <Widget>[
           SvField(
-            label: widget.neutral ? 'Email' : 'Work email',
+            label: 'Registered Email Address',
             controller: _email,
             keyboardType: TextInputType.emailAddress,
             autofillHints: const <String>[
@@ -433,19 +531,125 @@ class _StaffSignInScreenState extends State<StaffSignInScreen> {
             onChanged: (_) {
               if (_formError != null) setState(() => _formError = null);
             },
-            helper: 'Forgot it? Reset by email below.',
             error: _formError,
           ),
           const SizedBox(height: SvSpace.s4),
           Align(
             alignment: Alignment.centerLeft,
             child: SvTextAction(
-              label: _resetting ? 'Sending…' : 'Reset password',
+              label: _resetting ? 'Sending…' : 'Forgot password?',
               onPressed: _resetting ? null : _reset,
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Masks an email for display: m•••••@samaveda.in.
+String maskEmail(String email) {
+  final int at = email.indexOf('@');
+  if (at < 1) return email;
+  return '${email[0]}•••••${email.substring(at)}';
+}
+
+/// Stitch X06 "Check Your Email" after a password-reset request. Shown
+/// whatever the result, so it never reveals whether an account exists.
+class ResetLinkSentScreen extends StatefulWidget {
+  const ResetLinkSentScreen({
+    super.key,
+    required this.email,
+    required this.onResend,
+    this.tag = 'Faculty',
+  });
+
+  final String email;
+  final Future<AuthOutcome> Function() onResend;
+  final String tag;
+
+  @override
+  State<ResetLinkSentScreen> createState() => _ResetLinkSentScreenState();
+}
+
+class _ResetLinkSentScreenState extends State<ResetLinkSentScreen> {
+  static const int _wait = 45;
+  int _left = _wait;
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    _start();
+  }
+
+  void _start() {
+    _tick?.cancel();
+    _left = _wait;
+    _tick = Timer.periodic(const Duration(seconds: 1), (Timer t) {
+      if (!mounted) return t.cancel();
+      setState(() => _left--);
+      if (_left <= 0) t.cancel();
+    });
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _resend() async {
+    setState(_start);
+    final void Function(String) toast = svToaster(context);
+    await widget.onResend();
+    toast('If this email is registered, a new link is on its way.');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    return EntryScaffold(
+      tag: widget.tag,
+      title: 'Check Your Email',
+      subtitle:
+          "If this email is registered with SaMaVeDa, we've sent a link to "
+          'reset your password. The link works for 1 hour.',
+      bottom: SvPill(
+        label: 'Back to Sign In',
+        height: 48,
+        onPressed: () => Navigator.of(context).pop(),
+      ),
+      children: <Widget>[
+        Text(
+          maskEmail(widget.email),
+          style: SvType.bodyBold.copyWith(color: c.textPrimary),
+        ),
+        EntryPlainAction(
+          label: 'Change email',
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        const SizedBox(height: SvSpace.s8),
+        const EntrySteps(<String>[
+          'Open the email from SaMaVeDa',
+          'Tap "Reset password"',
+          'Choose a new password and sign in',
+        ]),
+        const SizedBox(height: SvSpace.s8),
+        const EntryNote("Can't find it? Check your spam or promotions folder."),
+        const SizedBox(height: SvSpace.s8),
+        SvTextAction(
+          label: _left > 0
+              ? 'Resend email in 0:${_left.toString().padLeft(2, '0')}'
+              : 'Resend email',
+          onPressed: _left > 0 ? null : _resend,
+        ),
+        const SizedBox(height: SvSpace.s8),
+        Text(
+          'Need help accessing your account? 9866513521',
+          style: SvType.caption.copyWith(color: c.textSecondaryAa),
+        ),
+      ],
     );
   }
 }

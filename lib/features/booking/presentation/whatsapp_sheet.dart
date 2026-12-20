@@ -1,15 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/content/academy_channels.dart';
 import '../../../core/platform/external_links.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../branches/data/branch_catalog.dart';
 import '../../courses/data/course_catalog.dart';
 import '../data/last_request_store.dart';
-import 'widgets/booking_ui.dart';
 
-/// WhatsApp share (Figma `screen-whatsapp-confirmation`). The academy's
-/// WhatsApp number is not confirmed, so this opens WhatsApp with the message
-/// and the guest chooses the chat. Nothing is reported as sent: the app
+/// WhatsApp share (Figma `screen-whatsapp-confirmation`). Opens the
+/// academy's WhatsApp chat with the message prefilled. Nothing is reported as sent: the app
 /// cannot know whether the guest sends it.
 abstract final class WhatsAppShare {
   /// WhatsApp brand green darkened so white text passes AA (5.0:1).
@@ -17,25 +16,23 @@ abstract final class WhatsAppShare {
 
   static String message(SentRequest r) {
     final String course = CourseCatalog.byId(r.courseId)?.name ?? r.courseId;
-    final String branch = BranchCatalog.byId(r.branchId)?.name ?? r.branchId;
-    final String when = <String>[
-      if (r.preferredDate case final DateTime d) dayLabel(d),
-      if (r.preferredTime case final t?) t.label.toLowerCase(),
-    ].join(', ');
+    final String? branchId = r.branchId;
+    final String where = branchId == null
+        ? 'online'
+        : 'at the ${BranchCatalog.byId(branchId)?.name ?? branchId} branch';
+    final String? when = r.preference;
     return 'Hello SaMaVeDa Music Academy. I requested a free $course demo '
-        'class at the $branch branch'
-        '${when.isEmpty ? '' : ' (preferred: $when)'}. '
+        'class $where'
+        '${when == null ? '' : ' (preferred: $when)'}. '
         'My booking reference is ${r.reference}.';
   }
 
   static Uri uri(SentRequest r) => _uri(message(r));
 
-  static Uri _uri(String text) =>
-      Uri.https('wa.me', '/', <String, String>{'text': text});
+  static Uri _uri(String text) => AcademyChannels.whatsApp(text);
 
   /// A general enquiry (Figma "Chat on WhatsApp" on My Journey, FAQ and
-  /// Contact Us). The academy number is unconfirmed, so the guest picks
-  /// the chat.
+  /// Contact Us).
   static const String enquiry =
       'Hello SaMaVeDa Music Academy. I would like to know more about your '
       'classes.';
@@ -98,8 +95,8 @@ class _Sheet extends StatelessWidget {
             ),
             const SizedBox(height: AppSpace.xs),
             Text(
-              'WhatsApp opens with this message. You choose the chat; '
-              'nothing is sent until you send it there.',
+              "WhatsApp opens the academy's chat with this message. Nothing "
+              'is sent until you send it there.',
               textAlign: TextAlign.center,
               style: text.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
             ),

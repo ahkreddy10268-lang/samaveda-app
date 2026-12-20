@@ -38,6 +38,8 @@ class GuardianHome extends StatefulWidget {
 class _GuardianHomeState extends State<GuardianHome> {
   StreamSubscription<List<StudentRecord>>? _kids;
   StreamSubscription<List<GuardianLink>>? _links;
+  StreamSubscription<bool>? _learnerSub;
+  bool _learner = false;
   List<StudentRecord>? _students;
   List<GuardianLink>? _linkList;
   bool _failed = false;
@@ -54,6 +56,7 @@ class _GuardianHomeState extends State<GuardianHome> {
   void _listen() {
     _kids?.cancel();
     _links?.cancel();
+    _learnerSub?.cancel();
     final String id = widget.session.guardianId ?? '_';
     _failed = false;
     _students = null;
@@ -71,12 +74,17 @@ class _GuardianHomeState extends State<GuardianHome> {
           (List<GuardianLink> v) => setState(() => _linkList = v),
           onError: fail,
         );
+    // Optional: a failed read only hides "Me", it never blocks the family.
+    _learnerSub = widget.repository
+        .guardianIsLearner(id)
+        .listen((bool v) => setState(() => _learner = v), onError: (_) {});
   }
 
   @override
   void dispose() {
     _kids?.cancel();
     _links?.cancel();
+    _learnerSub?.cancel();
     super.dispose();
   }
 
@@ -102,6 +110,7 @@ class _GuardianHomeState extends State<GuardianHome> {
         students: kids,
         links: links,
         account: widget.session.label,
+        learner: _learner,
       ),
       onSignOut: widget.onSignOut,
     );

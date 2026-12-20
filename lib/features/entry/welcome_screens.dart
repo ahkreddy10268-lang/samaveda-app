@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/preview/preview_mode.dart';
 import '../../core/test_mode/test_mode.dart';
 import '../../design_system/design_system.dart';
 import 'entry_contract.dart';
@@ -12,7 +13,8 @@ import '../sound/sound_screens.dart';
 Future<T?> _push<T>(BuildContext context, Widget screen) =>
     Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: (_) => screen));
 
-/// Entry / Welcome (Figma 12738:1542). First screen for anyone signed out.
+/// Entry / Welcome — Google Stitch G05 "Welcome / Choose Your Path".
+/// First screen for anyone signed out: guest first, then members.
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
@@ -20,157 +22,191 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final SvColors c = SvColors.of(context);
     final EntryScope scope = EntryScope.of(context);
+    final TextStyle link = SvType.label;
     return Scaffold(
       backgroundColor: c.background,
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            SvSpace.screen,
-            SvSpace.s16,
-            SvSpace.screen,
-            SvSpace.s24,
+      body: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: <Color>[c.background, c.surface],
           ),
-          children: <Widget>[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: scope.logo ?? const SizedBox.shrink(),
-                  ),
+        ),
+        child: SafeArea(
+          child: CustomScrollView(
+            slivers: <Widget>[
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: SvSpace.s20),
+                sliver: SliverList.list(
+                  children: <Widget>[
+                    const SizedBox(height: SvSpace.s12),
+                    Row(
+                      children: <Widget>[
+                        const SvLogo(),
+                        const SizedBox(width: SvSpace.s12),
+                        Expanded(
+                          child: ExcludeSemantics(
+                            child: Text(
+                              'MUSIC ACADEMY',
+                              style: SvType.overline.copyWith(
+                                color: c.gold700,
+                                letterSpacing: 1.5,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SoundToggleButton(),
+                      ],
+                    ),
+                    const SizedBox(height: SvSpace.s12),
+                    _Hero(colors: c),
+                    const SizedBox(height: SvSpace.s24),
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        'Your Musical Journey Starts Here',
+                        style: SvType.display.copyWith(color: c.textPrimary),
+                      ),
+                    ),
+                    const SizedBox(height: SvSpace.s8),
+                    Text(
+                      'Discover the art of Indian classical music, explore our '
+                      'learning experiences and find the right beginning for '
+                      'your musical journey.',
+                      style: SvType.body.copyWith(color: c.textSecondaryAa),
+                    ),
+                    const SizedBox(height: SvSpace.s24),
+                  ],
                 ),
-                const SoundToggleButton(),
-              ],
-            ),
-            const SizedBox(height: SvSpace.s24),
-            Semantics(
-              header: true,
-              child: Text(
-                'Welcome to SaMaVeDa Music Academy',
-                style: SvType.display.copyWith(color: c.primary),
               ),
-            ),
-            const SizedBox(height: SvSpace.s8),
-            Text(
-              'Vocal, Violin and Keyboard at five branches across Hyderabad.',
-              style: SvType.support.copyWith(color: c.textSecondaryAa),
-            ),
-            const SizedBox(height: SvSpace.s24),
-            _WelcomeCard(
-              onBrand: true,
-              icon: SvIcon.shield,
-              title: 'Already with SaMaVeDa Music Academy?',
-              body: 'For students, parents and guardians, teachers and academy staff.',
-              actions: <Widget>[
-                EntryOnBrandPill(
-                  label: 'Sign in',
-                  onPressed: () => _push<void>(
-                    context,
-                    const ChooseRoleScreen(mode: RoleMode.signIn),
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    SvSpace.s20,
+                    0,
+                    SvSpace.s20,
+                    SvSpace.s24,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: <Widget>[
+                      SvPill(
+                        label: 'Explore as Guest',
+                        height: 48,
+                        trailingIcon: Icons.arrow_forward_rounded,
+                        onPressed: () => scope.actions.onExploreGuest(context),
+                      ),
+                      const SizedBox(height: SvSpace.s8),
+                      SvPill(
+                        label: "I'm Already a Member",
+                        height: 48,
+                        style: SvPillStyle.outlined,
+                        onPressed: () => _push<void>(
+                          context,
+                          const ChooseRoleScreen(mode: RoleMode.signIn),
+                        ),
+                      ),
+                      const SizedBox(height: SvSpace.s8),
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: SvSpace.s8,
+                        children: <Widget>[
+                          SvTextAction(
+                            label: 'Activate My Account',
+                            style: link.copyWith(color: c.accent),
+                            onPressed: () => _push<void>(
+                              context,
+                              const ChooseRoleScreen(mode: RoleMode.activate),
+                            ),
+                          ),
+                          ExcludeSemantics(
+                            child: Text(
+                              '•',
+                              style: link.copyWith(color: c.divider),
+                            ),
+                          ),
+                          SvTextAction(
+                            label: 'Book a Free Demo',
+                            style: link.copyWith(color: c.primary),
+                            onPressed: () => scope.actions.onBookDemo(context),
+                          ),
+                        ],
+                      ),
+                      if (TestMode.enabled)
+                        SvTextAction(
+                          label: '${TestSignInScreen.title} (test mode)',
+                          onPressed: () =>
+                              _push<void>(context, const TestSignInScreen()),
+                        ),
+                    ],
                   ),
                 ),
-                entryGap,
-                EntryOnBrandPill(
-                  label: 'Activate my account',
-                  outlined: true,
-                  onPressed: () => _push<void>(
-                    context,
-                    const ChooseRoleScreen(mode: RoleMode.activate),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: SvSpace.s16),
-            _WelcomeCard(
-              onBrand: false,
-              icon: SvIcon.compass,
-              title: 'New to SaMaVeDa Music Academy?',
-              body: 'Look around without an account: courses, branches, events and our teachers.',
-              actions: <Widget>[
-                SvPill(
-                  label: 'Explore as a guest',
-                  onPressed: () => scope.actions.onExploreGuest(context),
-                ),
-                const SizedBox(height: SvSpace.s8),
-                SvPill(
-                  label: 'Book a Free Demo Class',
-                  style: SvPillStyle.gold,
-                  onPressed: () => scope.actions.onBookDemo(context),
-                ),
-              ],
-            ),
-            if (TestMode.enabled) ...<Widget>[
-              const SizedBox(height: SvSpace.s16),
-              SvPill(
-                label: '${TestSignInScreen.title} (test mode)',
-                style: SvPillStyle.outlined,
-                onPressed: () => _push<void>(context, const TestSignInScreen()),
               ),
             ],
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _WelcomeCard extends StatelessWidget {
-  const _WelcomeCard({
-    required this.onBrand,
-    required this.icon,
-    required this.title,
-    required this.body,
-    required this.actions,
-  });
+/// Stitch editorial hero: studio photo, maroon fade, gold eyebrow.
+class _Hero extends StatelessWidget {
+  const _Hero({required this.colors});
 
-  final bool onBrand;
-  final SvIcon icon;
-  final String title;
-  final String body;
-  final List<Widget> actions;
+  final SvColors colors;
 
   @override
   Widget build(BuildContext context) {
-    final SvColors c = SvColors.of(context);
-    final Color titleColor = onBrand ? c.onBrand : c.primary;
-    final Color bodyColor = onBrand ? c.onBrand : c.textSecondaryAa;
+    final SvColors c = colors;
     return Container(
-      padding: const EdgeInsets.all(SvSpace.s20),
+      height: 256,
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: onBrand ? c.brandFill : c.surface,
-        borderRadius: BorderRadius.circular(SvRadius.x2l),
+        color: c.brandFill,
+        borderRadius: BorderRadius.circular(SvRadius.xl),
+        border: Border.all(color: c.divider),
+        boxShadow: SvShadow.elevated,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
+        fit: StackFit.expand,
         children: <Widget>[
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Padding(
-                padding: const EdgeInsets.only(top: 5),
-                child: SvIconView(
-                  icon,
-                  size: 18,
-                  color: onBrand ? c.accentOnBrand : c.gold700,
-                ),
-              ),
-              const SizedBox(width: SvSpace.s8),
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    title,
-                    style: SvType.sectionTitle.copyWith(color: titleColor),
-                  ),
-                ),
-              ),
-            ],
+          Image.asset(
+            'assets/stitch/welcome_hero.jpg',
+            fit: BoxFit.cover,
+            semanticLabel:
+                'Sunlit music studio with instruments on a woven rug',
           ),
-          const SizedBox(height: SvSpace.s8),
-          Text(body, style: SvType.support.copyWith(color: bodyColor)),
-          const SizedBox(height: SvSpace.s20),
-          ...actions,
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.bottomCenter,
+                end: Alignment.topCenter,
+                // Solid under the eyebrow so gold stays above 4.5:1.
+                stops: const <double>[0, 0.22, 0.6, 1],
+                colors: <Color>[
+                  c.brandFill,
+                  c.brandFill,
+                  c.brandFill.withValues(alpha: 0.2),
+                  c.brandFill.withValues(alpha: 0),
+                ],
+              ),
+            ),
+          ),
+          Positioned(
+            left: SvSpace.s16,
+            bottom: SvSpace.s16,
+            child: Text(
+              'OPEN TO ALL LEARNERS',
+              style: SvType.overline.copyWith(
+                color: c.accentOnBrand,
+                letterSpacing: 2,
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -190,81 +226,89 @@ class ChooseRoleScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final SvColors c = SvColors.of(context);
-    final EntryScope scope = EntryScope.of(context);
     final bool signIn = mode == RoleMode.signIn;
     return EntryScaffold(
-      title: signIn ? 'Sign in' : 'Activate your account',
+      title: signIn ? 'Welcome Back to SaMaVeDa' : 'Activate your account',
       subtitle: signIn
-          ? 'Choose who you are. Accounts are set up by SaMaVeDa Music Academy.'
+          ? 'Choose your account type to continue to your academy space.'
           : 'Accounts are created by SaMaVeDa Music Academy. Choose who you are to see how to start.',
+      footer: EntryFooter(
+        links: <(String, VoidCallback)>[
+          if (signIn)
+            (
+              'Activate My Account',
+              () => _push<void>(
+                context,
+                const ChooseRoleScreen(mode: RoleMode.activate),
+              ),
+            ),
+          entryHelpLink(context),
+        ],
+      ),
       children: <Widget>[
         SvNavRow(
           title: 'Student',
           subtitle: signIn
-              ? 'Learning, practice and Musical Growth'
+              ? 'Continue your learning journey.'
               : 'Set up by the academy with your family',
           icon: SvIcon.music,
           // Test mode only: seeded students sign in by email. Release keeps
           // the pending screen until the student-login policy is decided
           // (open decision D92, tied to the age cutoff).
-          onTap: () => _push<void>(
-            context,
-            TestMode.enabled && signIn
-                ? const StaffSignInScreen(neutral: true)
-                : const StudentAccessScreen(),
-          ),
+          onTap: () {
+            PreviewMode.openRole = 'student';
+            _push<void>(
+              context,
+              (TestMode.enabled || PreviewMode.openLogin) && signIn
+                  ? const StaffSignInScreen(neutral: true)
+                  : const StudentAccessScreen(),
+            );
+          },
         ),
         entryGap,
         SvNavRow(
-          title: 'Parent or guardian',
+          title: 'Parent / Guardian',
           subtitle: signIn
-              ? 'Sign in with your mobile number'
+              ? "Stay connected with your child's learning."
               : 'Use the mobile number given at admission',
-          icon: SvIcon.family,
-          onTap: () => _push<void>(
-            context,
-            signIn ? const PhoneSignInScreen() : const ActivateParentScreen(),
-          ),
+          iconData: Icons.family_restroom_outlined,
+          onTap: () {
+            PreviewMode.openRole = 'guardian';
+            _push<void>(
+              context,
+              signIn ? const PhoneSignInScreen() : const ActivateParentScreen(),
+            );
+          },
         ),
         entryGap,
         SvNavRow(
-          title: 'Teacher',
+          title: 'Teacher / Guru',
           subtitle: signIn
-              ? 'Sign in with your academy email'
+              ? 'Access your teaching workspace.'
               : 'Accept your email invitation',
-          icon: SvIcon.book,
-          onTap: () => _push<void>(
-            context,
-            signIn ? const StaffSignInScreen() : const AcceptInvitationScreen(),
-          ),
+          iconData: Icons.cast_for_education_outlined,
+          onTap: () {
+            PreviewMode.openRole = 'teacher';
+            _push<void>(
+              context,
+              signIn
+                  ? const StaffSignInScreen()
+                  : const AcceptInvitationScreen(),
+            );
+          },
         ),
         entryGap,
         SvNavRow(
-          title: 'Admin or owner',
+          title: 'Academy Admin',
           subtitle: signIn
-              ? 'Academy administration'
+              ? 'Access academy operations.'
               : 'Created by the academy owner only',
-          icon: SvIcon.sliders,
-          onTap: () => _push<void>(context, const StaffSignInScreen()),
+          iconData: Icons.admin_panel_settings_outlined,
+          onTap: () {
+            PreviewMode.openRole = 'admin';
+            _push<void>(context, const StaffSignInScreen(admin: true));
+          },
         ),
-        if (signIn) ...<Widget>[
-          const SizedBox(height: SvSpace.s20),
-          Semantics(
-            header: true,
-            child: Text(
-              'Just looking?',
-              style: SvType.rowTitle.copyWith(color: c.primary),
-            ),
-          ),
-          entryGap,
-          SvNavRow(
-            title: 'Guest',
-            subtitle: 'Explore the academy without an account',
-            icon: SvIcon.compass,
-            onTap: () => scope.actions.onExploreGuest(context),
-          ),
-        ],
       ],
     );
   }
@@ -277,8 +321,11 @@ class ActivateParentScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return EntryScaffold(
-      title: 'Activate a parent account',
-      subtitle: 'Accounts are created by SaMaVeDa Music Academy.',
+      title: 'Activate Your SaMaVeDa Account',
+      subtitle:
+          'Account activation is available to people who have been invited '
+          'by SaMaVeDa. Parents use the mobile number given at admission.',
+      tag: 'Invitation',
       bottom: SvPill(
         label: 'Continue with mobile number',
         onPressed: () => _push<void>(context, const PhoneSignInScreen()),
@@ -305,8 +352,11 @@ class AcceptInvitationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return EntryScaffold(
-      title: 'Accept your invitation',
-      subtitle: 'Accounts are created by SaMaVeDa Music Academy.',
+      title: 'Activate Your SaMaVeDa Account',
+      subtitle:
+          'Have you received an invitation from the academy? Use your '
+          'invitation to begin setting up your account.',
+      tag: 'Invitation',
       bottom: SvPill(
         label: 'Go to teacher sign-in',
         onPressed: () => _push<void>(context, const StaffSignInScreen()),
@@ -333,21 +383,20 @@ class StudentAccessScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final SvColors c = SvColors.of(context);
     final EntryScope scope = EntryScope.of(context);
     final void Function(BuildContext)? preview = kDebugMode
         ? scope.actions.onStudentPreview
         : null;
     return EntryScaffold(
-      title: 'Student access',
-      subtitle: 'Your learning, practice and Musical Growth in one place.',
+      title: 'Your Learning Space Is Waiting',
+      subtitle:
+          'Your academy account may need to be activated or linked before you '
+          'can access your student learning space.',
+      tag: 'Student Access',
       children: <Widget>[
-        SvPendingCard(
-          feature: 'Student accounts aren’t open yet',
-          purpose:
-              'The academy sets up each student account itself, together with your family. '
-              'Until then, your parent or guardian can follow your classes from their account.',
-          opensWhen: 'Opens when the academy approves student sign-in.',
+        const EntryNote(
+          'Need help accessing your account? Your parent or guardian, or the '
+          'academy team, can help confirm that your student account is ready.',
         ),
         if (preview != null) ...<Widget>[
           const SizedBox(height: SvSpace.s16),
@@ -362,20 +411,19 @@ class StudentAccessScreen extends StatelessWidget {
             onPressed: () => preview(context),
           ),
         ],
-        const SizedBox(height: SvSpace.s24),
-        Semantics(
-          header: true,
-          child: Text(
-            'Meanwhile',
-            style: SvType.rowTitle.copyWith(color: c.primary),
-          ),
-        ),
-        entryGap,
+        const SizedBox(height: SvSpace.s20),
         SvNavRow(
-          title: 'Sign in as a parent',
+          title: 'Continue as Parent / Guardian',
           subtitle: 'Follow your child from a guardian account',
           icon: SvIcon.family,
           onTap: () => _push<void>(context, const PhoneSignInScreen()),
+        ),
+        entryGap,
+        SvNavRow(
+          title: 'Contact the Academy — 9866513521',
+          subtitle: 'Call the academy team',
+          icon: SvIcon.phone,
+          onTap: entryHelpLink(context).$2,
         ),
         entryGap,
         SvNavRow(
@@ -386,7 +434,7 @@ class StudentAccessScreen extends StatelessWidget {
         ),
         entryGap,
         SvNavRow(
-          title: 'Explore as a guest',
+          title: 'Explore SaMaVeDa as Guest',
           subtitle: 'Courses, branches and events',
           icon: SvIcon.compass,
           onTap: () => scope.actions.onExploreGuest(context),

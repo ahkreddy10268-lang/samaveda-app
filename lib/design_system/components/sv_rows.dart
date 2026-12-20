@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../icons/sv_icons.dart';
 import '../tokens/sv_colors.dart';
+import '../tokens/sv_haptics.dart';
 import '../tokens/sv_layout.dart';
 import '../tokens/sv_motion.dart';
 import '../tokens/sv_type.dart';
@@ -28,12 +29,13 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final SvColors c = SvColors.of(context);
+    // Stitch card: ivory fill, sand border, charcoal/5 shadow.
     final ShapeBorder shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radius),
-      side: border ?? BorderSide.none,
+      side: border ?? BorderSide(color: c.divider),
     );
     Widget tile = Material(
-      color: color ?? c.surface,
+      color: color ?? c.white,
       shape: shape,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -46,6 +48,13 @@ class _Tile extends StatelessWidget {
           ),
         ),
       ),
+    );
+    tile = DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        boxShadow: SvShadow.card,
+      ),
+      child: tile,
     );
     if (onTap != null) tile = SvPressScale(enabled: true, child: tile);
     return Semantics(
@@ -153,29 +162,42 @@ class SvNavRow extends StatelessWidget {
         child: Row(
           children: <Widget>[
             Container(
-              width: 40,
-              height: 40,
+              width: 44,
+              height: 44,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: c.brandFill,
-                shape: BoxShape.circle,
+                color: c.iconTile,
+                borderRadius: BorderRadius.circular(SvRadius.md),
               ),
               child: iconData == null
-                  ? SvIconView(icon, size: 20, color: c.accentOnBrand)
-                  : Icon(iconData, size: 20, color: c.accentOnBrand),
+                  ? SvIconView(icon, size: 20, color: c.accent)
+                  : Icon(iconData, size: 20, color: c.accent),
             ),
             const SizedBox(width: 14),
             Expanded(
               child: _TwoLines(
                 title: title,
-                titleStyle: SvType.rowTitle.copyWith(color: c.primary),
+                titleStyle: SvType.title.copyWith(color: c.textPrimary),
                 subtitle: subtitle,
                 subtitleStyle: SvType.meta.copyWith(color: c.textSecondaryAa),
               ),
             ),
             const SizedBox(width: 14),
             trailing ??
-                SvIconView(SvIcon.chevron, size: 20, color: c.iconInactive),
+                Container(
+                  width: 32,
+                  height: 32,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: c.divider),
+                  ),
+                  child: Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 16,
+                    color: c.textSecondaryAa,
+                  ),
+                ),
           ],
         ),
       ),
@@ -237,7 +259,31 @@ class SvInfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final SvColors c = SvColors.of(context);
-    if (value.length > 20) return SvNote(label: label, value: value);
+    // Long values, or large text, stack so they wrap instead of overflowing.
+    final double scale = MediaQuery.textScalerOf(context).scale(1);
+    if (value.length * scale > 20) return SvNote(label: label, value: value);
+    final TextStyle valueStyle = SvType.bodyBold.copyWith(
+      height: 19 / 14,
+      color: c.textPrimary,
+    );
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints box) {
+        final double width = (TextPainter(
+          text: TextSpan(text: value, style: valueStyle),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: 1,
+        )..layout()).width;
+        // Narrow screens: stack rather than overflow or crush the label.
+        if (width + SvSpace.s12 + 80 > box.maxWidth) {
+          return SvNote(label: label, value: value);
+        }
+        return _row(c, valueStyle);
+      },
+    );
+  }
+
+  Widget _row(SvColors c, TextStyle valueStyle) {
     return MergeSemantics(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: SvSpace.s12),
@@ -251,13 +297,7 @@ class SvInfoRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: SvSpace.s12),
-            Text(
-              value,
-              style: SvType.bodyBold.copyWith(
-                height: 19 / 14,
-                color: c.textPrimary,
-              ),
-            ),
+            Text(value, style: valueStyle),
           ],
         ),
       ),
@@ -407,6 +447,11 @@ class SvToggleRow extends StatelessWidget {
   final bool value;
   final ValueChanged<bool>? onChanged;
 
+  void _toggle() {
+    SvHaptics.select();
+    onChanged!(!value);
+  }
+
   @override
   Widget build(BuildContext context) {
     final SvColors c = SvColors.of(context);
@@ -415,10 +460,10 @@ class SvToggleRow extends StatelessWidget {
       enabled: onChanged != null,
       label: helper == null ? title : '$title. $helper',
       excludeSemantics: true,
-      onTap: onChanged == null ? null : () => onChanged!(!value),
+      onTap: onChanged == null ? null : _toggle,
       child: _Tile(
         radius: SvRadius.lg,
-        onTap: onChanged == null ? null : () => onChanged!(!value),
+        onTap: onChanged == null ? null : _toggle,
         child: Row(
           children: <Widget>[
             Expanded(
@@ -495,7 +540,12 @@ class SvSlotOption extends StatelessWidget {
       checked: selected,
       child: _Tile(
         radius: SvRadius.lg,
-        onTap: onTap,
+        onTap: onTap == null
+            ? null
+            : () {
+                if (!selected) SvHaptics.select();
+                onTap!();
+              },
         color: selected ? c.white : c.surface,
         border: selected ? BorderSide(color: c.primary, width: 2) : null,
         semanticLabel: meta == null ? time : '$time. $meta',

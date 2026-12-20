@@ -1,0 +1,219 @@
+{
+  "_source": "Google Stitch design system (tailwind config of the Stitch screens in samaveda-design-blueprint/stitch/screens). Light = Stitch; Dark kept from before (Stitch has no dark mode yet).",
+  "color": {
+    "color/primary": {
+      "Light": "#64152C",
+      "Dark": "#E8A59F"
+    },
+    "color/accent": {
+      "Light": "#7C5800",
+      "Dark": "#D9A93A"
+    },
+    "color/background": {
+      "Light": "#FFF8ED",
+      "Dark": "#16110F"
+    },
+    "color/surface": {
+      "Light": "#F7F0E5",
+      "Dark": "#231B18"
+    },
+    "color/text-primary": {
+      "Light": "#292522",
+      "Dark": "#F2EBE3"
+    },
+    "color/text-secondary": {
+      "Light": "#877275",
+      "Dark": "#A39891"
+    },
+    "color/white": {
+      "Light": "#FFF8ED",
+      "Dark": "#1E1715"
+    },
+    "color/success": {
+      "Light": "#1A5034",
+      "Dark": "#4CC27A"
+    },
+    "color/error": {
+      "Light": "#93000A",
+      "Dark": "#FF7B7B"
+    },
+    "color/info": {
+      "Light": "#2C5B7C",
+      "Dark": "#8DBBDD"
+    },
+    "color/text-secondary-aa": {
+      "Light": "#544245",
+      "Dark": "#C2B8B0"
+    },
+    "color/gold-700": {
+      "Light": "#7C5800",
+      "Dark": "#E3B85A"
+    },
+    "color/success-aa": {
+      "Light": "#1A5034",
+      "Dark": "#74D394"
+    },
+    "color/error-aa": {
+      "Light": "#93000A",
+      "Dark": "#FF8F86"
+    },
+    "color/icon-inactive": {
+      "Light": "#877275",
+      "Dark": "#8E847E"
+    },
+    "color/divider": {
+      "Light": "#E9D8C3",
+      "Dark": "#382D29"
+    },
+    "color/gold-300": {
+      "Light": "#D9A43A",
+      "Dark": "#7A5E1C"
+    },
+    "color/neutral-300": {
+      "Light": "#E9D8C3",
+      "Dark": "#5C524D"
+    },
+    "color/brand-fill": {
+      "Light": "#64152C",
+      "Dark": "#6E2B29"
+    },
+    "color/on-brand": {
+      "Light": "#FFF8ED",
+      "Dark": "#F7E9E6"
+    },
+    "color/scrim": {
+      "Light": "#292522",
+      "Dark": "#000000"
+    },
+    "color/accent-on-brand": {
+      "Light": "#D9A43A",
+      "Dark": "#D9A93A"
+    }
+  },
+  "spacing": {
+    "spacing/0": 0,
+    "spacing/4": 4,
+    "spacing/8": 8,
+    "spacing/12": 12,
+    "spacing/16": 16,
+    "spacing/20": 20,
+    "spacing/24": 24,
+    "spacing/32": 32,
+    "spacing/48": 48,
+    "spacing/64": 64
+  },
+  "radius": {
+    "radius/none": 0,
+    "radius/sm": 8,
+    "radius/md": 12,
+    "radius/lg": 16,
+    "radius/xl": 20,
+    "radius/2xl": 24,
+    "radius/full": 999
+  },
+  "opacity": {
+    "opacity/scrim": 0.6
+  },
+  "effect": {
+    "Saamaveda/Card Shadow": {
+      "x": 0,
+      "y": 1,
+      "blur": 2,
+      "spread": 0,
+      "color": "#2925220D"
+    },
+    "Saamaveda/Elevated Shadow": {
+      "x": 0,
+      "y": 4,
+      "blur": 16,
+      "spread": 0,
+      "color": "#2925221A"
+    }
+  },
+  "text": {
+    "Saamaveda/Display": {
+      "family": "Cormorant Garamond",
+      "weight": 600,
+      "size": 30,
+      "line": 36,
+      "tracking": -0.3
+    },
+    "Saamaveda/Heading 1": {
+      "family": "Cormorant Garamond",
+      "weight": 600,
+      "size": 28,
+      "line": 34,
+      "tracking": -0.25
+    },
+    "Saamaveda/Heading 2": {
+      "family": "Cormorant Garamond",
+      "weight": 600,
+      "size": 20,
+      "line": 26,
+      "tracking": 0
+    },
+    "Saamaveda/Heading 3": {
+      "family": "Cormorant Garamond",
+      "weight": 600,
+      "size": 17,
+      "line": 22,
+      "tracking": 0
+    },
+    "Saamaveda/Body Large": {
+      "family": "Manrope",
+      "weight": 400,
+      "size": 15,
+      "line": 22,
+      "tracking": 0
+    },
+    "Saamaveda/Body": {
+      "family": "Manrope",
+      "weight": 400,
+      "size": 14,
+      "line": 20,
+      "tracking": 0
+    },
+    "Saamaveda/Body Bold": {
+      "family": "Manrope",
+      "weight": 600,
+      "size": 14,
+      "line": 20,
+      "tracking": 0
+    },
+    "Saamaveda/Caption": {
+      "family": "Manrope",
+      "weight": 400,
+      "size": 12,
+      "line": 17,
+      "tracking": 0
+    },
+    "Saamaveda/Overline": {
+      "family": "Manrope",
+      "weight": 600,
+      "size": 10,
+      "line": 13,
+      "tracking": 0.6
+    },
+    "Saamaveda/Button": {
+      "family": "Manrope",
+      "weight": 600,
+      "size": 14,
+      "line": 20,
+      "tracking": 0
+    },
+    "Saamaveda/Button Small": {
+      "family": "Manrope",
+      "weight": 600,
+      "size": 12,
+      "line": 16,
+      "tracking": 0
+    },
+    "Saamaveda/Stat Number": {
+      "family": "Manrope",
+      "weight": 700,
+      "size": 22,
+      "line": 28,
+      "tracking": -0.3
+    }
+  }
+}

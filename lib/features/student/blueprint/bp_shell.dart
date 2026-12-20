@@ -7,7 +7,9 @@ import '../../../core/widgets/detail_page.dart' show confirm;
 import 'bp_home.dart';
 import 'bp_kit.dart';
 import 'bp_tabs.dart';
+import 'student_stitch_tabs.dart';
 import 'student_data.dart';
+import '../../../design_system/design_system.dart';
 
 /// Data and actions for every Student blueprint screen.
 class StudentScope extends InheritedWidget {
@@ -73,10 +75,10 @@ Future<void> bpSignOut(BuildContext context) async {
   final StudentScope scope = StudentScope.of(context);
   final bool ok = await confirm(
     context,
-    title: 'Sign out?',
+    title: 'Sign Out of SaMaVeDa?',
     message:
-        'You will return to the public app. Sign in again to see '
-        'your classes.',
+        'You’ll need your registered mobile number and a one-time code to '
+        'sign in again on this phone.',
     action: 'Sign out',
   );
   if (ok) scope.onSignOut();
@@ -137,7 +139,7 @@ class _StudentShellState extends State<StudentShell> {
       },
       child: Scaffold(
         backgroundColor: Bp.canvas,
-        body: IndexedStack(
+        body: SvTabStack(
           index: _index,
           children: const <Widget>[
             DashboardHome(),

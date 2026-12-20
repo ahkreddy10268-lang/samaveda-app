@@ -32,8 +32,11 @@ class YourRequestScreen extends StatelessWidget {
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final TextTheme text = Theme.of(context).textTheme;
     final SentRequest r = request;
-    final Branch? branch = BranchCatalog.byId(r.branchId);
-    final String area = '${branch?.name ?? r.branchId}, Hyderabad';
+    final String? branchId = r.branchId;
+    final Branch? branch = branchId == null
+        ? null
+        : BranchCatalog.byId(branchId);
+    final String area = '${branch?.name ?? branchId}, Hyderabad';
     final String? designAddress =
         (branch?.fullAddress ?? branch?.shortAddress)?.value;
     return DetailPage(
@@ -73,10 +76,8 @@ class YourRequestScreen extends StatelessWidget {
               '${CourseCatalog.byId(r.courseId)?.name ?? r.courseId} · '
                   'Free demo class',
             ),
-            ('Branch', branch?.name ?? r.branchId),
-            if (r.preferredDate case final DateTime d)
-              ('Preferred date', dayLabel(d)),
-            if (r.preferredTime case final t?) ('Preferred time', t.label),
+            ('Branch', branch?.name ?? branchId ?? 'Online'),
+            if (r.preference case final String p) ('Preferred', p),
             ('Sent', dayLabel(r.sentAt)),
           ],
         ),
@@ -85,8 +86,8 @@ class YourRequestScreen extends StatelessWidget {
         const SizedBox(height: AppSpace.s),
         for (final String step in <String>[
           'The academy reviews your request.',
-          'They contact you on the mobile number you gave to confirm a date, '
-              'time and branch.',
+          'They contact you on the mobile number you gave to confirm the '
+              'date, time and where you will learn.',
           'Quote your reference, ${r.reference}, whenever you speak to them.',
         ])
           Padding(
@@ -105,30 +106,32 @@ class YourRequestScreen extends StatelessWidget {
             ),
           ),
         const SizedBox(height: AppSpace.xl),
-        const SectionHeader(title: 'Location'),
-        const SizedBox(height: AppSpace.s),
-        if (designAddress != null) ...<Widget>[
-          Text(designAddress, style: text.bodyMedium),
-          if (!DraftContent.visible(context)) ...<Widget>[
-            const SizedBox(height: AppSpace.xs),
-            const HomeTag('Address awaiting academy confirmation'),
+        if (branchId != null) ...<Widget>[
+          const SectionHeader(title: 'Location'),
+          const SizedBox(height: AppSpace.s),
+          if (designAddress != null) ...<Widget>[
+            Text(designAddress, style: text.bodyMedium),
+            if (!DraftContent.visible(context)) ...<Widget>[
+              const SizedBox(height: AppSpace.xs),
+              const HomeTag('Address awaiting academy confirmation'),
+            ],
+            const SizedBox(height: AppSpace.m),
           ],
-          const SizedBox(height: AppSpace.m),
+          OutlinedButton.icon(
+            onPressed: () => ExternalLinks.open(
+              context,
+              ExternalLinks.mapsSearch(area),
+              failure: "Couldn't open Maps on this device.",
+            ),
+            icon: const Icon(Icons.map_outlined, size: 18),
+            label: Text('Open ${branch?.name ?? 'branch'} in Maps'),
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+              foregroundColor: scheme.primary,
+              side: BorderSide(color: scheme.primary),
+            ),
+          ),
         ],
-        OutlinedButton.icon(
-          onPressed: () => ExternalLinks.open(
-            context,
-            ExternalLinks.mapsSearch(area),
-            failure: "Couldn't open Maps on this device.",
-          ),
-          icon: const Icon(Icons.map_outlined, size: 18),
-          label: Text('Open ${branch?.name ?? 'branch'} in Maps'),
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size.fromHeight(48),
-            foregroundColor: scheme.primary,
-            side: BorderSide(color: scheme.primary),
-          ),
-        ),
         const SizedBox(height: AppSpace.xxl),
         const SectionHeader(title: 'Change or cancel'),
         const SizedBox(height: AppSpace.s),

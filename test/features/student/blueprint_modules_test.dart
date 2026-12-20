@@ -37,7 +37,7 @@ Future<void> openEach(WidgetTester tester, StudentData data) async {
   );
   await tester.pumpAndSettle();
   for (final BpModule m in BpModule.values) {
-    final BuildContext ctx = tester.element(find.text('Quick Services'));
+    final BuildContext ctx = tester.element(find.text('Quick Actions'));
     openModule(ctx, m);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull, reason: m.name);
@@ -85,7 +85,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final BuildContext ctx = tester.element(find.text('Quick Services'));
+    final BuildContext ctx = tester.element(find.text('Quick Actions'));
     // Not awaited: the dialog stays open while we inspect it.
     unawaited(
       bpAct(ctx, action: 'Paying fees', simulate: () => fail('simulated')),
@@ -164,7 +164,7 @@ void main() {
       'Downloads',
       // Bare 'Certificates' stays: the Home stats count is not a link.
       'Certificates and achievements',
-      'Support',
+      // Bare 'Support' stays: the Stitch Quick Action opens Help & Feedback.
       'Support Center',
     ];
     for (final String t in hidden) {

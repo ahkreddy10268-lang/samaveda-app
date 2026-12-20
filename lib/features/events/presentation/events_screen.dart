@@ -1,183 +1,434 @@
+import 'package:animations/animations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../design_system/design_system.dart';
+import '../../branches/presentation/branches_screen.dart';
+import '../../courses/presentation/courses_screen.dart';
+import '../data/event_stitch.dart';
+import 'event_concept_screen.dart';
 
-import '../../../core/widgets/async_content.dart';
-import '../../../core/widgets/brand_page.dart';
-import '../../../core/widgets/draft_content.dart';
-import '../../../core/widgets/section_header.dart';
-import '../data/event_repository.dart';
-import '../domain/academy_event.dart';
-import 'widgets/event_card.dart';
-
-/// Events tab (Figma `screen-events` and Community "Upcoming Sabhas &
-/// Events"): upcoming events, past performances and category filters, with
-/// loading, offline, error and empty states. Only public, published events
-/// appear; none are published yet, so client builds show the empty state.
-/// Registration/RSVP is not offered: its rules are not defined.
+/// Music, Learning & Events — Google Stitch G30: banner, category chips,
+/// one card per event concept ("Event information to be announced"), the
+/// call card and branches. A card grows into its G31 page.
 class EventsScreen extends StatefulWidget {
   const EventsScreen({
     super.key,
+    this.onBack,
     this.onBookDemo,
-    this.onEventSelected,
     this.onViewBranches,
-    this.onViewCommunity,
-    this.repository = const BundledEventRepository(),
-    this.today,
+    this.onCourseSelected,
   });
 
+  static const String title = 'Music, Learning & Events';
+
+  /// Shown as the back circle when the screen is pushed; null on a tab.
+  final VoidCallback? onBack;
+
+  /// Kept for callers; Stitch G30 offers the call card instead.
   final VoidCallback? onBookDemo;
-  final ValueChanged<AcademyEvent>? onEventSelected;
-
-  /// Empty state: a way to the branches, where events happen.
   final VoidCallback? onViewBranches;
-
-  /// "Community" in the empty card (canonical Figma 12723:1673).
-  final VoidCallback? onViewCommunity;
-  final EventRepository repository;
-
-  /// Defaults to now; injectable for tests.
-  final DateTime? today;
+  final ValueChanged<String>? onCourseSelected;
 
   @override
   State<EventsScreen> createState() => _EventsScreenState();
 }
 
 class _EventsScreenState extends State<EventsScreen> {
-  EventCategory? _filter;
+  String _filter = EventStitchContent.categories.first;
 
-  @override
-  Widget build(BuildContext context) => BrandPage(
-    title: 'Events',
-    subtitle: 'Academy events and workshops.',
-    children: <Widget>[
-      AsyncContent<List<AcademyEvent>>(
-        load: widget.repository.publicEvents,
-        builder: _content,
-      ),
-    ],
+  Widget _detail(BuildContext ctx, EventStitch e) => EventConceptScreen(
+    event: e,
+    onBack: () => Navigator.of(ctx).maybePop(),
+    onCourseSelected: widget.onCourseSelected,
+    onViewBranches: widget.onViewBranches == null
+        ? null
+        : () {
+            Navigator.of(ctx).maybePop();
+            widget.onViewBranches!();
+          },
   );
 
-  Widget _content(BuildContext context, List<AcademyEvent> all) {
-    final List<AcademyEvent> visible = <AcademyEvent>[
-      for (final AcademyEvent e in all)
-        if (DraftContent.visible(context, verified: e.verified)) e,
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    final List<EventStitch> visible = <EventStitch>[
+      for (final EventStitch e in EventStitchContent.all)
+        if (_filter == 'All' || e.category == _filter) e,
     ];
-    if (visible.isEmpty) {
-      return BrandEmptyState(
-        title: 'No upcoming events yet',
-        message:
-            'Events and workshops appear here as the academy announces '
-            'them. Until then, meet us at a branch or hear a class.',
-        actionLabel: widget.onBookDemo == null
-            ? null
-            : 'Book a Free Demo Class',
-        onAction: widget.onBookDemo,
-        demoAction: true,
-        secondaryLabel: widget.onViewBranches == null ? null : 'See branches',
-        onSecondary: widget.onViewBranches,
-        thirdLabel: widget.onViewCommunity == null ? null : 'Community',
-        onThird: widget.onViewCommunity,
-      );
-    }
-    final DateTime today = widget.today ?? DateTime.now();
-    final List<EventCategory> categories = <EventCategory>[
-      for (final EventCategory c in EventCategory.values)
-        if (visible.any((AcademyEvent e) => e.category == c)) c,
-    ];
-    final List<AcademyEvent> shown = <AcademyEvent>[
-      for (final AcademyEvent e in visible)
-        if (_filter == null || e.category == _filter) e,
-    ];
-    int byDate(AcademyEvent a, AcademyEvent b) =>
-        (a.day ?? DateTime(9999)).compareTo(b.day ?? DateTime(9999));
-    final List<AcademyEvent> upcoming =
-        shown.where((AcademyEvent e) => e.isUpcoming(today)).toList()
-          ..sort(byDate);
-    final List<AcademyEvent> past =
-        shown.where((AcademyEvent e) => !e.isUpcoming(today)).toList()
-          ..sort((AcademyEvent a, AcademyEvent b) => byDate(b, a));
-
-    Widget card(AcademyEvent e) =>
-        EventCard(event: e, onTap: () => widget.onEventSelected?.call(e));
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        if (categories.length > 1) ...<Widget>[
-          const SizedBox(height: SvSpace.s16),
-          _Filters(
-            categories: categories,
-            selected: _filter,
-            onSelected: (EventCategory? c) => setState(() => _filter = c),
+    final VoidCallback? back = widget.onBack;
+    final VoidCallback? branches = widget.onViewBranches;
+    return Material(
+      color: c.background,
+      child: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            SvSpace.screen,
+            SvSpace.s8,
+            SvSpace.screen,
+            SvSpace.s48 + SvSpace.s64,
           ),
-        ],
-        const SizedBox(height: SvSpace.s20),
-        const SectionHeader(title: 'Upcoming'),
-        if (upcoming.isEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: SvSpace.s8),
-            child: Text(
-              'No upcoming events right now.',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+          children: <Widget>[
+            if (back != null)
+              BackLogoBar(onBack: back)
+            else
+              const Align(alignment: Alignment.centerLeft, child: SvLogo()),
+            const SizedBox(height: SvSpace.s16),
+            Semantics(
+              header: true,
+              child: Text(
+                EventsScreen.title,
+                style: SvType.h1.copyWith(color: c.textPrimary),
               ),
             ),
-          ),
-        ...upcoming.map(card),
-        if (past.isNotEmpty) ...<Widget>[
-          const SizedBox(height: SvSpace.s32),
-          const SectionHeader(title: 'Past performances & highlights'),
-          ...past.map(card),
-        ],
-      ],
+            const SizedBox(height: SvSpace.s8),
+            Text(
+              'Discover musical experiences, cultural celebrations and '
+              'opportunities to connect through music.',
+              style: SvType.body.copyWith(color: c.textSecondaryAa),
+            ),
+            const SizedBox(height: SvSpace.s16),
+            SvEntrance(index: 0, child: _Banner()),
+            const SizedBox(height: SvSpace.s12),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: <Widget>[
+                  for (final String f
+                      in EventStitchContent.categories) ...<Widget>[
+                    if (f != EventStitchContent.categories.first)
+                      const SizedBox(width: SvSpace.s8),
+                    _FilterChip(
+                      label: f,
+                      selected: f == _filter,
+                      onTap: () => setState(() => _filter = f),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: SvSpace.s12),
+            AnimatedSize(
+              duration: SvMotion.of(context).medium,
+              curve: SvMotion.emphasized,
+              alignment: Alignment.topCenter,
+              child: AnimatedSwitcher(
+                duration: SvMotion.of(context).normal,
+                child: Column(
+                  key: ValueKey<String>(_filter),
+                  children: <Widget>[
+                    for (final EventStitch e in visible)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: SvSpace.s16),
+                        child: EventConceptCard(
+                          event: e,
+                          detailBuilder: _detail,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const _StayConnected(),
+            if (branches != null) ...<Widget>[
+              const SizedBox(height: SvSpace.s16),
+              Container(
+                padding: const EdgeInsets.all(SvSpace.s16),
+                decoration: BoxDecoration(
+                  color: c.surface,
+                  borderRadius: BorderRadius.circular(SvRadius.x2l),
+                  border: Border.all(color: c.divider),
+                ),
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  runSpacing: SvSpace.s12,
+                  children: <Widget>[
+                    Text(
+                      'Find Your Learning Location',
+                      style: SvType.h2.copyWith(color: c.textPrimary),
+                    ),
+                    SvPill(
+                      label: 'Explore Our Branches',
+                      style: SvPillStyle.outlined,
+                      onPressed: branches,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }
 
-/// All + one chip per category present (Course Directory chip style).
-class _Filters extends StatelessWidget {
-  const _Filters({
-    required this.categories,
-    required this.selected,
-    required this.onSelected,
+class _Banner extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(SvRadius.x2l),
+      child: Stack(
+        children: <Widget>[
+          Positioned.fill(
+            child: Image.asset(
+              'assets/stitch/events_banner.jpg',
+              fit: BoxFit.cover,
+              excludeFromSemantics: true,
+            ),
+          ),
+          // Solid maroon behind the text keeps it readable at any size.
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const <double>[0, 0.45, 0.7],
+                  colors: <Color>[
+                    c.brandFill.withValues(alpha: 0.15),
+                    c.brandFill.withValues(alpha: 0.85),
+                    c.brandFill,
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              SvSpace.s16,
+              SvSpace.s64 + SvSpace.s16,
+              SvSpace.s16,
+              SvSpace.s16,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'Celebrating the Joy of Music',
+                  style: SvType.h1.copyWith(color: c.onBrand),
+                ),
+                const SizedBox(height: SvSpace.s8),
+                Text(
+                  'Explore the many ways music, learning and cultural '
+                  'traditions come together.',
+                  style: SvType.caption.copyWith(color: c.onBrand),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Stitch event card: photo, category, title, description, "Event
+/// information to be announced" and "Explore →"; grows into its page.
+class EventConceptCard extends StatelessWidget {
+  const EventConceptCard({
+    super.key,
+    required this.event,
+    required this.detailBuilder,
   });
 
-  final List<EventCategory> categories;
-  final EventCategory? selected;
-  final ValueChanged<EventCategory?> onSelected;
+  final EventStitch event;
+  final Widget Function(BuildContext context, EventStitch event) detailBuilder;
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    final TextTheme text = Theme.of(context).textTheme;
-    Widget chip(String label, EventCategory? value) {
-      final bool on = value == selected;
-      return Padding(
-        padding: const EdgeInsets.only(right: SvSpace.s8),
-        child: ChoiceChip(
-          label: Text(label),
-          selected: on,
-          onSelected: (_) => onSelected(value),
-          showCheckmark: false,
-          shape: const StadiumBorder(),
-          side: BorderSide.none,
-          backgroundColor: scheme.surfaceContainer,
-          selectedColor: scheme.primary,
-          labelStyle: text.labelMedium?.copyWith(
-            color: on ? scheme.onPrimary : scheme.primary,
+    final SvColors c = SvColors.of(context);
+    final SvMotion m = SvMotion.of(context);
+    return OpenContainer<void>(
+      transitionDuration: m.reduced ? Duration.zero : m.slow,
+      transitionType: ContainerTransitionType.fadeThrough,
+      closedElevation: 0,
+      openElevation: 0,
+      closedColor: c.white,
+      openColor: c.background,
+      middleColor: c.background,
+      closedShape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(SvRadius.x2l),
+        side: BorderSide(color: c.divider),
+      ),
+      tappable: false,
+      openBuilder: (BuildContext ctx, VoidCallback _) =>
+          detailBuilder(ctx, event),
+      closedBuilder: (BuildContext _, VoidCallback open) => Semantics(
+        button: true,
+        label: '${event.title}. ${event.category}. Explore',
+        excludeSemantics: true,
+        child: SvPressScale(
+          enabled: true,
+          child: InkWell(
+            onTap: () {
+              SvHaptics.select();
+              open();
+            },
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                AspectRatio(
+                  aspectRatio: 2.1,
+                  child: Image.asset(
+                    event.image,
+                    fit: BoxFit.cover,
+                    excludeFromSemantics: true,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(SvSpace.s16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      CategoryTag(event.category),
+                      const SizedBox(height: SvSpace.s8),
+                      Text(
+                        event.title,
+                        style: SvType.h2.copyWith(color: c.primary),
+                      ),
+                      const SizedBox(height: SvSpace.s4),
+                      Text(
+                        event.description,
+                        style: SvType.caption.copyWith(
+                          color: c.textSecondaryAa,
+                        ),
+                      ),
+                      Divider(height: SvSpace.s24, color: c.divider),
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: Text(
+                              'Event information to be announced',
+                              style: SvType.caption.copyWith(color: c.accent),
+                            ),
+                          ),
+                          const SizedBox(width: SvSpace.s8),
+                          Text(
+                            'Explore',
+                            style: SvType.label.copyWith(color: c.primary),
+                          ),
+                          const SizedBox(width: SvSpace.s4),
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 16,
+                            color: c.primary,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-      );
-    }
+      ),
+    );
+  }
+}
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
+class _StayConnected extends StatelessWidget {
+  const _StayConnected();
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    return Container(
+      padding: const EdgeInsets.all(SvSpace.s16),
+      decoration: BoxDecoration(
+        color: c.brandFill,
+        borderRadius: BorderRadius.circular(SvRadius.x2l),
+        boxShadow: SvShadow.elevated,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          chip('All', null),
-          for (final EventCategory c in categories) chip(c.label, c),
+          Semantics(
+            header: true,
+            child: Text(
+              'Stay Connected with SaMaVeDa',
+              style: SvType.h2.copyWith(color: c.onBrand),
+            ),
+          ),
+          const SizedBox(height: SvSpace.s8),
+          Text(
+            'Contact the academy to enquire about upcoming musical '
+            'experiences and announcements.',
+            style: SvType.caption.copyWith(color: c.onBrand),
+          ),
+          const SizedBox(height: SvSpace.s16),
+          SvPill(
+            label: 'Call Academy',
+            style: SvPillStyle.gold,
+            icon: Icons.call_outlined,
+            onPressed: () => callAcademy(context),
+          ),
+          const SizedBox(height: SvSpace.s8),
+          Text(
+            'Academy Contact: 9866513521',
+            textAlign: TextAlign.center,
+            style: SvType.caption.copyWith(color: c.onBrand),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: 'Show $label',
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          if (!selected) SvHaptics.select();
+          onTap();
+        },
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: SvTarget.min),
+          child: Center(
+            widthFactor: 1,
+            child: AnimatedContainer(
+              duration: SvMotion.of(context).normal,
+              curve: SvMotion.emphasized,
+              padding: const EdgeInsets.symmetric(
+                horizontal: SvSpace.s16,
+                vertical: SvSpace.s4,
+              ),
+              decoration: ShapeDecoration(
+                color: selected ? c.brandFill : c.white,
+                shape: StadiumBorder(
+                  side: BorderSide(color: selected ? c.brandFill : c.divider),
+                ),
+              ),
+              child: Text(
+                label,
+                style: SvType.label.copyWith(
+                  color: selected ? c.onBrand : c.textPrimary,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

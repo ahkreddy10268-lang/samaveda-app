@@ -11,6 +11,8 @@ import 'package:hemanthreddy/features/teacher/blueprint/teacher_data.dart';
 import 'package:hemanthreddy/features/student/blueprint/bp_kit.dart';
 import 'package:hemanthreddy/features/teacher/blueprint/tp_more.dart';
 import 'package:hemanthreddy/features/teacher/blueprint/tp_screens.dart';
+import 'package:hemanthreddy/features/teacher/blueprint/teacher_stitch_students.dart';
+import 'package:hemanthreddy/features/teacher/blueprint/teacher_stitch_today.dart';
 import 'package:hemanthreddy/features/teacher/presentation/teacher_home.dart';
 
 import '../helpers/test_app.dart';
@@ -39,7 +41,7 @@ void main() {
         app(StudentHome(session: student, onSignOut: () {})),
       );
       await tester.pumpAndSettle();
-      for (final String t in <String>['Current Enrollment', 'Quick Services']) {
+      for (final String t in <String>["Today's Class", 'Quick Actions']) {
         expect(find.text(t), findsOneWidget);
       }
       for (final String tab in <String>[
@@ -69,10 +71,7 @@ void main() {
       // never the sample enrollment.
       await tester.tap(find.text('Learning').last);
       await tester.pumpAndSettle();
-      expect(
-        find.textContaining('once the academy links your account'),
-        findsOneWidget,
-      );
+      expect(find.text('Pending Academy Decision 4 & 5'), findsOneWidget);
       expect(find.text('Sample data for design review'), findsNothing);
     });
 
@@ -108,7 +107,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Learning').last);
       await tester.pumpAndSettle();
-      expect(find.text('Sample data for design review'), findsOneWidget);
+      expect(find.text('Janta Varisai 1–2 (Sample)'), findsOneWidget);
     });
 
     testWidgets('preview data shows the blueprint sample; Sign out confirms', (
@@ -126,8 +125,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Testchild Five'), findsOneWidget);
-      expect(find.text('ID: SAM-2024-0142'), findsOneWidget);
+      expect(find.text('Namaste, Testchild'), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Sign out'), 300);
       await tester.ensureVisible(find.text('Sign out'));
       await tester.pumpAndSettle();
@@ -152,14 +150,14 @@ void main() {
       tester,
     ) async {
       await showTeacher(tester);
-      // T01 (`12705:2423`).
-      expect(find.text('Namaskaram'), findsOneWidget);
+      // T01, Stitch teacher-home.
+      expect(find.textContaining('Pranam, '), findsOneWidget);
       for (final String t in <String>[
-        'No classes assigned yet',
-        'Attendance to mark',
-        'Practice to review',
-        'Workspace Utilities',
-        'Academy notices',
+        'No classes assigned yet.',
+        'Today’s Priorities',
+        'Practice Reviews',
+        'Faculty Announcements',
+        'TEACHING TOOLS',
       ]) {
         await tester.scrollUntilVisible(
           find.text(t),
@@ -184,7 +182,7 @@ void main() {
       expect(find.text('No students assigned yet'), findsOneWidget);
       await tester.tap(find.text('Calendar').last);
       await tester.pumpAndSettle();
-      expect(find.text('No classes this week'), findsOneWidget);
+      expect(find.textContaining('No Classes Assigned'), findsOneWidget);
       expect(find.text('Plan Upcoming Lessons'), findsNothing);
       await tester.tap(find.text('Families').last);
       await tester.pumpAndSettle();
@@ -203,7 +201,14 @@ void main() {
       await tester.tap(find.text('More').last);
       await tester.pumpAndSettle();
       // T12: the archived Profile opens from More.
-      await tester.tap(find.byType(BpMenuItem).first);
+      await tester.tap(
+        find
+            .descendant(
+              of: find.byType(TeacherMore),
+              matching: find.byType(BpCard),
+            )
+            .first,
+      );
       await tester.pumpAndSettle();
       expect(find.byType(TeacherWorkspace), findsOneWidget);
       await tester.binding.handlePopRoute();
@@ -221,99 +226,38 @@ void main() {
       );
       await tester.tap(signOut);
       await tester.pumpAndSettle();
-      expect(find.text('Sign out?'), findsOneWidget);
+      expect(find.text('Sign Out of SaMaVeDa?'), findsOneWidget);
       await tester.tap(find.text('Sign out').last);
       await tester.pumpAndSettle();
       expect(signOuts, 1);
     });
 
-    testWidgets('preview: sample batches, Start Session → live class → '
-        'End → Attendance Saved → Back to Schedule', (tester) async {
+    testWidgets('preview: Stitch Today, Start Class opens attendance', (
+      tester,
+    ) async {
       await showTeacher(tester, data: TeacherData.preview);
-      expect(find.text('Namaskaram, Vocal teacher 1 (VT-01)'), findsOneWidget);
-      expect(find.text('VIOLIN ADVANCED'), findsOneWidget);
+      expect(find.text('Pranam, Sample Guru'), findsOneWidget);
       expect(find.textContaining('Veena'), findsNothing);
-      await tester.tap(find.text('Start Session'));
-      await tester.pumpAndSettle(const Duration(milliseconds: 300));
-      expect(find.text('Active Attendance'), findsOneWidget);
-      // Testchild Three is absent in the frame; mark her present, then select all.
-      await tester.tap(
-        find.bySemanticsLabel(RegExp('^Testchild Nine, absent')),
-      );
-      await tester.pump();
-      expect(
-        find.bySemanticsLabel(RegExp('^Testchild Nine, present')),
-        findsOneWidget,
-      );
-      await tester.scrollUntilVisible(
-        find.text('End Classroom Session'),
-        300,
-        scrollable: find
-            .descendant(
-              of: find.byType(LiveClass),
-              matching: find.byType(Scrollable),
-            )
-            .first,
-      );
-      await tester.ensureVisible(find.text('End Classroom Session'));
-      await tester.pump();
-      await tester.tap(find.text('End Classroom Session'));
-      await tester.pump(const Duration(milliseconds: 500));
-      await tester.tap(find.text('End Session'));
-      await tester.pump(const Duration(milliseconds: 500));
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text('Attendance Saved'), findsOneWidget);
-      expect(find.text('6 Present • 0 Absent'), findsOneWidget);
-      await tester.tap(find.text('Back to Schedule'));
-      await tester.pump(const Duration(milliseconds: 500));
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(find.text("Today's Schedule"), findsOneWidget);
+      await tester.tap(find.text('Start Class'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TeacherAttendanceStitch), findsOneWidget);
     });
 
-    testWidgets('preview: students filter and search; profile tabs', (
+    testWidgets('preview: Students tab opens the Stitch workspace', (
       tester,
     ) async {
       await showTeacher(tester, data: TeacherData.preview);
       await tester.tap(find.text('Students').last);
       await tester.pumpAndSettle();
-      expect(find.text('Testchild Five'), findsOneWidget);
-      await tester.tap(find.text('Violin').first);
+      expect(find.text('Awaiting Class Allocation'), findsOneWidget);
+      await tester.dragUntilVisible(
+        find.text('Riya Sharma (Sample)'),
+        find.byType(ListView).first,
+        const Offset(0, -300),
+      );
+      await tester.tap(find.text('Riya Sharma (Sample)'));
       await tester.pumpAndSettle();
-      expect(find.text('Testchild Five'), findsNothing);
-      expect(find.text('Testchild Seven'), findsOneWidget);
-      await tester.tap(find.text('All'));
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'zzz');
-      await tester.pumpAndSettle();
-      expect(find.text('No students found'), findsOneWidget);
-      await tester.enterText(find.byType(TextField), 'Five');
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Testchild Five'));
-      await tester.pumpAndSettle();
-      expect(find.text('Lesson 12: Shankarabharanam'), findsOneWidget);
-      await tester.tap(find.text('Progress'));
-      await tester.pumpAndSettle();
-      expect(find.text("Testchild Five's Journey"), findsOneWidget);
-      await tester.tap(find.text('Readiness'));
-      await tester.pumpAndSettle();
-      expect(find.text('Skill Assessment Matrix'), findsOneWidget);
-    });
-
-    testWidgets('preview: review workspace re-rates and submits', (
-      tester,
-    ) async {
-      await showTeacher(tester, data: TeacherData.preview);
-      await tester.tap(find.text('Review Practice'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Review Submission').first);
-      await tester.pumpAndSettle();
-      expect(find.text('4.3 / 5.0'), findsOneWidget);
-      await tester.tap(find.bySemanticsLabel('Rhythm 5 stars'));
-      await tester.pump();
-      expect(find.text('4.5 / 5.0'), findsOneWidget);
-      await tester.tap(find.text('Submit Review'));
-      await tester.pumpAndSettle();
-      expect(find.text('Review Submitted'), findsOneWidget);
+      expect(find.byType(TeacherStudentWorkspace), findsOneWidget);
     });
   });
 
@@ -333,8 +277,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       // The preview repository holds one new synthetic enquiry.
-      expect(find.text('New enquiries waiting'), findsOneWidget);
-      expect(find.textContaining('1 demo request is waiting'), findsOneWidget);
+      expect(find.text('Academy Admin'), findsOneWidget);
+      expect(find.text('New Enquiries'), findsOneWidget);
+      expect(find.text('Pending review →'), findsOneWidget);
+      expect(find.textContaining('1 new · '), findsOneWidget);
       await tester.scrollUntilVisible(find.text('Admissions Pipeline'), 300);
       for (final String stage in <String>[
         'Enquiry',
@@ -347,7 +293,10 @@ void main() {
       }
       await tester.scrollUntilVisible(find.text('Madinaguda'), 300);
       expect(find.text('0 students'), findsWidgets);
-      await tester.tap(find.text('Review enquiries'), warnIfMissed: false);
+      await tester.scrollUntilVisible(
+        find.text('Your academy, at a glance.'),
+        300,
+      );
     });
 
     testWidgets('Academy setup (A13) lists five decisions; teaching '
@@ -363,17 +312,20 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(find.text('Academy setup'), 300);
-      await tester.drag(find.byType(Scrollable).first, const Offset(0, -150));
+      await tester.scrollUntilVisible(find.text('Academy Setup'), 300);
+      await tester.ensureVisible(find.text('Academy Setup'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Academy setup'));
+      await tester.tap(find.text('Academy Setup'));
       await tester.pumpAndSettle();
       expect(find.byType(AcademySetupScreen), findsOneWidget);
       expect(find.text('Decision needed from the academy'), findsNWidgets(5));
-      await tester.scrollUntilVisible(find.text('Teaching structure'), 200);
-      await tester.ensureVisible(find.text('Teaching structure'));
+      await tester.scrollUntilVisible(
+        find.text('Open Teaching Setup Preview'),
+        200,
+      );
+      await tester.ensureVisible(find.text('Open Teaching Setup Preview'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Teaching structure'));
+      await tester.tap(find.text('Open Teaching Setup Preview'));
       await tester.pumpAndSettle();
       expect(find.byType(TeachingSetupScreen), findsOneWidget);
       expect(find.text('Not open yet'), findsOneWidget);

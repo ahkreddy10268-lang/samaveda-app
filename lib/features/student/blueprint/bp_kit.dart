@@ -11,25 +11,25 @@ import '../../../design_system/design_system.dart';
 /// ivory canvas, sand and white-with-hairline cards, maroon, gold,
 /// Cormorant Bold headings, Manrope body, Lucide icons (D64).
 abstract final class Bp {
-  static const Color canvas = Color(0xFFFFF8F6); // D99
-  static const Color sand = Color(0xFFF8EBE6); // D99
-  static const Color border = Color(0xFFECE0DB);
-  static const Color maroon = Color(0xFF4C0315); // D99
-  static const Color gold = Color(0xFF775A00); // D99
-  static const Color goldInk = Color(0xFF735700); // D99
-  static const Color ink = Color(0xFF201A18); // D99
-  static const Color muted = Color(0xFF554243); // D99
-  static const Color chevron = Color(0xFF857371); // D99
-  static const Color navFill = Color(0xFFFFF8F6);
-  static const Color success = Color(0xFF27AE60);
+  static const Color canvas = Color(0xFFFFF8ED); // D99
+  static const Color sand = Color(0xFFF7F0E5); // D99
+  static const Color border = Color(0xFFE9D8C3);
+  static const Color maroon = Color(0xFF64152C); // D99
+  static const Color gold = Color(0xFF7C5800); // D99
+  static const Color goldInk = Color(0xFF7C5800); // D99
+  static const Color ink = Color(0xFF292522); // D99
+  static const Color muted = Color(0xFF544245); // D99
+  static const Color chevron = Color(0xFF877275); // D99
+  static const Color navFill = Color(0xFFFFF8ED);
+  static const Color success = Color(0xFF1A5034);
   static const Color successFill = Color(0xFFE8F5E9);
-  static const Color danger = Color(0xFFB71C1C);
+  static const Color danger = Color(0xFF93000A);
   static const Color dangerFill = Color(0x1AEB5757);
   static const Color holiday = Color(0xFFEB5757);
   static const Color late = Color(0xFFE27D18);
   static const Color lateFill = Color(0xFFFDF2E9);
-  static const Color tipFill = Color(0xFFFDF1EC);
-  static const Color tipBorder = Color(0xFFECE0DB);
+  static const Color tipFill = Color(0xFFF7F0E5);
+  static const Color tipBorder = Color(0xFFE9D8C3);
   static const Color white = AppPalette.white;
 
   static TextStyle serif(double size, {Color color = maroon}) => TextStyle(
@@ -1293,66 +1293,12 @@ class BpNavBar extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
-    final SvColors c = SvColors.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.background,
-        border: Border(top: BorderSide(color: c.divider)),
-      ),
-      child: SafeArea(
-        top: false,
-        minimum: const EdgeInsets.only(bottom: SvSpace.s8),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(SvSpace.s8, 6, SvSpace.s8, 0),
-          child: Row(
-            children: <Widget>[
-              for (int i = 0; i < entries.length; i++)
-                Expanded(
-                  child: Semantics(
-                    selected: i == index,
-                    button: true,
-                    label:
-                        '${entries[i].$2}, tab ${i + 1} of ${entries.length}',
-                    excludeSemantics: true,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(SvRadius.lg),
-                      onTap: () => onSelected(i),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 56),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: <Widget>[
-                            Icon(
-                              entries[i].$1,
-                              size: 22,
-                              color: i == index ? c.primary : c.iconInactive,
-                            ),
-                            const SizedBox(height: SvSpace.s4),
-                            // Long labels ("Communication") shrink, never clip.
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                entries[i].$2,
-                                maxLines: 1,
-                                style: SvType.navLabel.copyWith(
-                                  color: i == index
-                                      ? c.primary
-                                      : c.textSecondaryAa,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => SvFloatingNav(
+    tabs: <SvNavTab>[
+      for (final (IconData icon, String label) in entries)
+        (label: label, icon: (Color col) => Icon(icon, size: 20, color: col)),
+    ],
+    currentIndex: index,
+    onSelect: onSelected,
+  );
 }

@@ -64,24 +64,25 @@ class TestRecordNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final SvColors c = SvColors.of(context);
     return Semantics(
       container: true,
       child: Container(
         padding: const EdgeInsets.all(SvSpace.s12),
         decoration: BoxDecoration(
+          color: c.iconTile,
           borderRadius: BorderRadius.circular(SvRadius.lg),
-          border: Border.all(color: scheme.secondary),
+          border: Border.all(color: c.divider),
         ),
         child: Row(
           children: <Widget>[
-            Icon(Icons.science_outlined, color: scheme.secondary, size: 20),
+            Icon(Icons.info_outline, color: c.accent, size: 20),
             const SizedBox(width: SvSpace.s8),
             Expanded(
               child: Text(
                 'Test records. These are sample children for trying out the '
                 'app, not real students.',
-                style: Theme.of(context).textTheme.bodySmall,
+                style: SvType.meta.copyWith(color: c.textPrimary),
               ),
             ),
           ],

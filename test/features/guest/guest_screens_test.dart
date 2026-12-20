@@ -41,37 +41,19 @@ void main() {
   });
 
   group('Tab screens', () {
-    testWidgets('Events and Community show finished empty states with a '
-        'booking action', (tester) async {
-      setViewport(tester, logical: const Size(412, 915));
-      int booked = 0;
-      for (final Widget s in <Widget>[
-        EventsScreen(onBookDemo: () => booked++),
-        CommunityScreen(onBookDemo: () => booked++),
-      ]) {
-        await tester.pumpWidget(app(Scaffold(body: s)));
-        await tester.pumpAndSettle();
-        expect(find.byType(AppBar), findsNothing);
-        await tester.tap(find.text('Book a Free Demo Class'));
-        await tester.pumpAndSettle();
-      }
-      expect(booked, 2);
-    });
-
-    testWidgets('My Journey: sign-in explains it is not available yet', (
+    testWidgets('My Journey: no request offers a demo and lookup (G41)', (
       tester,
     ) async {
       setViewport(tester, logical: const Size(412, 915));
+      int booked = 0;
       await tester.pumpWidget(
-        app(Scaffold(body: MyJourneyScreen(onBookDemo: () {}))),
+        app(Scaffold(body: MyJourneyScreen(onBookDemo: () => booked++))),
       );
-      expect(find.text('Welcome, Music Explorer'), findsOneWidget);
-      await tester.tap(find.text(MyJourneyScreen.signInLabel));
       await tester.pumpAndSettle();
-      expect(find.text(MyJourneyScreen.signInSoonTitle), findsOneWidget);
-      await tester.tap(find.text('OK'));
-      await tester.pumpAndSettle();
-      expect(find.text(MyJourneyScreen.signInSoonTitle), findsNothing);
+      expect(find.text(MyJourneyScreen.noRequestTitle), findsOneWidget);
+      expect(find.text(MyJourneyScreen.findLabel), findsOneWidget);
+      await tester.tap(find.text('Request a Free Demo'));
+      expect(booked, 1);
     });
 
     testWidgets('no draft frames anywhere in the client app', (tester) async {

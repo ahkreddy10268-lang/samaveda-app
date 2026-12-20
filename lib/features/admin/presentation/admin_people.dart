@@ -7,7 +7,6 @@ import '../../../core/widgets/brand_page.dart';
 import '../../../core/widgets/form_page.dart';
 import '../../../core/widgets/pending_feature_card.dart';
 import '../../../core/widgets/pill_button.dart';
-import '../../../core/widgets/section_header.dart';
 import '../../booking/domain/contact_validation.dart';
 import '../../courses/data/course_catalog.dart';
 import '../../courses/domain/course.dart';
@@ -26,6 +25,7 @@ const List<String> relationships = <String>[
 String _cap(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
 
 /// Students and guardians: search, lists, details, creation and linking.
+/// Stitch A04 layout over live records.
 class PeopleTab extends StatefulWidget {
   const PeopleTab({super.key, required this.ctx});
 
@@ -44,6 +44,7 @@ class _PeopleTabState extends State<PeopleTab> {
   @override
   Widget build(BuildContext context) {
     final AdminContext ctx = widget.ctx;
+    final SvColors c = SvColors.of(context);
     return Scaffold(
       floatingActionButton: FloatingActionButton.extended(
         heroTag: null,
@@ -54,116 +55,149 @@ class _PeopleTabState extends State<PeopleTab> {
         icon: const Icon(Icons.add),
         label: Text(_guardians ? 'Add guardian' : 'Add student'),
       ),
-      body: BrandPage(
-        title: 'People',
-        subtitle: 'Students and their guardians',
-        children: <Widget>[
-          const SizedBox(height: SvSpace.s16),
-          // Live counts on the segments (Figma `12722:1617`).
-          StreamBuilder<List<StudentRecord>>(
-            stream: ctx.repository.students(ctx.session),
-            builder: (BuildContext c, AsyncSnapshot<List<StudentRecord>> st) =>
-                StreamBuilder<List<GuardianRecord>>(
-                  stream: ctx.repository.guardians(ctx.session),
-                  builder:
-                      (BuildContext c, AsyncSnapshot<List<GuardianRecord>> g) {
-                        String n(List<Object>? l) =>
-                            l == null ? '' : '  ${l.length}';
-                        return SegmentedButton<bool>(
-                          segments: <ButtonSegment<bool>>[
-                            ButtonSegment<bool>(
-                              value: false,
-                              label: Text('Students${n(st.data)}'),
-                            ),
-                            ButtonSegment<bool>(
-                              value: true,
-                              label: Text('Guardians${n(g.data)}'),
-                            ),
-                          ],
-                          selected: <bool>{_guardians},
-                          showSelectedIcon: false,
-                          onSelectionChanged: (Set<bool> v) =>
-                              setState(() => _guardians = v.single),
-                        );
-                      },
-                ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(
+            SvSpace.s20,
+            SvSpace.s16,
+            SvSpace.s20,
+            96,
           ),
-          const SizedBox(height: SvSpace.s12),
-          TextField(
-            decoration: brandInputDecoration(
-              context,
-              _guardians ? 'Search name or phone' : 'Search name',
-            ).copyWith(prefixIcon: const Icon(Icons.search)),
-            onChanged: (String v) => setState(() => _query = v.trim()),
-          ),
-          const SizedBox(height: SvSpace.s12),
-          if (_guardians)
-            RecordStream<GuardianRecord>(
-              stream: ctx.repository.guardians(ctx.session),
-              empty: 'No guardians yet.',
-              builder: (BuildContext context, List<GuardianRecord> all) => Column(
-                children: <Widget>[
-                  for (final GuardianRecord g in all)
-                    if (_matches(g.displayName) || g.phone.contains(_query))
-                      RecordTile(
-                        initial: g.displayName.isEmpty
-                            ? null
-                            : g.displayName[0],
-                        title: g.displayName,
-                        subtitle:
-                            '${g.phone} · ${g.studentIds.length} '
-                            '${g.studentIds.length == 1 ? 'child' : 'children'}',
-                        chip: StatusChip(
-                          _cap(g.status),
-                          strong: g.status == 'active',
-                        ),
-                        onTap: () => openPage(
-                          context,
-                          GuardianDetail(ctx: ctx, guardianId: g.id),
-                        ),
-                      ),
-                ],
-              ),
-            )
-          else
-            RecordStream<StudentRecord>(
-              stream: ctx.repository.students(ctx.session),
-              empty: 'No students yet.',
-              builder: (BuildContext context, List<StudentRecord> all) =>
-                  Column(
-                    children: <Widget>[
-                      for (final StudentRecord s
-                          in all
-                            ..sort((a, b) => a.lastName.compareTo(b.lastName)))
-                        if (_matches(s.fullName))
-                          RecordTile(
-                            initial: s.fullName.isEmpty ? null : s.fullName[0],
-                            title: s.fullName,
-                            subtitle: '${branchName(s.branchId)} Branch',
-                            tags: <String>[
-                              s.courseIds.map(courseName).join(' · '),
-                              if (s.guardianIds.isEmpty)
-                                'No guardian yet'
-                              else
-                                'Guardian linked',
-                            ],
-                            onTap: () => openPage(
-                              context,
-                              StudentDetail(ctx: ctx, studentId: s.id),
-                            ),
-                          ),
-                    ],
-                  ),
+          children: <Widget>[
+            AdminHero(
+              scope: ctx.scope,
+              section: ctx.isAdmin ? 'People' : 'Directory',
+              title: ctx.isAdmin ? 'People' : 'Branch People',
             ),
-          const SizedBox(height: 80),
-        ],
+            const SizedBox(height: SvSpace.s12),
+            const SyntheticDataBanner(),
+            if (!ctx.isAdmin) ...<Widget>[
+              const SizedBox(height: SvSpace.s12),
+              Text(
+                'Showing ${ctx.scope} branch students and guardians only. '
+                'Cross-branch records are restricted to Academy Admin.',
+                style: SvType.support.copyWith(color: c.textSecondaryAa),
+              ),
+            ],
+            const SizedBox(height: SvSpace.s16),
+            // Live counts on the segments.
+            StreamBuilder<List<StudentRecord>>(
+              stream: ctx.repository.students(ctx.session),
+              builder:
+                  (BuildContext c, AsyncSnapshot<List<StudentRecord>> st) =>
+                      StreamBuilder<List<GuardianRecord>>(
+                        stream: ctx.repository.guardians(ctx.session),
+                        builder:
+                            (
+                              BuildContext c,
+                              AsyncSnapshot<List<GuardianRecord>> g,
+                            ) {
+                              String n(List<Object>? l) =>
+                                  l == null ? '' : '  ${l.length}';
+                              return SvSegmented(
+                                options: <String>[
+                                  'Students${n(st.data)}',
+                                  'Guardians${n(g.data)}',
+                                ],
+                                selected: _guardians ? 1 : 0,
+                                onChanged: (int i) =>
+                                    setState(() => _guardians = i == 1),
+                              );
+                            },
+                      ),
+            ),
+            const SizedBox(height: SvSpace.s12),
+            TextField(
+              decoration: brandInputDecoration(
+                context,
+                _guardians ? 'Search name or phone' : 'Search name',
+              ).copyWith(prefixIcon: const Icon(Icons.search)),
+              onChanged: (String v) => setState(() => _query = v.trim()),
+            ),
+            const SizedBox(height: SvSpace.s12),
+            if (_guardians)
+              RecordStream<GuardianRecord>(
+                stream: ctx.repository.guardians(ctx.session),
+                empty: 'No guardians yet.',
+                builder: (BuildContext context, List<GuardianRecord> all) => Column(
+                  children: <Widget>[
+                    for (final GuardianRecord g in all)
+                      if (_matches(g.displayName) || g.phone.contains(_query))
+                        RecordTile(
+                          initial: g.displayName.isEmpty
+                              ? null
+                              : g.displayName[0],
+                          title: g.displayName,
+                          subtitle:
+                              '${maskedMobile(g.phone)} · '
+                              '${g.studentIds.length} '
+                              '${g.studentIds.length == 1 ? 'child' : 'children'}',
+                          chip: StatusChip(
+                            _cap(g.status),
+                            strong: g.status == 'active',
+                          ),
+                          onTap: () => openPage(
+                            context,
+                            GuardianDetail(ctx: ctx, guardianId: g.id),
+                          ),
+                        ),
+                  ],
+                ),
+              )
+            else
+              RecordStream<StudentRecord>(
+                stream: ctx.repository.students(ctx.session),
+                empty: 'No students yet.',
+                builder: (BuildContext context, List<StudentRecord> all) =>
+                    Column(
+                      children: <Widget>[
+                        for (final StudentRecord s
+                            in all..sort(
+                              (a, b) => a.lastName.compareTo(b.lastName),
+                            ))
+                          if (_matches(s.fullName))
+                            RecordTile(
+                              initial: s.fullName.isEmpty
+                                  ? null
+                                  : s.fullName[0],
+                              title: s.fullName,
+                              subtitle: '${branchName(s.branchId)} Branch',
+                              tags: <String>[
+                                s.courseIds.map(courseName).join(' · '),
+                                if (s.guardianIds.isEmpty)
+                                  'No guardian yet'
+                                else
+                                  'Guardian linked',
+                              ],
+                              onTap: () => openPage(
+                                context,
+                                StudentDetail(ctx: ctx, studentId: s.id),
+                              ),
+                            ),
+                      ],
+                    ),
+              ),
+          ],
+        ),
       ),
     );
   }
 }
 
+const Widget _loading = DetailPage(
+  title: 'Loading',
+  children: <Widget>[
+    Padding(
+      padding: EdgeInsets.all(SvSpace.s24),
+      child: Center(child: CircularProgressIndicator()),
+    ),
+  ],
+);
+
 // --------------------------------------------------------------- student
 
+/// Stitch A05 over the live student record. Classes, fees and faculty
+/// notes wait for their records and say so.
 class StudentDetail extends StatelessWidget {
   const StudentDetail({super.key, required this.ctx, required this.studentId});
 
@@ -182,39 +216,42 @@ class StudentDetail extends StatelessWidget {
       stream: student,
       builder: (BuildContext context, AsyncSnapshot<StudentRecord?> snap) {
         final StudentRecord? s = snap.data;
-        if (s == null) {
-          return const DetailPage(
-            title: 'Student',
-            children: <Widget>[
-              Padding(
-                padding: EdgeInsets.all(SvSpace.s24),
-                child: Center(child: CircularProgressIndicator()),
-              ),
-            ],
-          );
-        }
+        if (s == null) return _loading;
         return DetailPage(
           title: s.fullName,
-          subtitle:
-              '${branchName(s.branchId)} Branch'
-              '${s.synthetic ? ' · test record' : ''}',
+          header: AdminHero(
+            scope: ctx.scope,
+            section: 'Student',
+            title: s.fullName,
+            status: 'Active',
+            initials: true,
+            subtitle:
+                '${branchName(s.branchId)} Branch'
+                '${s.synthetic ? ' · test record' : ''}',
+          ),
           children: <Widget>[
-            const SizedBox(height: SvSpace.s16),
+            if (!ctx.isAdmin) ...<Widget>[
+              const SizedBox(height: SvSpace.s12),
+              Text(
+                '${ctx.scope} Records — you can see students at your branch '
+                'only. Fees and payments are managed by the academy admin.',
+                style: SvType.support.copyWith(
+                  color: SvColors.of(context).textSecondaryAa,
+                ),
+              ),
+            ],
+            const SizedBox(height: SvSpace.s24),
+            const SvSectionHeader(title: 'Enrolment'),
+            const SizedBox(height: SvSpace.s8),
             InfoCard(<(String, String)>[
-              ('Courses', s.courseIds.map(courseName).join(', ')),
+              ('Course', s.courseIds.map(courseName).join(', ')),
               ('Branch', branchName(s.branchId)),
               ('Status', 'Active'),
             ]),
             const SizedBox(height: SvSpace.s24),
-            const SectionHeader(title: 'Guardians'),
+            const SvSectionHeader(title: 'Linked Parent'),
             const SizedBox(height: SvSpace.s8),
             _GuardiansOf(ctx: ctx, student: s),
-            const SizedBox(height: SvSpace.s12),
-            if (s.guardianIds.isNotEmpty)
-              PillButton.outlined(
-                label: 'Link another guardian',
-                onPressed: () => _linkGuardian(context, ctx, s),
-              ),
             const SizedBox(height: SvSpace.s12),
             PendingFeatureCard(
               icon: Icons.groups_outlined,
@@ -222,8 +259,15 @@ class StudentDetail extends StatelessWidget {
               message: 'Assign ${s.firstName} to a teacher and class.',
               waitingFor: 'Academy decision 5: teaching structure.',
             ),
+            const SizedBox(height: SvSpace.s12),
+            const PendingFeatureCard(
+              icon: Icons.receipt_long_outlined,
+              title: 'Attendance, fee ledger and faculty notes',
+              message: 'Recent classes, fees and notes for this student.',
+              waitingFor: 'Classes and fees records for this student.',
+            ),
             const SizedBox(height: SvSpace.s24),
-            const SectionHeader(title: 'Admission'),
+            const SvSectionHeader(title: 'Admission'),
             const SizedBox(height: SvSpace.s8),
             PillButton.filled(
               label: 'Start an admission',
@@ -267,9 +311,19 @@ class _GuardiansOf extends StatelessWidget {
               children: <Widget>[
                 for (final GuardianLink l in links)
                   RecordTile(
+                    initial: (byId[l.guardianId]?.displayName ?? '').isEmpty
+                        ? null
+                        : byId[l.guardianId]!.displayName[0],
                     title: byId[l.guardianId]?.displayName ?? 'Guardian',
                     subtitle:
-                        '${_cap(l.relationship)} · ${byId[l.guardianId]?.phone ?? ''}',
+                        '${_cap(l.relationship)} · '
+                        '${maskedMobile(byId[l.guardianId]?.phone ?? '')}',
+                    onTap: byId[l.guardianId] == null
+                        ? null
+                        : () => openPage(
+                            context,
+                            GuardianDetail(ctx: ctx, guardianId: l.guardianId),
+                          ),
                     chip: IconButton(
                       tooltip: 'Unlink',
                       icon: Icon(
@@ -307,6 +361,15 @@ class _GuardiansOf extends StatelessWidget {
   );
 }
 
+/// The A07 confirmation line and the one-parent rule.
+String linkSummary(String child, String parent) =>
+    '$child will be linked to $parent. $parent will see ${child.split(' ').first}'
+    "'s classes, fees and messages.";
+
+const String oneParentRule =
+    'Each child has one parent account. Both parents can use the same login '
+    'on their own phones.';
+
 Future<void> _linkGuardian(
   BuildContext context,
   AdminContext ctx,
@@ -333,6 +396,9 @@ Future<void> _linkGuardian(
     builder: (BuildContext sheet) => StatefulBuilder(
       builder: (BuildContext c, StateSetter setState) {
         final TextTheme text = Theme.of(c).textTheme;
+        final String parent = options
+            .firstWhere((GuardianRecord g) => g.id == guardianId)
+            .displayName;
         return Padding(
           padding: EdgeInsets.fromLTRB(
             SvSpace.s20,
@@ -383,9 +449,11 @@ Future<void> _linkGuardian(
                   ],
                 ),
                 const SizedBox(height: SvSpace.s16),
+                Text(linkSummary(s.fullName, parent), style: text.bodyMedium),
+                const SizedBox(height: SvSpace.s8),
                 Text(
                   'Confirm you have verified this person is '
-                  "${s.firstName}'s guardian before linking.",
+                  "${s.firstName}'s guardian before linking. $oneParentRule",
                   style: text.bodySmall,
                 ),
                 const SizedBox(height: SvSpace.s20),
@@ -412,6 +480,7 @@ Future<void> _linkGuardian(
 
 // -------------------------------------------------------------- guardian
 
+/// Stitch A06 over the live guardian record.
 class GuardianDetail extends StatelessWidget {
   const GuardianDetail({
     super.key,
@@ -429,40 +498,62 @@ class GuardianDetail extends StatelessWidget {
       final GuardianRecord? g = snap.data
           ?.where((GuardianRecord r) => r.id == guardianId)
           .firstOrNull;
-      if (g == null) {
-        return const DetailPage(
-          title: 'Guardian',
-          children: <Widget>[
-            Padding(
-              padding: EdgeInsets.all(SvSpace.s24),
-              child: Center(child: CircularProgressIndicator()),
-            ),
-          ],
-        );
-      }
+      if (g == null) return _loading;
+      final String? email = g.email;
       return DetailPage(
         title: g.displayName,
-        subtitle:
-            '${g.phone}${g.email == null ? '' : ' · ${g.email}'}'
-            '${g.synthetic ? ' · Test record' : ''}',
+        header: AdminHero(
+          scope: ctx.scope,
+          section: ctx.isAdmin ? 'Guardian' : 'Parent',
+          title: g.displayName,
+          status: _cap(g.status),
+          initials: true,
+          subtitle:
+              'Parent account · ${maskedMobile(g.phone)}'
+              '${g.synthetic ? ' · Test record' : ''}',
+        ),
         children: <Widget>[
-          const SizedBox(height: SvSpace.s16),
-          Row(
-            children: <Widget>[
-              StatusChip(_cap(g.status), strong: g.status == 'active'),
-              const SizedBox(width: SvSpace.s8),
-              Expanded(
-                child: Text(
-                  g.status == 'invited'
-                      ? 'Can sign in with this mobile number to claim access.'
-                      : 'Signed in and linked.',
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
-            ],
-          ),
           const SizedBox(height: SvSpace.s24),
-          const SectionHeader(title: 'Children'),
+          const SvSectionHeader(title: 'Account'),
+          const SizedBox(height: SvSpace.s8),
+          InfoCard(<(String, String)>[
+            ('Registered mobile', g.phone),
+            if (email != null) ('Email', email),
+            (
+              'Sign-in',
+              g.status == 'invited'
+                  ? 'Can sign in with this mobile number to claim access.'
+                  : 'Signed in and linked.',
+            ),
+          ]),
+          if (ctx.isAdmin) ...<Widget>[
+            const SizedBox(height: SvSpace.s12),
+            SvToggleRow(
+              title: 'Parent is also a student',
+              helper:
+                  'Shows “Me · My Learning” in their Parent app. Their '
+                  'classes appear there once they are enrolled.',
+              value: g.learner,
+              onChanged: (bool on) => runPrivileged(
+                context,
+                ctx.identity,
+                () => ctx.repository.setGuardianLearner(g.id, learner: on),
+                success: on
+                    ? 'Marked as a learner. They see My Learning.'
+                    : 'No longer marked as a learner.',
+              ),
+            ),
+          ] else if (g.learner) ...<Widget>[
+            const SizedBox(height: SvSpace.s8),
+            Text(
+              'This parent is also a student.',
+              style: SvType.caption.copyWith(
+                color: SvColors.of(context).textSecondaryAa,
+              ),
+            ),
+          ],
+          const SizedBox(height: SvSpace.s24),
+          const SvSectionHeader(title: 'Children'),
           const SizedBox(height: SvSpace.s8),
           RecordStream<StudentRecord>(
             stream: ctx.repository
@@ -472,25 +563,188 @@ class GuardianDetail extends StatelessWidget {
                       .where((StudentRecord s) => g.studentIds.contains(s.id))
                       .toList(),
                 ),
-            empty: 'No children linked. Link from a student record.',
+            empty: 'No children linked yet.',
             builder: (BuildContext context, List<StudentRecord> kids) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 for (final StudentRecord s in kids)
                   RecordTile(
+                    initial: s.fullName.isEmpty ? null : s.fullName[0],
                     title: s.fullName,
-                    subtitle: branchName(s.branchId),
+                    subtitle:
+                        '${s.courseIds.map(courseName).join(' · ')} · '
+                        '${branchName(s.branchId)}',
                     onTap: () => openPage(
                       context,
                       StudentDetail(ctx: ctx, studentId: s.id),
                     ),
                   ),
+                if (g.studentIds.length > kids.length)
+                  Text(
+                    '${g.studentIds.length - kids.length} more '
+                    '${g.studentIds.length - kids.length == 1 ? 'child' : 'children'} '
+                    'at another branch — not shown.',
+                    style: SvType.support.copyWith(
+                      color: SvColors.of(context).textSecondaryAa,
+                    ),
+                  ),
               ],
             ),
+          ),
+          const SizedBox(height: SvSpace.s8),
+          if (ctx.isAdmin)
+            PillButton.outlined(
+              label: 'Link Another Child',
+              onPressed: () =>
+                  openPage(context, LinkChildScreen(ctx: ctx, guardian: g)),
+            )
+          else
+            Text(
+              'Fees, payments and account changes are handled by the academy '
+              'admin.',
+              style: SvType.support.copyWith(
+                color: SvColors.of(context).textSecondaryAa,
+              ),
+            ),
+          const SizedBox(height: SvSpace.s12),
+          const PendingFeatureCard(
+            icon: Icons.receipt_long_outlined,
+            title: 'Family fees and recent activity',
+            message: 'Payments due and recent sign-ins for this family.',
+            waitingFor: 'Fee records for this family.',
           ),
         ],
       );
     },
   );
+}
+
+/// Stitch A07 "Link Child to Parent", started from the parent. A child
+/// already linked to another parent cannot be picked (one parent per child).
+class LinkChildScreen extends StatefulWidget {
+  const LinkChildScreen({super.key, required this.ctx, required this.guardian});
+
+  final AdminContext ctx;
+  final GuardianRecord guardian;
+
+  @override
+  State<LinkChildScreen> createState() => _LinkChildScreenState();
+}
+
+class _LinkChildScreenState extends State<LinkChildScreen> {
+  late final Stream<List<StudentRecord>> _students = widget.ctx.repository
+      .students(widget.ctx.session);
+  StudentRecord? _child;
+  String _relationship = relationships.first;
+  bool _busy = false;
+
+  Future<void> _link() async {
+    final StudentRecord? s = _child;
+    if (s == null) return;
+    setState(() => _busy = true);
+    final GuardianRecord g = widget.guardian;
+    final bool ok = await runPrivileged(
+      context,
+      widget.ctx.identity,
+      () => widget.ctx.repository.linkGuardian(s.id, g.id, _relationship),
+      success:
+          'Linked. ${g.displayName.split(' ').first} can now see '
+          '${s.firstName}.',
+    );
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (ok) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final GuardianRecord g = widget.guardian;
+    final SvColors c = SvColors.of(context);
+    final StudentRecord? child = _child;
+    return DetailPage(
+      title: 'Link Child to Parent',
+      header: const AdminHero(section: 'Link', title: 'Link Child to Parent'),
+      children: <Widget>[
+        const SizedBox(height: SvSpace.s24),
+        const SvSectionHeader(title: '1. Parent'),
+        const SizedBox(height: SvSpace.s8),
+        RecordTile(
+          initial: g.displayName.isEmpty ? null : g.displayName[0],
+          title: g.displayName,
+          subtitle: maskedMobile(g.phone),
+        ),
+        const SizedBox(height: SvSpace.s16),
+        const SvSectionHeader(title: '2. Child'),
+        const SizedBox(height: SvSpace.s8),
+        RecordStream<StudentRecord>(
+          stream: _students,
+          empty: 'No students yet. Add a student first.',
+          builder: (BuildContext context, List<StudentRecord> all) => Column(
+            children: <Widget>[
+              for (final StudentRecord s in all)
+                if (!g.studentIds.contains(s.id))
+                  RecordTile(
+                    initial: s.fullName.isEmpty ? null : s.fullName[0],
+                    title: s.fullName,
+                    subtitle: s.guardianIds.isNotEmpty
+                        ? 'Already linked to another parent'
+                        : '${s.courseIds.map(courseName).join(' · ')} · '
+                              '${branchName(s.branchId)}',
+                    chip: Icon(
+                      child?.id == s.id
+                          ? Icons.radio_button_checked
+                          : Icons.radio_button_off,
+                      color: s.guardianIds.isNotEmpty
+                          ? c.textSecondaryAa
+                          : c.primary,
+                    ),
+                    onTap: s.guardianIds.isNotEmpty
+                        ? null
+                        : () => setState(() => _child = s),
+                  ),
+            ],
+          ),
+        ),
+        const SizedBox(height: SvSpace.s16),
+        const SvSectionHeader(title: '3. Confirm'),
+        const SizedBox(height: SvSpace.s8),
+        Wrap(
+          spacing: SvSpace.s8,
+          runSpacing: SvSpace.s8,
+          children: <Widget>[
+            for (final String r in relationships)
+              ChoiceChip(
+                label: Text(_cap(r)),
+                selected: _relationship == r,
+                onSelected: (_) => setState(() => _relationship = r),
+              ),
+          ],
+        ),
+        const SizedBox(height: SvSpace.s12),
+        Text(
+          child == null
+              ? 'Choose a child to link.'
+              : linkSummary(child.fullName, g.displayName),
+          style: SvType.body.copyWith(color: c.textPrimary),
+        ),
+        const SizedBox(height: SvSpace.s8),
+        Text(
+          oneParentRule,
+          style: SvType.support.copyWith(color: c.textSecondaryAa),
+        ),
+        const SizedBox(height: SvSpace.s20),
+        SvPill(
+          label: 'Link Child',
+          busy: _busy,
+          onPressed: child == null || _busy ? null : _link,
+        ),
+        SvTextAction(
+          label: 'Cancel',
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+      ],
+    );
+  }
 }
 
 // ----------------------------------------------------------------- forms

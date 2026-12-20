@@ -25,6 +25,12 @@ class FunctionsDemoRequestRepository implements DemoRequestRepository {
       return reference is String
           ? DemoRequestSubmitted(reference)
           : const DemoRequestFailed();
+    } on FirebaseFunctionsException catch (e) {
+      return switch (e.code) {
+        'unavailable' => const DemoRequestUnreachable(),
+        'deadline-exceeded' => const DemoRequestFailed(unclear: true),
+        _ => const DemoRequestFailed(),
+      };
     } catch (_) {
       return const DemoRequestFailed();
     }

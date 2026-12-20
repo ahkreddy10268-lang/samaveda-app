@@ -109,4 +109,15 @@ class FakeFamily implements FamilyRepository {
 
   @override
   Stream<List<Receipt>> receipts(String guardianId) => _v(receiptList);
+
+  @override
+  Future<void> submitPaymentClaim(
+    String invoiceId, {
+    required String method,
+    required String reference,
+    required String paidOn,
+  }) async {
+    calls.add('submitPaymentClaim $invoiceId $method $reference $paidOn');
+    if (fail) throw const AcademyFailure('Something went wrong.');
+  }
 }

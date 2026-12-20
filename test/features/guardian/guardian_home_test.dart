@@ -7,6 +7,8 @@ import 'package:hemanthreddy/features/admin/data/academy_records.dart';
 import 'package:hemanthreddy/features/guardian/blueprint/parent_data.dart';
 import 'package:hemanthreddy/features/guardian/presentation/child_profile_screen.dart';
 import 'package:hemanthreddy/features/guardian/presentation/guardian_home.dart';
+import 'package:hemanthreddy/features/guardian/presentation/parent_tabs.dart'
+    show ParentChildProfile;
 import 'package:hemanthreddy/features/identity/domain/session.dart';
 
 import '../../helpers/test_app.dart';
@@ -119,22 +121,22 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> expectUnavailable(WidgetTester tester) async {
-    expect(find.text('Not available yet'), findsOneWidget);
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
+  // D99: the child cards sit below the hero, so scroll them into view.
+  Future<void> reveal(WidgetTester tester, String text) async {
+    for (int i = 0; i < 40 && find.text(text).evaluate().isEmpty; i++) {
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+      await tester.pumpAndSettle();
+    }
   }
 
-  // D99: the child cards sit below the hero, so scroll them into view.
-  Future<void> reveal(WidgetTester tester, String text) =>
-      tester.scrollUntilVisible(
-        find.text(text),
-        200,
-        scrollable: find.byType(Scrollable).first,
-      );
-
-  Future<void> openChild(WidgetTester tester, String name) =>
-      tapText(tester, name);
+  // Stitch: the first tap selects a child, tapping the selected one opens
+  // the profile.
+  Future<void> openChild(WidgetTester tester, String name) async {
+    await tapText(tester, name);
+    if (find.byType(ParentChildProfile).evaluate().isEmpty) {
+      await tapText(tester, name);
+    }
+  }
 
   testWidgets('canonical navigation: Family, Hub, Discover, Account', (
     tester,
@@ -148,10 +150,12 @@ void main() {
   testWidgets('no linked children: P02; linking is done by the academy, '
       'never from the app', (tester) async {
     await show(tester);
-    expect(find.text('No children linked yet'), findsOneWidget);
-    expect(find.textContaining('links your children'), findsOneWidget);
-    expect(find.byType(ButtonStyleButton), findsNothing);
-    expect(find.byType(SvPill), findsNothing);
+    // Stitch "Active Parent Account": the only action contacts the academy.
+    expect(find.text('Welcome to your SaMaVeDa family.'), findsOneWidget);
+    expect(find.textContaining('links their student profile'), findsOneWidget);
+    expect(find.byType(SvPill), findsOneWidget);
+    expect(find.text('Contact the Academy'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
   });
 
   testWidgets('real account: only linked children, no sample data, empty '
@@ -161,18 +165,18 @@ void main() {
       GuardianLink(studentId: 's1', guardianId: 'g1', relationship: 'mother'),
     ];
     await show(tester);
-    await reveal(tester, 'Gachibowli Branch');
+    await reveal(tester, 'Testchild One');
     expect(find.text('Testchild One'), findsOneWidget);
-    expect(find.text('Gachibowli Branch'), findsOneWidget);
+    expect(find.textContaining('Gachibowli'), findsWidgets);
     expect(find.textContaining('Other Family'), findsNothing);
     expect(find.textContaining('Testparent Three'), findsNothing);
 
     await openChild(tester, 'Testchild One');
-    await tapText(tester, 'Schedule and attendance');
+    await tapText(tester, 'Schedule & Attendance');
     expect(find.text('No Attendance Records'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    await tapText(tester, "Testchild One's progress");
+    await tapText(tester, 'Learning Progress');
     expect(find.text('No progress shared yet'), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -180,12 +184,18 @@ void main() {
     await tester.pumpAndSettle();
 
     await tab(tester, 'Hub');
-    expect(find.text('The Hub opens soon'), findsOneWidget);
-    expect(find.text('Message Teacher'), findsNothing);
+    expect(
+      find.text('Teacher messaging is not available just yet.'),
+      findsOneWidget,
+    );
+    expect(find.text('Guru Ananya Lakshmi'), findsNothing);
     // Public Discover content stays reachable from the Hub.
     await tester.tap(find.text('Open Discover'));
     await tester.pumpAndSettle();
-    expect(find.text('The Hub opens soon'), findsNothing);
+    expect(
+      find.text('Teacher messaging is not available just yet.'),
+      findsNothing,
+    );
   });
 
   testWidgets('client also drops a record not linked to this guardian', (
@@ -229,17 +239,23 @@ void main() {
     await reveal(tester, 'Testchild One');
     expect(find.text('Testchild One'), findsOneWidget);
     await openChild(tester, 'Testchild Two');
+    expect(find.textContaining('Viewing Testchild Two'), findsOneWidget);
+    await tapText(tester, 'Kondapur Branch'); // scrolls it into view
     expect(find.text('Kondapur Branch'), findsOneWidget);
-    await tapText(tester, "Testchild Two's progress");
-    expect(find.text("Testchild Two's Progress"), findsOneWidget);
+    await tapText(tester, 'Learning Progress');
+    expect(find.textContaining('Viewing Testchild Two'), findsOneWidget);
+    expect(find.text('No progress shared yet'), findsOneWidget);
   });
 
   testWidgets('fees: honest empty state, no payment offered', (tester) async {
     repo.studentList = <StudentRecord>[testchild1];
     await show(tester);
     await tab(tester, 'Account');
-    await tapText(tester, 'Fees and receipts');
-    expect(find.text('Fee details not in the app yet'), findsOneWidget);
+    await tapText(tester, 'Fees & Financials');
+    expect(
+      find.text('Fee details are not available in the app yet.'),
+      findsOneWidget,
+    );
     expect(find.text('Pay Now'), findsNothing);
   });
 
@@ -251,7 +267,7 @@ void main() {
     await tab(tester, 'Account');
     expect(find.textContaining('98000 00101'), findsWidgets);
     await tapText(tester, 'Sign out');
-    expect(find.text('Sign out?'), findsOneWidget);
+    expect(find.text('Sign Out of SaMaVeDa?'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(signOuts, 0);
@@ -294,38 +310,46 @@ void main() {
     testWidgets('family lists the sample children', (tester) async {
       await show(tester, data: ParentData.preview);
       await reveal(tester, 'Testchild Five');
-      expect(find.text('Testchild Five'), findsOneWidget);
+      expect(find.text('Testchild Five'), findsWidgets);
       await reveal(tester, 'Testchild Six');
-      expect(find.text('Testchild Six'), findsOneWidget);
+      expect(find.text('Testchild Six'), findsWidgets);
+      await reveal(tester, 'Me — Testparent');
+      expect(find.text('Me — Testparent'), findsOneWidget);
     });
 
     testWidgets('payment is never simulated', (tester) async {
       await show(tester, data: ParentData.preview);
       await tab(tester, 'Account');
-      await tapText(tester, 'Fees and receipts');
+      await tapText(tester, 'Fees & Financials');
+      await tapText(tester, 'View Fee Details');
       await tapText(tester, 'Pay Now');
-      await expectUnavailable(tester);
+      expect(find.text('Placeholder Only — Not Operational'), findsOneWidget);
+      await tapText(tester, 'Share Payment Details');
+      final Finder share = find.ancestor(
+        of: find.text('Share Payment Details'),
+        matching: find.byType(SvPill),
+      );
+      expect(tester.widget<SvPill>(share).onPressed, isNull);
     });
 
-    testWidgets('request leave validates, then shows the success state', (
+    testWidgets('leave requests stay a preview: nothing is sent', (
       tester,
     ) async {
       await show(tester, data: ParentData.preview);
       await openChild(tester, 'Testchild Five');
-      await tapText(tester, 'Schedule and attendance');
-      await tapText(tester, 'Request Leave');
-      expect(find.text('Submit Request'), findsOneWidget);
-      await tester.tap(find.text('Submit Request'));
-      await tester.pumpAndSettle();
-      expect(find.text('Choose a date and a reason.'), findsOneWidget);
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Medical'));
-      await tester.tap(find.text('Select date'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('OK'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Submit Request'));
-      await tester.pumpAndSettle();
-      expect(find.text('Leave Request Submitted'), findsOneWidget);
+      await tapText(tester, 'Schedule & Attendance');
+      expect(find.text('Next Confirmed Class'), findsOneWidget);
+      await tapText(tester, 'Attendance');
+      expect(find.text('94%'), findsOneWidget);
+      await tapText(tester, 'Last Month');
+      expect(find.text('100%'), findsOneWidget);
+      await tapText(tester, 'Leave Requests');
+      expect(find.text('Unavailable'), findsOneWidget);
+      expect(
+        find.text('Preview only — no leave request is sent.'),
+        findsOneWidget,
+      );
+      expect(find.text('Submit Request'), findsNothing);
     });
 
     testWidgets('message thread: sending adds to the preview thread', (
@@ -348,7 +372,7 @@ void main() {
         'sample', (tester) async {
       await show(tester, data: ParentData.preview);
       await openChild(tester, 'Testchild Six');
-      await tapText(tester, 'Schedule and attendance');
+      await tapText(tester, 'Schedule & Attendance');
       expect(find.text('No Attendance Records'), findsOneWidget);
     });
   });

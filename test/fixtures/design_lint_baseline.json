@@ -21,9 +21,6 @@
   "font-weight": 10,
   "font-size": 10
  },
- "lib/core/widgets/app_bottom_nav.dart": {
-  "font-weight": 2
- },
  "lib/core/widgets/async_content.dart": {
   "radius-number": 1
  },
@@ -75,13 +72,12 @@
   "text-style": 1
  },
  "lib/features/admin/presentation/admin_people.dart": {
-  "gap-number": 1,
   "text-style": 1,
   "font-size": 1
  },
  "lib/features/admin/presentation/admin_shell.dart": {
-  "font-size": 3,
-  "font-weight": 3
+  "font-size": 2,
+  "font-weight": 2
  },
  "lib/features/admin/presentation/admin_staff.dart": {
   "gap-number": 1,
@@ -90,16 +86,6 @@
   "material-button": 2,
   "text-style": 1,
   "font-size": 1
- },
- "lib/features/booking/presentation/book_demo_screen.dart": {
-  "gap-number": 1
- },
- "lib/features/booking/presentation/booking_result_screen.dart": {
-  "material-button": 2,
-  "colors": 1
- },
- "lib/features/booking/presentation/booking_review_screen.dart": {
-  "material-button": 4
  },
  "lib/features/booking/presentation/whatsapp_sheet.dart": {
   "color-literal": 1,
@@ -116,43 +102,11 @@
   "material-button": 4,
   "colors": 1
  },
- "lib/features/branches/presentation/branch_detail_screen.dart": {
-  "material-button": 5,
-  "color-literal": 1,
-  "colors": 1
- },
- "lib/features/branches/presentation/branches_screen.dart": {
-  "radius-number": 1,
-  "font-size": 1,
-  "font-weight": 1
- },
- "lib/features/community/presentation/community_screen.dart": {
-  "material-button": 2,
-  "radius-number": 1,
-  "font-size": 2,
-  "font-weight": 1
- },
- "lib/features/courses/presentation/course_detail_screen.dart": {
-  "font-size": 2,
-  "font-weight": 1
- },
- "lib/features/courses/presentation/courses_screen.dart": {
-  "radius-number": 3,
-  "font-size": 3,
-  "colors": 3,
-  "font-weight": 2,
-  "gap-number": 2,
-  "text-style": 1,
-  "material-button": 2
- },
  "lib/features/entry/sign_in_screens.dart": {
   "insets-number": 1
  },
  "lib/features/entry/test_sign_in_screen.dart": {
   "duration-number": 1
- },
- "lib/features/entry/welcome_screens.dart": {
-  "insets-number": 1
  },
  "lib/features/events/events_screens.dart": {
   "insets-number": 2,
@@ -183,18 +137,13 @@
   "insets-number": 1
  },
  "lib/features/guardian/blueprint/pp_child.dart": {
-  "material-button": 3,
-  "gap-number": 15,
-  "color-literal": 2,
-  "font-weight": 1,
-  "insets-number": 1,
-  "radius-number": 2
+  "material-button": 2,
+  "gap-number": 6,
+  "color-literal": 1,
+  "font-weight": 1
  },
  "lib/features/guardian/blueprint/pp_comms.dart": {
-  "gap-number": 7,
-  "color-literal": 2,
-  "insets-number": 1,
-  "material-button": 2
+  "insets-number": 1
  },
  "lib/features/guardian/blueprint/pp_home.dart": {
   "gap-number": 13,
@@ -230,26 +179,15 @@
   "insets-number": 1
  },
  "lib/features/guest/screens/guest_info_screens.dart": {
-  "font-size": 1,
-  "material-button": 6,
-  "colors": 1,
-  "radius-number": 1
+  "radius-number": 1,
+  "material-button": 4
  },
  "lib/features/guest/screens/locked_feature_screen.dart": {
   "font-size": 1,
   "material-button": 2
  },
- "lib/features/guest/screens/my_journey_screen.dart": {
-  "font-size": 2,
-  "material-button": 4
- },
  "lib/features/guest_home/presentation/guest_home_screen.dart": {
-  "material-button": 14,
-  "colors": 9,
-  "font-size": 6,
-  "font-weight": 2,
-  "insets-number": 4,
-  "radius-number": 3
+  "material-button": 4
  },
  "lib/features/identity/presentation/sign_in_screens.dart": {
   "colors": 1
@@ -260,19 +198,6 @@
   "gap-number": 2
  },
  "lib/features/messages/role_messages.dart": {
-  "insets-number": 1
- },
- "lib/features/onboarding/presentation/onboarding_screen.dart": {
-  "font-size": 1,
-  "material-button": 4,
-  "font-weight": 2,
-  "radius-number": 1
- },
- "lib/features/onboarding/presentation/splash_screen.dart": {
-  "duration-number": 2,
-  "radius-number": 2,
-  "box-shadow": 1,
-  "font-size": 1,
   "insets-number": 1
  },
  "lib/features/sound/sound_screens.dart": {
@@ -309,7 +234,7 @@
   "text-style": 2,
   "font-weight": 5,
   "font-size": 2,
-  "insets-number": 2,
+  "insets-number": 1,
   "colors": 2
  },
  "lib/features/student/blueprint/bp_membership.dart": {
@@ -343,9 +268,7 @@
   "radius-number": 1
  },
  "lib/features/teacher/blueprint/tp_screens.dart": {
-  "font-weight": 1,
-  "gap-number": 29,
-  "radius-number": 5,
-  "insets-number": 5
+  "gap-number": 5,
+  "radius-number": 4
  }
 }

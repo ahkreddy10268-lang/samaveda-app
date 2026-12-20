@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../icons/sv_icons.dart';
 import '../tokens/sv_colors.dart';
+import '../tokens/sv_haptics.dart';
 import '../tokens/sv_layout.dart';
 import '../tokens/sv_motion.dart';
 import '../tokens/sv_type.dart';
@@ -111,16 +112,13 @@ class SvScreenTitle extends StatelessWidget {
       children: <Widget>[
         Semantics(
           header: true,
-          child: Text(
-            title,
-            style: SvType.screenTitle.copyWith(color: c.primary),
-          ),
+          child: Text(title, style: SvType.h1.copyWith(color: c.textPrimary)),
         ),
         if (subtitle != null) ...<Widget>[
-          const SizedBox(height: SvSpace.s4),
+          const SizedBox(height: SvSpace.s8),
           Text(
             subtitle!,
-            style: SvType.meta.copyWith(color: c.textSecondaryAa),
+            style: SvType.body.copyWith(color: c.textSecondaryAa),
           ),
         ],
       ],
@@ -188,7 +186,6 @@ class SvNavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final SvColors c = SvColors.of(context);
     final SvMotion m = SvMotion.of(context);
-    final Color fg = selected ? c.primary : c.textSecondaryAa;
     return Semantics(
       button: true,
       selected: selected,
@@ -200,29 +197,48 @@ class SvNavItem extends StatelessWidget {
         radius: 32,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 56),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              AnimatedScale(
-                scale: selected ? 1 : 0.92,
-                duration: m.normal,
-                curve: SvMotion.emphasized,
-                child: SvIconView(
-                  destination.icon,
-                  size: 22,
-                  color: selected ? c.primary : c.iconInactive,
-                ),
+          child: Center(
+            heightFactor: 1,
+            // Stitch: the active tab sits in a maroon pill.
+            child: AnimatedContainer(
+              duration: m.normal,
+              curve: SvMotion.emphasized,
+              padding: const EdgeInsets.symmetric(
+                horizontal: SvSpace.s12,
+                vertical: 6,
               ),
-              const SizedBox(height: SvSpace.s4),
-              Text(
-                destination.label,
-                maxLines: 1,
-                overflow: TextOverflow.fade,
-                softWrap: false,
-                style: SvType.navLabel.copyWith(color: fg),
+              decoration: BoxDecoration(
+                color: selected
+                    ? c.brandFill
+                    : c.brandFill.withValues(alpha: 0),
+                borderRadius: BorderRadius.circular(SvRadius.full),
               ),
-            ],
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  AnimatedScale(
+                    scale: selected ? 1 : 0.92,
+                    duration: m.normal,
+                    curve: SvMotion.emphasized,
+                    child: SvIconView(
+                      destination.icon,
+                      size: 20,
+                      color: selected ? c.onBrand : c.iconInactive,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    destination.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.fade,
+                    softWrap: false,
+                    style: SvType.navLabel.copyWith(
+                      color: selected ? c.onBrand : c.textSecondaryAa,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
@@ -230,7 +246,117 @@ class SvNavItem extends StatelessWidget {
   }
 }
 
-/// Bottom tab bar: background, 1 px divider on top, padding 6/8 + safe area.
+/// One floating-nav tab: label plus an icon drawn in the given colour.
+typedef SvNavTab = ({String label, Widget Function(Color color) icon});
+
+/// Stitch floating bottom nav: ivory pill with sand border and soft shadow;
+/// the active tab sits in a maroon pill. Every role shell uses this.
+class SvFloatingNav extends StatelessWidget {
+  const SvFloatingNav({
+    super.key,
+    required this.tabs,
+    required this.currentIndex,
+    required this.onSelect,
+  });
+
+  final List<SvNavTab> tabs;
+  final int currentIndex;
+  final ValueChanged<int> onSelect;
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    final SvMotion m = SvMotion.of(context);
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.only(bottom: SvSpace.s12),
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: SvSpace.s16),
+        padding: const EdgeInsets.all(SvSpace.s4),
+        decoration: BoxDecoration(
+          color: c.white,
+          borderRadius: BorderRadius.circular(SvRadius.full),
+          border: Border.all(color: c.divider),
+          boxShadow: SvShadow.elevated,
+        ),
+        child: Row(
+          children: <Widget>[
+            for (int i = 0; i < tabs.length; i++)
+              Expanded(
+                // InkWell gives the node tap and focus; the visuals are
+                // excluded so the tab reads as one label.
+                child: Semantics(
+                  container: true,
+                  button: true,
+                  selected: i == currentIndex,
+                  label: '${tabs[i].label}, tab ${i + 1} of ${tabs.length}',
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(SvRadius.full),
+                    onTap: () => _tap(i),
+                    child: ExcludeSemantics(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 56),
+                        child: Center(
+                          heightFactor: 1,
+                          child: AnimatedContainer(
+                            duration: m.normal,
+                            curve: SvMotion.emphasized,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: SvSpace.s8,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              color: i == currentIndex
+                                  ? c.brandFill
+                                  : c.brandFill.withValues(alpha: 0),
+                              borderRadius: BorderRadius.circular(
+                                SvRadius.full,
+                              ),
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                tabs[i].icon(
+                                  i == currentIndex
+                                      ? c.onBrand
+                                      : c.iconInactive,
+                                ),
+                                const SizedBox(height: 2),
+                                // Long labels shrink, never clip.
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Text(
+                                    tabs[i].label,
+                                    maxLines: 1,
+                                    style: SvType.navLabel.copyWith(
+                                      color: i == currentIndex
+                                          ? c.onBrand
+                                          : c.textSecondaryAa,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _tap(int i) {
+    if (i != currentIndex) SvHaptics.select();
+    onSelect(i);
+  }
+}
+
+/// Bottom tab bar for [SvNavDestination]s (Stitch floating nav).
 class SvBottomNav extends StatelessWidget {
   const SvBottomNav({
     super.key,
@@ -244,36 +370,17 @@ class SvBottomNav extends StatelessWidget {
   final ValueChanged<int> onSelect;
 
   @override
-  Widget build(BuildContext context) {
-    final SvColors c = SvColors.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.background,
-        border: Border(top: BorderSide(color: c.divider)),
-      ),
-      child: SafeArea(
-        top: false,
-        minimum: const EdgeInsets.only(bottom: SvSpace.s8),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(SvSpace.s8, 6, SvSpace.s8, 0),
-          child: Row(
-            children: <Widget>[
-              for (int i = 0; i < destinations.length; i++)
-                Expanded(
-                  child: SvNavItem(
-                    destination: destinations[i],
-                    selected: i == currentIndex,
-                    onTap: () => onSelect(i),
-                    index: i,
-                    count: destinations.length,
-                  ),
-                ),
-            ],
-          ),
+  Widget build(BuildContext context) => SvFloatingNav(
+    tabs: <SvNavTab>[
+      for (final SvNavDestination d in destinations)
+        (
+          label: d.label,
+          icon: (Color col) => SvIconView(d.icon, size: 20, color: col),
         ),
-      ),
-    );
-  }
+    ],
+    currentIndex: currentIndex,
+    onSelect: onSelect,
+  );
 }
 
 /// bp/Segmented — 44 high surface track, selected segment brand-fill.
@@ -289,6 +396,11 @@ class SvSegmented extends StatelessWidget {
   final List<String> options;
   final int selected;
   final ValueChanged<int> onChanged;
+
+  void _pick(int i) {
+    if (i != selected) SvHaptics.select();
+    onChanged(i);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -330,11 +442,15 @@ class SvSegmented extends StatelessWidget {
                     inMutuallyExclusiveGroup: true,
                     label: options[i],
                     excludeSemantics: true,
-                    onTap: () => onChanged(i),
+                    onTap: () => _pick(i),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(SvRadius.full),
-                      onTap: () => onChanged(i),
-                      child: Padding(
+                      onTap: () => _pick(i),
+                      // Each segment is a full 48 dp target.
+                      child: Container(
+                        constraints: const BoxConstraints(
+                          minHeight: SvTarget.min,
+                        ),
                         padding: const EdgeInsets.symmetric(
                           vertical: SvSpace.s12,
                           horizontal: SvSpace.s8,
@@ -389,7 +505,7 @@ class SvSectionHeader extends StatelessWidget {
               header: true,
               child: Text(
                 title,
-                style: SvType.sectionTitle.copyWith(color: c.primary),
+                style: SvType.h2.copyWith(color: c.textPrimary),
               ),
             ),
           ),

@@ -136,8 +136,31 @@ class FakeRepo implements AcademyRepository {
     String? upiRef,
   }) => _write('pay $invoiceId $method $paidBy $upiRef', null);
   @override
+  Future<void> scheduleDemoVisit(
+    String demoRequestId, {
+    required String branchId,
+    required String date,
+    required String time,
+  }) => _write('visit $demoRequestId $branchId $date $time', null);
+  bool learner = false;
+  @override
+  Stream<bool> guardianIsLearner(String guardianId) => Stream.value(learner);
+  @override
+  Future<void> setGuardianLearner(String guardianId, {required bool learner}) =>
+      _write('learner $guardianId $learner', null);
+  @override
+  Future<void> setDemoVisitStatus(String demoRequestId, String status) =>
+      _write('visitStatus $demoRequestId $status', null);
+  @override
   Future<void> undoPayment(String paymentId) =>
       _write('undoPay $paymentId', null);
+  @override
+  Future<void> decidePaymentClaim(
+    String invoiceId, {
+    required bool accept,
+    String? reason,
+  }) =>
+      _write('claim $invoiceId ${accept ? 'accept' : 'reject'} $reason', null);
   List<MakeupRequest> makeupList = <MakeupRequest>[];
   @override
   Stream<List<MakeupRequest>> makeupRequests(ActiveSession s) =>
@@ -242,28 +265,17 @@ void main() {
       expect(find.text('GUEST APP'), findsOneWidget);
     });
 
-    testWidgets('admin and branch staff get separate operations shells', (
-      tester,
-    ) async {
+    testWidgets('admin and branch staff get the admin area; only admins '
+        'see Staff', (tester) async {
       await show(tester, admin);
       expect(find.byType(AdminShell), findsOneWidget);
-      expect(find.byType(BranchStaffShell), findsNothing);
-      expect(find.text('Staff'), findsWidgets); // Admin staff tab and home count.
+      expect(find.text('Staff team'), findsOneWidget); // Home staff row
       identity.controller.add(staff);
       await tester.pumpAndSettle();
-      expect(find.byType(AdminShell), findsNothing);
-      expect(find.byType(BranchStaffShell), findsOneWidget);
-      expect(find.textContaining('Branch staff · Gachibowli'), findsOneWidget);
-      for (final String tab in <String>[
-        'Home',
-        'Admissions',
-        'People',
-        'More',
-      ]) {
-        expect(find.text(tab), findsOneWidget);
-      }
-      expect(find.text('Fees'), findsNothing);
-      expect(find.text('Staff'), findsNothing);
+      expect(find.byType(AdminShell), findsOneWidget);
+      expect(find.text('Staff team'), findsNothing);
+      expect(find.text('Branch Desk'), findsOneWidget);
+      expect(find.text('GACHIBOWLI · OPERATIONS'), findsOneWidget);
     });
 
     testWidgets('guardian sees only their linked children', (tester) async {
@@ -307,7 +319,7 @@ void main() {
       );
       await tester.tap(signOut);
       await tester.pumpAndSettle();
-      expect(find.text('Sign out?'), findsOneWidget);
+      expect(find.text('Sign Out of SaMaVeDa?'), findsOneWidget);
       expect(identity.calls, isNot(contains('signOut')));
       await tester.tap(find.text('Sign out').last);
       await tester.pumpAndSettle();
@@ -321,8 +333,8 @@ void main() {
             'This account isn’t linked yet',
             'Sign out',
           ),
-          (const DisabledSession(), 'Account disabled', 'OK'),
-          (const ExpiredSession(), 'Session expired', 'Sign in again'),
+          (const DisabledSession(), 'Your Account Is Paused', 'Sign Out'),
+          (const ExpiredSession(), 'Please Sign In Again', 'Sign In Again'),
         ]) {
       testWidgets('$title state offers a way out', (tester) async {
         await show(tester, s);
@@ -347,10 +359,10 @@ void main() {
     ) async {
       await show(tester, const ActiveSession(uid: 't', role: AppRole.teacher));
       expect(find.byType(TeacherHome), findsOneWidget);
-      expect(find.text('Namaskaram'), findsOne);
+      expect(find.textContaining('Pranam, '), findsOne);
       await show(tester, const ActiveSession(uid: 's', role: AppRole.student));
       expect(find.byType(StudentHome), findsOneWidget);
-      expect(find.text('Quick Services'), findsWidgets);
+      expect(find.text('Quick Actions'), findsWidgets);
     });
   });
 
@@ -395,15 +407,16 @@ void main() {
       );
     });
 
-    testWidgets('disabled: closes open pages, OK returns to the guest app', (
+    testWidgets('disabled: closes open pages, Sign Out returns to the guest app', (
       tester,
     ) async {
       await signedInWithOpenPage(tester);
       identity.controller.add(const DisabledSession());
       await tester.pumpAndSettle();
       expect(find.text('STUDENT RECORD'), findsNothing);
-      expect(find.text('Account disabled'), findsOneWidget);
-      await tester.tap(find.text('OK'));
+      expect(find.text('Your Account Is Paused'), findsOneWidget);
+      await tester.ensureVisible(find.text('Sign Out'));
+      await tester.tap(find.text('Sign Out'));
       await tester.pumpAndSettle();
       expect(find.text('GUEST APP'), findsOneWidget);
     });
@@ -414,8 +427,8 @@ void main() {
       await signedInWithOpenPage(tester);
       identity.controller.add(const ExpiredSession());
       await tester.pumpAndSettle();
-      expect(find.text('Session expired'), findsOneWidget);
-      await tester.tap(find.text('Sign in again'));
+      expect(find.text('Please Sign In Again'), findsOneWidget);
+      await tester.tap(find.text('Sign In Again'));
       await tester.pumpAndSettle();
       expect(find.byType(SignInScreen), findsOneWidget);
     });

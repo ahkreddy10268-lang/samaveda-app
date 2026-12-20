@@ -44,8 +44,7 @@ void main() {
           (Widget w) =>
               w is Image &&
               w.image is AssetImage &&
-              (w.image as AssetImage).assetName ==
-                  'assets/brand/saamaveda_logo.png',
+              (w.image as AssetImage).assetName == 'assets/stitch/logo.png',
         ),
         findsOneWidget,
       );
@@ -80,13 +79,10 @@ void main() {
       for (int i = 0; i < pages.length; i++) {
         expect(find.text(pages[i].eyebrow.toUpperCase()), findsOneWidget);
         expect(find.text(pages[i].title), findsOneWidget);
-        expect(
-          find.text(pages[i].body),
-          findsNothing,
-          reason: 'client builds hide unverified body copy',
-        );
+        expect(find.text(pages[i].body), findsOneWidget);
         expect(find.bySemanticsLabel('Page ${i + 1} of 3'), findsOneWidget);
-        expect(skip, findsOneWidget);
+        // Stitch: Skip on pages 1–2, "Ready" on page 3.
+        expect(skip, i < pages.length - 1 ? findsOneWidget : findsNothing);
         if (i < pages.length - 1) {
           expect(find.text(OnboardingContent.bookDemo), findsNothing);
           await tapNext(tester);
@@ -97,7 +93,9 @@ void main() {
       expect(find.text(OnboardingContent.explore), findsOneWidget);
     });
 
-    testWidgets('release builds hide the unverified body copy', (tester) async {
+    testWidgets('release builds show the Stitch body and photos', (
+      tester,
+    ) async {
       setViewport(tester, logical: const Size(412, 915));
       await tester.pumpWidget(
         ContentPolicyScope(
@@ -110,10 +108,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text(pages[0].title), findsOneWidget);
-      expect(find.text(pages[0].body), findsNothing);
+      expect(find.text(pages[0].body), findsOneWidget);
       expect(
         find.byKey(const ValueKey<String>('image-placeholder')),
-        findsWidgets,
+        findsNothing,
       );
     });
 
@@ -157,7 +155,7 @@ void main() {
   });
 
   group('Finishing onboarding', () {
-    for (final int page in <int>[0, 2]) {
+    for (final int page in <int>[0, 1]) {
       testWidgets('Skip on page ${page + 1} opens Login', (tester) async {
         setViewport(tester, logical: const Size(412, 915));
         await launchApp(tester, returningUser: false);
@@ -312,9 +310,11 @@ void main() {
                 (Widget w) => w is ButtonStyleButton || w is SvPill,
               ),
             );
-            expect(tester.getSize(button).height, greaterThanOrEqualTo(48));
+            expect(
+              tester.getSize(button.first).height,
+              greaterThanOrEqualTo(48),
+            );
           }
-          expect(tester.getSize(skip).height, greaterThanOrEqualTo(48));
         });
       }
     }

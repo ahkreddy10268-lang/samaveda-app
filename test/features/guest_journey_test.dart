@@ -4,11 +4,10 @@ import 'package:hemanthreddy/features/events/presentation/events_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:hemanthreddy/core/platform/external_links.dart';
 import 'package:hemanthreddy/features/branches/data/branch_catalog.dart';
-import 'package:hemanthreddy/features/about/presentation/about_screen.dart';
+import 'package:hemanthreddy/features/branches/data/branch_stitch.dart';
 import 'package:hemanthreddy/features/branches/presentation/branch_detail_screen.dart';
 import 'package:hemanthreddy/features/branches/presentation/branches_screen.dart';
 import 'package:hemanthreddy/features/guest/screens/my_journey_screen.dart';
-import 'package:hemanthreddy/features/faculty/presentation/faculty_screen.dart';
 
 import '../helpers/first_run.dart';
 import '../helpers/test_app.dart';
@@ -56,24 +55,33 @@ void main() {
       'miyapur',
       'madinaguda',
     ]) {
-      testWidgets('$id opens its confirmed locality in Maps', (tester) async {
+      testWidgets('$id opens its Google Maps place', (tester) async {
         await showBranch(tester, id);
-        final String name = BranchCatalog.byId(id)!.name;
+        await tester.scrollUntilVisible(
+          find.text('Open in Google Maps'),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
         await tester.tap(find.text('Open in Google Maps'));
         await tester.pump();
-        expect(opened.single.host, 'www.google.com');
-        expect(opened.single.queryParameters['query'], '$name, Hyderabad');
-        // No street address is verified, so there are no directions to it.
-        expect(find.text('Get directions'), findsNothing);
+        // Stitch G25's own Google Maps place link for this branch.
+        expect(opened.single.toString(), BranchStitchContent.of(id)!.mapsUrl);
       });
     }
 
     testWidgets('says so when no app can open Maps', (tester) async {
       openSucceeds = false;
       await showBranch(tester, 'miyapur');
+      await tester.scrollUntilVisible(
+        find.text('Open in Google Maps'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Open in Google Maps'));
       await tester.pumpAndSettle();
-      expect(find.text("Couldn't open Maps on this device."), findsOneWidget);
+      expect(find.text('Could not open Google Maps.'), findsOneWidget);
     });
 
     test('Maps links are well formed', () {
@@ -89,28 +97,6 @@ void main() {
   });
 
   group('Our gurus', () {
-    testWidgets('an honest unavailable state, never sample teachers', (
-      tester,
-    ) async {
-      int demos = 0;
-      setViewport(tester, logical: const Size(412, 915));
-      await tester.pumpWidget(
-        app(
-          Scaffold(
-            body: FacultyScreen(
-              onBack: () {},
-              onBookDemo: () => demos++,
-              onExploreCourses: () {},
-            ),
-          ),
-        ),
-      );
-      expect(find.text('Faculty profiles are coming'), findsOneWidget);
-      expect(find.textContaining('Guru '), findsNothing);
-      await tester.tap(find.text('Book a Free Demo Class'));
-      expect(demos, 1);
-    });
-
     testWidgets('My Journey has only the canonical sections (D98)', (
       tester,
     ) async {
@@ -120,7 +106,7 @@ void main() {
       await launchApp(tester, returningUser: true);
       await tester.tap(find.text('Journey'));
       await tester.pumpAndSettle();
-      expect(find.text('Accounts are set up by the academy.'), findsOneWidget);
+      expect(find.text(MyJourneyScreen.noRequestTitle), findsOneWidget);
       for (final String gone in <String>[
         'Our Teachers',
         'Common Questions',
@@ -139,40 +125,14 @@ void main() {
       await launchApp(tester, returningUser: true);
     }
 
-    testWidgets('My Journey → About SaMaVeDa → Back returns to My Journey', (
+    testWidgets('My Journey → Our Branches → Back returns to My Journey', (
       tester,
     ) async {
       await phone(tester);
       await tester.tap(find.text('Journey'));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('About SaMaVeDa Music Academy'),
-        400,
-        scrollable: find
-            .descendant(
-              of: find.byType(MyJourneyScreen),
-              matching: find.byType(Scrollable),
-            )
-            .first,
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('About SaMaVeDa Music Academy'));
-      await tester.pumpAndSettle();
-      expect(find.byType(AboutScreen), findsOneWidget);
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(find.byType(AboutScreen), findsNothing);
-      expect(find.byType(MyJourneyScreen), findsOneWidget);
-    });
-
-    testWidgets('My Journey → Find a branch → Back returns to My Journey', (
-      tester,
-    ) async {
-      await phone(tester);
-      await tester.tap(find.text('Journey'));
-      await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('Find a branch'),
+        find.text('Our Branches'),
         300,
         scrollable: find
             .descendant(
@@ -181,9 +141,9 @@ void main() {
             )
             .first,
       );
-      expect(find.text('Sent a demo request?'), findsOneWidget);
+      expect(find.text(MyJourneyScreen.noRequestTitle), findsOneWidget);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Find a branch'));
+      await tester.tap(find.text('Our Branches'));
       await tester.pumpAndSettle();
       expect(find.byType(BranchesScreen), findsOneWidget);
       await tester.binding.handlePopRoute();
@@ -202,7 +162,7 @@ void main() {
       await tester.tap(find.text('Community').last);
       await tester.pumpAndSettle();
       expect(find.byType(CommunityScreen), findsOneWidget);
-      expect(find.text(CommunityScreen.membersTitle), findsOneWidget);
+      expect(find.text(CommunityScreen.title), findsOneWidget);
     });
   });
 }

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hemanthreddy/core/sound/sound_port.dart';
 import 'package:hemanthreddy/design_system/design_system.dart';
 import 'package:hemanthreddy/features/booking/domain/demo_request.dart';
+import 'package:hemanthreddy/features/booking/presentation/book_demo_screen.dart';
 import 'package:hemanthreddy/features/booking/presentation/booking_review_screen.dart';
 import 'package:hemanthreddy/features/sound/sound_screens.dart';
 import 'package:hemanthreddy/features/student/blueprint/bp_shell.dart';
@@ -13,7 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/test_app.dart';
 import '../booking/booking_flow_test.dart'
-    show FakeRepository, bookingApp, chooseClass, fillDetails, open, tapText;
+    show FakeRepository, bookingApp, chooseInPerson, fillDetails, open, tapText;
 import '../entry/entry_flow_test.dart' show Harness;
 import '../identity/identity_admin_test.dart' show app;
 
@@ -142,7 +143,8 @@ void main() {
         answer: () async => const DemoRequestSubmitted('SMV-0001'),
       );
       await open(tester, bookingApp(repository: repo));
-      await chooseClass(tester);
+      await chooseInPerson(tester);
+      await tapText(tester, DemoRequestScreen.continueLabel);
       await fillDetails(tester);
       await tapText(tester, BookingReviewScreen.sendLabel);
     }
@@ -230,12 +232,12 @@ void main() {
         'on, plays the celebration', (tester) async {
       await Sound.settings.setEnabled(true);
       await openPractice(tester);
-      await tester.tap(find.text('Start practice'));
+      await tester.tap(find.text('Start Practice'));
       await tester.pumpAndSettle();
       await play(tester);
-      await tester.ensureVisible(find.text('Stop practice'));
+      await tester.ensureVisible(find.text('Stop Practice'));
       await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.text('Stop practice'));
+      await tester.tap(find.text('Stop Practice'));
       await tester.pump(const Duration(milliseconds: 300));
       expect(fake.calls, <String>['startDrone', 'stopDrone', 'cue:celebrate']);
     });

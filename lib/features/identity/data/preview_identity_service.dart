@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../core/preview/preview_mode.dart';
 import '../domain/session.dart';
 import 'identity_service.dart';
 
@@ -70,13 +71,16 @@ class PreviewIdentityService implements IdentityService {
       });
 
   static void _require(String value, String what) {
+    if (PreviewMode.openLogin) return;
     if (value.trim().isEmpty) {
       throw AuthFailure('Enter any $what to continue the preview.');
     }
   }
 
   ActiveSession _sessionFor(String label, {String? studentId}) {
-    final AppRole r = role.value;
+    final AppRole r = PreviewMode.openLogin
+        ? AppRole.parse(PreviewMode.openRole) ?? role.value
+        : role.value;
     return ActiveSession(
       uid: 'preview-${r.name}',
       role: r,
@@ -101,7 +105,8 @@ class PreviewIdentityService implements IdentityService {
   @override
   Future<void> verifyCode(String verificationId, String code) async {
     _require(code, 'code');
-    _emit(_sessionFor(verificationId.replaceFirst('preview:', '')));
+    final String who = verificationId.replaceFirst('preview:', '');
+    _emit(_sessionFor(who.isEmpty ? 'Open login' : who));
   }
 
   @override
@@ -110,6 +115,16 @@ class PreviewIdentityService implements IdentityService {
     _require(password, 'password');
     final String id = email.trim().toLowerCase();
     final (String, String)? student = studentAccounts[id];
+    if (PreviewMode.openLogin) {
+      // Any email or password; "staff…" opens Branch Staff from Teacher.
+      if (PreviewMode.openRole == 'teacher' && id.startsWith('staff')) {
+        PreviewMode.openRole = 'staff';
+      }
+      _emit(
+        _sessionFor(id.isEmpty ? 'Open login' : id, studentId: student?.$2),
+      );
+      return;
+    }
     if (student != null) {
       if (password != student.$1) {
         throw const AuthFailure('Incorrect preview password for this account.');

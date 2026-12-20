@@ -177,6 +177,32 @@ class PreviewAcademyRepository implements AcademyRepository {
   Future<void> undoPayment(String paymentId) => Future<void>.error(readOnly);
 
   @override
+  Future<void> scheduleDemoVisit(
+    String demoRequestId, {
+    required String branchId,
+    required String date,
+    required String time,
+  }) => Future<void>.error(readOnly);
+
+  @override
+  Stream<bool> guardianIsLearner(String guardianId) => Stream.value(false);
+
+  @override
+  Future<void> setGuardianLearner(String guardianId, {required bool learner}) =>
+      Future<void>.error(readOnly);
+
+  @override
+  Future<void> setDemoVisitStatus(String demoRequestId, String status) =>
+      Future<void>.error(readOnly);
+
+  @override
+  Future<void> decidePaymentClaim(
+    String invoiceId, {
+    required bool accept,
+    String? reason,
+  }) => Future<void>.error(readOnly);
+
+  @override
   Stream<List<MakeupRequest>> makeupRequests(ActiveSession s) =>
       Stream.value(const <MakeupRequest>[]);
 

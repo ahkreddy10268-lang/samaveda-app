@@ -10,6 +10,7 @@ import 'package:hemanthreddy/features/identity/data/preview_identity_service.dar
 import 'package:hemanthreddy/features/identity/domain/session.dart';
 import 'package:hemanthreddy/features/identity/presentation/entry_navigator.dart';
 import 'package:hemanthreddy/features/identity/presentation/session_gate.dart';
+import 'package:hemanthreddy/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:hemanthreddy/features/teacher/presentation/teacher_home.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -49,6 +50,35 @@ Future<void> tapText(WidgetTester t, String text) async {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
 
+  testWidgets('Stitch flow: signed-out open shows Onboarding, then Welcome', (
+    t,
+  ) async {
+    setViewport(t, logical: const Size(412, 915));
+    final SharedSessionService shared = SharedSessionService(
+      PreviewIdentityService(),
+    );
+    await t.pumpWidget(
+      app(
+        SessionGate(
+          service: shared,
+          repository: const PreviewAcademyRepository(),
+          guest: const Text('GUEST APP'),
+          welcome: (VoidCallback onGuest) => EntryNavigator(
+            service: shared,
+            onGuest: onGuest,
+            onboarding: true,
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.byType(OnboardingScreen), findsOneWidget);
+    expect(find.byType(WelcomeScreen), findsNothing);
+    await tapText(t, 'Skip');
+    expect(find.byType(OnboardingScreen), findsNothing);
+    expect(find.byType(WelcomeScreen), findsOneWidget);
+  });
+
   testWidgets('D99: a signed-in account still lands on Login when the app '
       'opens', (t) async {
     setViewport(t, logical: const Size(412, 915));
@@ -77,35 +107,35 @@ void main() {
   testWidgets('phone sign-in reaches the backend role home', (t) async {
     await open(t, AppRole.guardian);
     expect(find.byType(WelcomeScreen), findsOneWidget);
-    await tapText(t, 'Sign in');
-    await tapText(t, 'Parent or guardian');
+    await tapText(t, "I'm Already a Member");
+    await tapText(t, 'Parent / Guardian');
     await t.enterText(find.byType(TextField), '9800000101');
-    await tapText(t, 'Send code');
+    await tapText(t, 'Continue');
     await t.enterText(find.byType(TextField), '123456');
-    await tapText(t, 'Verify and sign in');
+    await tapText(t, 'Verify & Continue');
     expect(find.byType(GuardianHome), findsOneWidget);
     expect(find.byType(EntryNavigator), findsNothing);
   });
 
   testWidgets('tapped row does not decide the role', (t) async {
     await open(t, AppRole.teacher);
-    await tapText(t, 'Sign in');
-    await tapText(t, 'Admin or owner');
+    await tapText(t, "I'm Already a Member");
+    await tapText(t, 'Academy Admin');
     await t.enterText(find.byType(TextField).at(0), 'name@academy.example');
     await t.enterText(find.byType(TextField).at(1), 'secret');
-    await tapText(t, 'Sign in');
+    await tapText(t, 'Sign In');
     expect(find.byType(TeacherHome), findsOneWidget);
   });
 
   testWidgets('explore as a guest opens Guest Home', (t) async {
     await open(t, AppRole.guardian);
-    await tapText(t, 'Explore as a guest');
+    await tapText(t, 'Explore as Guest');
     expect(find.text('GUEST APP'), findsOneWidget);
   });
 
   testWidgets('system back walks the entry stack', (t) async {
     await open(t, AppRole.guardian);
-    await tapText(t, 'Sign in');
+    await tapText(t, "I'm Already a Member");
     expect(find.byType(WelcomeScreen), findsNothing);
     await t.binding.handlePopRoute();
     await t.pumpAndSettle();
@@ -125,7 +155,7 @@ void main() {
     t,
   ) async {
     await open(t, AppRole.guardian);
-    await tapText(t, 'Book a Free Demo Class');
+    await tapText(t, 'Book a Free Demo');
     expect(find.byType(DemoRequestScreen), findsOneWidget);
     await t.binding.handlePopRoute();
     await t.pumpAndSettle();
@@ -136,7 +166,7 @@ void main() {
     t,
   ) async {
     await open(t, AppRole.guardian);
-    await tapText(t, 'Sign in');
+    await tapText(t, "I'm Already a Member");
     await tapText(t, 'Student');
     await tapText(t, 'Ask at your branch');
     expect(find.byType(BranchesScreen), findsOneWidget);
@@ -157,8 +187,8 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    expect(find.text('Session expired'), findsOneWidget);
-    await tapText(t, 'Sign in again');
+    expect(find.text('Please Sign In Again'), findsOneWidget);
+    await tapText(t, 'Sign In Again');
     expect(find.byType(WelcomeScreen), findsOneWidget);
   });
 }

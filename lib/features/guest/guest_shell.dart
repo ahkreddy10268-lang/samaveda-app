@@ -16,16 +16,25 @@ import '../branches/domain/branch.dart';
 import '../branches/presentation/branch_detail_screen.dart';
 import '../branches/presentation/branches_screen.dart';
 import '../guest_home/presentation/guest_home_screen.dart';
+import 'screens/music_finder_screen.dart';
+import 'screens/riyaaz_screen.dart';
+import 'screens/swara_taster_screen.dart';
+import 'screens/contact_screen.dart';
+import 'screens/faq_screen.dart';
+import 'screens/first_visit_screen.dart';
+import 'screens/watch_practise_screen.dart';
+import '../gallery/presentation/gallery_screen.dart';
 import '../community/presentation/community_screen.dart';
-import '../events/domain/academy_event.dart';
-import '../events/presentation/event_detail_screen.dart';
 import '../events/presentation/events_screen.dart';
 import '../about/presentation/about_screen.dart';
 import '../identity/presentation/session_gate.dart';
 import '../identity/presentation/sign_in_screens.dart';
-import 'screens/locked_feature_screen.dart';
+import '../identity/presentation/privacy_terms_screen.dart';
 import 'screens/guest_info_screens.dart';
+import 'screens/course_questions_screen.dart';
 import 'screens/my_journey_screen.dart';
+import '../journey/presentation/journey_screens.dart';
+import '../../design_system/design_system.dart';
 
 /// Guest tab state: owns the selected tab and routes Guest Home actions.
 class GuestTabs extends StatefulWidget {
@@ -40,11 +49,6 @@ sealed class _TabPage {
   const _TabPage();
 }
 
-class _CoursePage extends _TabPage {
-  const _CoursePage(this.course);
-  final Course course;
-}
-
 /// An original info frame (FAQ, Contact, Testimonials, Legal, Moments)
 /// shown above a tab so the bottom navigation stays, as in Figma.
 class _InfoPage extends _TabPage {
@@ -56,22 +60,12 @@ class _BranchesPage extends _TabPage {
   const _BranchesPage();
 }
 
-class _BranchPage extends _TabPage {
-  const _BranchPage(this.branch);
-  final Branch branch;
-}
-
 class _AboutPage extends _TabPage {
   const _AboutPage();
 }
 
 class _FacultyPage extends _TabPage {
   const _FacultyPage();
-}
-
-class _EventPage extends _TabPage {
-  const _EventPage(this.event);
-  final AcademyEvent event;
 }
 
 class _GuestTabsState extends State<GuestTabs> {
@@ -82,18 +76,21 @@ class _GuestTabsState extends State<GuestTabs> {
   static const int _journeyTab = 4;
   int _selectedIndex = _homeTab;
 
-  void _exploreCourses() => _select(_coursesTab);
+  void _goHome() => _select(_homeTab);
+  void _viewJourney() => _select(_journeyTab);
 
   @override
   void initState() {
     super.initState();
-    BookingResultScreen.exploreCourses = _exploreCourses;
+    BookingResultScreen.goHome = _goHome;
+    BookingResultScreen.viewJourney = _viewJourney;
   }
 
   @override
   void dispose() {
-    if (BookingResultScreen.exploreCourses == _exploreCourses) {
-      BookingResultScreen.exploreCourses = null;
+    if (BookingResultScreen.goHome == _goHome) {
+      BookingResultScreen.goHome = null;
+      BookingResultScreen.viewJourney = null;
     }
     super.dispose();
   }
@@ -126,32 +123,147 @@ class _GuestTabsState extends State<GuestTabs> {
         _selectedIndex = tab;
       });
 
-  void _openCourse(String id, {required int from}) {
+  /// Stitch G23 is full screen (no bottom navigation).
+  void _openCourse(String id) {
     final Course? course = CourseCatalog.byId(id);
     if (course != null) {
-      _push(_CoursePage(course), tab: _coursesTab, from: from);
+      Navigator.of(context).push(
+        guestRoute<void>(
+          builder: (BuildContext ctx) => _courseDetail(ctx, course),
+        ),
+      );
     }
   }
 
-  void _openBranch(Branch b, {required int from}) =>
-      _push(_BranchPage(b), tab: _coursesTab, from: from);
+  Widget _courseDetail(BuildContext ctx, Course course) => CourseDetailScreen(
+    course: course,
+    onBack: () => Navigator.of(ctx).maybePop(),
+    onBookDemo: () => _bookDemo(courseId: course.id),
+    onCourseSelected: (Course o) => Navigator.of(ctx).pushReplacement(
+      guestRoute<void>(builder: (BuildContext c2) => _courseDetail(c2, o)),
+    ),
+    onQuestions: () {
+      Navigator.of(ctx).popUntil((Route<dynamic> r) => r.isFirst);
+      _homePage(() => _courseQuestions(course.id));
+    },
+    onAllCourses: () {
+      Navigator.of(ctx).popUntil((Route<dynamic> r) => r.isFirst);
+      _select(_coursesTab);
+    },
+  );
 
-  void _openEvent(AcademyEvent e, {required int from}) =>
-      _push(_EventPage(e), tab: _eventsTab, from: from);
+  /// Stitch G25 is full screen (no bottom navigation).
+  void _openBranch(Branch b) => Navigator.of(context).push(
+    guestRoute<void>(builder: (BuildContext ctx) => _branchDetail(ctx, b)),
+  );
 
-  /// Guests cannot open Learning or Scheduling: explain and redirect.
-  void _openLocked(LockedFeature feature) => Navigator.of(context).push(
+  Widget _branchDetail(BuildContext ctx, Branch branch) => BranchDetailScreen(
+    branch: branch,
+    onBack: () => Navigator.of(ctx).maybePop(),
+    onBookDemo: () => _bookDemo(branchId: branch.id),
+    onCourseSelected: (Course c) => _openCourse(c.id),
+    onBranchSelected: (Branch o) => Navigator.of(ctx).pushReplacement(
+      guestRoute<void>(builder: (BuildContext c2) => _branchDetail(c2, o)),
+    ),
+    onAllBranches: () => Navigator.of(ctx).maybePop(),
+  );
+
+  /// Music Finder (Stitch G15–G18), full screen above the tabs.
+  void _openFinder() => Navigator.of(context).push(
     guestRoute<void>(
-      builder: (BuildContext routeContext) => LockedFeatureScreen(
-        feature: feature,
-        onBookDemo: () => _bookDemo(),
+      builder: (BuildContext routeContext) => MusicFinderScreen(
         onExploreCourses: () {
           Navigator.of(routeContext).pop();
           _select(_coursesTab);
         },
+        onBookDemo: () {
+          Navigator.of(routeContext).pop();
+          _bookDemo();
+        },
       ),
     ),
   );
+
+  /// Swara taster: full screen, like the finder.
+  void _openSwaras() => Navigator.of(context).push(
+    guestRoute<void>(
+      builder: (BuildContext routeContext) => SwaraTasterScreen(
+        onExploreCourses: () {
+          Navigator.of(routeContext).pop();
+          _select(_coursesTab);
+        },
+        onBookDemo: () {
+          Navigator.of(routeContext).pop();
+          _bookDemo();
+        },
+      ),
+    ),
+  );
+
+  /// Stitch G19–G21: full screen, like the finder.
+  void _openRiyaaz() => Navigator.of(context).push(
+    guestRoute<void>(
+      builder: (BuildContext routeContext) => RiyaazScreen(
+        onExploreCourses: () {
+          Navigator.of(routeContext).pop();
+          _select(_coursesTab);
+        },
+        onGuestHome: () => Navigator.of(routeContext).pop(),
+      ),
+    ),
+  );
+
+  /// Stitch G28 Moments in Music; stories open full screen (G29).
+  Widget _gallery() => GalleryScreen(
+    onBack: _pop,
+    onCourseSelected: _openCourse,
+    onAllCourses: () => _select(_coursesTab),
+    onBranches: () =>
+        _push(const _BranchesPage(), tab: _coursesTab, from: _selectedIndex),
+    onBookDemo: () => _bookDemo(),
+  );
+
+  /// Stitch GU02 with the owner's confirmed channels.
+  Widget _contact() => ContactAcademyScreen(
+    onBack: _pop,
+    onBranchSelected: _openBranch,
+    onBookDemo: () => _bookDemo(),
+    onWatchPractise: () => _homePage(_watch),
+  );
+
+  /// Stitch GU04, opened on [courseId]'s tab.
+  Widget _courseQuestions([String courseId = 'vocal']) => CourseQuestionsScreen(
+    courseId: courseId,
+    onBack: _pop,
+    onBookDemo: (String id) => _bookDemo(courseId: id),
+    onContact: () => _homePage(_contact),
+  );
+
+  /// Stitch G33 FAQ, with the owner's channel answers.
+  Widget _faq() => FaqScreen(
+    onBack: _pop,
+    onBookDemo: () => _bookDemo(),
+    onContact: () => _homePage(_contact),
+    onBranches: () =>
+        _push(const _BranchesPage(), tab: _coursesTab, from: _selectedIndex),
+    onWatchPractise: () => _homePage(_watch),
+  );
+
+  /// Stitch G34 Prepare for Your First Visit.
+  Widget _firstVisit() => FirstVisitScreen(
+    onBack: _pop,
+    onCourses: () => _select(_coursesTab),
+    onBranches: () =>
+        _push(const _BranchesPage(), tab: _coursesTab, from: _selectedIndex),
+    onBookDemo: () => _bookDemo(),
+  );
+
+  /// Watch & Practise: YouTube channel, practice sheets, social channels.
+  Widget _watch() => WatchPractiseScreen(onBack: _pop);
+
+  /// An info page above Home, keeping the bottom navigation.
+  void _homePage(Widget Function() builder) =>
+      _push(_InfoPage(builder), tab: _homeTab, from: _homeTab);
 
   void _pop() => setState(() {
     final List<_TabPage> stack = _stacks[_selectedIndex]!;
@@ -169,26 +281,14 @@ class _GuestTabsState extends State<GuestTabs> {
 
   Widget _page(_TabPage page) => switch (page) {
     _InfoPage(:final Widget Function() builder) => builder(),
-    _CoursePage(:final Course course) => CourseDetailScreen(
-      course: course,
-      onBack: _pop,
-      onBookDemo: () => _bookDemo(courseId: course.id),
-      onCourseSelected: (c) => _openCourse(c.id, from: _coursesTab),
-      onBranchSelected: (b) => _openBranch(b, from: _coursesTab),
-    ),
     _BranchesPage() => BranchesScreen(
       onBack: _pop,
-      onBranchSelected: (b) => _openBranch(b, from: _coursesTab),
-    ),
-    _BranchPage(:final Branch branch) => BranchDetailScreen(
-      branch: branch,
-      onBack: _pop,
-      onBookDemo: () => _bookDemo(branchId: branch.id),
-      onCourseSelected: (c) => _openCourse(c.id, from: _coursesTab),
-      onBranchSelected: (b) => _openBranch(b, from: _coursesTab),
+      onBranchSelected: _openBranch,
+      detailBuilder: _branchDetail,
     ),
     _FacultyPage() => FacultyScreen(
       onBack: _pop,
+      onCourseSelected: _openCourse,
       onBookDemo: () => _bookDemo(),
       onExploreCourses: () => _select(_coursesTab),
       onFindBranch: () =>
@@ -208,30 +308,16 @@ class _GuestTabsState extends State<GuestTabs> {
         tab: _selectedIndex,
         from: _selectedIndex,
       ),
-      onContact: () => _push(
-        _InfoPage(
-          () => ContactAcademyScreen(
-            onBranchSelected: (b) => _openBranch(b, from: _selectedIndex),
-          ),
-        ),
-        tab: _selectedIndex,
-        from: _selectedIndex,
-      ),
+      onContact: () =>
+          _push(_InfoPage(_contact), tab: _selectedIndex, from: _selectedIndex),
       onLegal: () => _push(
-        _InfoPage(() => const LegalInformationScreen()),
+        _InfoPage(() => const PrivacyTermsScreen()),
         tab: _selectedIndex,
         from: _selectedIndex,
       ),
       onBookDemo: () => _bookDemo(),
-      onCourseSelected: (c) => _openCourse(c.id, from: _selectedIndex),
-      onBranchSelected: (b) => _openBranch(b, from: _selectedIndex),
-    ),
-    _EventPage(:final AcademyEvent event) => EventDetailScreen(
-      event: event,
-      onBack: _pop,
-      onBookDemo: () => _bookDemo(branchId: event.branchId),
-      onCourseSelected: (c) => _openCourse(c.id, from: _eventsTab),
-      onBranchSelected: (b) => _openBranch(b, from: _eventsTab),
+      onCourseSelected: (c) => _openCourse(c.id),
+      onBranchSelected: (b) => _openBranch(b),
     ),
   };
 
@@ -263,7 +349,7 @@ class _GuestTabsState extends State<GuestTabs> {
         child: GuestShell(
           selectedIndex: _selectedIndex,
           onTabSelected: _select,
-          body: IndexedStack(
+          body: SvTabStack(
             index: _selectedIndex,
             children: <Widget>[
               _tab(
@@ -272,7 +358,7 @@ class _GuestTabsState extends State<GuestTabs> {
                   content: GuestHomeContentSource.approved,
                   onBookDemo: () => _bookDemo(),
                   onViewAllCourses: () => _select(_coursesTab),
-                  onCourseSelected: (c) => _openCourse(c.id, from: _homeTab),
+                  onCourseSelected: (c) => _openCourse(c.id),
                   onOpenFaculty: () => _push(
                     const _FacultyPage(),
                     tab: _homeTab,
@@ -284,15 +370,32 @@ class _GuestTabsState extends State<GuestTabs> {
                           SignInScreen(service: IdentityScope.of(context)),
                     ),
                   ),
-                  onBranchSelected: (b) => _openBranch(b, from: _homeTab),
+                  onBranchSelected: (b) => _openBranch(b),
                   onOpenEvents: () => _select(_eventsTab),
+                  onFinder: _openFinder,
+                  onRiyaaz: _openRiyaaz,
+                  onSwaraTaster: _openSwaras,
+                  onGallery: () => _homePage(_gallery),
+                  onFindBranch: () => _push(
+                    const _BranchesPage(),
+                    tab: _coursesTab,
+                    from: _homeTab,
+                  ),
+                  onCommunity: () => _select(_communityTab),
+                  onFaq: () => _homePage(_faq),
+                  onCourseQuestions: () => _homePage(_courseQuestions),
+                  onPrepareVisit: () => _homePage(_firstVisit),
+                  onContact: () => _homePage(_contact),
+                  onJourney: () => _select(_journeyTab),
+                  onWatchPractise: () => _homePage(_watch),
                 ),
               ),
               _tab(
                 _coursesTab,
                 CoursesScreen(
                   onBookDemo: () => _bookDemo(),
-                  onCourseSelected: (c) => _openCourse(c.id, from: _coursesTab),
+                  onCourseSelected: (c) => _openCourse(c.id),
+                  detailBuilder: _courseDetail,
                   onBranchesSelected: () => _push(
                     const _BranchesPage(),
                     tab: _coursesTab,
@@ -305,28 +408,32 @@ class _GuestTabsState extends State<GuestTabs> {
                 _eventsTab,
                 EventsScreen(
                   onBookDemo: () => _bookDemo(),
-                  onEventSelected: (e) => _openEvent(e, from: _eventsTab),
+                  onCourseSelected: _openCourse,
                   onViewBranches: () => _push(
                     const _BranchesPage(),
                     tab: _coursesTab,
                     from: _eventsTab,
                   ),
-                  onViewCommunity: () => _select(_communityTab),
                 ),
               ),
               _tab(
                 _communityTab,
                 CommunityScreen(
                   onBookDemo: () => _bookDemo(),
-                  onEventSelected: (e) => _openEvent(e, from: _communityTab),
                   onViewEvents: () => _select(_eventsTab),
-                  onAbout: () => _push(
-                    const _AboutPage(),
+                  onOpenMoments: () => _push(
+                    _InfoPage(_gallery),
                     tab: _communityTab,
                     from: _communityTab,
                   ),
-                  onOpenMoments: () => _push(
-                    _InfoPage(() => const AcademyMomentsScreen()),
+                  onGurus: () => _push(
+                    const _FacultyPage(),
+                    tab: _communityTab,
+                    from: _communityTab,
+                  ),
+                  onCourses: () => _select(_coursesTab),
+                  onWatchPractise: () => _push(
+                    _InfoPage(_watch),
                     tab: _communityTab,
                     from: _communityTab,
                   ),
@@ -337,18 +444,32 @@ class _GuestTabsState extends State<GuestTabs> {
                 MyJourneyScreen(
                   onBookDemo: () => _bookDemo(),
                   onViewIntroduction: () => replayOnboarding(context),
-                  onAbout: () => _push(
-                    const _AboutPage(),
-                    tab: _journeyTab,
-                    from: _journeyTab,
+                  links: JourneyLinks(
+                    bookDemo: () => _bookDemo(),
+                    home: () => _select(_homeTab),
+                    courses: () => _select(_coursesTab),
+                    events: () => _select(_eventsTab),
+                    branches: () => _push(
+                      const _BranchesPage(),
+                      tab: _coursesTab,
+                      from: _journeyTab,
+                    ),
+                    gurus: () => _push(
+                      const _FacultyPage(),
+                      tab: _journeyTab,
+                      from: _journeyTab,
+                    ),
+                    moments: () => _push(
+                      _InfoPage(_gallery),
+                      tab: _journeyTab,
+                      from: _journeyTab,
+                    ),
+                    faq: () => _push(
+                      _InfoPage(_faq),
+                      tab: _journeyTab,
+                      from: _journeyTab,
+                    ),
                   ),
-                  onBranches: () => _push(
-                    const _BranchesPage(),
-                    tab: _coursesTab,
-                    from: _journeyTab,
-                  ),
-                  onLearning: () => _openLocked(LockedFeature.learning),
-                  onSchedule: () => _openLocked(LockedFeature.schedule),
                 ),
               ),
             ],

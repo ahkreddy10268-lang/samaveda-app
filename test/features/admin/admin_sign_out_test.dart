@@ -27,7 +27,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(SvPill, 'Sign out'));
     await tester.pumpAndSettle();
-    expect(find.text('Sign out?'), findsOneWidget);
+    expect(find.text('Sign Out of SaMaVeDa?'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(identity.calls, isNot(contains('signOut')));

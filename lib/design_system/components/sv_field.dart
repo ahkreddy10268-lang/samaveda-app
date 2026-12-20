@@ -8,6 +8,7 @@ import '../tokens/sv_colors.dart';
 import '../tokens/sv_layout.dart';
 import '../tokens/sv_motion.dart';
 import '../tokens/sv_type.dart';
+import 'sv_motion_widgets.dart';
 
 /// bp/Field — outlined field, radius 16, label floating on the border.
 /// States follow Figma: default (divider), focus (primary border and
@@ -32,9 +33,13 @@ class SvField extends StatefulWidget {
     this.autofocus = false,
     this.onSubmitted,
     this.hint,
+    this.maxLines = 1,
   });
 
   final String label;
+
+  /// Lines shown; more than one makes a message box.
+  final int maxLines;
 
   /// Placeholder shown while the field is empty, e.g. "Search your students".
   final String? hint;
@@ -91,6 +96,8 @@ class _SvFieldState extends State<SvField> {
         inputFormatters: widget.inputFormatters,
         autofocus: widget.autofocus,
         onSubmitted: widget.onSubmitted,
+        maxLines: widget.maxLines,
+        minLines: widget.maxLines == 1 ? null : 3,
         cursorColor: c.primary,
         style: SvType.fieldValue.copyWith(
           color: widget.enabled ? c.textPrimary : c.textSecondaryAa,
@@ -136,7 +143,7 @@ InputDecoration _decoration(
       ? c.primary
       : c.textSecondaryAa;
   OutlineInputBorder outline(Color col, double w) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(SvRadius.xl),
+    borderRadius: BorderRadius.circular(SvRadius.lg),
     borderSide: BorderSide(color: col, width: w),
   );
   // Flutter draws the floating label at 75 %; 16 × 0.75 = 12 px as in Figma.
@@ -179,31 +186,37 @@ class _FieldShell extends StatelessWidget {
     final SvColors c = SvColors.of(context);
     final SvMotion m = SvMotion.of(context);
     final bool hasError = error != null;
+    final Widget message = (error ?? helper) == null
+        ? const SizedBox(width: double.infinity)
+        : Padding(
+            padding: const EdgeInsets.only(top: SvSpace.s8, left: 4),
+            child: Semantics(
+              liveRegion: hasError,
+              child: Text(
+                error ?? helper!,
+                style: SvType.meta.copyWith(
+                  height: 16 / 12,
+                  color: hasError ? c.errorAa : c.textSecondaryAa,
+                ),
+              ),
+            ),
+          );
     return Padding(
       padding: const EdgeInsets.only(top: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-          child,
-          AnimatedSize(
-            duration: m.normal,
-            alignment: Alignment.topLeft,
-            child: (error ?? helper) == null
-                ? const SizedBox(width: double.infinity)
-                : Padding(
-                    padding: const EdgeInsets.only(top: SvSpace.s8, left: 4),
-                    child: Semantics(
-                      liveRegion: hasError,
-                      child: Text(
-                        error ?? helper!,
-                        style: SvType.meta.copyWith(
-                          height: 16 / 12,
-                          color: hasError ? c.errorAa : c.textSecondaryAa,
-                        ),
-                      ),
-                    ),
-                  ),
-          ),
+          SvShake(trigger: error, child: child),
+          // AnimatedSize with a zero duration (Reduce Motion) asserts, so the
+          // message just appears there.
+          if (m.reduced)
+            message
+          else
+            AnimatedSize(
+              duration: m.normal,
+              alignment: Alignment.topLeft,
+              child: message,
+            ),
         ],
       ),
     );
@@ -261,7 +274,7 @@ class _PickerFieldState extends State<_PickerField> {
         child: InkWell(
           onTap: widget.onTap,
           onFocusChange: (bool f) => setState(() => _focused = f),
-          borderRadius: BorderRadius.circular(SvRadius.xl),
+          borderRadius: BorderRadius.circular(SvRadius.lg),
           focusColor: const Color(0x00000000),
           child: InputDecorator(
             isEmpty: value == null,

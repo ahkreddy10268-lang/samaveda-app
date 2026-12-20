@@ -56,7 +56,7 @@ void main() {
     await t.pumpWidget(h.app());
     await t.pumpAndSettle();
     expect(find.textContaining(TestSignInScreen.title), findsNothing);
-    await tapText(t, 'Sign in');
+    await tapText(t, "I'm Already a Member");
     await tapText(t, 'Student');
     expect(find.byType(StudentAccessScreen), findsOneWidget);
     expect(find.byType(StaffSignInScreen), findsNothing);
@@ -80,8 +80,8 @@ void main() {
     final Harness h = Harness();
     await t.pumpWidget(h.app(home: const StaffSignInScreen(neutral: true)));
     await t.pumpAndSettle();
-    expect(find.text('Sign in with email'), findsOneWidget);
-    expect(find.text('Staff sign-in'), findsNothing);
-    expect(find.text('Email'), findsOneWidget);
+    expect(find.text('Student Sign-in'), findsOneWidget);
+    expect(find.text('Teacher Sign-in'), findsNothing);
+    expect(find.text('Registered Email Address'), findsOneWidget);
   });
 }

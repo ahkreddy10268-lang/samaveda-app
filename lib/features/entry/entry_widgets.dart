@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/platform/external_links.dart';
 import '../../design_system/design_system.dart';
 
-/// Back button, large title, scrolling content and a bottom action that
-/// stays above the keyboard. Used by every form and explainer screen.
+/// Stitch entry layout: back circle + wordmark (+ role tag), large title,
+/// scrolling content, a bottom action above the keyboard and a quiet footer.
 class EntryScaffold extends StatelessWidget {
   const EntryScaffold({
     super.key,
@@ -13,6 +14,8 @@ class EntryScaffold extends StatelessWidget {
     this.bottom,
     this.showBack = true,
     this.leading,
+    this.tag,
+    this.footer,
   });
 
   final String title;
@@ -24,48 +27,173 @@ class EntryScaffold extends StatelessWidget {
   /// Shown above the title (state screens use an icon disc).
   final Widget? leading;
 
+  /// Role chip at the top right ("PARENT", "FACULTY").
+  final String? tag;
+
+  /// Help links pinned under everything.
+  final Widget? footer;
+
   @override
   Widget build(BuildContext context) {
     final SvColors c = SvColors.of(context);
     return Scaffold(
       backgroundColor: c.background,
-      appBar: showBack ? const SvAppBar(title: '') : null,
-      body: SafeArea(
-        top: !showBack,
-        child: Column(
-          children: <Widget>[
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  SvSpace.screen,
-                  SvSpace.s8,
-                  SvSpace.screen,
-                  SvSpace.s24,
-                ),
-                children: <Widget>[
-                  if (leading != null) ...<Widget>[
-                    leading!,
+      body: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: <Color>[c.background, c.surface],
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: <Widget>[
+              EntryHeader(showBack: showBack, tag: tag),
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    SvSpace.s20,
+                    SvSpace.s8,
+                    SvSpace.s20,
+                    SvSpace.s24,
+                  ),
+                  children: <Widget>[
+                    if (leading != null) ...<Widget>[
+                      leading!,
+                      const SizedBox(height: SvSpace.s20),
+                    ],
+                    SvScreenTitle(title, subtitle: subtitle),
                     const SizedBox(height: SvSpace.s20),
+                    ...children,
                   ],
-                  SvScreenTitle(title, subtitle: subtitle),
-                  const SizedBox(height: SvSpace.s16),
-                  ...children,
-                ],
-              ),
-            ),
-            if (bottom != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  SvSpace.screen,
-                  SvSpace.s8,
-                  SvSpace.screen,
-                  SvSpace.s16,
                 ),
-                child: bottom,
+              ),
+              if (bottom != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    SvSpace.s20,
+                    SvSpace.s8,
+                    SvSpace.s20,
+                    SvSpace.s16,
+                  ),
+                  child: bottom,
+                ),
+              if (footer != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: SvSpace.s8),
+                  child: footer,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Stitch entry header: ivory back circle, "SaMaVeDa", optional role chip.
+class EntryHeader extends StatelessWidget {
+  const EntryHeader({super.key, this.showBack = true, this.tag});
+
+  final bool showBack;
+  final String? tag;
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    final String? t = tag;
+    return SizedBox(
+      height: 56,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: SvSpace.s12),
+        child: Row(
+          children: <Widget>[
+            if (showBack && Navigator.of(context).canPop()) ...<Widget>[
+              Semantics(
+                button: true,
+                label: 'Back',
+                excludeSemantics: true,
+                child: IconButton(
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  style: IconButton.styleFrom(
+                    backgroundColor: c.white,
+                    side: BorderSide(color: c.divider),
+                  ),
+                  icon: Icon(
+                    Icons.arrow_back_rounded,
+                    size: 18,
+                    color: c.primary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: SvSpace.s8),
+            ] else
+              const SizedBox(width: SvSpace.s8),
+            const SvLogo(),
+            const Spacer(),
+            if (t != null)
+              Container(
+                margin: const EdgeInsets.only(right: SvSpace.s8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: SvSpace.s12,
+                  vertical: SvSpace.s4,
+                ),
+                decoration: BoxDecoration(
+                  color: c.surface,
+                  borderRadius: BorderRadius.circular(SvRadius.full),
+                ),
+                child: Text(
+                  t.toUpperCase(),
+                  style: SvType.overline.copyWith(
+                    color: c.accent,
+                    letterSpacing: 1.2,
+                  ),
+                ),
               ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Stitch help line: "Need help? 9866513521" dials the academy.
+(String, VoidCallback) entryHelpLink(BuildContext context) => (
+  'Need help? 9866513521',
+  () => ExternalLinks.open(
+    context,
+    ExternalLinks.phone('9866513521'),
+    failure: 'No phone app found. Call 9866513521.',
+  ),
+);
+
+/// Stitch footer: "Need help? 9866513521" and one more link, dot-separated.
+class EntryFooter extends StatelessWidget {
+  const EntryFooter({super.key, required this.links});
+
+  final List<(String, VoidCallback)> links;
+
+  @override
+  Widget build(BuildContext context) {
+    final SvColors c = SvColors.of(context);
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: SvSpace.s4,
+      children: <Widget>[
+        for (int i = 0; i < links.length; i++) ...<Widget>[
+          if (i > 0)
+            ExcludeSemantics(
+              child: Text('•', style: SvType.label.copyWith(color: c.divider)),
+            ),
+          SvTextAction(
+            label: links[i].$1,
+            style: SvType.label.copyWith(color: c.primary),
+            onPressed: links[i].$2,
+          ),
+        ],
+      ],
     );
   }
 }

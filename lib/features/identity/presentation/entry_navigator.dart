@@ -8,6 +8,7 @@ import '../../discover/discover_routes.dart';
 import '../../entry/app_auth_port.dart';
 import '../../entry/entry.dart';
 import '../../guest_home/data/guest_home_content_source.dart';
+import '../../onboarding/presentation/onboarding_screen.dart';
 
 /// Entry & sign-in (Figma section 01), shown by the session gate while
 /// signed out. The screens run on their own navigator under [EntryScope],
@@ -18,7 +19,11 @@ class EntryNavigator extends StatefulWidget {
     super.key,
     required this.service,
     required this.onGuest,
+    this.onboarding = false,
   });
+
+  /// Starts on Onboarding (Stitch G02–G04), which then opens Welcome.
+  final bool onboarding;
 
   final SharedSessionService service;
 
@@ -66,8 +71,22 @@ class _EntryNavigatorState extends State<EntryNavigator> {
       onPopWithResult: (_) => _nav.currentState?.maybePop(),
       child: Navigator(
         key: _nav,
-        onGenerateRoute: (_) =>
-            MaterialPageRoute<void>(builder: (_) => const WelcomeScreen()),
+        onGenerateRoute: (_) => MaterialPageRoute<void>(
+          builder: (_) => widget.onboarding
+              ? OnboardingScreen(
+                  onFinished: (BuildContext context, OnboardingExit exit) {
+                    if (exit == OnboardingExit.bookDemo) {
+                      return _actions.onBookDemo(context);
+                    }
+                    Navigator.of(context).pushReplacement(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const WelcomeScreen(),
+                      ),
+                    );
+                  },
+                )
+              : const WelcomeScreen(),
+        ),
       ),
     ),
   );

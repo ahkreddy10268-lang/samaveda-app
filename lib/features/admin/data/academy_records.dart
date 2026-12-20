@@ -50,6 +50,7 @@ class GuardianRecord {
     this.email,
     this.studentIds = const <String>[],
     this.synthetic = false,
+    this.learner = false,
   });
 
   factory GuardianRecord.fromJson(String id, Json d) => GuardianRecord(
@@ -60,6 +61,7 @@ class GuardianRecord {
     status: d['status'] as String? ?? 'invited',
     studentIds: _strings(d['studentIds']),
     synthetic: d['synthetic'] == true,
+    learner: d['learner'] == true,
   );
 
   final String id;
@@ -71,6 +73,9 @@ class GuardianRecord {
   final String status;
   final List<String> studentIds;
   final bool synthetic;
+
+  /// The parent also learns at the academy (parent-learner, set by admin).
+  final bool learner;
 }
 
 @immutable
@@ -102,6 +107,7 @@ enum AdmissionStatus {
   enquiry('Enquiry'),
   demoScheduled('Demo scheduled'),
   applied('Applied'),
+  followUp('Follow-up'),
   admitted('Admitted'),
   closed('Closed');
 
@@ -110,6 +116,7 @@ enum AdmissionStatus {
 
   String get wire => switch (this) {
     demoScheduled => 'demo_scheduled',
+    followUp => 'follow_up',
     _ => name,
   };
 
@@ -121,7 +128,8 @@ enum AdmissionStatus {
   List<AdmissionStatus> get next => switch (this) {
     enquiry => const <AdmissionStatus>[demoScheduled, applied, closed],
     demoScheduled => const <AdmissionStatus>[applied, closed],
-    applied => const <AdmissionStatus>[admitted, closed],
+    applied => const <AdmissionStatus>[admitted, followUp, closed],
+    followUp => const <AdmissionStatus>[applied, admitted, closed],
     admitted => const <AdmissionStatus>[],
     closed => const <AdmissionStatus>[enquiry],
   };
@@ -138,6 +146,7 @@ class AdmissionRecord {
     this.studentId,
     this.demoRequestId,
     this.reference,
+    this.request,
     this.history = const <(String, String?, String)>[],
   });
 
@@ -150,6 +159,7 @@ class AdmissionRecord {
     studentId: d['studentId'] as String?,
     demoRequestId: d['demoRequestId'] as String?,
     reference: d['reference'] as String?,
+    request: (d['request'] as Map?)?.cast<String, Object?>(),
     history: <(String, String?, String)>[
       for (final Object? h in d['history'] as List? ?? const [])
         if (h is Map)
@@ -171,6 +181,9 @@ class AdmissionRecord {
 
   /// Booking reference of the demo request it came from.
   final String? reference;
+
+  /// What the family asked for (Stitch C01–C07), when they sent it.
+  final Map<String, Object?>? request;
   final String? studentId;
   final String? demoRequestId;
 
@@ -189,6 +202,11 @@ class EnquiryRecord {
     required this.status,
     this.learnerFirstName,
     this.reference,
+    this.visitStatus,
+    this.visitDate,
+    this.visitTime,
+    this.visitBranchId,
+    this.change,
   });
 
   factory EnquiryRecord.fromJson(String id, Json d) => EnquiryRecord(
@@ -200,6 +218,11 @@ class EnquiryRecord {
     status: d['status'] as String? ?? 'new',
     learnerFirstName: d['learnerFirstName'] as String?,
     reference: d['reference'] as String?,
+    visitStatus: (d['visit'] as Map?)?['status'] as String?,
+    visitDate: (d['visit'] as Map?)?['date'] as String?,
+    visitTime: (d['visit'] as Map?)?['time'] as String?,
+    visitBranchId: (d['visit'] as Map?)?['branchId'] as String?,
+    change: (d['changeRequest'] as Map?)?['kind'] as String?,
   );
 
   final String id;
@@ -209,6 +232,16 @@ class EnquiryRecord {
   final String branchId;
   final String status;
   final String? learnerFirstName;
+
+  /// The demo visit the branch confirmed (A02b): confirmed, completed or
+  /// cancelled; date is YYYY-MM-DD.
+  final String? visitStatus;
+  final String? visitDate;
+  final String? visitTime;
+  final String? visitBranchId;
+
+  /// The family's pending ask: reschedule or cancel.
+  final String? change;
 
   /// Friendly booking reference made by the server (e.g. SMV-7KQ2MX).
   final String? reference;

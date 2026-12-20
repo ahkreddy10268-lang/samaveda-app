@@ -36,32 +36,34 @@ class SvColors extends ThemeExtension<SvColors> {
     required this.scrim,
     required this.accentOnBrand,
     required this.heroFill,
+    required this.iconTile,
   });
 
   static const SvColors light = SvColors(
-    primary: Color(0xFF4C0315),
-    accent: Color(0xFF775A00),
-    background: Color(0xFFFFF8F6),
-    surface: Color(0xFFF8EBE6),
-    textPrimary: Color(0xFF201A18),
-    textSecondary: Color(0xFF857371),
-    white: Color(0xFFFFFFFF),
-    success: Color(0xFF27AE60),
-    error: Color(0xFFEB5757),
+    primary: Color(0xFF64152C),
+    accent: Color(0xFF7C5800),
+    background: Color(0xFFFFF8ED),
+    surface: Color(0xFFF7F0E5),
+    textPrimary: Color(0xFF292522),
+    textSecondary: Color(0xFF877275),
+    white: Color(0xFFFFF8ED),
+    success: Color(0xFF1A5034),
+    error: Color(0xFF93000A),
     info: Color(0xFF2C5B7C),
-    textSecondaryAa: Color(0xFF554243),
-    gold700: Color(0xFF8B6508),
-    successAa: Color(0xFF2A7530), // D99: ≥ 4.5:1 on the FFF8F6 canvas
-    errorAa: Color(0xFFC62828),
-    iconInactive: Color(0xFF857371),
-    divider: Color(0xFFECE0DB),
-    gold300: Color(0xFFFECE57),
-    neutral300: Color(0xFFD8C2BF),
-    brandFill: Color(0xFF4C0315),
-    onBrand: Color(0xFFFFFFFF),
-    scrim: Color(0xFF1C0D0D),
-    accentOnBrand: Color(0xFFFECE57),
-    heroFill: Color(0xFF6A1B29),
+    textSecondaryAa: Color(0xFF544245),
+    gold700: Color(0xFF7C5800),
+    successAa: Color(0xFF1A5034),
+    errorAa: Color(0xFF93000A),
+    iconInactive: Color(0xFF877275),
+    divider: Color(0xFFE9D8C3),
+    gold300: Color(0xFFD9A43A),
+    neutral300: Color(0xFFE9D8C3),
+    brandFill: Color(0xFF64152C),
+    onBrand: Color(0xFFFFF8ED),
+    scrim: Color(0xFF292522),
+    accentOnBrand: Color(0xFFD9A43A),
+    heroFill: Color(0xFF64152C),
+    iconTile: Color(0xFFFFEED8),
   );
 
   static const SvColors dark = SvColors(
@@ -88,6 +90,7 @@ class SvColors extends ThemeExtension<SvColors> {
     scrim: Color(0xFF000000),
     accentOnBrand: Color(0xFFD9A93A),
     heroFill: Color(0xFF6E2B29),
+    iconTile: Color(0xFF422D00),
   );
 
   /// Scrim layer opacity behind sheets and dialogs.
@@ -124,6 +127,9 @@ class SvColors extends ThemeExtension<SvColors> {
   /// than [brandFill] so the maroon pills inside it still read.
   final Color heroFill;
 
+  /// Stitch secondary-container: the warm cream behind row and action icons.
+  final Color iconTile;
+
   static SvColors of(BuildContext context) =>
       Theme.of(context).extension<SvColors>() ?? light;
 
@@ -151,6 +157,7 @@ class SvColors extends ThemeExtension<SvColors> {
     scrim,
     accentOnBrand,
     heroFill,
+    iconTile,
   ];
 
   static SvColors _fromList(List<Color> c) => SvColors(
@@ -177,6 +184,7 @@ class SvColors extends ThemeExtension<SvColors> {
     scrim: c[20],
     accentOnBrand: c[21],
     heroFill: c[22],
+    iconTile: c[23],
   );
 
   @override
@@ -197,9 +205,9 @@ class SvColors extends ThemeExtension<SvColors> {
 /// Shadow": black at 6 % and 10 %, no spread.
 abstract final class SvShadow {
   static const List<BoxShadow> card = <BoxShadow>[
-    BoxShadow(color: Color(0x0F000000), offset: Offset(0, 2), blurRadius: 8),
+    BoxShadow(color: Color(0x0D292522), offset: Offset(0, 1), blurRadius: 2),
   ];
   static const List<BoxShadow> elevated = <BoxShadow>[
-    BoxShadow(color: Color(0x1A000000), offset: Offset(0, 4), blurRadius: 16),
+    BoxShadow(color: Color(0x1A292522), offset: Offset(0, 4), blurRadius: 16),
   ];
 }

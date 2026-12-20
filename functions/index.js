@@ -33,11 +33,21 @@ const BRANCHES = ['gachibowli', 'kondapur', 'nallagandla', 'miyapur', 'madinagud
 const STAFF_ROLES = ['admin', 'staff', 'teacher'];
 const PREFERRED_TIMES = ['morning', 'afternoon', 'evening'];
 const PREFERRED_DAYS_AHEAD = 60;
+// Booking (Stitch G35–G36): online learners, international numbers, extras.
+const BOOKING_FOR = ['myself', 'myChild', 'someoneElse'];
+const MODES = ['inPerson', 'online'];
+const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+const DIAL_CODES = ['+91', '+1', '+44', '+61', '+65', '+971', '+49', '+81'];
+const COUNTRIES = ['IN', 'US', 'GB', 'CA', 'AU', 'SG', 'AE'];
+const TIME_ZONES = ['IST', 'ET', 'PT', 'GMT', 'SGT', 'AEST'];
+const EXPERIENCE = ['beginner', 'someLessons', 'twoPlusYears'];
 const RELATIONSHIPS = ['mother', 'father', 'guardian', 'other'];
 const ADMISSION_FLOW = {
   enquiry: ['demo_scheduled', 'applied', 'closed'],
   demo_scheduled: ['applied', 'closed'],
-  applied: ['admitted', 'closed'],
+  // Stitch C11: the academy can ask the family for more before deciding.
+  applied: ['admitted', 'follow_up', 'closed'],
+  follow_up: ['applied', 'admitted', 'closed'],
   admitted: [],
   closed: ['enquiry'],
 };
@@ -233,6 +243,20 @@ exports.createStudent = onCall(opts, async (req) => {
 });
 
 /** Links a guardian to a student (many-to-many) with the relationship. */
+/** Admin marks a parent as also a learner (parent-learner, owner 2026-12-19). */
+exports.setGuardianLearner = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['admin'], { fresh: true });
+  const d = req.data || {};
+  const guardianId = text(d.guardianId, 'guardianId', { max: 64 });
+  const learner = d.learner === true;
+  const ref = db.collection('guardians').doc(guardianId);
+  const g = await ref.get();
+  if (!g.exists) fail('not-found', 'Guardian not found.');
+  await ref.update({ learner, updatedAt: FieldValue.serverTimestamp() });
+  await audit(null, caller, learner ? 'guardian.learnerOn' : 'guardian.learnerOff', 'guardian', guardianId);
+  return { guardianId, learner };
+});
+
 exports.linkGuardian = onCall(opts, async (req) => {
   const caller = await requireCaller(req, ['admin', 'staff'], { fresh: true });
   const d = req.data || {};
@@ -405,16 +429,40 @@ exports.updateAdmissionStatus = onCall(opts, async (req) => {
 exports.submitDemoRequest = onCall(opts, async (req) => {
   const d = req.data || {};
   requireSynthetic(d);
-  const bookingFor = oneOf(d.bookingFor, ['myself', 'myChild'], 'bookingFor');
-  const mobile = text(d.mobile, 'mobile', { min: 10, max: 10, pattern: /^[6-9]\d{9}$/ });
+  const bookingFor = oneOf(d.bookingFor, BOOKING_FOR, 'bookingFor');
+  const mode = d.mode == null ? 'inPerson' : oneOf(d.mode, MODES, 'mode');
+  const dialCode = d.dialCode == null ? '+91' : oneOf(d.dialCode, DIAL_CODES, 'dialCode');
+  // Indian numbers keep the bare 10 digits (as before); others are stored E.164.
+  const mobile = dialCode === '+91'
+    ? text(d.mobile, 'mobile', { min: 10, max: 10, pattern: /^[6-9]\d{9}$/ })
+    : dialCode + text(d.mobile, 'mobile', { min: 6, max: 14, pattern: /^\d+$/ });
+  const optional = (v, check) => (v == null || v === '' ? null : check(v));
   const record = {
     courseId: oneOf(d.courseId, COURSES, 'course'),
-    branchId: oneOf(d.branchId, BRANCHES, 'branch'),
+    mode,
+    // Online learners have no branch; the academy arranges the class.
+    branchId: mode === 'online' ? null : oneOf(d.branchId, BRANCHES, 'branch'),
     bookingFor,
     contactName: name(d.contactName, 'name'),
     mobile,
-    learnerFirstName: bookingFor === 'myChild' ? name(d.learnerFirstName, 'child name') : null,
-    // A preference only; the academy confirms the actual slot.
+    learnerFirstName: bookingFor === 'myself' ? null : name(d.learnerFirstName, 'learner name'),
+    learnerAge: optional(d.learnerAge, (v) => {
+      if (!Number.isInteger(v) || v < 3 || v > 99) fail('invalid-argument', 'learnerAge is invalid.');
+      return v;
+    }),
+    email: optional(d.email, email),
+    message: optional(d.message, (v) => text(v, 'message', { max: 500 })),
+    experience: optional(d.experience, (v) => oneOf(v, EXPERIENCE, 'experience')),
+    country: mode === 'online' ? optional(d.country, (v) => oneOf(v, COUNTRIES, 'country')) : null,
+    timeZone: mode === 'online' ? optional(d.timeZone, (v) => oneOf(v, TIME_ZONES, 'timeZone')) : null,
+    // Preferences only; the academy confirms the actual slot.
+    preferredDays: optional(d.preferredDays, (v) => {
+      if (!Array.isArray(v) || v.length > 7 || !v.every((x) => WEEKDAYS.includes(x))) {
+        fail('invalid-argument', 'preferredDays is invalid.');
+      }
+      return [...new Set(v)];
+    }),
+    preferredSlot: optional(d.preferredSlot, (v) => text(v, 'preferredSlot', { max: 40 })),
     preferredDate: d.preferredDate == null ? null : preferredDate(d.preferredDate),
     preferredTime: d.preferredTime == null ? null : oneOf(d.preferredTime, PREFERRED_TIMES, 'preferredTime'),
     status: 'new',
@@ -439,6 +487,71 @@ exports.submitDemoRequest = onCall(opts, async (req) => {
 });
 
 
+/** The newest note in an admission's history (follow-up or decision reason). */
+function latestNote(a) {
+  const h = (a.history || []).filter((e) => e.note);
+  return h.length ? h[h.length - 1].note : null;
+}
+
+/**
+ * Stitch C01–C07: the family who booked a demo asks for admission. The
+ * guest proves the demo request is theirs with the verified phone, as in the
+ * guest journey; the admission lands in the branch's queue as 'applied'.
+ */
+exports.submitAdmissionRequest = onCall(opts, async (req) => {
+  const d = req.data || {};
+  requireSynthetic(d);
+  const demo = await guestRequest(req, d.reference);
+  const r = demo.data();
+  const mode = oneOf(d.mode, MODES, 'mode');
+  const branchId = mode === 'online' ? null : oneOf(d.branchId, BRANCHES, 'branch');
+  const days = d.preferredDays;
+  if (!Array.isArray(days) || days.length < 1 || days.length > 7
+      || !days.every((x) => WEEKDAYS.includes(x))) {
+    fail('invalid-argument', 'preferredDays is invalid.');
+  }
+  const learnerAge = d.learnerAge == null ? null : int(d.learnerAge, 'learnerAge', 3, 99);
+  const request = {
+    courseId: oneOf(d.courseId || r.courseId, COURSES, 'course'),
+    mode,
+    branchId,
+    preferredDays: [...new Set(days)],
+    preferredTime: oneOf(d.preferredTime, PREFERRED_TIMES, 'preferredTime'),
+    learnerFirstName: name(d.learnerFirstName, 'learner first name'),
+    learnerLastName: name(d.learnerLastName, 'learner last name'),
+    learnerAge,
+    contactName: name(d.contactName || r.contactName, 'name'),
+    email: d.email == null || d.email === '' ? null : email(d.email),
+    note: d.note == null || d.note === '' ? null : text(d.note, 'note', { max: 500 }),
+  };
+  const open = await db.collection('admissions').where('demoRequestId', '==', demo.id).get();
+  if (open.docs.some((a) => a.data().status !== 'closed')) {
+    fail('already-exists', 'An admission request is already open for this demo.');
+  }
+  const status = 'applied';
+  const ref = await db.collection('admissions').add({
+    studentId: null,
+    demoRequestId: demo.id,
+    reference: r.reference || null,
+    label: `${request.learnerFirstName} ${request.learnerLastName}`,
+    courseId: request.courseId,
+    // Online admissions are handled by the academy office (no branch).
+    branchId: request.branchId,
+    status,
+    source: 'family',
+    request,
+    synthetic: d.synthetic === true,
+    history: [{ status, by: 'family', at: new Date().toISOString() }],
+    createdBy: req.auth.uid,
+    createdAt: FieldValue.serverTimestamp(),
+    updatedAt: FieldValue.serverTimestamp(),
+  });
+  await demo.ref.update({ status: 'in_admission' });
+  await audit(null, null, 'admission.requested', 'admission', ref.id,
+    { branchId: request.branchId, reference: r.reference || null });
+  return { status };
+});
+
 // ------------------------------------------------------- teaching structure
 // Batches (recurring classes), enrolments, dated sessions and attendance
 // (docs/DATA_MODEL_PROPOSAL.md §2.3–2.4, D90). A child's enrolments and
@@ -459,6 +572,115 @@ function int(v, field, min, max) {
   if (!Number.isInteger(v) || v < min || v > max) fail('invalid-argument', `${field} is invalid.`);
   return v;
 }
+
+// ------------------------------------------------- guest request journey
+// Stitch G41–G49. A guest proves the request is theirs by signing in with
+// the mobile number they gave (phone OTP); no role or account is created.
+
+const REFERENCE = /^SMV-[A-HJ-NP-Z2-9]{6}$/;
+
+/** The verified phone, in the form demo requests store it. */
+function guestMobile(req) {
+  const p = req.auth && req.auth.token && req.auth.token.phone_number;
+  if (!p) fail('unauthenticated', 'Verify your mobile number first.');
+  return p.startsWith('+91') ? p.slice(3) : p;
+}
+
+const iso = (t) => (t && typeof t.toDate === 'function' ? t.toDate().toISOString() : null);
+
+async function guestRequest(req, reference) {
+  const mobile = guestMobile(req);
+  const ref = text(reference, 'reference', { min: 10, max: 10, pattern: REFERENCE });
+  const found = await db.collection('demoRequests').where('reference', '==', ref).limit(1).get();
+  // Same answer for "no such request" and "not yours": nothing leaks.
+  if (found.empty || found.docs[0].data().mobile !== mobile) fail('not-found', 'Request not found.');
+  return found.docs[0];
+}
+
+/** The verified guest's demo requests, newest first, with journey status. */
+exports.myDemoRequests = onCall(opts, async (req) => {
+  const mobile = guestMobile(req);
+  const snap = await db.collection('demoRequests').where('mobile', '==', mobile).limit(20).get();
+  const out = [];
+  for (const doc of snap.docs) {
+    const r = doc.data();
+    const adm = await db.collection('admissions').where('demoRequestId', '==', doc.id).limit(1).get();
+    out.push({
+      reference: r.reference || null,
+      createdAt: iso(r.createdAt),
+      courseId: r.courseId, mode: r.mode || 'inPerson', branchId: r.branchId || null,
+      bookingFor: r.bookingFor, contactName: r.contactName, learnerFirstName: r.learnerFirstName || null,
+      learnerAge: r.learnerAge || null, email: r.email || null, message: r.message || null,
+      dialCode: r.mobile.startsWith('+') ? null : '+91', mobile: r.mobile,
+      preferredDays: r.preferredDays || [], preferredSlot: r.preferredSlot || null,
+      preferredTime: r.preferredTime || null,
+      visit: r.visit || null, changeRequest: r.changeRequest || null,
+      admissionStatus: adm.empty ? null : adm.docs[0].data().status,
+      admissionNote: adm.empty ? null : latestNote(adm.docs[0].data()),
+    });
+  }
+  out.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+  return { requests: out };
+});
+
+/** Guest asks to move or cancel a confirmed visit; the academy decides. */
+exports.requestVisitChange = onCall(opts, async (req) => {
+  const d = req.data || {};
+  const doc = await guestRequest(req, d.reference);
+  const visit = doc.data().visit;
+  if (!visit || visit.status !== 'confirmed') fail('failed-precondition', 'No confirmed visit to change.');
+  const kind = oneOf(d.kind, ['reschedule', 'cancel'], 'kind');
+  const move = kind === 'reschedule';
+  const change = {
+    kind,
+    branchId: move ? oneOf(d.branchId, BRANCHES, 'branch') : null,
+    day: move ? oneOf(d.day, WEEKDAYS, 'day') : null,
+    time: move ? text(d.time, 'time', { max: 40 }) : null,
+    reason: d.reason == null || d.reason === '' ? null : text(d.reason, 'reason', { max: 300 }),
+    status: 'pending',
+    at: new Date().toISOString(),
+  };
+  await doc.ref.update({ changeRequest: change });
+  await audit(null, null, 'demoVisit.changeRequested', 'demoRequest', doc.id, { kind });
+  return { changeRequest: change };
+});
+
+/** Staff confirm a demo visit (date, time, branch) for a request. */
+exports.scheduleDemoVisit = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['admin', 'staff'], { fresh: true });
+  const d = req.data || {};
+  const branchId = oneOf(d.branchId, BRANCHES, 'branch');
+  requireBranch(caller, branchId);
+  const r = await db.collection('demoRequests').doc(text(d.demoRequestId, 'demoRequestId', { max: 64 })).get();
+  if (!r.exists) fail('not-found', 'Enquiry not found.');
+  const visit = {
+    date: preferredDate(d.date),
+    time: text(d.time, 'time', { max: 40 }),
+    branchId,
+    status: 'confirmed',
+    by: caller.uid,
+    at: new Date().toISOString(),
+  };
+  // A new confirmation settles any pending change request.
+  await r.ref.update({ visit, changeRequest: null });
+  await audit(null, caller, 'demoVisit.scheduled', 'demoRequest', r.id, { branchId });
+  return { visit };
+});
+
+/** Staff mark a confirmed visit completed or cancelled. */
+exports.setDemoVisitStatus = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['admin', 'staff'], { fresh: true });
+  const d = req.data || {};
+  const r = await db.collection('demoRequests').doc(text(d.demoRequestId, 'demoRequestId', { max: 64 })).get();
+  if (!r.exists) fail('not-found', 'Enquiry not found.');
+  const visit = r.data().visit;
+  if (!visit) fail('failed-precondition', 'No visit scheduled.');
+  requireBranch(caller, visit.branchId);
+  const status = oneOf(d.status, ['completed', 'cancelled'], 'status');
+  await r.ref.update({ 'visit.status': status, changeRequest: null });
+  await audit(null, caller, 'demoVisit.' + status, 'demoRequest', r.id, { branchId: visit.branchId });
+  return { status };
+});
 
 async function requireTeacherFor(branchId, uid) {
   if (uid == null) return null;
@@ -916,6 +1138,8 @@ exports.decideMakeup = onCall(opts, async (req) => {
 // through the app. Students never get a fee read path (AX08).
 
 const PAY_METHODS = ['cash', 'card', 'upiAtDesk'];
+// Stitch P06–P08: how a family says they paid outside the app.
+const CLAIM_METHODS = ['upi', 'bankTransfer'];
 const MONEY_FRESH_SECONDS = 10 * 60;
 const BRANCH_CODES = {
   gachibowli: 'GAC', kondapur: 'KON', nallagandla: 'NAL', miyapur: 'MIY', madinaguda: 'MAD',
@@ -973,29 +1197,92 @@ exports.recordDeskPayment = onCall(opts, async (req) => {
     const i = inv.data();
     requireBranch(caller, i.branchId);
     if (i.status === 'paid') fail('failed-precondition', 'already-paid');
-    const today = istDay(Date.now());
-    const yymm = today.slice(2, 4) + today.slice(5, 7);
-    const code = BRANCH_CODES[i.branchId] || 'SMV';
-    const cRef = db.collection('counters').doc(`receipts-${code}-${yymm}`);
-    const c = await tx.get(cRef);
-    const seq = c.exists ? c.data().next : 1;
-    const number = `SMV-${code}-${yymm}-${String(seq).padStart(4, '0')}`;
-    const pRef = db.collection('payments').doc();
-    tx.set(cRef, { next: seq + 1 });
-    tx.set(pRef, {
-      invoiceId, amountPaise: i.amountPaise, method, upiRef, paidBy, status: 'succeeded',
-      branchId: i.branchId, receiptNumber: number, recordedBy: caller.uid,
-      undoUntil: Date.now() + 24 * 3600 * 1000, confirmedAt: FieldValue.serverTimestamp(),
+    return issueReceipt(tx, caller, iRef, i, { invoiceId, method, upiRef, paidBy });
+  });
+});
+
+/**
+ * Numbers the receipt, records the payment and marks the fee paid. Runs in
+ * [tx] after its reads (desk payments and accepted claims share it).
+ */
+async function issueReceipt(tx, caller, iRef, i, { invoiceId, method, upiRef, paidBy }) {
+  const today = istDay(Date.now());
+  const yymm = today.slice(2, 4) + today.slice(5, 7);
+  const code = BRANCH_CODES[i.branchId] || 'SMV';
+  const cRef = db.collection('counters').doc(`receipts-${code}-${yymm}`);
+  const c = await tx.get(cRef);
+  const seq = c.exists ? c.data().next : 1;
+  const number = `SMV-${code}-${yymm}-${String(seq).padStart(4, '0')}`;
+  const pRef = db.collection('payments').doc();
+  tx.set(cRef, { next: seq + 1 });
+  tx.set(pRef, {
+    invoiceId, amountPaise: i.amountPaise, method, upiRef, paidBy, status: 'succeeded',
+    branchId: i.branchId, receiptNumber: number, recordedBy: caller.uid,
+    undoUntil: Date.now() + 24 * 3600 * 1000, confirmedAt: FieldValue.serverTimestamp(),
+  });
+  tx.set(db.collection('receipts').doc(number), {
+    number, paymentId: pRef.id, invoiceId, studentId: i.studentId, studentName: i.studentName,
+    guardianIds: i.guardianIds, branchId: i.branchId, label: i.label, period: i.period,
+    amountPaise: i.amountPaise, method, paidBy: paidBy || 'Family', paidOn: today, status: 'issued',
+    createdAt: FieldValue.serverTimestamp(),
+  });
+  tx.update(iRef, { status: 'paid', paymentId: pRef.id, receiptNumber: number, paidOn: today });
+  audit(tx, caller, 'payment.recorded', 'invoice', invoiceId, { amountPaise: i.amountPaise, method, number });
+  return { paymentId: pRef.id, receiptNumber: number };
+}
+
+/** P08: the family says they paid by UPI or bank transfer; admin checks it. */
+exports.submitPaymentClaim = onCall(opts, async (req) => {
+  await requireCaller(req, ['guardian']);
+  const d = req.data || {};
+  const invoiceId = text(d.invoiceId, 'invoiceId', { max: 80 });
+  const method = oneOf(d.method, CLAIM_METHODS, 'method');
+  const reference = text(d.reference, 'reference', { min: 6, max: 40, pattern: /^[A-Za-z0-9-]+$/ });
+  const paidOn = day(d.paidOn, 'paidOn');
+  if (paidOn > istDay(Date.now())) fail('invalid-argument', 'paidOn is in the future.');
+  return db.runTransaction(async (tx) => {
+    const iRef = db.collection('invoices').doc(invoiceId);
+    const inv = await tx.get(iRef);
+    // Same answer for "no such fee" and "not your fee".
+    if (!inv.exists || !(inv.data().guardianIds || []).includes(req.auth.token.guardianId)) {
+      fail('not-found', 'Fee not found.');
+    }
+    const status = inv.data().status;
+    if (status === 'paid') fail('failed-precondition', 'already-paid');
+    if (status === 'submitted') fail('failed-precondition', 'already-submitted');
+    tx.update(iRef, {
+      status: 'submitted',
+      claim: { method, reference, paidOn, by: req.auth.uid, at: new Date().toISOString() },
+      rejection: FieldValue.delete(),
     });
-    tx.set(db.collection('receipts').doc(number), {
-      number, paymentId: pRef.id, invoiceId, studentId: i.studentId, studentName: i.studentName,
-      guardianIds: i.guardianIds, branchId: i.branchId, label: i.label, period: i.period,
-      amountPaise: i.amountPaise, method, paidBy: paidBy || 'Family', paidOn: today, status: 'issued',
-      createdAt: FieldValue.serverTimestamp(),
+    audit(tx, { uid: req.auth.uid, role: 'guardian' }, 'payment.claimed', 'invoice', invoiceId, { method });
+    return { status: 'submitted' };
+  });
+});
+
+/** P10 / P12: only admins verify a family's payment claim (owner decision). */
+exports.decidePaymentClaim = onCall(opts, async (req) => {
+  const caller = await requireMoneyCaller(req);
+  if (caller.role !== 'admin') fail('permission-denied', 'Only admins verify payments.');
+  const d = req.data || {};
+  const invoiceId = text(d.invoiceId, 'invoiceId', { max: 80 });
+  const accept = d.accept === true;
+  const reason = accept ? null : text(d.reason, 'reason', { min: 3, max: 280 });
+  return db.runTransaction(async (tx) => {
+    const iRef = db.collection('invoices').doc(invoiceId);
+    const inv = await tx.get(iRef);
+    if (!inv.exists) fail('not-found', 'Fee not found.');
+    const i = inv.data();
+    if (i.status !== 'submitted' || !i.claim) fail('failed-precondition', 'no-claim');
+    if (!accept) {
+      tx.update(iRef, { status: 'rejected', rejection: { reason, by: caller.uid, at: new Date().toISOString() } });
+      audit(tx, caller, 'payment.rejected', 'invoice', invoiceId, {});
+      return { status: 'rejected' };
+    }
+    const r = await issueReceipt(tx, caller, iRef, i, {
+      invoiceId, method: i.claim.method, upiRef: i.claim.reference, paidBy: null,
     });
-    tx.update(iRef, { status: 'paid', paymentId: pRef.id, receiptNumber: number, paidOn: today });
-    audit(tx, caller, 'payment.recorded', 'invoice', invoiceId, { amountPaise: i.amountPaise, method, number });
-    return { paymentId: pRef.id, receiptNumber: number };
+    return { status: 'paid', ...r };
   });
 });
 

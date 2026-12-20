@@ -237,6 +237,30 @@ describe('records, linking and guardian access', () => {
       await rejects(submit({ ...req, mobile: '9800000104', preferredDate: '2026-02-30' }), 'invalid-argument');
       await rejects(submit({ ...req, mobile: '9800000105', preferredTime: '4pm' }), 'invalid-argument');
 
+      // Stitch G35–G36: online, international, extras; branch dropped online.
+      const online = await submit({
+        ...req, mode: 'online', branchId: 'gachibowli', bookingFor: 'someoneElse',
+        dialCode: '+1', mobile: '5550100200', country: 'US', timeZone: 'ET',
+        preferredDays: ['sat', 'sun', 'sat'], preferredTime: 'evening',
+        learnerAge: 9, email: 'Parent@Example.com', message: 'Beginner.', experience: 'beginner',
+      });
+      const onlineDoc = (await db.collection('demoRequests').where('reference', '==', online.reference).get()).docs[0].data();
+      assert.equal(onlineDoc.mode, 'online');
+      assert.equal(onlineDoc.branchId, null);
+      assert.equal(onlineDoc.mobile, '+15550100200');
+      assert.deepEqual(onlineDoc.preferredDays, ['sat', 'sun']);
+      assert.equal(onlineDoc.email, 'parent@example.com');
+      assert.equal(onlineDoc.learnerAge, 9);
+      const slot = await submit({ ...req, mobile: '9800000106', preferredDays: ['sat'], preferredSlot: '3:00 PM' });
+      assert.equal((await db.collection('demoRequests').where('reference', '==', slot.reference).get())
+        .docs[0].data().preferredSlot, '3:00 PM');
+      await rejects(submit({ ...req, mobile: '9800000107', mode: 'online', dialCode: '+7' }), 'invalid-argument');
+      await rejects(submit({ ...req, mobile: '9800000108', learnerAge: 120 }), 'invalid-argument');
+      await rejects(submit({ ...req, mobile: '9800000109', preferredDays: ['fun'] }), 'invalid-argument');
+      await rejects(submit({ ...req, mobile: '9800000110', bookingFor: 'someoneElse', learnerFirstName: undefined }),
+        'invalid-argument');
+      await rejects(submit({ ...req, mobile: '9800000111', branchId: undefined }), 'invalid-argument');
+
       const { admissionId, status } = await staffC.call('createAdmission', {
         demoRequestId: requestId, courseId: 'vocal', branchId: 'gachibowli',
       });
@@ -254,6 +278,55 @@ describe('records, linking and guardian access', () => {
       assert.equal(after.status, 'in_admission');
       assert.equal(after.reference, reference); // stable
       await deleteApp(guest);
+    });
+
+    test('guest journey: verified lookup, visit, change request', async () => {
+      const guest = await client('journeyGuest', { props: { phoneNumber: '+919800000120' } });
+      const other = await client('journeyOther', { props: { phoneNumber: '+919800000121' } });
+      const { reference } = await guest.call('submitDemoRequest', {
+        courseId: 'vocal', branchId: 'gachibowli', bookingFor: 'myChild', contactName: 'Parent Twenty',
+        learnerFirstName: 'Testchild Twenty', mobile: '9800000120', learnerAge: 8,
+        preferredDays: ['sat'], preferredSlot: '3:00 PM', synthetic: true,
+      });
+      const mine = (await guest.call('myDemoRequests', {})).requests;
+      assert.equal(mine.length, 1);
+      assert.equal(mine[0].reference, reference);
+      assert.equal(mine[0].learnerFirstName, 'Testchild Twenty');
+      assert.equal(mine[0].visit, null);
+      // Another number sees nothing and cannot touch it; no phone, no lookup.
+      assert.deepEqual((await other.call('myDemoRequests', {})).requests, []);
+      await rejects(staffC.call('myDemoRequests', {}), 'unauthenticated');
+      await rejects(other.call('requestVisitChange', { reference, kind: 'cancel' }), 'not-found');
+      // Nothing confirmed yet: no change request.
+      await rejects(guest.call('requestVisitChange', { reference, kind: 'cancel' }), 'failed-precondition');
+
+      const requestId = (await db.collection('demoRequests').where('reference', '==', reference).get()).docs[0].id;
+      const soon = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
+      await rejects(staffC.call('scheduleDemoVisit', {
+        demoRequestId: requestId, date: soon, time: '3:00 PM', branchId: 'miyapur',
+      }), 'permission-denied');
+      await rejects(guest.call('scheduleDemoVisit', {
+        demoRequestId: requestId, date: soon, time: '3:00 PM', branchId: 'gachibowli',
+      }), 'permission-denied');
+      await staffC.call('scheduleDemoVisit', {
+        demoRequestId: requestId, date: soon, time: '3:00 PM', branchId: 'gachibowli',
+      });
+      assert.equal((await guest.call('myDemoRequests', {})).requests[0].visit.status, 'confirmed');
+
+      const { changeRequest } = await guest.call('requestVisitChange', {
+        reference, kind: 'reschedule', branchId: 'kondapur', day: 'sun', time: '10:15 AM', reason: 'Travel',
+      });
+      assert.equal(changeRequest.status, 'pending');
+      await rejects(guest.call('requestVisitChange', { reference, kind: 'reschedule', branchId: 'x' }),
+        'invalid-argument');
+      assert.equal((await guest.call('myDemoRequests', {})).requests[0].changeRequest.day, 'sun');
+
+      await staffC.call('setDemoVisitStatus', { demoRequestId: requestId, status: 'completed' });
+      const done = (await guest.call('myDemoRequests', {})).requests[0];
+      assert.equal(done.visit.status, 'completed');
+      assert.equal(done.changeRequest, null);
+      await deleteApp(guest.app);
+      await deleteApp(other.app);
     });
 
     test('admission needs a linked guardian', async () => {
