@@ -155,6 +155,45 @@ describe('attendance', () => {
   });
 });
 
+describe('changing a session', () => {
+  const upcoming = async () => (await db.collection('sessions').where('batchId', '==', ids.b1).get()).docs
+    .map((d) => d.id).filter((id) => id > `${ids.b1}_${today}`).sort();
+
+  test('only admins and own-branch staff; a reason is required', async () => {
+    const [first] = await upcoming();
+    await rejects(teacherC.call('changeSession', { sessionId: first, action: 'cancel', reason: 'Holiday' }), 'permission-denied');
+    await rejects(otherStaff.call('changeSession', { sessionId: first, action: 'cancel', reason: 'Holiday' }), 'permission-denied');
+    await rejects(staffC.call('changeSession', { sessionId: first, action: 'cancel', reason: '' }), 'invalid-argument');
+    await rejects(staffC.call('changeSession', { sessionId: first, action: 'pause', reason: 'Holiday' }), 'invalid-argument');
+  });
+
+  test('cancel keeps the reason; a cancelled class takes no attendance and cannot change again', async () => {
+    const [first] = await upcoming();
+    await staffC.call('changeSession', { sessionId: first, action: 'cancel', reason: 'Festival holiday', replacementPending: true });
+    const s = (await db.doc(`sessions/${first}`).get()).data();
+    assert.equal(s.status, 'cancelled');
+    assert.equal(s.change.reason, 'Festival holiday');
+    assert.equal(s.change.replacementPending, true);
+    await rejects(staffC.call('changeSession', { sessionId: first, action: 'cancel', reason: 'Again' }), 'failed-precondition');
+    await db.doc(`sessions/${first}`).update({ date: today }); // make it "today" to reach the attendance guard
+    await rejects(teacherC.call('markAttendance', { sessionId: first, marks: {} }), 'failed-precondition', /cancelled/);
+  });
+
+  test('move changes date and time, refuses past dates and clashes', async () => {
+    const [, second, third] = await upcoming();
+    const thirdDate = (await db.doc(`sessions/${third}`).get()).data().date;
+    await rejects(adminC.call('changeSession', { sessionId: second, action: 'move', reason: 'Teacher away', date: '2020-01-01', startTime: '18:00' }), 'invalid-argument');
+    await rejects(adminC.call('changeSession', { sessionId: second, action: 'move', reason: 'Teacher away', date: thirdDate, startTime: '18:00' }), 'already-exists');
+    const far = new Date(Date.now() + 330 * 60000 + 40 * 86400000).toISOString().slice(0, 10);
+    await adminC.call('changeSession', { sessionId: second, action: 'move', reason: 'Teacher away', date: far, startTime: '18:00' });
+    const s = (await db.doc(`sessions/${second}`).get()).data();
+    assert.equal(s.date, far);
+    assert.equal(s.startTime, '18:00');
+    assert.equal(s.change.kind, 'move');
+    assert.equal(s.status, 'scheduled');
+  });
+});
+
 describe('read rules', () => {
   test('batches: admin, own-branch staff and the class teacher only', async () => {
     const p = () => `batches/${ids.b1}`;

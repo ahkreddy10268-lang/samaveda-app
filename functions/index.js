@@ -786,6 +786,45 @@ exports.generateSessions = onCall(opts, async (req) => {
 });
 
 /**
+ * Cancels one upcoming session or moves it to another day and time (A20).
+ * Admins, or staff of the session's branch. The change and its reason are
+ * kept on the session so every schedule can show "what changed".
+ */
+exports.changeSession = onCall(opts, async (req) => {
+  const caller = await requireCaller(req, ['admin', 'staff'], { fresh: true });
+  const d = req.data || {};
+  const sessionId = text(d.sessionId, 'sessionId', { max: 100 });
+  const action = oneOf(d.action, ['cancel', 'move'], 'action');
+  const reason = text(d.reason, 'reason', { min: 3, max: 120 });
+  const ref = db.collection('sessions').doc(sessionId);
+  const snap = await ref.get();
+  if (!snap.exists) fail('not-found', 'Session not found.');
+  const s = snap.data();
+  requireBranch(caller, s.branchId);
+  const todayIst = istDay(Date.now());
+  if (s.status !== 'scheduled' || s.date < todayIst) {
+    fail('failed-precondition', 'Only upcoming scheduled sessions can change.');
+  }
+  const change = { kind: action, reason, fromDate: s.date, fromTime: s.startTime, by: caller.uid };
+  if (action === 'cancel') {
+    change.replacementPending = d.replacementPending === true;
+    await ref.update({ status: 'cancelled', change, changedAt: FieldValue.serverTimestamp() });
+  } else {
+    const date = day(d.date, 'date');
+    if (date < todayIst) fail('invalid-argument', 'Choose today or a later date.');
+    const startTime = text(d.startTime, 'startTime', { min: 5, max: 5, pattern: /^([01]\d|2[0-3]):[0-5]\d$/ });
+    const clash = await db.collection('sessions')
+      .where('batchId', '==', s.batchId).where('date', '==', date).get();
+    if (clash.docs.some((x) => x.id !== sessionId && x.data().status !== 'cancelled')) {
+      fail('already-exists', 'This class already meets that day.');
+    }
+    await ref.update({ date, startTime, change, changedAt: FieldValue.serverTimestamp() });
+  }
+  await audit(null, caller, `session.${action === 'cancel' ? 'cancelled' : 'moved'}`, 'session', sessionId, { reason });
+  return { ok: true };
+});
+
+/**
  * Marks attendance for a session that has started (T04/TE04). The session's
  * teacher, admins, or staff of its branch. Everyone not listed stays present.
  */
@@ -804,6 +843,7 @@ exports.markAttendance = onCall(opts, async (req) => {
     } else {
       requireBranch(caller, s.branchId);
     }
+    if (s.status === 'cancelled') fail('failed-precondition', 'This class was cancelled.');
     if (s.date > istDay(Date.now())) fail('failed-precondition', 'This class has not happened yet.');
     for (const [id, m] of Object.entries(marks)) {
       if (!s.studentIds.includes(id)) fail('invalid-argument', 'Student is not in this class.');
