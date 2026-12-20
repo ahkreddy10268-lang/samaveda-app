@@ -25,7 +25,7 @@ class Raga {
   final List<String> arohanam;
   final List<String> avarohanam;
 
-  /// Textbook notation with variants, e.g. "S R1 G3 M1 P D1 N3 Ṡ".
+  /// Textbook notation with variants, e.g. "S R1 G3 M1 P D1 N3 S'".
   final String notation;
   final String mood;
 
@@ -49,42 +49,42 @@ abstract final class RagaOfWeek {
       'Mayamalavagowla',
       <String>['Sa', 'Ri', 'Ga', 'Ma', 'Pa', 'Da', 'Ni', 'Sa'],
       <String>['Sa', 'Ni', 'Da', 'Pa', 'Ma', 'Ga', 'Ri', 'Sa'],
-      'S R1 G3 M1 P D1 N3 Ṡ',
+      "S R1 G3 M1 P D1 N3 S'",
       'The first raga most learners meet: Sarali swaras are sung in it.',
     ),
     Raga(
       'Mohanam',
       <String>['Sa', 'Ri', 'Ga', 'Pa', 'Da', 'Sa'],
       <String>['Sa', 'Da', 'Pa', 'Ga', 'Ri', 'Sa'],
-      'S R2 G3 P D2 Ṡ',
+      "S R2 G3 P D2 S'",
       'Five swaras, bright and joyful.',
     ),
     Raga(
       'Hamsadhwani',
       <String>['Sa', 'Ri', 'Ga', 'Pa', 'Ni', 'Sa'],
       <String>['Sa', 'Ni', 'Pa', 'Ga', 'Ri', 'Sa'],
-      'S R2 G3 P N3 Ṡ',
+      "S R2 G3 P N3 S'",
       'Five swaras, often heard at the start of a concert.',
     ),
     Raga(
       'Kalyani',
       <String>['Sa', 'Ri', 'Ga', 'Ma', 'Pa', 'Da', 'Ni', 'Sa'],
       <String>['Sa', 'Ni', 'Da', 'Pa', 'Ma', 'Ga', 'Ri', 'Sa'],
-      'S R2 G3 M2 P D2 N3 Ṡ',
+      "S R2 G3 M2 P D2 N3 S'",
       'All seven swaras, with the raised Ma that gives it its glow.',
     ),
     Raga(
       'Shankarabharanam',
       <String>['Sa', 'Ri', 'Ga', 'Ma', 'Pa', 'Da', 'Ni', 'Sa'],
       <String>['Sa', 'Ni', 'Da', 'Pa', 'Ma', 'Ga', 'Ri', 'Sa'],
-      'S R2 G3 M1 P D2 N3 Ṡ',
+      "S R2 G3 M1 P D2 N3 S'",
       'All seven swaras, close to the major scale on a keyboard.',
     ),
     Raga(
       'Hindolam',
       <String>['Sa', 'Ga', 'Ma', 'Da', 'Ni', 'Sa'],
       <String>['Sa', 'Ni', 'Da', 'Ma', 'Ga', 'Sa'],
-      'S G2 M1 D1 N2 Ṡ',
+      "S G2 M1 D1 N2 S'",
       'Five swaras, deep and meditative.',
     ),
   ];

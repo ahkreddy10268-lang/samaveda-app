@@ -166,6 +166,7 @@ class JourneyTimeline extends StatelessWidget {
         subtitle: 'Milestones from classes, riyaz and teacher notes',
         size: 30,
       ),
+      const SizedBox(height: SvSpace.s16),
       body,
     ],
   );
